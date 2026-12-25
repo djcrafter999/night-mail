@@ -39,6 +39,9 @@ yet: the run will, 30 seconds after the crew arrives (issue 14).
 `path.ts` has `tilesThrough(corners)`, every tile along straight lines, and
 `roadOf(properties)`, the road of a map.
 
+`COACH_LAMP` in `shared.ts` is the light on the body, and moves with it. It stands
+for both lamps until the engine can give an entity two lights (issue 86).
+
 ## Events
 
 Both are sent to everyone on the copy. `body` is the coach's body and `at` the

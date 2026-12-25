@@ -11,6 +11,9 @@ export const UP_BAG = 'night-mail:bag_up';
 /** What one delivered down bag scores (R12). */
 export const DELIVERY_POINTS = 10;
 
+/** `night-mail:light_lantern`: what every player on the road carries (R28), pale yellow. */
+export const LANTERN = { radius: 4, color: '#ffeeb0', intensity: 0.9, flicker: 0 } as const;
+
 /**
  * The branch sites that have a branch when a copy of the road opens (R14): one
  * before Nettlecombe and one before Hobb's End. The night card and the crew's
@@ -69,7 +72,7 @@ export const runModule = defineModule({
   id: 'run',
   version: '0.1.0',
   configSchema: RunConfigSchema,
-  dependsOn: ['inventory', 'npc', 'roadworks'],
+  dependsOn: ['coach', 'inventory', 'lighting', 'npc', 'roadworks'],
   components: { OfficeCounter },
   entityTypes: { office_counter: OfficeCounterSchema },
   events: { SecondBagRefused, BagTaken, BagDelivered, PostmasterSays },

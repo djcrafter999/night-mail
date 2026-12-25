@@ -12,10 +12,10 @@ export const coachBlocked = capture(async (c) => {
   // At 300 ms a tile the leaders are 12 tiles from the gate, on road tile 138, after 41.4 seconds.
   await c.wait(40_000);
   c.record({ fps: 12 });
-  await c.wait(4100);
+  await c.wait(3400);
   await c.shot('coach-alarm');
-  await c.wait(1500);
+  await c.wait(2200);
   await c.shot('coach-stopped');
-  await c.wait(1500);
+  await c.wait(2200);
   await c.stop('coach-blocked');
 });

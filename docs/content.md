@@ -78,20 +78,25 @@ tile from `BRANCH_SITES` in the same file. A branch blocks the same three tiles
 as a gate would. All eight
 sites are placed. Until the night cards choose, sites 1 and 3 have a branch.
 
+The villagers' spawners are `villager_<village>_<n>`, from `VILLAGER_HOMES` in
+the same file: 4 each in Mossford and Crowle, 2 in Dunmere, 3 in the others. Their
+homes also keep them off the lanes, the streets and the office doors, which
+one of them could block.
+
 ### Places in the yard
 
 The yard comes from `map-scripts/yard.ts`. A new character stands at
 (28, 16). The inn is along the north side, and what hangs on its front is
 used from the row below, y 11. `YARD_PLACES` in the same file gives the
-positions:
+positions, and `YARD_PEOPLE` those of the people:
 
 | Place | Tiles | Until its issue it is |
 |-------|-------|-----------------------|
-| Inn door | (20, 10) | scenery; Mrs Stott stands by it (issue 26) |
+| Inn door | (20, 10) | scenery; Mrs Stott stands beside it, at (21, 11) |
 | Night board | (24, 10) and (25, 10) | scenery (issue 25) |
 | Best-crews board | (28, 10) and (29, 10) | scenery (issue 48) |
 | Notice wall | (13, 10) to (15, 10) | scenery (issue 49) |
-| Brazier | (18, 21), with open ground round it for the pickets | scenery, with no light of its own (issues 26 and 28) |
+| Brazier | (18, 21), with open ground round it for the pickets | scenery, with no light of its own (issue 28). Ned Farthing and four pickets stand round it |
 | Yard gate | (42, 18) to (42, 20), portals `yard_gate_1` to `yard_gate_3` | working: each leads to the verge beside road tile 0 |
 
 ## NPCs and monsters
@@ -108,7 +113,7 @@ for every row. All are marked not attackable.
 | `night-mail:postmaster_crowle` | Mr Wren | mail | Stands | none | none | Crowle office | M2 |
 | `night-mail:postmaster_thrush_hill` | Dot and Dash Pargeter | mail | Stands (two figures in one sprite) | none | none | Thrush Hill office | M2 |
 | `night-mail:postmaster_dunmere` | Captain Loveday | mail | Stands | none | none | Dunmere office | M2 |
-| `night-mail:villager` | Villager | villagers | Wanders 3 tiles from home, 600 ms a tile; spawners keep them 3 tiles or more from the road | none | none | 2 to 4 in each village | M2 |
+| `night-mail:villager` | Villager | villagers | Wanders 3 tiles from home, 600 ms a tile; their homes are 4 tiles or more from the nearest road tile, so they come to the verge and never onto the road | none | none | 2 to 4 in each village | M2 |
 | `night-mail:sheep` | Sheep | livestock | Wanders 6 tiles from a home 4 tiles off the road, 500 ms a tile, so it strays onto the road | none | none | The three crossings, 2 to 5 each by crew size | M3 |
 | `night-mail:landlady` | Mrs Stott | mail | Stands at the inn door | none | none | Yard | M2 |
 | `night-mail:picket_leader` | Ned Farthing | pickets | Stands by the brazier | none | none | Yard | M2 |

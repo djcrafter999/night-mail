@@ -1,0 +1,9 @@
+{
+  "name": "Ned Farthing",
+  "sprite": "night-mail:character",
+  "faction": "pickets",
+  "attackable": false,
+  "behaviour": {
+    "fightsBack": false
+  }
+}

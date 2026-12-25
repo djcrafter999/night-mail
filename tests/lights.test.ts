@@ -6,6 +6,7 @@ import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { NIGHT, PATH, type Point } from '../map-scripts/post_road.ts';
 import type {} from '../modules/coach/shared.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 
@@ -27,7 +28,7 @@ const lightSeen = (bot: Bot, id: number): number => {
 };
 
 scenario('R28: each player on the road carries a light of radius 4, and a player elsewhere none', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const alice = await world.bot('alice');
   const bob = await world.bot('bob');
   const carol = await world.bot('carol');
@@ -51,7 +52,7 @@ scenario('R28: each player on the road carries a light of radius 4, and a player
 });
 
 scenario('The road is dark, and the coach carries its lamps on the body', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const road = world.instance(ROAD) as MapInstance;
   expect(road.map.meta.properties['lighting']).toEqual({ ambient: NIGHT });
   const alice = await world.bot('alice');

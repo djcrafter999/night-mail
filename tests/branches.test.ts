@@ -5,6 +5,7 @@ import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { BRANCH_SITES, PATH, type Point } from '../map-scripts/post_road.ts';
 import { Hold } from '../modules/roadworks/shared.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -43,7 +44,7 @@ const press = (bot: Bot) => bot.intent('roadworks:action', {});
 const release = (bot: Bot) => bot.intent('roadworks:release', {});
 
 scenario('R14: a hold of 3.9 seconds leaves the branch, and one of 4 seconds clears the road', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, road, blocked, holding } = await atBranch(world);
   expect(blocked()).toBe(true);
 
@@ -69,7 +70,7 @@ scenario('R14: a hold of 3.9 seconds leaves the branch, and one of 4 seconds cle
 });
 
 scenario('R14: letting go after 2 seconds and starting again takes a further 4', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, blocked } = await atBranch(world);
   await press(alice);
   await world.advance({ ticks: 2 * SECOND - 1 });
@@ -82,7 +83,7 @@ scenario('R14: letting go after 2 seconds and starting again takes a further 4',
 });
 
 scenario('R14: walking out of reach ends the hold, and coming back does not carry on with it', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, blocked, holding } = await atBranch(world);
   await press(alice);
   await world.advance({ seconds: 2 });
@@ -97,7 +98,7 @@ scenario('R14: walking out of reach ends the hold, and coming back does not carr
 });
 
 scenario('R14: the rest of the crew sees who is holding, and a second hold ends when the branch goes', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, blocked, holding } = await atBranch(world);
   const bob = await world.bot('bob');
   await put(world, bob, [X, Y + 2]);
@@ -113,7 +114,7 @@ scenario('R14: the rest of the crew sees who is holding, and a second hold ends 
 });
 
 scenario('R14: a branch stops the coach, and a cleared one lets it by', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, roadworks, blocked } = await atBranch(world);
   const coach = world.server.modules.use('coach');
   const path: FloorPoint[] = PATH.slice(SITE - 10, SITE + 10).map(([x, y]) => ({ x, y, floor: 0 }));
@@ -128,7 +129,7 @@ scenario('R14: a branch stops the coach, and a cleared one lets it by', async (t
 });
 
 scenario('R14: each copy of the road opens with branches on two of its sites, and clears its own only', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   await world.bot('alice');
   const roadworks = world.server.modules.use('roadworks');
   const [ours, theirs] = ['ours', 'theirs'].map((crew) =>
@@ -142,7 +143,7 @@ scenario('R14: each copy of the road opens with branches on two of its sites, an
 });
 
 scenario('R14: every branch lies right across the road, and a runner can go round it', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, roadworks } = await atBranch(world);
   const branches = roadworks.branches(road);
   expect(branches.map((b) => b.roadTile).sort((a, b) => a - b)).toEqual(BRANCH_SITES);

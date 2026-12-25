@@ -7,6 +7,7 @@ import { PATH, type Point, tollBar } from '../map-scripts/post_road.ts';
 import { CHAIN_LENGTH } from '../modules/coach/shared.ts';
 import { botOnField } from '../modules/shared/test_field.ts';
 import type {} from '../modules/roadworks/shared.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -69,7 +70,7 @@ async function atHartle(world: TestWorld) {
 }
 
 scenario('R13: every toll gate is closed at the start, right across the road, with its keeper in the lodge', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const bot = await world.bot('alice');
   const road = world.instance(ROAD) as MapInstance;
   const gates = world.server.modules.use('roadworks').gates(road);
@@ -86,7 +87,7 @@ scenario('R13: every toll gate is closed at the start, right across the road, wi
 });
 
 scenario('R13: a bell is rung from an adjacent tile only, and wakes only its own keeper', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, road, gate, ring } = await atHartle(world);
   const [x, y] = beside('hartle_bar');
   await put(world, alice, [x - 1, y]);
@@ -98,7 +99,7 @@ scenario('R13: a bell is rung from an adjacent tile only, and wakes only its own
 });
 
 scenario('R13: the gate opens 8 seconds after the bell, closes after 45 more, and can be rung again', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, road, ring, until } = await atHartle(world);
   // The run's coach would come by and close the gate for good: it is stopped far down the road.
   const [stopX, stopY] = PATH[50] as Point;
@@ -124,7 +125,7 @@ scenario('R13: the gate opens 8 seconds after the bell, closes after 45 more, an
 });
 
 scenario('R13: the gate waits for the coach within 10 road tiles, and closes for good once the body has passed', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, gate, ring, until, coachAt } = await atHartle(world);
   // At a tile a second, 8 + 45 seconds from road tile 87 end with the leaders on road tile 140.
   coach.start(road, { path, paceMs: 1000 });
@@ -152,7 +153,7 @@ scenario('R13: the gate waits for the coach within 10 road tiles, and closes for
 });
 
 scenario('R13: the gate closes on time while the coach is 11 road tiles away, and stops it', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, gate, ring, until } = await atHartle(world);
   expect(await ring()).toEqual({ ok: true });
   const opened = await until('open', WAKE + 5);
@@ -169,7 +170,7 @@ scenario('R13: the gate closes on time while the coach is 11 road tiles away, an
 });
 
 scenario('R13: a gate opened early is closed as soon as the body has passed, before its 45 seconds are up', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, gate, ring, until, coachAt } = await atHartle(world);
   coach.start(road, { path, paceMs: 300 });
   await coachAt(HARTLE - 40);
@@ -181,7 +182,7 @@ scenario('R13: a gate opened early is closed as soon as the body has passed, bef
 });
 
 scenario('R13: each copy of the road has its own gates', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, ring, until } = await atHartle(world);
   const copy = world.server.world.instances.create(ROAD as MapInstance['mapId'], 'crew');
   const states = (instance: MapInstance) => world.server.modules.use('roadworks').gates(instance).map((g) => g.state);
@@ -195,7 +196,7 @@ scenario('R13: each copy of the road has its own gates', async (t) => {
 });
 
 scenario('the action key uses the nearest feature, and only within 1 tile', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const alice = await botOnField(world, 'alice');
   const used: [string, EntityId][] = [];
   const feature = (name: string, x: number, y: number, code?: string) => ({

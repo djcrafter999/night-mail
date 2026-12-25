@@ -269,6 +269,12 @@ scenario('a player can walk across the yard', async (t) => {
   `find(name)`, `see(id)`, `mapId()`,
   `events()`, `waitFor(predicate)`, `command(line)` (an admin command as
   this bot's account, which needs the admin role).
+- **Road**: each party has its own copy of `post_road`, so
+  `world.instance('night-mail:post_road')` is not the copy a player is on.
+  `modules/shared/test_road.ts` has `crewOf(world, 'alice', 'bob')` (bots in
+  one party), `copyOf(world, bot)`, and `sharedRoad(t.startGame(game))` for a
+  test of what is on the road, where one copy for everybody is simpler. Two
+  players in a capture form a party with `tests/captures/party.ts`.
 - **Editor**: `world.editor('ann')` joins like the live editor:
   `edit(ops)` (the same operations as `map` commands), `undo()`,
   `others()`, `query('players')`. Use it to test that a change made while

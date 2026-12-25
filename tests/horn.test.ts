@@ -13,6 +13,7 @@ import { behindStart } from '../modules/coach/path.ts';
 import type {} from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
 import type {} from '../modules/run/shared.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -89,7 +90,7 @@ test('R24: the horn fades evenly to silence at 160 tiles, from the side the coac
 });
 
 scenario('R24: a run has a plain call every 8 seconds, a gate call 60 tiles before each gate and a village call at each near sign', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, coach, road, logTo } = await openRoad(world);
   const log = await logTo(Infinity, 300, (leaders) => {
     // She keeps up with the coach, on the grass, so that she hears it all.
@@ -116,7 +117,7 @@ scenario('R24: a plain call is left out when another call falls within a second 
     [95, ['plain', 'plain', 'plain', 'alarm']], // 0.9 s after
     [96, ['plain', 'plain', 'plain', 'plain', 'alarm']], // 1.2 s after
   ] as const) {
-    const world = await t.startGame(game);
+    const world = await sharedRoad(t.startGame(game));
     const { roadworks, road, logTo } = await openRoad(world);
     roadworks.block(road, [path[block] as FloorPoint]);
     const log = await logTo(block - 8);
@@ -126,7 +127,7 @@ scenario('R24: a plain call is left out when another call falls within a second 
 });
 
 scenario('R5, R24: the alarm sounds every 2 seconds for a block, and a gate call waits its turn', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { roadworks, road, logTo } = await openRoad(world);
   roadworks.block(road, [path[100] as FloorPoint]);
   const log = await logTo(Infinity);
@@ -140,7 +141,7 @@ scenario('R5, R24: the alarm sounds every 2 seconds for a block, and a gate call
 });
 
 scenario('R24: a block nobody could foresee sounds the alarm a second after the call before it', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, roadworks, road, logTo } = await openRoad(world);
   const [x, y] = PATH[34] as Point;
   // The leaders are on tile 26 when a block drops close ahead, right after the second plain call.
@@ -154,7 +155,7 @@ scenario('R24: a block nobody could foresee sounds the alarm a second after the 
 });
 
 scenario('R24: a player 150 tiles from the coach hears it, and one 170 tiles away does not', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const [near, far] = [await world.bot('near'), await world.bot('far')];
   await put(world, near, roadTileAt(150));
   await put(world, far, roadTileAt(170));
@@ -171,8 +172,6 @@ scenario('R24: a player 150 tiles from the coach hears it, and one 170 tiles awa
 
 scenario('R24: with two copies of the road running, nobody hears the coach of the other copy', async (t) => {
   const world = await t.startGame(game);
-  // Issue 20 gives each crew its own copy of the road. Until then this test does.
-  Object.assign(world.server.world.project.maps.get(ROAD as MapInstance['mapId'])?.meta ?? {}, { instancePolicy: 'perPlayer' });
   const coach = world.server.modules.use('coach');
   const [alice, bob] = [await world.bot('alice'), await world.bot('bob')];
   for (const bot of [alice, bob]) await put(world, bot, { ...(path[0] as FloorPoint), y: (path[0] as FloorPoint).y + 2 });
@@ -220,7 +219,7 @@ function played(bot: Bot): string[] {
 }
 
 scenario('the lodge bell and the toll gate are heard', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const alice = await world.bot('alice');
   const [x, y] = tollBar('hartle_bar').bell;
   await put(world, alice, { x: x - 1, y, floor: 0 });
@@ -232,7 +231,7 @@ scenario('the lodge bell and the toll gate are heard', async (t) => {
 });
 
 scenario('a bag thumps once when it is dropped, thrown, caught, swapped, delivered or flung', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, road, coach } = await openRoad(world);
   const { inventory, run } = { inventory: world.server.modules.use('inventory'), run: world.server.modules.use('run') };
   const id = alice.self().id as EntityId;

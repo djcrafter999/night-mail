@@ -13,6 +13,8 @@ const ASIDE_MS = 200;
 export function startAndEnd(
   ctx: ServerContext<typeof runModule>,
   run: Pick<RunApi, 'card' | 'coachBags' | 'deliveries'>,
+  /** Whether a player who arrives is being sent back to the yard. */
+  sentHome: (player: EntityId) => boolean,
   /** Called when a copy of the road gets a coach, before anything is caught from it. */
   onNewCoach: (instance: MapInstance) => void,
 ): void {
@@ -24,7 +26,7 @@ export function startAndEnd(
   const runs = new WeakMap<MapInstance, { readonly body: EntityId; ended: boolean }>();
 
   ctx.onPlayerArrive((instance, player) => {
-    if (roadOf(instance.map.meta.properties) === undefined || coach.status(instance) !== undefined) return;
+    if (roadOf(instance.map.meta.properties) === undefined || coach.status(instance) !== undefined || sentHome(player)) return;
     const tick = leaves.get(instance) ?? world.tick + world.ticksFor(HEAD_START_MS);
     leaves.set(instance, tick);
     ctx.notify(CoachLeaves, { atMs: (tick * 1000) / world.tickRate }, [player]);
@@ -54,6 +56,11 @@ export function startAndEnd(
       run: (instance) => {
         // A coach an admin has already sent off is this copy's coach.
         if (instance.tick !== leaves.get(instance) || coach.status(instance) !== undefined) return;
+        if (!world.instances.hasPlayers(instance)) {
+          // Everyone left during the count: there is no crew, and the next to arrive starts a new count.
+          leaves.delete(instance);
+          return;
+        }
         clearStart(instance);
         coach.startOnRoad(instance, run.card(instance).paceMs);
       },

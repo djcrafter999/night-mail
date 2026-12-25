@@ -232,7 +232,7 @@ None.
 | `night-mail:hooves` | two seconds of hooves and wheels, repeated | at the coach, 24 | M2 |
 | `night-mail:gate_bell` | lodge bell | at the lodge, 30 | M1 |
 | `night-mail:gate_creak` | gate opening or closing | at the gate, 20 | M1 |
-| `night-mail:bag_thump` | a bag thrown, caught, dropped or delivered | at the player, 12 | M1 |
+| `night-mail:bag_thump` | a bag thrown, caught, dropped, delivered or flung | at the player, or where a flung bag lands, 12 | M1 |
 | `night-mail:branch_drag` | scraping wood | at the branch, 12 | M3 |
 | `night-mail:sheep_bleat` | a shooed sheep | at the sheep, 16 | M3 |
 | `night-mail:dog_bark` | Biscuit or Crumb starting a chase | at the dog, 20 | M3 |

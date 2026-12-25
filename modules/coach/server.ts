@@ -1,3 +1,4 @@
+import type {} from '@flagstone-engine/audio';
 import type {} from '@flagstone-engine/lighting/shared';
 import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
@@ -16,8 +17,9 @@ import {
   Unsaved,
 } from '@flagstone-engine/sim';
 import { putOn, queueStep } from '../shared/moves.ts';
+import { hornPoint } from './horn.ts';
 import { behindStart, gapIn, roadOf, tilesThrough } from './path.ts';
-import { CHAIN_LENGTH, COACH_LAMP, CoachAlarm, type CoachApi, type CoachStatus, CoachStopped, coachModule } from './shared.ts';
+import { CHAIN_LENGTH, COACH_LAMP, CoachAlarm, type CoachApi, type CoachStatus, CoachStopped, coachModule, type HornCall, type Landmark } from './shared.ts';
 
 interface Chain {
   readonly entities: readonly EntityId[];
@@ -34,6 +36,12 @@ interface Chain {
   stoppedAt: string | undefined;
   /** The tick of the last alarm call. */
   alarmed: number | undefined;
+  /** The tick of the last horn call. */
+  blown: number | undefined;
+  /** Calls held back until the one before is a second old. */
+  readonly held: Set<HornCall>;
+  /** The road tile up to which the guard has blown for landmarks. */
+  passed: number;
 }
 
 function facing(from: FloorPoint, to: FloorPoint): Direction {
@@ -45,6 +53,7 @@ function facing(from: FloorPoint, to: FloorPoint): Direction {
 export const coach = defineServer(coachModule, (ctx): CoachApi => {
   const { config, world } = ctx;
   const lighting = ctx.use('lighting');
+  const audio = ctx.use('audio');
   const chains = new WeakMap<MapInstance, Chain>();
 
   /**
@@ -157,6 +166,62 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
     }),
   );
 
+  const landmarkLists: Parameters<CoachApi['landmarks']>[0][] = [];
+  /** The road tiles at which the leaders set off a gate or village call. */
+  const callsOn = (instance: MapInstance): { call: Landmark['kind']; roadTile: number }[] =>
+    landmarkLists
+      .flatMap((list) => list(instance))
+      .map(({ kind, roadTile }) => ({ call: kind, roadTile: kind === 'gate' ? roadTile - config.gateCallTiles : roadTile }));
+
+  /** Whether the guard will have another call to blow within a second from now, as far as he can see. */
+  const callIsNear = (instance: MapInstance, chain: Chain, departed: number): boolean => {
+    const soon = instance.tick + instance.ticksFor(config.hornGapMs) - 1;
+    const lead = leadTile(chain);
+    const leadSoon = CHAIN_LENGTH - 1 + Math.floor(((soon - departed) * 1000) / (chain.paceMs * world.tickRate));
+    if (callsOn(instance).some(({ roadTile }) => roadTile > lead - chain.behind && roadTile <= leadSoon - chain.behind)) return true;
+    if (chain.alarmed !== undefined && chain.alarmed + instance.ticksFor(config.alarmEveryMs) > soon) return false;
+    return chain.path.slice(lead + 1, leadSoon + 1 + config.alarmTiles).some((tile) => isBlock(instance, chain, tile));
+  };
+
+  /** Sounds a call at the coach for the players on its copy of the map who are in range, and nobody else. */
+  const blow = (instance: MapInstance, chain: Chain, call: HornCall): void => {
+    chain.blown = instance.tick;
+    const { at } = bodyOf(chain);
+    for (const { entity, online } of ctx.players()) {
+      const ear = online && world.instanceOf(entity) === instance ? instance.entities.get(entity, Position) : undefined;
+      const point = ear && hornPoint(ear, at, config.hornRange);
+      if (point !== undefined) audio.play(`night-mail:horn_${call}`, { ...point, map: instance.mapId }, [entity]);
+    }
+  };
+
+  // R24: one call at a time, a second apart. The alarm goes first, then the gate and the village call, which wait their
+  // turn. The plain call keeps its beat of 8 seconds and is left out when another call falls within a second of it.
+  ctx.system(
+    defineSystem({
+      id: 'coach:horn',
+      after: ['coach:alarm'],
+      run: (instance) => {
+        const chain = chains.get(instance);
+        if (chain === undefined || chain.state !== 'moving' || chain.departed === undefined) return;
+        const lead = leadTile(chain) - chain.behind;
+        if (lead > chain.passed) {
+          for (const { call, roadTile } of callsOn(instance))
+            if (roadTile > chain.passed && roadTile <= lead) chain.held.add(call);
+          chain.passed = lead;
+        }
+        if (chain.alarmed === instance.tick) chain.held.add('alarm');
+        if (chain.blown !== undefined && instance.tick < chain.blown + instance.ticksFor(config.hornGapMs)) return;
+        const held = (['alarm', 'gate', 'village'] as const).find((call) => chain.held.delete(call));
+        if (held !== undefined) blow(instance, chain, held);
+        else if (
+          (instance.tick - chain.departed) % instance.ticksFor(config.hornEveryMs) === 0 &&
+          !callIsNear(instance, chain, chain.departed)
+        )
+          blow(instance, chain, 'plain');
+      },
+    }),
+  );
+
   const api: CoachApi = {
     config,
     status: (instance) => {
@@ -165,6 +230,9 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
     },
     places: (name) => {
       placeNames.push(name);
+    },
+    landmarks: (list) => {
+      landmarkLists.push(list);
     },
     start: (instance, { path: ahead, paceMs, behind = [] }) => {
       if (!Number.isInteger(paceMs) || paceMs < 1000 / world.tickRate)
@@ -202,6 +270,9 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
         state: 'moving',
         stoppedAt: undefined,
         alarmed: undefined,
+        blown: undefined,
+        held: new Set(),
+        passed: -1,
       };
       chains.set(instance, chain);
       return statusOf(chain);

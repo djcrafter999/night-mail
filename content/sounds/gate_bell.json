@@ -1,0 +1,1 @@
+{ "file": "gate_bell.ogg", "range": 30, "on": [{ "event": "roadworks:bellRung", "at": "at" }] }

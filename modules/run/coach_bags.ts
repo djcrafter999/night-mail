@@ -58,18 +58,28 @@ export function coachBags(
     return id;
   });
 
-  /** The limits of every village on a map: from the first of its signs along the road to the last. */
-  const limitsOn = (instance: MapInstance): Limits[] => {
+  /** Every village on a map with the first and the last of its signs along the road. */
+  const signsOn = (instance: MapInstance) => {
     const signs = ctx
       .placed('village_sign')
       .filter((sign) => sign.mapId === instance.mapId)
       .sort((a, b) => a.props.roadTile - b.props.roadTile);
-    const road = signs.length > 0 ? roadOf(instance.map.meta.properties) : undefined;
     return [...new Set(signs.map((sign) => sign.props.village))].flatMap((village) => {
       const pair = signs.filter((sign) => sign.props.village === village);
       const [first, last] = [pair[0], pair[pair.length - 1]];
-      const beside = road?.[last?.props.roadTile ?? -1];
-      if (first === undefined || last === undefined || first === last || beside === undefined) return [];
+      return first === undefined || last === undefined || first === last ? [] : [{ village, first, last }];
+    });
+  };
+  // R24: the guard blows the village call as the lead horses enter a village's limits.
+  coach.landmarks((instance) => signsOn(instance).map(({ first }) => ({ kind: 'village', roadTile: first.props.roadTile })));
+
+  /** The limits of every village on a map: from the first of its signs along the road to the last. */
+  const limitsOn = (instance: MapInstance): Limits[] => {
+    const villages = signsOn(instance);
+    const road = villages.length > 0 ? roadOf(instance.map.meta.properties) : undefined;
+    return villages.flatMap(({ village, first, last }) => {
+      const beside = road?.[last.props.roadTile];
+      if (beside === undefined) return [];
       const { x, y, floor } = last.entity;
       const verge = { x: x + Math.sign(beside.x - x), y: y + Math.sign(beside.y - y), floor };
       return [{ village, near: first.props.roadTile, far: last.props.roadTile, verge }];

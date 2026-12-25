@@ -185,6 +185,9 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
       (api.branches(instance).some((branch) => branch.roadTile === roadTile) ? 'a fallen branch' : undefined),
   );
 
+  // R24: the guard blows the gate call before each toll gate, open or not.
+  coach.landmarks((instance) => api.gates(instance).map(({ roadTile }) => ({ kind: 'gate', roadTile })));
+
   // An edited or removed gate leaves the road open; followPlaced then puts the new one up. This listener must be added first.
   ctx.onPlacedChanged('toll_gate', ({ mapId, removed, updated }) => {
     for (const { entity, props } of [...removed, ...updated.map((u) => u.before)])

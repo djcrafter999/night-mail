@@ -76,8 +76,8 @@ coach included, so check that the coach is clear first (R13).
   `coach_has_passed`. On a feature with a hold time it starts the hold.
 - `roadworks:release` `{}`: the key comes up. An unfinished hold is lost.
 - `roadworks:bellRung` `{ gate, at }` and `roadworks:gateMoved`
-  `{ gate, open, at }`: sent to everyone on the copy. Sounds can play on them
-  with `"at": "at"` (issue 12).
+  `{ gate, open, at }`: sent to everyone on the copy. `gate_bell` and
+  `gate_creak` in `content/sounds/` play on them.
 
 ## Commands
 

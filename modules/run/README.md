@@ -81,6 +81,9 @@ each village, at the ends of its limits. `roadTile` counts along the map's
 - `run:ended` `{ aboard, delivered, score, stoppedAt? }`: once a run, to
   everyone on the copy. `stoppedAt` is the place, and absent if nothing
   stopped the coach.
+- `run:bagThump` `{ at }`: sent to everyone on the copy each time a mailbag is
+  thrown, caught, dropped, delivered or flung, once for a clean swap. The sound
+  `bag_thump` plays on it.
 - `run:throwRefused` `{ text }`: sent to a player who used an up bag away
   from the coach.
 

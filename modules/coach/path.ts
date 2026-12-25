@@ -1,4 +1,19 @@
+import { z } from '@flagstone-engine/schema';
 import type { FloorPoint } from '@flagstone-engine/sim';
+
+const RoadProperties = z.object({ road: z.object({ path: z.array(z.tuple([z.int(), z.int()])).min(2) }) });
+
+/** The coach's road from a map's properties: road tile n is at index n. Undefined if the map has none. */
+export function roadOf(properties: unknown): FloorPoint[] | undefined {
+  return RoadProperties.safeParse(properties).data?.road.path.map(([x, y]) => ({ x, y, floor: 0 }));
+}
+
+/** The two tiles in a straight line behind a path's first tile, the far one first. */
+export function behindStart([first, second]: readonly FloorPoint[]): [FloorPoint, FloorPoint] {
+  if (first === undefined || second === undefined) throw new Error('The path is too short.');
+  const back = (n: number): FloorPoint => ({ ...first, x: first.x - n * (second.x - first.x), y: first.y - n * (second.y - first.y) });
+  return [back(2), back(1)];
+}
 
 /** Every tile along straight lines from corner to corner, both ends included. Throws if a line is not straight. */
 export function tilesThrough(corners: readonly FloorPoint[]): FloorPoint[] {

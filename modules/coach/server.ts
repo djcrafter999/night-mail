@@ -14,12 +14,15 @@ import {
   Unsaved,
 } from '@flagstone-engine/sim';
 import { putOn, queueStep } from '../shared/moves.ts';
-import { gapIn, tilesThrough } from './path.ts';
+import { behindStart, gapIn, roadOf, tilesThrough } from './path.ts';
 import { CHAIN_LENGTH, type CoachApi, type CoachStatus, coachModule } from './shared.ts';
 
 interface Chain {
   readonly entities: readonly EntityId[];
+  /** The tiles behind the start, if any, and then the path. */
   readonly path: readonly FloorPoint[];
+  /** How many of them are behind the start. */
+  readonly behind: number;
   readonly paceMs: number;
   /** The tick the first step starts; set when it does. */
   departed: number | undefined;
@@ -46,14 +49,14 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
    */
   const due = (chain: Chain, steps: number): number => Math.ceil((steps * chain.paceMs * world.tickRate) / 1000);
 
-  /** Index in the path of the tile the leaders stand on. */
+  /** Index in `chain.path` of the tile the leaders stand on. */
   const leadTile = (chain: Chain): number => {
     const ended = chain.departed === undefined || world.tick >= chain.departed + due(chain, chain.steps);
     return CHAIN_LENGTH - 1 + chain.steps - (ended ? 0 : 1);
   };
   const statusOf = (chain: Chain): CoachStatus => ({
     entities: chain.entities,
-    tile: leadTile(chain),
+    tile: leadTile(chain) - chain.behind,
     state: chain.state,
   });
 
@@ -101,12 +104,13 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
       const chain = chains.get(instance);
       return chain && statusOf(chain);
     },
-    start: (instance, { path, paceMs }) => {
+    start: (instance, { path: ahead, paceMs, behind = [] }) => {
       if (!Number.isInteger(paceMs) || paceMs < 1000 / world.tickRate)
         throw new Error(`A coach cannot take ${paceMs} ms a tile: use a whole number, at least one tick.`);
+      const path = [...behind, ...ahead];
       if (path.length <= CHAIN_LENGTH) throw new Error(`A coach needs a path of more than ${CHAIN_LENGTH} tiles.`);
       const gap = gapIn(path);
-      if (gap >= 0) throw new Error(`The coach's path has a gap before its tile ${gap}.`);
+      if (gap >= 0) throw new Error(`The coach's path has a gap before its tile ${gap - behind.length}.`);
       const old = chains.get(instance)?.entities ?? [];
       const standing = path.slice(0, CHAIN_LENGTH).reverse();
       for (const { x, y, floor } of standing)
@@ -125,9 +129,14 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
         instance.entities.set(id, Blocker, { movement: true, sight: false });
         return id;
       });
-      const chain: Chain = { entities, path: [...path], paceMs, departed: undefined, steps: 0, state: 'moving' };
+      const chain: Chain = { entities, path, behind: behind.length, paceMs, departed: undefined, steps: 0, state: 'moving' };
       chains.set(instance, chain);
       return statusOf(chain);
+    },
+    startOnRoad: (instance, paceMs) => {
+      const path = roadOf(instance.map.meta.properties);
+      if (path === undefined) throw new Error(`Map ${instance.mapId} has no road.path property.`);
+      return api.start(instance, { path, paceMs, behind: behindStart(path) });
     },
   };
 
@@ -146,6 +155,24 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
         const path = tilesThrough(points.map(([x, y]) => ({ x: x as number, y: y as number, floor: 0 })));
         api.start(instance, { path, paceMs: Number(pace) });
         return { ok: true, output: `The coach sets off along ${path.length} tiles.` };
+      } catch (error) {
+        return { ok: false, output: error instanceof Error ? error.message : String(error) };
+      }
+    },
+  });
+
+  ctx.command({
+    name: 'coach:road',
+    role: 'admin',
+    usage: '<player> [paceMs]',
+    description: "Runs the coach along the road from road tile 0, on the player's copy of the map, at 300 ms a tile or the pace given.",
+    run: ([player = '', pace = '300']) => {
+      const entity = ctx.findPlayer(player)?.entity;
+      const instance = entity === undefined ? undefined : world.instanceOf(entity);
+      if (instance === undefined) return { ok: false, output: `'${player}' is not playing.` };
+      try {
+        api.startOnRoad(instance, Number(pace));
+        return { ok: true, output: `The coach leaves road tile 0 of ${instance.key}.` };
       } catch (error) {
         return { ok: false, output: error instanceof Error ? error.message : String(error) };
       }

@@ -39,6 +39,10 @@
     "#run": {
       "browser": "./modules/run/client.ts",
       "default": "./modules/run/server.ts"
+    },
+    "#roadworks": {
+      "browser": "./modules/roadworks/client.ts",
+      "default": "./modules/roadworks/server.ts"
     }
   }
 }

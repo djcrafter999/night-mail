@@ -136,6 +136,9 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
 - **R15 Sheep.** A sheep on the coach's path blocks it. A player within 1
   tile who presses the action key shoos it: it bolts to a free tile at
   least 4 tiles from the road on its home side, and wanders back in time.
+  A sheep does not step onto the coach's path while the lead horses are
+  within 6 tiles. One that is there already stays until it is shooed or
+  wanders off.
 - **R16 The dog.** Biscuit guards the lane to Hobb's End post office (and
   a second dog, Crumb, guards Dunmere's on night 5 and Dealer's Choice).
   The dog chases the nearest bag carrier within 8 tiles at 180 ms a tile,

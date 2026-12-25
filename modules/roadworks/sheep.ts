@@ -1,7 +1,7 @@
 import type {} from '@flagstone-engine/npc/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
-import { type Direction, type FloorPoint, type MapInstance, Position } from '@flagstone-engine/sim';
+import { defineSystem, type Direction, type FloorPoint, type MapInstance, Movement, Position } from '@flagstone-engine/sim';
 import { roadOf } from '../coach/path.ts';
 import { putOn } from '../shared/moves.ts';
 import type { RoadFeature, roadworksModule } from './shared.ts';
@@ -13,6 +13,10 @@ const BOLT_DEPTH = 5;
 const BOLT_ASIDE = 3;
 /** How long players see it run. The way is free at once. */
 const BOLT_MS = 400;
+/** A sheep does not step onto the coach's path with the lead horses this near, so that none blocks it too late to be shooed. */
+const WARY_TILES = 6;
+/** No sheep comes onto the road further than this many road tiles from its crossing. */
+const NEAR_CROSSING = 20;
 /** Tiles between the homes of two sheep of a crossing. */
 const HOME_GAP = 2;
 
@@ -64,6 +68,14 @@ export function sheepAt(
     },
   };
 
+  /** Steps from a tile near a crossing to the coach's path. */
+  const fromPath = (instance: MapInstance, roadTile: number, { x, y }: { x: number; y: number }): number =>
+    Math.min(
+      ...(roadOf(instance.map.meta.properties) ?? [])
+        .slice(Math.max(0, roadTile - NEAR_CROSSING), roadTile + NEAR_CROSSING)
+        .map((tile) => Math.abs(tile.x - x) + Math.abs(tile.y - y)),
+    );
+
   /** Where a sheep bolts to: a free tile well off the road, on its home side and inside the ground it wanders. */
   const boltFrom = (instance: MapInstance, sheep: EntityId): { to: FloorPoint; facing: Direction } | undefined => {
     const at = instance.entities.get(sheep, Position);
@@ -105,6 +117,28 @@ export function sheepAt(
           },
         },
       ];
+    }),
+  );
+
+  // R15: a sheep beside the coach's path stands still while the horses are near. One on the path already may stay or go.
+  ctx.system(
+    defineSystem({
+      id: 'roadworks:warySheep',
+      after: ['npc:think'],
+      before: ['core:movement'],
+      run: (instance) => {
+        const chain = coach.status(instance);
+        const horses = chain?.state === 'moving' ? instance.entities.get(chain.entities[0] as EntityId, Position) : undefined;
+        if (horses === undefined) return;
+        for (const { entity, roadTile } of api.sheep(instance)) {
+          const walk = instance.entities.get(entity, Movement);
+          const here = walk?.step?.to ?? instance.entities.get(entity, Position);
+          if (walk === undefined || here === undefined || walk.path.length === 0) continue;
+          if (Math.max(Math.abs(here.x - horses.x), Math.abs(here.y - horses.y)) > WARY_TILES) continue;
+          // Its whole walk goes, not only a step onto the path: the engine may lead a walker round another by that way.
+          if (fromPath(instance, roadTile, here) === 1) instance.entities.set(entity, Movement, { ...walk, path: [] });
+        }
+      },
     }),
   );
 

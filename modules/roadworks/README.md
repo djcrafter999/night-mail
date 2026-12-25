@@ -14,8 +14,13 @@ module, which gates watch, and `lighting`.
   reach, starts it over. Everyone near sees the hold as a ring filling on the
   feature.
 - **Branches (R14).** A branch blocks the three road tiles, not the verges. A
-  player beside any of its tiles holds E for 4 seconds to clear it. Two players
-  each have their own count for now; sharing one is issue 33.
+  player beside any of its tiles holds E for 4 seconds to clear it. While two or
+  more hold it, on any of its tiles, it goes at the speed of 1.5 seconds for the whole.
+- **Holding together.** Each player has a count of their own, which is lost when
+  they let go; the first to be full finishes the job. A second player changes the speed of
+  both counts, not the share already done: help after 2 of 4 seconds clears a branch
+  0.75 seconds later. When the helper leaves, the rest goes at the slow speed
+  again. Meanwhile the rings are blue instead of gold and all show the fullest count.
 - **Toll gates (R13).** Closed at the start of every copy. The bell wakes the
   keeper: the gate opens 8 seconds later and closes after another 45, unless
   the coach's leaders are within 10 road tiles or the coach is on it. Once the
@@ -48,6 +53,7 @@ a copy of the road opens.
 | `gateTile` | `night-mail:countryside/7` | The tile of a closed toll gate |
 | `branchTile` | `night-mail:countryside/9` | The tile of a fallen branch |
 | `branchHoldMs` | 4000 | How long one player holds E to clear a branch |
+| `branchTogetherMs` | 1500 | How long two or more take together |
 | `gateWakeMs` | 8000 | From the bell until the gate opens |
 | `gateOpenMs` | 45000 | How long it stays open |
 | `gateHoldTiles` | 10 | An open gate waits for a coach this many road tiles away |
@@ -67,8 +73,10 @@ a copy of the road opens.
   A test that needs an open road clears them all:
   `for (const { entity } of roadworks.branches(road)) roadworks.clearBranch(road, entity)`.
 - `features(list)`: gives the action key more to work on. `list(instance)`
-  returns the features now on a copy, each `{ at, holdMs?, use(player) }`; `use`
-  returns a reject code when it cannot be used. Call it during setup. The
+  returns the features now on a copy, each `{ at, holdMs?, togetherMs?, entity?, use(player) }`; `use`
+  returns a reject code when it cannot be used. A hold is
+  shared by everyone on features of the same `entity`, if they have a `togetherMs`.
+  Call it during setup. The
   `run` module's post office counters use it.
 
 Blocking a tile moves whoever stands on it to the nearest free tile, the
@@ -82,6 +90,8 @@ coach included, so check that the coach is clear first (R13).
 - `roadworks:release` `{}`: the key comes up. An unfinished hold is lost.
 - `roadworks:rungAgain` `{ gate }`: someone rang while the keeper is on his way. For
   other modules only: his answer is a bark of the `calls` module.
+- `roadworks:branchDragged` `{ at }`: a player dragged a branch clear, sent to
+  everyone on the copy. `clearBranch` does not send it. `branch_drag` plays on it.
 - `roadworks:bellRung` `{ gate, at }` and `roadworks:gateMoved`
   `{ gate, open, at }`: sent to everyone on the copy. `gate_bell` and
   `gate_creak` in `content/sounds/` play on them.

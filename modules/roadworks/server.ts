@@ -17,6 +17,7 @@ import {
   RungAgain,
   TollGate,
 } from './shared.ts';
+import { sheepAt } from './sheep.ts';
 
 /** The road three tiles wide at a road tile, the coach's path in the middle. Undefined if the map has no such tile. */
 function acrossRoad(instance: MapInstance, roadTile: number, floor: number): FloorPoint[] | undefined {
@@ -44,7 +45,13 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
 
   const lists: ((instance: MapInstance) => readonly RoadFeature[])[] = [];
 
+  const features: RoadworksApi['features'] = (list) => {
+    lists.push(list);
+  };
+
   const api: RoadworksApi = {
+    ...sheepAt(ctx, features),
+    features,
     config,
     block: (instance, tiles, ref = config.blockTile) => {
       const tile = tileOn(instance, ref);
@@ -92,9 +99,6 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
       if (branch === undefined) return;
       api.clear(instance, branch.tiles);
       instance.entities.destroy(id);
-    },
-    features: (list) => {
-      lists.push(list);
     },
   };
 

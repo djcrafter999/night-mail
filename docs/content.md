@@ -47,6 +47,11 @@ Every piece of content the game ships, with its id. Ids are
 | 2,320 | Quay Bar | Toll gate `night-mail:gate_quay_bar` |
 | 2,400 | Saltwick Quay | Finish. The packet boat's lamp |
 
+A sheep crossing is `crossing_<name>` (type `sheep_crossing`), placed in the
+field at the middle of its sheep's homes, 4 tiles off the road: north of it at Mossford Common and
+Lamb Lane, west of it at Crowle Down. `CROSSINGS` in `map-scripts/post_road.ts` has them,
+and the ground the sheep wander is kept clear grass.
+
 Where these are on the map comes from the segment table in
 `map-scripts/post_road.ts`. Scripts find road tile *n* as `road.path[n]`,
 an `[x, y]`, in the map's properties. An office is a room 7 by 5: the door

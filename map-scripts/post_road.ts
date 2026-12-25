@@ -222,6 +222,27 @@ export function tollBar(bar: keyof typeof TOLL_BARS): { gate: Point; window: Poi
 /** Branch sites 1 to 8, by road tile. */
 export const BRANCH_SITES = [480, 620, 1070, 1260, 1400, 1650, 1900, 2290];
 
+/** How far a sheep wanders from home (`content/npcs/sheep.json`). */
+const SHEEP_WANDER = 6;
+/**
+ * The sheep crossings, by road tile and the side of the road the sheep live
+ * on. Their homes are 4 tiles off the road, 5 from the coach's path, so
+ * their wandering takes them onto it.
+ */
+const CROSSINGS = {
+  common: { name: 'Mossford Common', at: 440, side: 'north' },
+  lamb_lane: { name: 'Lamb Lane', at: 1350, side: 'north' },
+  down: { name: 'Crowle Down', at: 1760, side: 'west' },
+} as const satisfies Record<string, { name: string; at: number; side: Heading }>;
+const SHEEP_HOME = 5;
+
+/** The middle of a crossing's homes. */
+export function sheepHome(crossing: keyof typeof CROSSINGS): Point {
+  const { at, side } = CROSSINGS[crossing];
+  const [x, y] = roadTile(at);
+  return [x + STEP[side][0] * SHEEP_HOME, y + STEP[side][1] * SHEEP_HOME];
+}
+
 /** Every bridge is this long, on a road that runs east or west, and the water under it as wide. */
 const BRIDGE_LENGTH = 6;
 const eastwardFrom = (path: readonly Point[], n: number): Point => {
@@ -389,6 +410,16 @@ function drawBeckAndDun(land: Land): void {
   land.rect(dunX, dunY - 13, BRIDGE_LENGTH, HEIGHT, 'water');
 }
 
+/** Grass at the crossings, with no plough and no tree, wherever a sheep may wander. Homes reach 4 tiles to each side of the middle one. */
+function drawPastures(land: Land): void {
+  const reach = SHEEP_WANDER + 4;
+  for (const crossing of Object.keys(CROSSINGS) as (keyof typeof CROSSINGS)[]) {
+    const [x, y] = sheepHome(crossing);
+    for (let j = y - reach; j <= y + reach; j++)
+      for (let i = x - reach; i <= x + reach; i++) if (['plough', 'tree'].includes(land.get(i, j))) land.set(i, j, 'grass');
+  }
+}
+
 /** The road, three tiles wide, a verge each side, and the bridge decks. */
 function drawRoad(land: Land): void {
   const around = (reach: number, paint: (x: number, y: number) => void): void => {
@@ -518,6 +549,7 @@ function closePockets(land: Land): void {
 export function buildPostRoad(b: MapBuilder): string {
   const land = new Land();
   drawFields(land);
+  drawPastures(land);
   drawMossfordWater(land);
   drawBeckAndDun(land);
   drawVillages(land);
@@ -558,6 +590,11 @@ export function buildPostRoad(b: MapBuilder): string {
     const [x, y] = roadTile(n);
     map.place({ id: `branch_site_${i + 1}`, type: 'branch_site', x, y, props: { roadTile: n } });
   });
+  for (const crossing of Object.keys(CROSSINGS) as (keyof typeof CROSSINGS)[]) {
+    const [x, y] = sheepHome(crossing);
+    const { name, at } = CROSSINGS[crossing];
+    map.place({ id: `crossing_${crossing}`, type: 'sheep_crossing', x, y, props: { name, roadTile: at } });
+  }
   for (const village of Object.keys(VILLAGES) as (keyof typeof VILLAGES)[]) {
     const { door, counter, postmaster } = office(village);
     const at = ([x, y]: Point) => ({ x, y });

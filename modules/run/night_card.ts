@@ -4,7 +4,7 @@ import { z } from '@flagstone-engine/schema';
  * What a night card can switch on. The issue that builds a new problem adds
  * its name here, so a card cannot ask for one the game does not have yet.
  */
-export const NIGHT_FEATURES = ['toll_gates', 'branches', 'bags'] as const;
+export const NIGHT_FEATURES = ['toll_gates', 'branches', 'bags', 'sheep'] as const;
 export type NightFeature = (typeof NIGHT_FEATURES)[number];
 
 /**

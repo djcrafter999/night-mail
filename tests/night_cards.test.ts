@@ -32,7 +32,7 @@ test('validate accepts the cards as they are and rejects what a card cannot say'
   for (const [change, field] of [
     [{ features: ['toll_gates', 'dragons'], branchSites: [] }, '/features'],
     // A real problem of a later night, which the game does not have yet.
-    [{ features: ['toll_gates', 'sheep'], branchSites: [] }, '/features'],
+    [{ features: ['toll_gates', 'bridge_lamps'], branchSites: [] }, '/features'],
     [{ features: ['bags', 'bags'], branchSites: [] }, '/features'],
     [{ features: ['bags'] }, '/branchSites'],
     [{ branchSites: [] }, '/branchSites'],

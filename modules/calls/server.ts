@@ -59,10 +59,11 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
     if (cleanSwap) guard(instance, 'swap');
   });
   ctx.on(BagFlung, (instance) => guard(instance, 'fling'));
-  // He shouts what he sees. Issues 34, 42 and 44 add sheep, the swing bar and the bridges.
+  // He shouts what he sees. Issues 42 and 44 add the swing bar and the bridges.
   ctx.on(CoachAlarm, (instance, { blockedTile }) => {
     if (roadworks.gates(instance).some((gate) => gate.roadTile === blockedTile)) guard(instance, 'alarm_gate');
     else if (roadworks.branches(instance).some((branch) => branch.roadTile === blockedTile)) guard(instance, 'alarm_branch');
+    else if (roadworks.sheepOn(instance, blockedTile)) guard(instance, 'alarm_sheep');
   });
 
   // The Slows. A gate's keeper is the one nearest its bell.

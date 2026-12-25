@@ -38,8 +38,7 @@ Written, but nothing sets them off yet:
 
 | Speaker | Occasions | Waits for |
 |---------|-----------|-----------|
-| `night-mail:guard` | `alarm_sheep` | sheep (issue 34) |
-| | `alarm_bar` | the swing bar (issue 42) |
+| `night-mail:guard` | `alarm_bar` | the swing bar (issue 42) |
 | | `quay_night_5` | night 5 (issue 50) |
 | `night-mail:postmaster_hobbs_end` | `take_dog`, `delivery_dog`, `none_left_dog` | Biscuit (issue 35): in place of the lines without `_dog` on a night he is on the road |
 

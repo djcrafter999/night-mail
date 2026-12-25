@@ -72,6 +72,8 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
   /** The left tile of the board that is being read. */
   let boardAt: { readonly x: number; readonly y: number } | undefined;
   let refused = '';
+  /** The board has just been opened, so the night that is picked is to be in view. */
+  let fresh = false;
 
   const help: PanelHandle = ctx.panel({
     id: 'run:help',
@@ -122,6 +124,8 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
     position: 'center',
     mount(el) {
       const list = element('div', 'width:400px;font-size:13px');
+      // Six nights are higher than a small window, so the cards scroll between the line above them and the button below.
+      const cards = element('div', 'max-height:calc(100vh - 150px);overflow-y:auto;margin-bottom:6px');
       el.append(list);
       const helpButton = button('How the mail runs', () => {
         board.close();
@@ -145,14 +149,20 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
         }
         const view = me?.get(NightBoardView);
         const key = JSON.stringify([view, refused]);
-        if (view === undefined || key === drawn) return;
+        if (view === undefined || (key === drawn && !fresh)) return;
         drawn = key;
+        const scrolled = cards.scrollTop;
+        const rows = boardRows(ctx.content('night_cards'), view);
+        cards.replaceChildren(...rows.map((r) => row(r, view.leader === null, view.alone)));
         list.replaceChildren(
           element('p', 'margin:0 0 6px', boardIntro(view)),
-          ...boardRows(ctx.content('night_cards'), view).map((r) => row(r, view.leader === null, view.alone)),
+          cards,
           ...(refused === '' ? [] : [element('p', 'margin:0 0 6px;color:#ff9a8a', refused)]),
           helpButton,
         );
+        cards.scrollTop = scrolled;
+        if (fresh) cards.children[rows.findIndex(({ chosen }) => chosen)]?.scrollIntoView({ block: 'nearest' });
+        fresh = false;
       });
       return undefined;
     },
@@ -184,6 +194,7 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
   ctx.on(NightBoardOpened, ({ at }) => {
     boardAt = at;
     refused = '';
+    fresh = true;
     help.close();
     board.open();
   });

@@ -75,6 +75,9 @@ as a line, road tile 0 at the left.
 - A dot is at the road tile nearest to that player as the crow flies, also in a
   field or an office: at Crowle's office, on the hill, that is where the hill
   path leaves the road. It moves twice a second. Whoever logs out has none until they are back.
+- Whoever carries a mailbag has it on their dot, a little sack with the initial of its village, or
+  with a red seal for an up bag. The bag itself, from `night-mail:bags`, is over their head for
+  every crew member who can see them. Both come and go on the tick the bag does (`bag` in `StripCrew`).
 - Dots that would hide each other are spread a little to the sides.
 - `strip_server.ts` keeps two components on each player on the road, sent to
   that player only: `StripRoad` (the marks and the coach) and `StripCrew` (the
@@ -82,8 +85,8 @@ as a line, road tile 0 at the left.
   properties `forks` and `bridges`, which `map-scripts/post_road.ts` writes;
   the gates and villages from `roadworks` and `run`.
 
-In the browser, `ctx.use('calls').strip()` is what the strip shows now, and `said()` the
-lines over people's heads.
+In the browser, `ctx.use('calls').strip()` is what the strip shows now, `carriers()` who has
+a bag over their head, and `said()` the lines over people's heads.
 `browserOf` in `modules/shared/test_client.ts` runs the game's browser code for a bot,
 so that a test can read it.
 

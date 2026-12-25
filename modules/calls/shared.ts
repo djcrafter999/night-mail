@@ -106,6 +106,9 @@ export const StripRoad = defineComponent({
   persist: false,
 });
 
+/** What a crew member carries: `up` for an up bag, or the short name of the village whose down bag it is. Also the bag's animation in `night-mail:bags`. */
+export type Carried = string;
+
 /** The crew on a player's route strip: whoever of them is on that copy of the road now, the player too. */
 export const StripCrew = defineComponent({
   id: 'calls:stripCrew',
@@ -120,6 +123,8 @@ export const StripCrew = defineComponent({
         /** The road tile nearest to them, wherever they are. */
         roadTile: z.int(),
         otherWay: z.boolean(),
+        /** The bag they carry: `up`, or a village's short name for its down bag. Null with empty hands. */
+        bag: z.string().nullable(),
       }),
     ),
   }),

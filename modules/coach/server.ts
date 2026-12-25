@@ -20,7 +20,7 @@ import {
 import { putOn, queueStep } from '../shared/moves.ts';
 import { hornPoint } from './horn.ts';
 import { knockDowns } from './knock_down.ts';
-import { behindStart, gapIn, roadOf, tilesThrough, vergeNear } from './path.ts';
+import { behindStart, type Fork, forksOf, gapIn, roadOf, tilesThrough, vergeNear } from './path.ts';
 import {
   BagTrampled,
   CHAIN_LENGTH,
@@ -29,6 +29,7 @@ import {
   type CoachApi,
   CoachArrived,
   CoachHooves,
+  type CoachStart,
   type CoachStatus,
   CoachStopped,
   coachModule,
@@ -39,8 +40,10 @@ import {
 
 interface Chain {
   readonly entities: readonly EntityId[];
-  /** The tiles behind the start, if any, and then the path. */
-  readonly path: readonly FloorPoint[];
+  /** The tiles behind the start, if any, and then the path, by the ways at the forks as they stand. */
+  path: readonly FloorPoint[];
+  /** The forks on the path, and which way the path takes at each. */
+  readonly forks: { readonly fork: Fork; otherWay: boolean; settled: boolean }[];
   /** How many of them are behind the start. */
   readonly behind: number;
   readonly paceMs: number;
@@ -88,12 +91,18 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
     const ended = chain.departed === undefined || world.tick >= chain.departed + due(chain, chain.steps);
     return CHAIN_LENGTH - 1 + chain.steps - (ended ? 0 : 1);
   };
-  const statusOf = (chain: Chain): CoachStatus => ({
-    entities: chain.entities,
-    tile: leadTile(chain) - chain.behind,
-    state: chain.state,
-    ...(chain.stoppedAt !== undefined && { stoppedAt: chain.stoppedAt }),
-  });
+  const statusOf = (chain: Chain): CoachStatus => {
+    const tile = leadTile(chain) - chain.behind;
+    return {
+      entities: chain.entities,
+      tile,
+      state: chain.state,
+      otherWay: chain.forks.some(
+        ({ fork: { roadTile, path }, otherWay }) => otherWay && tile > roadTile && tile < roadTile + path.length - 1,
+      ),
+      ...(chain.stoppedAt !== undefined && { stoppedAt: chain.stoppedAt }),
+    };
+  };
   /** The body and the tile it is on, for events: the guard rides there. */
   const bodyOf = (chain: Chain) => ({
     body: chain.entities[CHAIN_LENGTH - 1] as EntityId,
@@ -107,6 +116,24 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
       if (place !== undefined) return place;
     }
     return `road tile ${roadTile}`;
+  };
+
+  const forkWays: Parameters<CoachApi['forks']>[0][] = [];
+  /** R17: turns the path ahead the way each fork stands, until the leaders are on its tile. That settles it. */
+  const readForks = (instance: MapInstance, chain: Chain): void => {
+    for (const at of chain.forks) {
+      if (at.settled) continue;
+      const { roadTile, path } = at.fork;
+      let otherWay: boolean | undefined;
+      for (const ask of forkWays) otherWay ??= ask(instance, roadTile);
+      if ((otherWay ?? false) !== at.otherWay) {
+        at.otherWay = !at.otherWay;
+        const from = chain.behind + roadTile;
+        const stretch = at.otherWay ? path : (roadOf(instance.map.meta.properties) ?? []).slice(roadTile, roadTile + path.length);
+        chain.path = [...chain.path.slice(0, from), ...stretch, ...chain.path.slice(from + path.length)];
+      }
+      at.settled = leadTile(chain) - chain.behind >= roadTile;
+    }
   };
 
   /**
@@ -147,6 +174,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
         const chain = chains.get(instance);
         if (chain === undefined || chain.state !== 'moving') return;
         chain.departed ??= instance.tick;
+        readForks(instance, chain);
         if (instance.tick < chain.departed + due(chain, chain.steps)) return;
         const lead = leadTile(chain);
         const next = chain.path[lead + 1];
@@ -281,6 +309,55 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
     }),
   );
 
+  /** Puts a coach on its path. `forks` are those on it, with the path going by none of them yet. */
+  const setOff = (instance: MapInstance, options: CoachStart, forks: readonly Fork[]): CoachStatus => {
+    const { path: ahead, paceMs } = options;
+    const behind: readonly FloorPoint[] = options.behind ?? [];
+    if (!Number.isInteger(paceMs) || paceMs < 1000 / world.tickRate)
+      throw new Error(`A coach cannot take ${paceMs} ms a tile: use a whole number, at least one tick.`);
+    const path = [...behind, ...ahead];
+    if (path.length <= CHAIN_LENGTH) throw new Error(`A coach needs a path of more than ${CHAIN_LENGTH} tiles.`);
+    const gap = gapIn(path);
+    if (gap >= 0) throw new Error(`The coach's path has a gap before its tile ${gap - behind.length}.`);
+    const old = chains.get(instance)?.entities ?? [];
+    const standing = path.slice(0, CHAIN_LENGTH).reverse();
+    for (const { x, y, floor } of standing)
+      if (
+        instance.grid.blocksMove(x, y, floor) ||
+        instance.index.at(x, y, floor).some((id) => !old.includes(id) && instance.entities.get(id, Blocker)?.movement)
+      )
+        throw new Error(`The coach cannot start: (${x}, ${y}) is not free.`);
+    for (const id of old) instance.entities.destroy(id);
+    const entities = standing.map((tile, i) => {
+      const id = instance.entities.create();
+      instance.entities.set(id, Unsaved, {});
+      instance.entities.set(id, Position, { ...tile, facing: facing(tile, path[CHAIN_LENGTH - i] as FloorPoint) });
+      instance.entities.set(id, Movement, { speedMs: paceMs, path: [], step: null });
+      instance.entities.set(id, Sprite, { spriteId: config.sprites[i] as string, animation: 'idle' });
+      instance.entities.set(id, Blocker, { movement: true, sight: false });
+      return id;
+    });
+    lighting.setLight(entities[CHAIN_LENGTH - 1] as EntityId, COACH_LAMP);
+    const chain: Chain = {
+      entities,
+      path,
+      forks: forks.map((fork) => ({ fork, otherWay: false, settled: false })),
+      behind: behind.length,
+      paceMs,
+      departed: undefined,
+      steps: 0,
+      state: 'moving',
+      stoppedAt: undefined,
+      alarmed: undefined,
+      blown: undefined,
+      hooves: undefined,
+      held: new Map(),
+      passed: -1,
+    };
+    chains.set(instance, chain);
+    return statusOf(chain);
+  };
+
   const api: CoachApi = {
     config,
     status: (instance) => {
@@ -294,54 +371,18 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
     landmarks: (list) => {
       landmarkLists.push(list);
     },
-    start: (instance, { path: ahead, paceMs, behind = [] }) => {
-      if (!Number.isInteger(paceMs) || paceMs < 1000 / world.tickRate)
-        throw new Error(`A coach cannot take ${paceMs} ms a tile: use a whole number, at least one tick.`);
-      const path = [...behind, ...ahead];
-      if (path.length <= CHAIN_LENGTH) throw new Error(`A coach needs a path of more than ${CHAIN_LENGTH} tiles.`);
-      const gap = gapIn(path);
-      if (gap >= 0) throw new Error(`The coach's path has a gap before its tile ${gap - behind.length}.`);
-      const old = chains.get(instance)?.entities ?? [];
-      const standing = path.slice(0, CHAIN_LENGTH).reverse();
-      for (const { x, y, floor } of standing)
-        if (
-          instance.grid.blocksMove(x, y, floor) ||
-          instance.index.at(x, y, floor).some((id) => !old.includes(id) && instance.entities.get(id, Blocker)?.movement)
-        )
-          throw new Error(`The coach cannot start: (${x}, ${y}) is not free.`);
-      for (const id of old) instance.entities.destroy(id);
-      const entities = standing.map((tile, i) => {
-        const id = instance.entities.create();
-        instance.entities.set(id, Unsaved, {});
-        instance.entities.set(id, Position, { ...tile, facing: facing(tile, path[CHAIN_LENGTH - i] as FloorPoint) });
-        instance.entities.set(id, Movement, { speedMs: paceMs, path: [], step: null });
-        instance.entities.set(id, Sprite, { spriteId: config.sprites[i] as string, animation: 'idle' });
-        instance.entities.set(id, Blocker, { movement: true, sight: false });
-        return id;
-      });
-      lighting.setLight(entities[CHAIN_LENGTH - 1] as EntityId, COACH_LAMP);
-      const chain: Chain = {
-        entities,
-        path,
-        behind: behind.length,
-        paceMs,
-        departed: undefined,
-        steps: 0,
-        state: 'moving',
-        stoppedAt: undefined,
-        alarmed: undefined,
-        blown: undefined,
-        hooves: undefined,
-        held: new Map(),
-        passed: -1,
-      };
-      chains.set(instance, chain);
-      return statusOf(chain);
+    forks: (otherWay) => {
+      forkWays.push(otherWay);
     },
+    way: (instance, from, to) => {
+      const chain = chains.get(instance);
+      return chain === undefined ? [] : chain.path.slice(chain.behind + Math.max(0, from), chain.behind + Math.max(0, to));
+    },
+    start: (instance, options) => setOff(instance, options, []),
     startOnRoad: (instance, paceMs) => {
       const path = roadOf(instance.map.meta.properties);
       if (path === undefined) throw new Error(`Map ${instance.mapId} has no road.path property.`);
-      return api.start(instance, { path, paceMs, behind: behindStart(path) });
+      return setOff(instance, { path, paceMs, behind: behindStart(path) }, forksOf(instance.map.meta.properties));
     },
   };
 

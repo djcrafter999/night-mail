@@ -1,0 +1,14 @@
+{
+  "name": "The Fork",
+  "text": [
+    "Two ways to go on, and one of them has gone.",
+    "The Low Road is washed out at Hobb's Fork. Swing the bar, so that the coach takes the High Road."
+  ],
+  "night": 3,
+  "paceMs": 280,
+  "features": ["toll_gates", "branches", "bags", "sheep", "swing_bars"],
+  "branchSites": ["branch_site_4", "branch_site_8", "branch_site_1", "branch_site_5", "branch_site_7"],
+  "forks": { "hobbs": "high_road", "gallows": "old_road" },
+  "swingBars": ["hobbs"],
+  "lanternRadius": 4
+}

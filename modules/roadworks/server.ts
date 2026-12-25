@@ -4,6 +4,7 @@ import { defineServer, followPlaced } from '@flagstone-engine/server';
 import { defineSystem, type FloorPoint, type MapInstance, OK, Position, reject, Unsaved } from '@flagstone-engine/sim';
 import { CHAIN_LENGTH } from '../coach/shared.ts';
 import { dogs } from './dogs.ts';
+import { forks } from './forks.ts';
 import {
   ActionIntent,
   BellRung,
@@ -53,18 +54,22 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
     lists.push(list);
   };
 
+  const block: RoadworksApi['block'] = (instance, tiles, ref = config.blockTile) => {
+    const tile = tileOn(instance, ref);
+    for (const { x, y, floor } of tiles) instance.setTile(x, y, floor, config.layer, tile);
+  };
+  const clear: RoadworksApi['clear'] = (instance, tiles) => {
+    for (const { x, y, floor } of tiles) instance.clearTile(x, y, floor, config.layer);
+  };
+
   const api: RoadworksApi = {
     ...sheepAt(ctx, features),
+    ...forks(ctx, features, block, clear),
     features,
     config,
     ...dogs(ctx, features),
-    block: (instance, tiles, ref = config.blockTile) => {
-      const tile = tileOn(instance, ref);
-      for (const { x, y, floor } of tiles) instance.setTile(x, y, floor, config.layer, tile);
-    },
-    clear: (instance, tiles) => {
-      for (const { x, y, floor } of tiles) instance.clearTile(x, y, floor, config.layer);
-    },
+    block,
+    clear,
     gates: (instance) =>
       instance.entities.with(TollGate).map((entity) => {
         const { name, roadTile, tiles, state } = gateOf(instance, entity);
@@ -351,6 +356,25 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
       if (instance === undefined) return { ok: false, output: `No player called '${player}' is playing.` };
       api.letDogsOut(instance);
       return { ok: true, output: `${api.dogs(instance).length} dog(s) on ${instance.key}.` };
+    },
+  });
+
+  ctx.command({
+    name: 'roadworks:fork',
+    role: 'admin',
+    usage: '<player> <fork> <open way>',
+    description: 'Puts the swing bar and the washout at a fork on the copy of the map a player is in: roadworks:fork Wren fork_hobbs high_road.',
+    run: ([player = '', fork = '', open = '']) => {
+      const entity = ctx.findPlayer(player)?.entity;
+      const instance = entity === undefined ? undefined : world.instanceOf(entity);
+      if (instance === undefined) return { ok: false, output: `No player called '${player}' is playing.` };
+      try {
+        api.setFork(instance, fork, { open, bar: true });
+      } catch (error) {
+        return { ok: false, output: error instanceof Error ? error.message : String(error) };
+      }
+      const there = api.bars(instance).some((bar) => bar.fork === fork);
+      return { ok: there, output: there ? `The bar is up at ${fork} on ${instance.key}.` : `There is no fork '${fork}' here.` };
     },
   });
 

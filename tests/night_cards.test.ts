@@ -29,6 +29,7 @@ async function problemsWith(change: Record<string, unknown>): Promise<string[]> 
 
 test('validate accepts the cards as they are and rejects what a card cannot say', async () => {
   expect(await problemsWith({})).toEqual([]);
+  expect(await problemsWith({ features: ['swing_bars'], branchSites: [], forks: { hobbs: 'low_road', gallows: 'new_cut' }, swingBars: ['gallows'] })).toEqual([]);
   for (const [change, field] of [
     [{ features: ['toll_gates', 'dragons'], branchSites: [] }, '/features'],
     // A real problem of a later night, which the game does not have yet.
@@ -40,6 +41,8 @@ test('validate accepts the cards as they are and rejects what a card cannot say'
     [{ branchSites: ['branch_site_1', 'branch_site_3'] }, '/branchSites'],
     [{ paceMs: 0 }, '/paceMs'],
     [{ forks: { hobbs: 'canal', gallows: 'old_road' } }, '/forks'],
+    [{ features: ['toll_gates', 'swing_bars'], branchSites: [] }, '/swingBars'],
+    [{ swingBars: ['hobbs'] }, '/swingBars'],
     [{ lampMs: -1 }, '/lampMs'],
     [{ lanternRadius: 'wide' }, '/lanternRadius'],
     [{ weather: 'rain' }, '/'],

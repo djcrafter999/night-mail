@@ -6,16 +6,12 @@ import { MOST_BRANCHES } from './crew_size.ts';
  * its name here, so a card cannot ask for one the game does not have yet.
  * Biscuit is not one of them: the night's number and the crew's size let him out (R21).
  */
-export const NIGHT_FEATURES = ['toll_gates', 'branches', 'bags', 'sheep'] as const;
+export const NIGHT_FEATURES = ['toll_gates', 'branches', 'bags', 'sheep', 'swing_bars'] as const;
 export type NightFeature = (typeof NIGHT_FEATURES)[number];
 
-/**
- * The branch of each fork that can be open. The coach's path takes the High
- * Road and the Old Road; the low road and the new cut join these lists when the
- * coach can take them (issue 42).
- */
-const HOBBS_ROADS = ['high_road'] as const;
-const GALLOWS_ROADS = ['old_road'] as const;
+/** The two ways at each fork, as the placed forks name them (`ways`). */
+const HOBBS_ROADS = ['high_road', 'low_road'] as const;
+const GALLOWS_ROADS = ['old_road', 'new_cut'] as const;
 
 /** A night: `content/night_cards/<name>.json`. */
 export const NightCardSchema = z
@@ -41,10 +37,15 @@ export const NightCardSchema = z
       .describe('With branches: placed `branch_site`s in the order they are used. A crew of two has a branch on the first 2, a crew of five on the first 5 (R14, R21).'),
     forks: z
       .strictObject({
-        hobbs: z.enum(HOBBS_ROADS).describe("The branch the coach takes at Hobb's Fork."),
-        gallows: z.enum(GALLOWS_ROADS).describe('The branch the coach takes at Gallows Corner.'),
+        hobbs: z.enum(HOBBS_ROADS).describe("The branch that is open at Hobb's Fork."),
+        gallows: z.enum(GALLOWS_ROADS).describe('The branch that is open at Gallows Corner.'),
       })
-      .describe('Which branch of each fork is open (R17).'),
+      .describe('Which branch of each fork is open (R17). The coach takes it, unless the fork is one of `swingBars`.'),
+    swingBars: z
+      .array(z.enum(['hobbs', 'gallows']))
+      .refine((names) => new Set(names).size === names.length, 'A fork is listed twice.')
+      .default([])
+      .describe('With swing_bars: the forks with a swing bar that night. The branch that is not open is washed out, and the bar starts set to send the coach there (R17). Any other fork is fixed.'),
     lampMs: z
       .int()
       .positive()
@@ -55,5 +56,9 @@ export const NightCardSchema = z
   .refine((card) => (card.features.includes('branches') ? card.branchSites.length >= MOST_BRANCHES : card.branchSites.length === 0), {
     path: ['branchSites'],
     message: `List ${MOST_BRANCHES} branch sites or more if the features include branches, and none if they do not.`,
+  })
+  .refine((card) => card.features.includes('swing_bars') === card.swingBars.length > 0, {
+    path: ['swingBars'],
+    message: 'List a fork or both if the features include swing_bars, and none if they do not.',
   });
 export type NightCard = z.output<typeof NightCardSchema>;

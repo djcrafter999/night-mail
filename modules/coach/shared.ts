@@ -133,6 +133,8 @@ export interface CoachStatus {
   readonly tile: number;
   /** `stopped`: the tile ahead of the leaders was not free. `arrived`: the leaders are on the last tile. */
   readonly state: 'moving' | 'stopped' | 'arrived';
+  /** Whether that tile is on the way at a fork that the map's `road.path` does not take (R17). */
+  readonly otherWay: boolean;
   /** Once stopped: the name of the place whose block stopped it (R4). */
   readonly stoppedAt?: string;
 }
@@ -152,6 +154,18 @@ export interface CoachApi {
    * Throws as `start` does, and if the map has no road.
    */
   startOnRoad(instance: MapInstance, paceMs: number): CoachStatus;
+  /**
+   * The tiles of a coach's path from one road tile up to another, which is not
+   * included, by the ways at the forks that it has taken or would take as things stand. Empty without a coach.
+   */
+  way(instance: MapInstance, from: number, to: number): readonly FloorPoint[];
+  /**
+   * Settles the forks (R17). `otherWay(instance, roadTile)` says of the fork at
+   * a road tile whether a coach there now would leave the map's `road.path`;
+   * the first answer that is not undefined wins, and without one it stays on
+   * it. Asked until the leaders are on the fork's tile. Call it during setup.
+   */
+  forks(otherWay: (instance: MapInstance, roadTile: number) => boolean | undefined): void;
   /** The coach on a running map, if there is one. */
   status(instance: MapInstance): CoachStatus | undefined;
   /**

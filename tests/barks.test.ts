@@ -7,6 +7,7 @@ import { expect, test } from 'vitest';
 import { PATH, type Point, tollBar } from '../map-scripts/post_road.ts';
 import { YARD_START } from '../map-scripts/yard.ts';
 import { Barks } from '../modules/calls/barks.ts';
+import { clearOf } from '../modules/calls/client.ts';
 import { type BarkSet, Barked } from '../modules/calls/shared.ts';
 import { sharedRoad } from '../modules/shared/test_road.ts';
 
@@ -221,4 +222,15 @@ test('a bark shows for 4 seconds, and a new one takes the place of its speaker\'
   expect(texts(4999)).toEqual(['three', 'two']);
   expect(texts(5000)).toEqual(['three']);
   expect(texts(7999)).toEqual([]);
+});
+
+test('a bark moves up clear of a window that is being read, if there is room', () => {
+  const page = { left: 220, right: 740, top: 60, bottom: 480 };
+  const bark = { x: 256, foot: 74, width: 210, height: 38 };
+  expect(clearOf([page], bark)).toBe(56);
+  // Beside the window, or with no window open, it stays over its speaker.
+  expect(clearOf([page], { ...bark, x: 100 })).toBe(74);
+  expect(clearOf([], bark)).toBe(74);
+  // No room above.
+  expect(clearOf([{ ...page, top: 30 }], bark)).toBe(74);
 });

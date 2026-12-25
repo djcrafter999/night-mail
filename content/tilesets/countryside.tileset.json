@@ -1,7 +1,7 @@
 {
   "image": "countryside.png",
   "columns": 4,
-  "count": 7,
+  "count": 9,
   "tiles": {
     "0": {
       "moveCost": 0.75,
@@ -25,6 +25,12 @@
       "tags": ["road"]
     },
     "6": {
+      "blocksMove": true
+    },
+    "7": {
+      "blocksMove": true
+    },
+    "8": {
       "blocksMove": true
     }
   }

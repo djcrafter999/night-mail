@@ -102,6 +102,23 @@ export function office(village: keyof typeof VILLAGES): { door: Point; counter: 
   return { door: [x, door], counter: [x, door + side * 2], postmaster: [x, door + side * 3] };
 }
 
+/** The toll bars, by the road tile their gate lies across. */
+const TOLL_BARS = {
+  hartle_bar: { name: 'Hartle Bar', at: 150 },
+  nettle_bar: { name: 'Nettle Bar', at: 650 },
+  half_way_bar: { name: 'Half-Way Bar', at: 1200 },
+} as const satisfies Record<string, { name: string; at: number }>;
+
+/**
+ * Where things are at a toll bar. The lodge, 3 by 3, stands on the east verge
+ * of a road that runs north or south. The keeper stands behind his window;
+ * the bell hangs on the front wall beside it and is rung from the verge.
+ */
+export function tollBar(bar: keyof typeof TOLL_BARS): { gate: Point; window: Point; keeper: Point; bell: Point } {
+  const [x, y] = roadTile(TOLL_BARS[bar].at);
+  return { gate: [x, y], window: [x + 3, y], keeper: [x + 4, y], bell: [x + 3, y + 1] };
+}
+
 /** Mossford Water: the bridge starts at this road tile. The river is as wide as the bridge is long. */
 const BRIDGE = { at: 560, length: 6 };
 /** The ford lies against the bridge's north side, this many tiles up the river. */
@@ -133,9 +150,10 @@ const T = {
   hedge: 'countryside/4',
   bridge: 'countryside/5',
   counter: 'countryside/6',
+  bell: 'countryside/8',
 } as const;
 type Tile = keyof typeof T;
-const BLOCKING: ReadonlySet<Tile> = new Set(['wall', 'water', 'tree', 'roof', 'hedge', 'counter']);
+const BLOCKING: ReadonlySet<Tile> = new Set(['wall', 'water', 'tree', 'roof', 'hedge', 'counter', 'bell']);
 
 /** Repeatable noise in [0, 1) for a cell, so the map is the same on every run. */
 function noise(x: number, y: number, seed: number): number {
@@ -283,6 +301,19 @@ function drawVillages(land: Land): void {
   for (const village of Object.keys(VILLAGES) as (keyof typeof VILLAGES)[]) drawOffice(land, village);
 }
 
+/** A toll keeper's lodge, on cleared ground, with a door at the back. */
+function drawLodge(land: Land, bar: keyof typeof TOLL_BARS): void {
+  const { window, keeper, bell } = tollBar(bar);
+  const [x, y] = window;
+  land.rect(x, y - 2, 4, 5, 'grass');
+  land.rect(x, y - 1, 3, 1, 'roof');
+  land.rect(x, y, 3, 2, 'wall');
+  land.set(...window, 'counter');
+  land.set(...keeper, 'floor');
+  land.set(...bell, 'bell');
+  land.set(x + 2, y, 'door');
+}
+
 /** Corners of field shut in by hedges and water become woodland. */
 function closePockets(land: Land): void {
   const reached = new Set<number>([START[1] * WIDTH + START[0]]);
@@ -303,6 +334,8 @@ export function buildPostRoad(b: MapBuilder): string {
   drawRiver(land);
   drawVillages(land);
   drawRoad(land);
+  const bars = Object.keys(TOLL_BARS) as (keyof typeof TOLL_BARS)[];
+  for (const bar of bars) drawLodge(land, bar);
   closePockets(land);
 
   const map = b.newMap('post_road', {
@@ -321,6 +354,18 @@ export function buildPostRoad(b: MapBuilder): string {
   map.props({ properties: { road: { path: PATH.map(([x, y]) => [x, y]) } } });
   // The crew arrives on the verge beside road tile 0.
   map.place({ id: 'arrival', type: 'spawn_point', x: START[0], y: START[1] + 2 });
+  for (const bar of bars) {
+    const { name, at } = TOLL_BARS[bar];
+    const { bell, keeper } = tollBar(bar);
+    map.place({ id: `gate_${bar}`, type: 'toll_gate', x: bell[0], y: bell[1], props: { name, roadTile: at } });
+    map.place({
+      id: `keeper_${bar}`,
+      type: 'npc_spawner',
+      x: keeper[0],
+      y: keeper[1],
+      props: { npc: 'night-mail:toll_keeper' },
+    });
+  }
   for (const village of Object.keys(VILLAGES) as (keyof typeof VILLAGES)[]) {
     const { door, counter, postmaster } = office(village);
     const at = ([x, y]: Point) => ({ x, y });

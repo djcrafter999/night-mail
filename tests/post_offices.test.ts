@@ -59,14 +59,14 @@ for (const village of VILLAGES)
 
     // From the doorstep the counter is out of reach.
     await put(world, alice, doorstep);
-    expect(await alice.intent('run:takeBag', {})).toEqual({ ok: false, code: 'no_counter' });
+    expect(await alice.intent('roadworks:action', {})).toEqual({ ok: false, code: 'nothing_here' });
     expect(await alice.moveTo(...inside)).toEqual({ ok: true });
     const postmaster = alice.find(NAMES[village]);
     expect(postmaster).toMatchObject({ x: office(village).postmaster[0], y: office(village).postmaster[1] });
     expect(counterSeenBy(alice)?.get(OfficeCounter)).toEqual({ village, bags: 1 });
     expect(counterSeenBy(alice)?.get(Sprite)).toMatchObject({ animation: 'up' });
 
-    expect(await alice.intent('run:takeBag', {})).toEqual({ ok: true });
+    expect(await alice.intent('roadworks:action', {})).toEqual({ ok: true });
     await world.advance({ ticks: 1 });
     expect(carried(alice)).toBe('night-mail:bag_up');
     expect(eventsOf(alice, 'run:bagTaken')).toEqual([{ entity: alice.self().id, village }]);
@@ -86,7 +86,7 @@ for (const village of VILLAGES)
     ] as const) {
       // Bob straight in front of the counter, alice at its corner.
       await put(world, bot, [inside[0] + dx, inside[1]]);
-      expect(await bot.intent('run:takeBag', {})).toEqual({ ok: false, code: 'none_left' });
+      expect(await bot.intent('roadworks:action', {})).toEqual({ ok: false, code: 'none_left' });
       await world.advance({ ticks: 1 });
       expect(carried(bot)).toBeUndefined();
       expect(eventsOf(bot, 'run:postmasterSays')).toEqual([{ entity: postmaster?.id, text: 'No more bags here.' }]);
@@ -99,7 +99,7 @@ scenario('R7, R8: a counter refuses a player who already carries a bag, and keep
   const alice = await world.bot('alice');
   await put(world, alice, tiles('mossford').inside);
   give(alice, 'night-mail:bag_nettlecombe');
-  expect(await alice.intent('run:takeBag', {})).toEqual({ ok: false, code: 'one_bag' });
+  expect(await alice.intent('roadworks:action', {})).toEqual({ ok: false, code: 'one_bag' });
   await world.advance({ ticks: 1 });
   expect(eventsOf(alice, 'run:secondBagRefused')).toEqual([{ text: "You've only two arms." }]);
   expect(carried(alice)).toBe('night-mail:bag_nettlecombe');
@@ -160,7 +160,7 @@ scenario('R8: each copy of the road has its own bags and its own score', async (
     instance.entities.with(OfficeCounter).map((id) => instance.entities.get(id, OfficeCounter)?.bags);
   const alice = await world.bot('alice');
   await put(world, alice, tiles('mossford').inside);
-  expect(await alice.intent('run:takeBag', {})).toEqual({ ok: true });
+  expect(await alice.intent('roadworks:action', {})).toEqual({ ok: true });
   expect(bags(road)).toEqual([0, 1, 1]);
   expect(bags(copy)).toEqual([1, 1, 1]);
   expect(run.deliveries(copy)).toEqual({ villages: [], points: 0 });

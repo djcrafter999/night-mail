@@ -1,6 +1,6 @@
 import type {} from '@flagstone-engine/inventory/shared';
 import { type EntityId, z } from '@flagstone-engine/schema';
-import { defineComponent, defineEvent, defineIntent, defineModule, type MapInstance } from '@flagstone-engine/sim';
+import { defineComponent, defineEvent, defineModule, type MapInstance } from '@flagstone-engine/sim';
 
 /** The tag in `content/items/` that makes an item a mailbag. */
 export const MAILBAG_TAG = 'mailbag';
@@ -10,9 +10,6 @@ export const UP_BAG = 'night-mail:bag_up';
 
 /** What one delivered down bag scores (R12). */
 export const DELIVERY_POINTS = 10;
-
-/** How many tiles away, in any direction, a counter can be used from (R8). */
-export const COUNTER_RANGE = 1;
 
 /** Placed in a map as `office_counter`. */
 export const OfficeCounterSchema = z.strictObject({
@@ -28,9 +25,6 @@ export const OfficeCounter = defineComponent({
   sync: 'observers',
   persist: false,
 });
-
-/** Takes an up bag from the counter beside the player (R8). */
-export const TakeBagIntent = defineIntent({ name: 'run:takeBag', schema: z.strictObject({}) });
 
 /** The module's config, given next to it in flagstone.config.ts: [run, { ... }]. */
 export const RunConfigSchema = z.strictObject({});
@@ -68,10 +62,9 @@ export const runModule = defineModule({
   id: 'run',
   version: '0.1.0',
   configSchema: RunConfigSchema,
-  dependsOn: ['inventory', 'npc'],
+  dependsOn: ['inventory', 'npc', 'roadworks'],
   components: { OfficeCounter },
   entityTypes: { office_counter: OfficeCounterSchema },
-  intents: { TakeBagIntent },
   events: { SecondBagRefused, BagTaken, BagDelivered, PostmasterSays },
 });
 

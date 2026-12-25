@@ -1,22 +1,107 @@
-import { z } from '@flagstone-engine/schema';
-import { defineModule, type FloorPoint, type MapInstance } from '@flagstone-engine/sim';
+import { type EntityId, z } from '@flagstone-engine/schema';
+import {
+  defineComponent,
+  defineEvent,
+  defineIntent,
+  defineModule,
+  type FloorPoint,
+  FloorPointSchema,
+  type MapInstance,
+} from '@flagstone-engine/sim';
+
+const TileRef = z.string().regex(/^[a-z0-9_-]+:[a-z0-9_-]+\/\d+$/);
 
 /** The module's config, given next to it in flagstone.config.ts: [roadworks, { ... }]. */
 export const RoadworksConfigSchema = z.strictObject({
-  blockTile: z
-    .string()
-    .regex(/^[a-z0-9_-]+:[a-z0-9_-]+\/\d+$/)
-    .default('night-mail:placeholder/4')
-    .describe('The tile that blocks a road tile, as <tileset ID>/<index>. The map must use the tileset.'),
+  blockTile: TileRef.default('night-mail:placeholder/4').describe(
+    'The tile that blocks a road tile, as <tileset ID>/<index>. The map must use the tileset.',
+  ),
   layer: z.string().default('ground').describe('The map layer it is set on, in place of the tile there.'),
+  gateTile: TileRef.default('night-mail:countryside/7').describe('The tile of a closed toll gate; it must block.'),
+  gateWakeMs: z.int().positive().default(8000).describe('Time from the bell until the gate opens.'),
+  gateOpenMs: z.int().positive().default(45_000).describe('Time an opened gate stays open.'),
+  gateHoldTiles: z
+    .int()
+    .nonnegative()
+    .default(10)
+    .describe('An open gate waits for the coach once its leaders are this many road tiles away.'),
 });
 export type RoadworksConfig = z.output<typeof RoadworksConfigSchema>;
+
+/**
+ * A placed toll gate (R13). It is placed where its lodge bell hangs; the gate
+ * itself lies across the road at `roadTile` of the map's `road.path`.
+ */
+export const TollGateProps = z.strictObject({
+  name: z.string().describe('The name of the toll bar.'),
+  roadTile: z.int().positive().describe('The road tile the gate lies across.'),
+});
+
+/** `waking`: the bell has rung and the keeper is on his way. */
+export const GateState = z.enum(['closed', 'waking', 'open']);
+export type GateState = z.output<typeof GateState>;
+
+/** On the entity that stands for a toll gate's bell. */
+export const TollGate = defineComponent({
+  id: 'roadworks:tollGate',
+  schema: z.strictObject({
+    name: z.string(),
+    roadTile: z.int(),
+    /** The tiles it blocks, the coach's path in the middle. */
+    tiles: z.array(FloorPointSchema),
+    state: GateState,
+    /** The tick at which a waking gate opens, or an open one may close. */
+    until: z.int(),
+  }),
+  version: 1,
+  persist: false,
+  sync: 'observers',
+});
+
+/** The action key: use the nearest road feature within 1 tile. */
+export const ActionIntent = defineIntent({ name: 'roadworks:action', schema: z.strictObject({}) });
+
+/** Someone rang the bell at `at`. */
+export const BellRung = defineEvent({
+  name: 'roadworks:bellRung',
+  schema: z.strictObject({ gate: z.int(), at: FloorPointSchema }),
+  broadcast: true,
+});
+
+/** A toll gate opened or closed; `at` is the middle of the gate. */
+export const GateMoved = defineEvent({
+  name: 'roadworks:gateMoved',
+  schema: z.strictObject({ gate: z.int(), open: z.boolean(), at: FloorPointSchema }),
+  broadcast: true,
+});
 
 export const roadworksModule = defineModule({
   id: 'roadworks',
   version: '0.1.0',
   configSchema: RoadworksConfigSchema,
+  dependsOn: ['coach'],
+  components: { TollGate },
+  entityTypes: { toll_gate: TollGateProps },
+  intents: { ActionIntent },
+  events: { BellRung, GateMoved },
 });
+
+/** Something on the road that the action key works on. */
+export interface RoadFeature {
+  readonly at: FloorPoint;
+  /** Uses it for a player within 1 tile. Returns a reject code if it cannot be used now. */
+  use(player: EntityId): string | undefined;
+}
+
+/** A toll gate on a running copy of a map. */
+export interface GateStatus {
+  /** The entity at its bell. */
+  readonly entity: EntityId;
+  readonly name: string;
+  readonly roadTile: number;
+  readonly tiles: readonly FloorPoint[];
+  readonly state: GateState;
+}
 
 /** What other modules and scripts get from ctx.use('roadworks'). */
 export interface RoadworksApi {
@@ -24,11 +109,16 @@ export interface RoadworksApi {
   /**
    * Blocks tiles on one running copy of a map; other copies and the map itself
    * keep theirs. Whoever stands on one is moved to the nearest free tile, the
-   * coach too, so a caller keeps it clear of the coach.
+   * coach too, so a caller keeps it clear of the coach. `tile` is the tile to
+   * set, as <tileset ID>/<index>; without it, the config's `blockTile`.
    */
-  block(instance: MapInstance, tiles: readonly FloorPoint[]): void;
+  block(instance: MapInstance, tiles: readonly FloorPoint[], tile?: string): void;
   /** Gives the tiles back what the map has there. */
   clear(instance: MapInstance, tiles: readonly FloorPoint[]): void;
+  /** The toll gates on a running copy of a map. */
+  gates(instance: MapInstance): GateStatus[];
+  /** Adds features the action key works on: `list` gives the ones now on a copy. Call it during setup. */
+  features(list: (instance: MapInstance) => readonly RoadFeature[]): void;
 }
 
 declare module '@flagstone-engine/sim' {

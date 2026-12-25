@@ -57,6 +57,13 @@ three positions. The placed entities are `counter_<village>` (type
 village from the id) and `postmaster_<village>` (a spawner). The Low Road is not built yet; its planned route is in
 the segment table.
 
+A toll bar is a lodge of 3 by 3 on the east side of the road. The bell hangs
+on its front wall and is rung from the verge; the keeper stands behind the
+window beside it. `tollBar()` gives the positions. In the map the gate is
+`gate_<bar>` (type `toll_gate`, placed at the bell) and the keeper's spawner
+is `keeper_<bar>`. A closed gate blocks the three road tiles and leaves the
+verges open, so runners can go round it and the coach cannot.
+
 ## NPCs and monsters
 
 Nothing fights and the stats module is off, so the stats sketch is "none"

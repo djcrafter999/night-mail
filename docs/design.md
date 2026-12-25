@@ -347,6 +347,10 @@ which notices it has read.
 | `night-mail:yard` | 1 | The yard of The Stopped Clock at Hartle Cross: the night board, the best-crews board, Mrs Stott, the pickets, the yard gate | shared | yard gate to `night-mail:post_road` at road tile 0 |
 | `night-mail:post_road` | 1 | The Saltwick Road: 2,400 road tiles from Hartle Cross to Saltwick Quay through six villages, with fields, lanes, a hill, a river and a mere | per party | the run module moves the crew back to `night-mail:yard` |
 
+Until the yard is built (M2), characters start in `night-mail:test`, a small
+map with a road that bends twice, used to try modules out. It is not part
+of the game.
+
 ## Modules
 
 Engine modules on: inventory, npc, parties, instances, lighting, audio.

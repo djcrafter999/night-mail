@@ -68,7 +68,8 @@ practice takes 2,400 tiles at 360 ms, which is 14 minutes 24 seconds.
 
 The game lists its modules one by one. It does not start from the kit-rpg
 preset, which would bring ten modules it has no use for. `flagstone new`
-copies a full-kit starter, so the first backlog issue strips it down.
+copied a full-kit starter, which issue 1 stripped down to these six. The
+settings are in `flagstone.config.ts`.
 
 | Module | On? | Config that matters (in words) | Why |
 |--------|-----|--------------------------------|-----|
@@ -86,7 +87,8 @@ copies a full-kit starter, so the first backlog issue strips it down.
 
 Game config in words: tile size 32, a player's step 200 ms, view radius
 16 tiles (see the open question in `design.md`), the start position in
-`night-mail:yard`, one player sprite.
+`night-mail:yard`, one player sprite. Until M2 builds the yard, characters
+start in `night-mail:test`, a small map for trying modules out.
 
 ## Game-local modules
 
@@ -255,6 +257,19 @@ sent; all of these are still missing on v1.3.0.
 - **Stand-in in the game:** style what can be styled; leave the rest.
 - **Engine's answer:** unconfirmed: not asked yet; the issue is open.
 - **Message draft:** none new; issue 16 covers it.
+
+### The bag window always shows a currency
+
+- **Needed for:** a bag window with no money in it, since the game has no
+  currency, M1.
+- **Stand-in in the game:** the currency has an empty name in
+  `flagstone.config.ts`, so the window shows a bare "0" and not "0 gold".
+  Remove it when the engine can switch the currency off (issue 73).
+- **Engine's answer:** unconfirmed: not asked yet. Read in the v1.3.0
+  source of the inventory module.
+- **Message draft:** "inventory: a way to have no currency". A setting
+  such as `currency: false` that hides the counter in the bag window would
+  serve any game without money.
 
 ### Scenario tests have no network delay
 

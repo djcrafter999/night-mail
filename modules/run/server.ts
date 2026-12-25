@@ -26,6 +26,7 @@ import {
   SecondBagRefused,
   UP_BAG,
 } from './shared.ts';
+import { keepScore } from './score.ts';
 import { startAndEnd } from './start_end.ts';
 
 export const run = defineServer(runModule, (ctx): RunApi => {
@@ -45,6 +46,8 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     dealt.set(instance, found);
     return found;
   };
+  /** The up bags the offices of each copy of the map opened with. */
+  const upBags = new WeakMap<MapInstance, number>();
   /** The villages that have had their down bag, on each copy of the map. */
   const delivered = new WeakMap<MapInstance, string[]>();
 
@@ -97,13 +100,17 @@ export const run = defineServer(runModule, (ctx): RunApi => {
 
   // R8: every copy of a map has its own counters, full when it opens.
   const openOffices = (instance: MapInstance, withBags: boolean): void => {
+    let total = 0;
     for (const { mapId, entity, props } of ctx.placed('office_counter')) {
       if (mapId !== instance.mapId) continue;
       const counter = instance.entities.create();
       instance.entities.set(counter, Unsaved, {});
       instance.entities.set(counter, Position, { x: entity.x, y: entity.y, floor: entity.floor, facing: 'south' });
-      stock(instance, counter, props.village, withBags ? props.bags : 0);
+      const bags = withBags ? props.bags : 0;
+      stock(instance, counter, props.village, bags);
+      total += bags;
     }
+    upBags.set(instance, total);
   };
   /** Sets a copy of the map up from its night card. The toll gates are already there, closed. */
   const setOut = (instance: MapInstance): void => {
@@ -138,7 +145,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     })),
   );
 
-  const api: RunApi = {
+  const kept: Omit<RunApi, 'score'> = {
     ...coachBags(ctx, inventory, { card, carriedBag }, refuseSecondBag),
     card,
     carriedBag,
@@ -160,6 +167,10 @@ export const run = defineServer(runModule, (ctx): RunApi => {
       return { villages, points: villages.length * DELIVERY_POINTS };
     },
   };
-  startAndEnd(ctx, api, (instance) => delivered.delete(instance));
-  return api;
+  const { score, startAfresh } = keepScore(ctx, inventory, kept, (instance) => upBags.get(instance) ?? 0);
+  startAndEnd(ctx, { card, score }, (instance) => {
+    delivered.delete(instance);
+    startAfresh(instance);
+  });
+  return { ...kept, score };
 });

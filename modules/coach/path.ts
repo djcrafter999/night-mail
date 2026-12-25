@@ -3,9 +3,15 @@ import type { FloorPoint } from '@flagstone-engine/sim';
 
 const RoadProperties = z.object({ road: z.object({ path: z.array(z.tuple([z.int(), z.int()])).min(2) }) });
 
+/** The roads read so far. Modules ask every tick, and checking 2,400 tiles takes most of a millisecond. */
+const roads = new WeakMap<object, readonly FloorPoint[] | undefined>();
+
 /** The coach's road from a map's properties: road tile n is at index n. Undefined if the map has none. */
-export function roadOf(properties: unknown): FloorPoint[] | undefined {
-  return RoadProperties.safeParse(properties).data?.road.path.map(([x, y]) => ({ x, y, floor: 0 }));
+export function roadOf(properties: unknown): readonly FloorPoint[] | undefined {
+  if (typeof properties !== 'object' || properties === null) return undefined;
+  if (!roads.has(properties))
+    roads.set(properties, RoadProperties.safeParse(properties).data?.road.path.map(([x, y]) => ({ x, y, floor: 0 })));
+  return roads.get(properties);
 }
 
 /** The two tiles in a straight line behind a path's first tile, the far one first. */

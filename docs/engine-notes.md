@@ -382,11 +382,29 @@ sent; all of these are still missing on v1.3.0.
 ### No zoomed-out view or minimap
 
 - **Needed for:** seeing 2,400 tiles of road and where the crew is, M3.
-- **Stand-in in the game:** the route strip drawn by `calls`.
+- **Stand-in in the game:** the route strip drawn by `calls` (`modules/calls/README.md`, "The route strip").
 - **Engine's answer:** unconfirmed: not asked yet.
 - **Message draft:** "client: a minimap or overview widget a module
   can feed". A HUD widget that draws a map's tiles small, with markers a
   module supplies, would serve any game with a long route.
+
+### No panel along an edge of the view
+
+- **Needed for:** the route strip, across the whole top of the screen, M3.
+- **Stand-in in the game:** `StripPanel` in `modules/calls/strip_view.ts`,
+  marked `ENGINE-GAP`, puts the strip in the panel layer itself and moves the
+  two docks at the top down clear of it, with a style rule on the engine's own
+  class names (`tw-panels`, `tw-dock-top-left`). Remove it when a module can ask
+  for a panel along an edge (issue 124).
+- **What it costs:** a release that renames those classes would leave the strip
+  lying over the party's names.
+- **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25 in the source:
+  a panel's position is one of four corners or the middle, and a dock is
+  at most 45% of the view wide. The request goes to flagstone-engine through
+  the project manager.
+- **Message draft:** "client: a HUD panel along the top or bottom edge". A
+  position `top` or `bottom`, the full width of the view, that pushes the corner
+  docks aside, would serve boss bars, tickers and compass strips.
 
 ### No sound loop that follows an entity
 

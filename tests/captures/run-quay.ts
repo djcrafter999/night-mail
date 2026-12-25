@@ -39,6 +39,7 @@ export const runQuay = capture(async (c) => {
   const postman = await partner('postman', 320);
   const [quayX, quayY] = PATH[2395] as Point;
   await c.admin(`teleport ${me} ${quayX} ${quayY + 2} 0 ${ROAD}`);
+  await c.waitFor(async () => (await c.player.attribute('self')) === `${quayX},${quayY + 2}`, { message: 'the player is not at the quay' });
   await c.admin(`roadworks:branches ${me} clear`);
 
   // Hartle Bar is 7 seconds from the start, so its bell is rung first.
@@ -57,16 +58,27 @@ export const runQuay = capture(async (c) => {
     const [x, y] = tollBar(bar).bell;
     await put(bot, [x - 1, y]);
     await due(roadTile - 400);
-    const { ok } = await bot.intent('roadworks:action', {});
-    c.expect(ok, `${bot.name} could not ring at ${bar}`);
+    const rung = await bot.intent('roadworks:action', {});
+    c.expect(rung.ok, `${bot.name} could not ring at ${bar}: ${JSON.stringify(rung)}, at ${bot.self().x},${bot.self().y}`);
   };
   const throwAt = async (roadTile: number): Promise<void> => {
     await put(thrower, beside(roadTile));
     await give(thrower, 'bag_up');
-    await due(roadTile - 20);
-    const beganAt = Date.now();
-    while (!(await thrower.intent('roadworks:action', {})).ok)
-      if (Date.now() - beganAt > 10_000) c.expect(false, `no throw at ${roadTile}; the result: ${await c.player.panel('run:result')}`);
+    // The server may run behind the clock here, so the thrower waits until the coach is in sight.
+    const [x, y] = PATH[roadTile] as Point;
+    const away = (): number => {
+      const at = thrower.entities().find((e) => e.get(Sprite)?.spriteId === 'night-mail:coach_body')?.get(Position);
+      return at === undefined ? Infinity : Math.abs(at.x - x) + Math.abs(at.y - y);
+    };
+    await c.waitFor(() => away() <= 8, { timeoutMs: 90_000, message: `the coach never came to ${roadTile}` });
+    // It is beside them for a fifth of a second, so they press on every tick without waiting for the answer.
+    let thrown = false;
+    for (let press = 0; press < 40 && !thrown; press++) {
+      const answer = thrower.intent('roadworks:action', {});
+      answer.then(({ ok }) => { thrown ||= ok; }).catch(() => undefined);
+      await c.wait(50);
+    }
+    c.expect(thrown, `no throw at ${roadTile}`);
   };
 
   await Promise.all([

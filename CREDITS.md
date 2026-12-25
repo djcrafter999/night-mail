@@ -14,7 +14,7 @@ its license. Add a line whenever you import something.
 | Placeholder village sign | `sprites/village_sign.png` | Original, drawn by `art-scripts/village_sign.mjs` in this repository | Same as this repository |
 | Placeholder sheep | `sprites/sheep.png` | Original, drawn by `art-scripts/sheep.mjs` in this repository | Same as this repository |
 | Placeholder horses and coach | `sprites/coach_*.png` | Original, drawn by `art-scripts/coach.mjs` in this repository | Same as this repository |
-| Placeholder dog and kennel | `sprites/dog.png`, `sprites/kennel.png` | Original, drawn by `art-scripts/dog.mjs` in this repository | Same as this repository |
+| Placeholder dogs and kennel | `sprites/dog.png`, `sprites/dog_crumb.png`, `sprites/kennel.png` | Original, drawn by `art-scripts/dog.mjs` in this repository | Same as this repository |
 | Placeholder sounds: the four horn calls, lodge bell, gate, swing bar, bridge lamps, branch, bag, sheep, hooves, a player knocked down, a dog, the start and ends of a run, and a crew member's shout | `sounds/*.ogg` | Original, synthesized by `sound-scripts/sounds.mjs` in this repository | Same as this repository |
 
 A pack you paid for usually lets you ship it in a game but not share its

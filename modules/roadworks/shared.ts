@@ -94,10 +94,13 @@ export const BranchSiteProps = z.strictObject({
 
 /** The placed kennel in the lane to Hobb's End post office. */
 export const BISCUITS_KENNEL = 'kennel_hobbs_end';
+/** The placed kennel at the head of Dunmere's causeway. */
+export const CRUMBS_KENNEL = 'kennel_dunmere';
 
 /** A placed kennel (R16). Its dog lies on the tile south of it, on the nights he is let out. */
 export const KennelProps = z.strictObject({
   name: z.string().describe("The dog's name."),
+  sprite: z.string().default('night-mail:dog').describe('The sprite he is drawn with.'),
 });
 
 /** On the entity that stands for a fallen branch, until it is cleared. */

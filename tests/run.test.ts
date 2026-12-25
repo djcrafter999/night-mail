@@ -8,6 +8,7 @@ import { office, PATH, type Point } from '../map-scripts/post_road.ts';
 import type {} from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
 import type {} from '../modules/run/shared.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -50,7 +51,7 @@ function setUp(world: TestWorld) {
 const leavesOn = (bot: Bot): number => (eventsOf(bot, 'run:coachLeaves')[0] as { atMs: number }).atMs / 50;
 
 scenario('R3: the coach leaves road tile 0 exactly 30 seconds after the first player arrives', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, put } = setUp(world);
   const alice = await world.bot('alice');
   const bob = await world.bot('bob');
@@ -84,7 +85,7 @@ scenario('R3: the coach leaves road tile 0 exactly 30 seconds after the first pl
 });
 
 scenario('R3: players standing where the coach appears are moved to the verge, and it leaves on time', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, put } = setUp(world);
   const [x, y] = tile(0);
   const bots = [await world.bot('alice'), await world.bot('bob'), await world.bot('carol')];
@@ -98,7 +99,7 @@ scenario('R3: players standing where the coach appears are moved to the verge, a
 });
 
 scenario('R3: a coach that is already on the road is left alone', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, put } = setUp(world);
   const alice = await world.bot('alice');
   await put(alice, [tile(20)[0], tile(20)[1] + 2]);
@@ -110,7 +111,7 @@ scenario('R3: a coach that is already on the road is left alone', async (t) => {
 });
 
 scenario('R4, R19: a run stopped at Hartle Bar with nothing done scores 0 and says where, once', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { put, road, coach } = setUp(world);
   const alice = await world.bot('alice');
   const bob = await world.bot('bob');
@@ -129,7 +130,7 @@ scenario('R4, R19: a run stopped at Hartle Bar with nothing done scores 0 and sa
 });
 
 scenario('R19: the end message counts 10 for each bag aboard or delivered, 5 for a clean swap and 20 for the quay, and 5 off for each lost', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, clearRoad, give, put, bodyAt, toTheEnd } = setUp(world);
   clearRoad();
   const alice = await world.bot('alice');
@@ -158,7 +159,7 @@ scenario('R19: the end message counts 10 for each bag aboard or delivered, 5 for
 });
 
 scenario('R19: a run with one bag left to disappear and no other points scores 0, and a bag picked up again is not lost', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, give, put } = setUp(world);
   const run = world.server.modules.use('run');
   const alice = await world.bot('alice');
@@ -188,7 +189,7 @@ scenario('R19: a run with one bag left to disappear and no other points scores 0
 });
 
 scenario('a new coach on the same road is a new run, with its own result', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, put, toTheEnd } = setUp(world);
   const alice = await world.bot('alice');
   await put(alice, [tile(0)[0] + 4, tile(0)[1] + 2]);

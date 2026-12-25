@@ -540,7 +540,7 @@ export function buildPostRoad(b: MapBuilder): string {
     const cells = land.cells.flatMap((t, cell) => (t === tile ? [{ x: cell % WIDTH, y: Math.floor(cell / WIDTH) }] : []));
     map.cells(cells, T[tile]);
   }
-  map.props({ properties: { lighting: { ambient: NIGHT }, road: { path: PATH.map(([x, y]) => [x, y]) } } });
+  map.props({ instancePolicy: 'perParty', properties: { lighting: { ambient: NIGHT }, road: { path: PATH.map(([x, y]) => [x, y]) } } });
   map.place({ id: 'arrival', type: 'spawn_point', x: ARRIVAL[0], y: ARRIVAL[1] });
   for (const bar of bars) {
     const { name, at } = TOLL_BARS[bar];

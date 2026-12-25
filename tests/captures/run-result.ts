@@ -1,5 +1,6 @@
 import { capture } from '@flagstone-engine/cli';
 import { Position, Sprite } from '@flagstone-engine/sim';
+import { joinParty } from './party.ts';
 
 /**
  * One bag goes aboard, and then the coach is stopped at Hartle Bar and the
@@ -9,6 +10,7 @@ import { Position, Sprite } from '@flagstone-engine/sim';
 export const runResult = capture(async (c) => {
   const me = c.player.name;
   const mate = await c.bot('mate');
+  await joinParty(c, mate);
   await c.admin(`teleport ${me} 34 25 0 night-mail:post_road`); // beside road tile 30
   await c.admin('teleport mate 35 21 0 night-mail:post_road');
   await c.waitFor(async () => (await c.player.attribute('self')) === '34,25');

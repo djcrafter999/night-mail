@@ -2,6 +2,7 @@ import { capture } from '@flagstone-engine/cli';
 import { PATH, type Point } from '../../map-scripts/post_road.ts';
 import type {} from '../../modules/run/shared.ts';
 import { backRunner, frontRunner, type Runner } from '../crew_plan.ts';
+import { joinParty } from './party.ts';
 
 /** 300 ms a road tile, in ticks of 50 ms. */
 const TICKS_A_TILE = 6;
@@ -19,6 +20,7 @@ const TICKS_A_TILE = 6;
 export const firstHalf = capture(async (c) => {
   const me = c.player.name;
   const bob = await c.bot('bob');
+  await joinParty(c, bob);
   const [x, y] = PATH[0] as Point;
   await c.admin(`teleport ${me} ${x} ${y + 2} 0 night-mail:post_road`);
   await c.admin(`teleport bob ${x + 1} ${y + 2} 0 night-mail:post_road`);

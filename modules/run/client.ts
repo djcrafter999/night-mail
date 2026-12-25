@@ -11,6 +11,7 @@ import {
   runModule,
   SecondBagRefused,
   ThrowRefused,
+  TurnedAway,
 } from './shared.ts';
 
 export const run = defineClient(runModule, (ctx) => {
@@ -21,6 +22,11 @@ export const run = defineClient(runModule, (ctx) => {
       const self = ctx.self();
       if (self !== null) ctx.floatText(self, e.text, '#ffd9a0', 2000);
     });
+
+  ctx.on(TurnedAway, (e) => {
+    const self = ctx.self();
+    if (self !== null) ctx.floatText(self, e.text, '#ffd9a0', 4000);
+  });
 
   ctx.on(PostmasterSays, (e) => ctx.floatText(e.entity, e.text, '#ffffff', 2500));
   ctx.on(BagTaken, (e) => ctx.floatText(e.entity, '+Up bag', '#9fe870', 1200));

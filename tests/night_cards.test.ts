@@ -8,6 +8,7 @@ import { PATH, type Point } from '../map-scripts/post_road.ts';
 import type {} from '../modules/coach/shared.ts';
 import type { NightCard } from '../modules/run/night_card.ts';
 import { OfficeCounter } from '../modules/run/shared.ts';
+import { copyOf } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -81,7 +82,7 @@ async function ride(world: TestWorld) {
   const [x, y] = PATH[0] as Point;
   expect(world.command(`teleport alice ${x + 4} ${y + 2} 0 ${ROAD}`)).toMatchObject({ ok: true });
   await alice.waitFor(() => alice.mapId() === ROAD);
-  const road = world.instance(ROAD) as MapInstance;
+  const road = copyOf(world, alice);
   const coach = world.server.modules.use('coach');
   while (coach.status(road) === undefined) await world.advance({ ticks: 1 });
   return { alice, road, coach };

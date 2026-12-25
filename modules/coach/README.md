@@ -44,6 +44,8 @@ starts it, 30 seconds after the first player arrives.
   the leaders are on the fork's tile, and never after. `roadworks` answers. Call it during setup.
 - `way(instance, from, to)`: the tiles of the coach's path between two road tiles, the last not
   included, by the ways it has taken or would take now. Use this, not `road.path`, for what lies ahead of the coach.
+- `balks(at)`: a tile the horses will not step onto though players can, for a dark bridge (R18). `at(instance, tile)` says
+  so of a tile of the path, and is asked on every tick for the tiles ahead, so keep it quick. It stops the coach and sounds the alarm as a blocking tile does.
 - `places(nameOf)`: names what can block a road tile. `nameOf(instance,
   roadTile)` returns a name or undefined; the first one given wins, and a tile
   nobody names is "road tile 100". `roadworks` names the toll bars and

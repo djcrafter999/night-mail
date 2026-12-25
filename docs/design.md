@@ -332,7 +332,8 @@ which notices it has read.
 - **Lamps.** A finished run earns a tin lamp at 60 percent of the night's
   best possible score, a brass lamp at 80 percent and a gold lamp at 95
   percent. The best possible score is 10 for every bag, 5 for every
-  village, plus 20.
+  village, plus 20. A run that is stopped or abandoned saves nothing: no
+  score, no lamp and no unlock.
 - **Pacing targets.** A new crew finishes night 1 on its second or third
   try. Each later night takes three to six tries. All five nights open in
   about four hours of play. A gold lamp on night 5 is the hard goal.

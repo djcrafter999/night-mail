@@ -4,7 +4,7 @@ import { defineSystem, type FloorPoint, type MapInstance, OK, Position, reject }
 import type {} from '@flagstone-engine/instances/shared';
 import type {} from '@flagstone-engine/parties/shared';
 import type {} from '../roadworks/shared.ts';
-import { NO_PROGRESS } from './night_progress.ts';
+import type { NightProgress } from './night_progress.ts';
 import {
   ChooseNightIntent,
   CrewNotice,
@@ -20,12 +20,11 @@ import {
  * and the page for new characters. Returns the card ID picked for a copy of
  * the road, which is undefined if its crew has not picked one.
  */
-export function nightBoard(ctx: ServerContext<typeof runModule>): (road: MapInstance) => string | undefined {
+export function nightBoard(ctx: ServerContext<typeof runModule>, progress: NightProgress): (road: MapInstance) => string | undefined {
   const { config, world } = ctx;
   const parties = ctx.use('parties');
   const instances = ctx.use('instances');
   const cards = ctx.content('night_cards');
-  const progress = NO_PROGRESS;
   /** Card IDs by character (`char:<ID>`), so that a pick outlives a dropped connection. */
   const picks = new Map<string, string>();
   /** Characters who have been shown the page since the server started. */

@@ -10,6 +10,7 @@ import {
   CoachLeaves,
   HEAD_START_MS,
   type RunApi,
+  type RunScore,
   RunEnded,
   type runModule,
 } from './shared.ts';
@@ -25,6 +26,8 @@ export function startAndEnd(
   sentHome: (player: EntityId) => boolean,
   /** Called when a copy of the road gets a coach, before anything is scored with it. */
   onNewCoach: (instance: MapInstance) => void,
+  /** Called once when a run is over, just before everyone is told. */
+  onEnd: (instance: MapInstance, result: RunScore) => void,
 ): void {
   const { world } = ctx;
   const coach = ctx.use('coach');
@@ -99,7 +102,8 @@ export function startAndEnd(
         current.ended = true;
         const result = run.score(instance);
         if (result === undefined) return;
-        const { atQuay: _, ...counts } = result;
+        onEnd(instance, result);
+        const { atQuay: _, bags: __, ...counts } = result;
         instance.events.emit(RunEnded, {
           ...counts,
           ...(status.stoppedAt !== undefined && { stoppedAt: status.stoppedAt }),

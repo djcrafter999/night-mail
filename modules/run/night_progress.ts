@@ -1,20 +1,51 @@
 import type { EntityId } from '@flagstone-engine/schema';
+import type { ServerContext } from '@flagstone-engine/server';
+import type { MapInstance } from '@flagstone-engine/sim';
 import type { NightCard } from './night_card.ts';
-import type { Lamp } from './shared.ts';
+import { lampOf } from './score.ts';
+import { type Lamp, Progress, type RunScore, type runModule, UNLOCK_PERCENT } from './shared.ts';
 
-/** What the yard needs to know of a character's saved progress. */
+/** What a character has finished, opened and earned (R20), saved on the character as `run:progress`. */
 export interface NightProgress {
   /** Whether a night on the board is open to the character (R20). */
   isOpen(player: EntityId, card: NightCard): boolean;
   /** The best lamp the character has earned on a card. */
   lamp(player: EntityId, cardId: string): Lamp | undefined;
-  /** Whether the character has ever finished a run. */
+  /** Whether the character has ever finished a night on the board. */
   hasFinished(player: EntityId): boolean;
+  /** The run on a copy of the road is over: saves what it earned on every character there. */
+  finish(instance: MapInstance, card: { readonly id: string; readonly night?: number | undefined }, result: RunScore): void;
 }
 
-/** Nothing is saved until issue 23, which replaces this: night 1 is open, and nobody has finished a run. */
-export const NO_PROGRESS: NightProgress = {
-  isOpen: (_player, card) => card.night === 1,
-  lamp: () => undefined,
-  hasFinished: () => false,
-};
+type Saved = ReturnType<typeof Progress.schema.parse>;
+const NOTHING: Saved = { opened: [], best: {} };
+const LAMPS: readonly (Lamp | undefined)[] = [undefined, 'tin', 'brass', 'gold'];
+
+/** A character's progress after a run that reached the quay. The better score and the better lamp may be from different runs. */
+export function progressAfter(saved: Saved, card: { readonly id: string; readonly night: number }, result: RunScore): Saved {
+  const before = saved.best[card.id];
+  const lamp = LAMPS[Math.max(LAMPS.indexOf(before?.lamp), LAMPS.indexOf(lampOf(result)))];
+  const next = card.night + 1;
+  const opens = (result.aboard + result.delivered) * 100 >= result.bags * UNLOCK_PERCENT && !saved.opened.includes(next);
+  return {
+    opened: opens ? [...saved.opened, next].sort((a, b) => a - b) : saved.opened,
+    best: { ...saved.best, [card.id]: { score: Math.max(before?.score ?? 0, result.score), ...(lamp !== undefined && { lamp }) } },
+  };
+}
+
+export function nightProgress(ctx: ServerContext<typeof runModule>): NightProgress {
+  const { world } = ctx;
+  const of = (player: EntityId): Saved => world.instanceOf(player)?.entities.get(player, Progress) ?? NOTHING;
+  return {
+    isOpen: (player, { night }) => night !== undefined && (night === 1 || of(player).opened.includes(night)),
+    lamp: (player, cardId) => of(player).best[cardId]?.lamp,
+    hasFinished: (player) => Object.keys(of(player).best).length > 0,
+    finish: (instance, { id, night }, result) => {
+      // A stopped run opens and earns nothing, and a card that is not on the board (practice) saves nothing.
+      if (!result.atQuay || night === undefined) return;
+      const here = ctx.players().flatMap(({ entity }) => (world.instanceOf(entity) === instance ? [entity] : []));
+      for (const player of here) instance.entities.set(player, Progress, progressAfter(of(player), { id, night }, result));
+      ctx.saveNow(here);
+    },
+  };
+}

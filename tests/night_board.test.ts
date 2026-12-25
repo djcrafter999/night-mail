@@ -6,30 +6,16 @@ import { expect, test } from 'vitest';
 import { YARD_GATE, YARD_PLACES } from '../map-scripts/yard.ts';
 import type { NightCard } from '../modules/run/night_card.ts';
 import { NightBoardView } from '../modules/run/shared.ts';
+import { FROST, LATER, startWithCards } from '../modules/shared/test_cards.ts';
 import { boardRows } from '../modules/run/yard_panels.ts';
 import { copyOf } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
 const NIGHT_1 = 'night-mail:night_1';
-/** Two cards only this test has: a second one that is open to everyone, and a later night. */
-const FROST = 'night-mail:frost';
-const LATER = 'night-mail:later';
 const [BOARD_X, BOARD_Y] = YARD_PLACES.nightBoard;
 
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
-type Start = Parameters<Parameters<typeof scenario>[1]>[0]['startGame'];
-
-async function startWithCards(startGame: Start): Promise<TestWorld> {
-  const { project, scripts } = await openProject(game);
-  const cards = project?.content.get('night_cards');
-  const night1 = cards?.get(NIGHT_1);
-  if (project === null || cards === undefined || night1 === undefined) throw new Error('The game has no night 1.');
-  const card = night1.value as NightCard;
-  cards.set(FROST, { ...night1, id: FROST, value: { ...card, name: 'A Hard Frost' } });
-  cards.set(LATER, { ...night1, id: LATER, value: { ...card, name: 'A Later Night', night: 2 } });
-  return startGame(project, { scripts });
-}
 
 /** The data of every event of one kind a bot was sent. */
 const sent = (bot: Bot, name: string): unknown[] => bot.events().filter((e) => e.name === name).map((e) => e.data);

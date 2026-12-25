@@ -6,6 +6,7 @@ import {
   ABOARD_POINTS,
   CLEAN_SWAP_POINTS,
   DELIVERY_POINTS,
+  type Lamp,
   LOST_POINTS,
   MAILBAG_TAG,
   QUAY_POINTS,
@@ -15,7 +16,7 @@ import {
 } from './shared.ts';
 
 /** What a crew did in a run, as the score counts it (R19). */
-export type Tally = Omit<RunScore, 'score' | 'best'>;
+export type Tally = Omit<RunScore, 'score' | 'best' | 'bags'>;
 
 /** The score of a run: never below zero (R19). */
 export function scoreOf({ aboard, delivered, cleanSwaps, lost, atQuay }: Tally): number {
@@ -33,6 +34,18 @@ export function bestScore({ upBags, downBags }: { readonly upBags: number; reado
   // A village has one down bag, so it allows one clean swap, and that takes an up bag.
   const cleanSwaps = Math.min(upBags, downBags);
   return scoreOf({ aboard: upBags, delivered: downBags, cleanSwaps, lost: 0, atQuay: true });
+}
+
+/** The share of a night's best score that earns each lamp, in percent, the best lamp first. */
+const LAMP_PERCENT: readonly (readonly [Lamp, number])[] = [
+  ['gold', 95],
+  ['brass', 80],
+  ['tin', 60],
+];
+
+/** The lamp a run earns, if any. A run that did not reach the quay earns none. */
+export function lampOf({ score, best, atQuay }: Pick<RunScore, 'score' | 'best' | 'atQuay'>): Lamp | undefined {
+  return atQuay ? LAMP_PERCENT.find(([, percent]) => score * 100 >= best * percent)?.[0] : undefined;
 }
 
 /** Keeps the score of the coach on each copy of the road (R19). */
@@ -85,7 +98,8 @@ export function keepScore(
         lost: lost.get(instance) ?? 0,
         atQuay: coach.status(instance)?.state === 'arrived',
       };
-      return { ...tally, score: scoreOf(tally), best: bestScore({ upBags: upBagsOn(instance), downBags: bags.loaded }) };
+      const [upBags, downBags] = [upBagsOn(instance), bags.loaded];
+      return { ...tally, score: scoreOf(tally), best: bestScore({ upBags, downBags }), bags: upBags + downBags };
     },
     startAfresh: (instance) => void lost.delete(instance),
   };

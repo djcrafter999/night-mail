@@ -68,15 +68,15 @@ sounds from `content.md`.
 
 **Done when.**
 
-- [ ] A scenario test with three bots in a party finishes night 1 with 12
+- [x] A scenario test with three bots in a party finishes night 1 with 12
   bags and a score of 170, and each bot's character has night 2 open.
-- [ ] A second party running at the same time has its own coach, and
+- [x] A second party running at the same time has its own coach, and
   neither sees the other.
-- [ ] A bot that logs out and back in mid-run is on the road again and on
+- [x] A bot that logs out and back in mid-run is on the road again and on
   the result.
-- [ ] A bot alone gets the practice card and no unlock.
-- [ ] A map render of the whole road shows every place in the "Places on the road" table.
-- [ ] A capture shows the yard, the night board and the result panel.
+- [x] A bot alone gets the practice card and no unlock.
+- [x] A map render of the whole road shows every place in the "Places on the road" table.
+- [x] A capture shows the yard, the night board and the result panel.
 
 **Playtest.** Three tabs as one crew. Does the Crowle hill short cut feel
 like a real choice? Is 30 seconds of head start enough to reach Hartle Bar

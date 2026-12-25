@@ -61,7 +61,7 @@ export const wholeNight = capture(async (c) => {
   await c.shot('m2-start');
   await c.waitFor(() => bob.events().some((e) => e.name === 'run:coachLeaves'), { timeoutMs: 60_000, message: 'the coach did not leave' });
 
-  const coachAt = coachClock(c, bob);
+  const coachAt = coachClock(c, bob, carol);
   const toQuay = async (r: Runner) => {
     await FIRST(r);
     await c.wait(500);

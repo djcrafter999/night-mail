@@ -8,13 +8,27 @@ type Bot = Awaited<ReturnType<CaptureContext['bot']>>;
 /** 300 ms a road tile, in ticks of 50 ms. */
 const TICKS_A_TILE = 6;
 
-/** Waits for night 1's coach by the server's clock, which writing a GIF holds up for a moment. The bot must have seen the coach leave. */
-export function coachClock(c: CaptureContext, bot: Bot): Runner['coachAt'] {
+/**
+ * Waits for night 1's coach by the server's clock, which writing a GIF holds up
+ * for a moment. A bot hears the tick only when something near it changes, so
+ * between two updates the time since the last one is added. The bots must have
+ * seen the coach leave.
+ */
+export function coachClock(c: CaptureContext, ...bots: [Bot, ...Bot[]]): Runner['coachAt'] {
+  const [bot] = bots;
   const { atMs } = bot.events().find((e) => e.name === 'run:coachLeaves')?.data as { atMs: number };
   const leaves = atMs / 50;
+  let heard = { tick: 0, at: Date.now() };
+  const listen = () => {
+    const tick = Math.max(...bots.map((b) => b.mirror.tick));
+    if (tick !== heard.tick) heard = { tick, at: Date.now() };
+  };
+  listen();
+  setInterval(listen, 20).unref();
+  const now = () => heard.tick + (Date.now() - heard.at) / 50;
   return async (roadTile, part = 'leaders') => {
     const ended = () => bot.events().find((e) => e.name === 'run:ended')?.data;
-    await c.waitFor(() => ended() !== undefined || bot.mirror.tick >= leaves + (roadTile + (part === 'body' ? 2 : 0)) * TICKS_A_TILE, {
+    await c.waitFor(() => ended() !== undefined || now() >= leaves + (roadTile + (part === 'body' ? 2 : 0)) * TICKS_A_TILE, {
       timeoutMs: 800_000,
       message: `the coach was never due on road tile ${roadTile}`,
     });

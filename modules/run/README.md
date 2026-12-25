@@ -1,12 +1,13 @@
 # run
 
-The run. So far it holds only the one-bag rule (R7 in `docs/design.md`);
-night cards, the score and the result come with later issues.
+The run. So far it holds the one-bag rule, the post office counters and
+deliveries (R7, R8 and R12 in `docs/design.md`); night cards, the full score
+and the result come with later issues.
 
 ```ts
 import { run } from '#run';
 
-modules: [[run, {}]] // needs inventory
+modules: [[run, {}]] // needs inventory and npc
 ```
 
 ## Rules
@@ -16,12 +17,39 @@ modules: [[run, {}]] // needs inventory
   two arms." floats over them, for them alone.
 - Q drops the bag on the player's tile. The inventory module removes it
   from the ground after 90 seconds (`decayMs` in `flagstone.config.ts`).
+- E takes an up bag from a counter within 1 tile, while it has one. Away
+  from a counter the key does nothing here.
+- A doorstep takes its own village's down bag, for 10 points. Another
+  village's is refused. An up bag is let by.
+
+## Placed entity `office_counter`
+
+`{ "village": "mossford", "bags": 1 }`: `bags` (default 1) is how many up
+bags it starts with. Every running copy of the map gets its own counter.
+They are read when a copy opens, so restart `flagstone dev` after changing
+one. The postmaster who speaks is `night-mail:postmaster_<village>`.
+
+A doorstep is an engine `trigger` named `doorstep_<village>` that runs
+`night-mail:office_doorstep` (`scripts/office_doorstep.ts`).
+
+## Intent
+
+`run:takeBag` `{}`: refused with `no_counter`, `one_bag` or `none_left`.
 
 ## Events
 
 - `run:secondBagRefused` `{ text }`: sent to the player who was refused.
+- `run:postmasterSays` `{ entity, text }`: a line over a postmaster, sent to
+  the player spoken to. The `calls` module's barks replace it (issue 27).
+- `run:bagTaken` `{ entity, village }` and `run:bagDelivered`
+  `{ entity, village, points }`: seen by everyone near.
 
 ## API (`ctx.use('run')`)
 
 `carriedBag(entity)`: the item ID of the mailbag a character carries, or
 `undefined`.
+
+`deliver(entity, village)`: what a doorstep does with whoever steps on it.
+
+`deliveries(instance)`: the villages that have had their down bag on that
+copy of the map, and the points for them.

@@ -1,3 +1,12 @@
 [
-  {"id":"arrival","type":"spawn_point","x":4,"y":26}
+  {"id":"arrival","type":"spawn_point","x":4,"y":26},
+  {"id":"counter_mossford","type":"office_counter","x":68,"y":106,"props":{"village":"mossford"}},
+  {"id":"doorstep_mossford","type":"trigger","x":68,"y":108,"props":{"onEnter":"night-mail:office_doorstep"}},
+  {"id":"postmaster_mossford","type":"npc_spawner","x":68,"y":105,"props":{"npc":"night-mail:postmaster_mossford"}},
+  {"id":"counter_nettlecombe","type":"office_counter","x":192,"y":74,"props":{"village":"nettlecombe"}},
+  {"id":"doorstep_nettlecombe","type":"trigger","x":192,"y":72,"props":{"onEnter":"night-mail:office_doorstep"}},
+  {"id":"postmaster_nettlecombe","type":"npc_spawner","x":192,"y":75,"props":{"npc":"night-mail:postmaster_nettlecombe"}},
+  {"id":"counter_hobbs_end","type":"office_counter","x":278,"y":164,"props":{"village":"hobbs_end"}},
+  {"id":"doorstep_hobbs_end","type":"trigger","x":278,"y":166,"props":{"onEnter":"night-mail:office_doorstep"}},
+  {"id":"postmaster_hobbs_end","type":"npc_spawner","x":278,"y":163,"props":{"npc":"night-mail:postmaster_hobbs_end"}}
 ]

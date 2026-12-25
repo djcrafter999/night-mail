@@ -321,5 +321,18 @@ export function buildPostRoad(b: MapBuilder): string {
   map.props({ properties: { road: { path: PATH.map(([x, y]) => [x, y]) } } });
   // The crew arrives on the verge beside road tile 0.
   map.place({ id: 'arrival', type: 'spawn_point', x: START[0], y: START[1] + 2 });
+  for (const village of Object.keys(VILLAGES) as (keyof typeof VILLAGES)[]) {
+    const { door, counter, postmaster } = office(village);
+    const at = ([x, y]: Point) => ({ x, y });
+    map.place({ id: `counter_${village}`, type: 'office_counter', ...at(counter), props: { village } });
+    // The doorstep script reads the village from this ID.
+    map.place({ id: `doorstep_${village}`, type: 'trigger', ...at(door), props: { onEnter: 'night-mail:office_doorstep' } });
+    map.place({
+      id: `postmaster_${village}`,
+      type: 'npc_spawner',
+      ...at(postmaster),
+      props: { npc: `night-mail:postmaster_${village}` },
+    });
+  }
   return `Built the post road (road tiles 0 to ${PATH.length - 1}).`;
 }

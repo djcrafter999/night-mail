@@ -12,6 +12,8 @@ export interface NightProgress {
   lamp(player: EntityId, cardId: string): Lamp | undefined;
   /** Whether the character has ever finished a night on the board. */
   hasFinished(player: EntityId): boolean;
+  /** Whether the character has finished the night with this number. */
+  hasFinishedNight(player: EntityId, night: number): boolean;
   /** The run on a copy of the road is over: saves what it earned on every character there. */
   finish(instance: MapInstance, card: { readonly id: string; readonly night?: number | undefined }, result: RunScore): void;
 }
@@ -34,11 +36,13 @@ export function progressAfter(saved: Saved, card: { readonly id: string; readonl
 
 export function nightProgress(ctx: ServerContext<typeof runModule>): NightProgress {
   const { world } = ctx;
+  const cards = ctx.content('night_cards');
   const of = (player: EntityId): Saved => world.instanceOf(player)?.entities.get(player, Progress) ?? NOTHING;
   return {
     isOpen: (player, { night }) => night !== undefined && (night === 1 || of(player).opened.includes(night)),
     lamp: (player, cardId) => of(player).best[cardId]?.lamp,
     hasFinished: (player) => Object.keys(of(player).best).length > 0,
+    hasFinishedNight: (player, night) => Object.keys(of(player).best).some((id) => cards.get(id)?.night === night),
     finish: (instance, { id, night }, result) => {
       // A stopped run opens and earns nothing, and a card that is not on the board (practice) saves nothing.
       if (!result.atQuay || night === undefined) return;

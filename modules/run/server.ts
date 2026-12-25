@@ -28,6 +28,7 @@ import {
   UP_BAG,
   WrongBag,
 } from './shared.ts';
+import { noticeWall } from './notice_wall.ts';
 import { offices } from './offices.ts';
 import { keepScore } from './score.ts';
 import { startAndEnd } from './start_end.ts';
@@ -42,6 +43,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const progress = nightProgress(ctx);
   const chosenFor = nightBoard(ctx, progress);
   const bestCrews = crewsBoard(ctx, progress);
+  noticeWall(ctx, progress);
   crewNotices(ctx);
   /** The card of each copy of the map, kept as it was when the copy opened. */
   const dealt = new WeakMap<MapInstance, { readonly id: string; readonly card: NightCard }>();

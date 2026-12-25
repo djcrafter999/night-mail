@@ -3,8 +3,8 @@
 Walks the mail coach along a path: three one-tile entities (leaders,
 wheelers, body) on consecutive tiles, all stepping at once at one pace
 (design rules R1 and R27). So far it only walks. When the tile ahead of the
-leaders is not free it stops for good; the alarm, bowling over, bags and the
-horn are still to come (issues 7, 11, 12 and 32). Nothing starts it by itself
+leaders is not free it stops for good; the alarm, bowling over and the
+horn are still to come (issues 7, 12 and 32). Bags are the `run` module's. Nothing starts it by itself
 yet: the run will, 30 seconds after the crew arrives (issue 14).
 
 ## Config

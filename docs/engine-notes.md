@@ -94,9 +94,9 @@ start in `night-mail:test`, a small map for trying modules out.
 
 | Id | What it does | Depends on | Milestone |
 |----|--------------|------------|-----------|
-| `coach` | The three-entity coach, its path and pace, look-ahead and stopping, bowling players over, the bag manifest, the horn | inventory, audio, lighting | M1 |
+| `coach` | The three-entity coach, its path and pace, look-ahead and stopping, bowling players over, the horn | inventory, audio, lighting | M1 |
 | `roadworks` | The action key and hold ring; toll gates, branches, swing bars, bridge lamps as run-time tile changes; sheep shooing; the dogs | `coach`; later npc, audio, lighting | M1 |
-| `run` | Post office counters and deliveries, night cards, crew list and size table, start count, score, result, saves on the character, the board in the module's store, sending the crew home | parties, instances, inventory, npc, `coach`, `roadworks` | M1 (simple), M2 |
+| `run` | Post office counters and deliveries, the bags thrown, caught and flung at the coach, night cards, crew list and size table, start count, score, result, saves on the character, the board in the module's store, sending the crew home | parties, instances, inventory, npc, `coach`, `roadworks` | M1 (simple), M2 |
 | `calls` | The five calls, barks, the route strip, the bag icon over a carrier | parties, `coach` | M2 (barks), M3 |
 
 ## Hooks and scripts
@@ -265,6 +265,17 @@ pixels all the time (measured). For the 2 seconds of R6 and the 1.5 of R16,
 also set the player's `Movement.speedMs` to 10,000: the shaking was then
 under a fifth of a pixel. Give the old speed back *before* the guard lets go, or the
 first step takes 10 seconds. Issue 32 builds this.
+
+### Found: a player can act on the moving coach (issue 11, 2026-12-25)
+
+It works from the next tile, and the fallback of a reach of 2 tiles is not
+needed. The engine moves an entity to its new tile when a step starts, while
+the browser still draws it leaving the old one, so the `run` module counts
+the body as on both tiles until the step ends. A player standing still beside
+the road then has it in reach for at least 18 ticks (0.9 seconds) at 300 ms a
+tile. In the capture, in a real browser on one machine with no network
+delay, the key was pressed as the body came level, at 240 ms a tile, and
+both the throw and the clean swap worked. Real network delay is for M6.
 
 ## Engine gaps
 

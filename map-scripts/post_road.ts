@@ -178,6 +178,28 @@ export function signs(village: keyof typeof VILLAGES): { roadTile: number; at: P
   });
 }
 
+/**
+ * Where the villagers of each village live, as tiles east and south of the
+ * road tile the office is across from. They wander 3 tiles from here, so a
+ * home is 5 or more from the coach's path (they come to the verge, never onto
+ * the road) and more than 3 from a lane, a street or an office door, where one
+ * standing still would shut a runner out.
+ */
+const VILLAGER_HOMES: Record<keyof typeof VILLAGES, readonly Point[]> = {
+  mossford: [[-14, -6], [13, -6], [-17, 5], [12, 5]],
+  nettlecombe: [[-4, -6], [12, -6], [22, 9]],
+  hobbs_end: [[-15, -6], [6, -6], [0, 6]],
+  crowle: [[-14, -6], [14, -6], [-17, 6], [11, 6]],
+  thrush_hill: [[-4, -6], [-7, 10], [7, 12]],
+  dunmere: [[-4, 6], [12, 6]],
+};
+
+/** The homes of a village's villagers, on the map. */
+export function villagers(village: keyof typeof VILLAGES): Point[] {
+  const [x, y] = roadTile(VILLAGES[village].at);
+  return VILLAGER_HOMES[village].map(([dx, dy]) => [x + dx, y + dy]);
+}
+
 /** The toll bars, by the road tile their gate lies across. */
 const TOLL_BARS = {
   hartle_bar: { name: 'Hartle Bar', at: 150 },
@@ -557,6 +579,14 @@ export function buildPostRoad(b: MapBuilder): string {
       ...at(postmaster),
       props: { npc: `night-mail:postmaster_${village}` },
     });
+    villagers(village).forEach((home, i) =>
+      map.place({
+        id: `villager_${village}_${i + 1}`,
+        type: 'npc_spawner',
+        ...at(home),
+        props: { npc: 'night-mail:villager' },
+      }),
+    );
   }
   map.place({ id: 'light_quay', type: 'light', x: QUAY_LAMP[0], y: QUAY_LAMP[1], props: { ...QUAY_LIGHT } });
   return `Built the post road (road tiles 0 to ${PATH.length - 1}).`;

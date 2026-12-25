@@ -1,0 +1,9 @@
+{
+  "name": "Mrs Stott",
+  "sprite": "night-mail:character",
+  "faction": "mail",
+  "attackable": false,
+  "behaviour": {
+    "fightsBack": false
+  }
+}

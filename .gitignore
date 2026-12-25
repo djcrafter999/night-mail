@@ -1,0 +1,7 @@
+node_modules/
+data/
+dist/
+art-source/*
+!art-source/README.md
+.env
+deploy/.env

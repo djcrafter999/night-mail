@@ -1,0 +1,12 @@
+{
+  "width": 28,
+  "height": 24,
+  "floors": [0],
+  "tilesets": ["night-mail:placeholder"],
+  "layers": [
+    {
+      "id": "ground",
+      "pass": "ground"
+    }
+  ]
+}

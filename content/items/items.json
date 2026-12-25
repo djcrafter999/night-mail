@@ -1,0 +1,32 @@
+[
+  {
+    "id": "rat_tail",
+    "name": "Rat Tail",
+    "description": "The elder pays for these.",
+    "sprite": "night-mail:items",
+    "animation": "tail",
+    "stackable": true,
+    "value": 1
+  },
+  {
+    "id": "potion",
+    "name": "Healing Potion",
+    "description": "Restores 30 health.",
+    "sprite": "night-mail:items",
+    "animation": "potion",
+    "stackable": true,
+    "maxStack": 10,
+    "onUse": "night-mail:drink_potion",
+    "value": 5
+  },
+  {
+    "id": "short_sword",
+    "name": "Short Sword",
+    "description": "Better than bare hands.",
+    "sprite": "night-mail:items",
+    "animation": "sword",
+    "slot": "main_hand",
+    "modifiers": [{ "target": "attack", "add": 3 }],
+    "value": 12
+  }
+]

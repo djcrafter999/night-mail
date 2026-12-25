@@ -175,6 +175,23 @@ scenario('R17: two together swing the bar in 1 second, one at its post and one a
   expect(otherWay()).toBe(false);
 });
 
+for (const apart of [0, 10])
+  scenario(`R17: two beside the post swing the bar once, ${apart === 0 ? 'pressing at the same time' : 'one pressing half a second after the other'}`, async (t) => {
+    const { world, alice, put, otherWay } = await onRoad(t.startGame);
+    const bob = await world.bot('bob');
+    await put(alice, BESIDE_POST);
+    await put(bob, BELOW_POST);
+    await press(alice);
+    await world.advance({ ticks: apart });
+    await press(bob);
+    await world.advance({ ticks: SECOND });
+    expect(otherWay()).toBe(false);
+    // Both still hold the key, and that does not put it back.
+    await world.advance({ seconds: 4 });
+    expect(otherWay()).toBe(false);
+    expect(eventsOf(alice, 'roadworks:barSwung')).toHaveLength(1);
+  });
+
 scenario('R17: the bar lies right across the way the coach does not take, and leaves the other clear', async (t) => {
   const { road, roadworks, swing } = await onRoad(t.startGame, { swingBars: ['hobbs', 'gallows'] });
   for (const fork of ['hobbs', 'gallows'] as const)

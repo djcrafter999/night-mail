@@ -29,7 +29,7 @@ sets it off, in `server.ts` or through `bark()`.
 | | `quay` | the coach comes to the end of the road | the same |
 | `night-mail:toll_keeper` | `bell`, `second_ring`, `open`, `close` | the bell of his gate, a ring while he is on his way, his gate moving | everyone who can see him |
 | `night-mail:postmaster_<village>` | `take`, `none_left` | the counter | the player served |
-| | `delivery`, `wrong_bag` | the doorstep | the player served |
+| | `delivery`, `wrong_bag` | the doorstep. A roadside mail post has no postmaster and no lines | the player served |
 | `night-mail:postmaster_hobbs_end` | `take_dog`, `delivery_dog`, `none_left_dog` | in place of the lines without `_dog`, on a road with Biscuit on it | the player served |
 | `night-mail:landlady` | `hiring` | a player comes into the yard and has never finished a run | that player |
 | | `stopped` | the player comes into the yard after their coach was stopped, once a run | that player |

@@ -46,7 +46,8 @@ by (issue 23). To try a night alone in `flagstone dev`, set `practiceCard` to it
 `nightLoad(card, crewSize)` gives a night's load from it. A copy of the road
 opens with a crew of two's load. When its first coach leaves and the crew is known,
 what a bigger crew has over that is added: up bags, branches, sheep and Biscuit. The
-time one player takes to drag a branch is set then too. The load then stays as it is,
+time one player takes to drag a branch is set then too, and the villages that use
+their roadside mail post: a smaller crew has more of those, so none is in use before. The load then stays as it is,
 whoever leaves. A problem the card does not have stays out for every size.
 
 Biscuit is out by the card's `night` and the crew's size: from night 3 for a crew
@@ -180,6 +181,19 @@ opens, so restart `flagstone dev` after changing one.
 A doorstep is an engine `trigger` named `doorstep_<village>` that runs
 `night-mail:office_doorstep` (`scripts/office_doorstep.ts`).
 
+## Placed entity `mail_post`
+
+`{ "village": "nettlecombe" }`: the post at a village's roadside, one for each
+village (R21). It stands bare until the coach leaves. Where `postsAt` in
+`crew_size.ts` names the village, the office is then shut for the run and the bags
+it has left move to the post, which gets a lantern (`POST_LANTERN`). The light
+within 2 tiles of the counter goes out. `offices.ts` has both.
+
+The action key on a post in use takes an up bag with empty hands and hands in the
+village's down bag, for the same 10 points as the doorstep. Refused with `one_bag`,
+`none_left`, `wrong_village` or `run_over`. The counter of a shut office is refused
+with `office_shut`, and its doorstep takes nothing.
+
 ## Placed entity `village_sign`
 
 `{ "village": "mossford", "name": "Mossford", "roadTile": 300 }`: two for
@@ -192,12 +206,15 @@ each village, at the ends of its limits. `roadTile` counts along the map's
   `{ text }`: sent to one player, to open the board, to open the page, and to
   show a line about their crew.
 - `run:secondBagRefused` `{ text }`: sent to the player who was refused.
+- `run:officeNotice` `{ text }`: sent to a player whom a shut office or a mail post
+  could not serve, and why. There is no postmaster to say it.
 - `run:noBagsLeft` `{ entity, village }` and `run:wrongBag`
   `{ entity, village, bag }`: a counter with no bags left, and a doorstep that
   refused another village's bag. For other modules only: the postmaster's
   answer is a bark of the `calls` module.
 - `run:bagTaken` `{ entity, village }` and `run:bagDelivered`
-  `{ entity, village, points }`: seen by everyone near.
+  `{ entity, village, points }`: seen by everyone near. Both have `atPost: true`
+  when it was at a roadside mail post.
 - `run:bagAboard` `{ entity, cleanSwap, points }`, `run:bagCaught`
   `{ entity, village, cleanSwap }` and `run:bagFlung` `{ village, at }`: the
   same, at the coach. A clean swap sends both of the first two.
@@ -236,7 +253,10 @@ each: the short name, the name on the signs, and the road tiles of its limits.
 `carriedBag(entity)`: the item ID of the mailbag a character carries, or
 `undefined`.
 
-`deliver(entity, village)`: what a doorstep does with whoever steps on it.
+`stepOnDoorstep(entity, village)`: what a doorstep does with whoever steps on it:
+`deliver`, or `shut` where the village uses its mail post.
+
+`deliver(entity, village)`: hands in the bag a character carries.
 
 `deliveries(instance)`: the villages that have had their down bag on that
 copy of the map, and the points for them. A new coach starts afresh.

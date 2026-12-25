@@ -1,0 +1,19 @@
+{
+  "image": "mail_post.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "animations": {
+    "idle": {
+      "frames": [0],
+      "ms": 1000
+    },
+    "up": {
+      "frames": [1],
+      "ms": 1000
+    },
+    "empty": {
+      "frames": [2],
+      "ms": 1000
+    }
+  }
+}

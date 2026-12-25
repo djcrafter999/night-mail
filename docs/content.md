@@ -17,32 +17,32 @@ Every piece of content the game ships, with its id. Ids are
 |-----------|-------|---------------|
 | 0 | Hartle Cross yard gate | Start. Crew arrival point on the verge |
 | 150 | Hartle Bar | Toll gate `night-mail:gate_hartle_bar`, lodge and bell |
-| 300 to 360 | Mossford | Limits signs. Office 14 tiles north by a street. Roadside mail post at 330 |
+| 300 to 360 | Mossford | Limits signs. Office 14 tiles north by a street. Roadside mail post at 332 |
 | 440 | Mossford Common | Sheep crossing `night-mail:crossing_common` |
 | 480 | | Branch site 1 |
 | 560 | Mossford Water | Bridge `night-mail:bridge_mossford`, 6 tiles long, two lamps. A ford 12 tiles wide against its north side |
 | 620 | | Branch site 2 |
 | 650 | Nettle Bar | Toll gate `night-mail:gate_nettle_bar` |
-| 700 to 760 | Nettlecombe | Office 22 tiles south across plough (slow), or 34 tiles by the lane, which leaves the road at 742. Mail post at 730 |
+| 700 to 760 | Nettlecombe | Office 22 tiles south across plough (slow), or 34 tiles by the lane, which leaves the road at 742. Mail post at 732 |
 | 860 | Hobb's Fork | Fork `night-mail:fork_hobbs`, swing bar, the scratched milestone. High Road and Low Road, each 180 road tiles, rejoin at 1,040 |
 | 860 to 1,040 (Low Road) | | Bridge `night-mail:bridge_low_road` at Low Road tile 960; washout site at Low Road tile 1,000 |
 | 860 to 1,040 (High Road) | | Washout site at High Road tile 1,000 |
 | 1,070 | | Branch site 3 |
-| 1,100 to 1,160 | Hobb's End | Office 10 tiles north, down a lane past Biscuit's kennel. Mail post at 1,130 |
+| 1,100 to 1,160 | Hobb's End | Office 10 tiles north, down a lane past Biscuit's kennel. Mail post at 1,132 |
 | 1,200 | Half-Way Bar | Toll gate `night-mail:gate_half_way_bar` |
 | 1,260 | | Branch site 4 |
 | 1,350 | Lamb Lane | Sheep crossing `night-mail:crossing_lamb_lane` |
 | 1,400 | | Branch site 5 |
 | 1,440 to 1,600 | Crowle loop | The road loops round the hill (160 road tiles). A footpath over the hill, past the office, is 70 tiles of normal ground |
-| 1,500 to 1,560 | Crowle | Office 26 tiles up the hill path. Mail post at 1,530 |
+| 1,500 to 1,560 | Crowle | Office 26 tiles up the hill path. Mail post at 1,532 |
 | 1,650 | | Branch site 6 |
 | 1,700 | Crowle Bar | Toll gate `night-mail:gate_crowle_bar` |
 | 1,760 | Crowle Down | Sheep crossing `night-mail:crossing_down` |
-| 1,800 to 1,860 | Thrush Hill | Office 18 tiles south, across a green. Mail post at 1,830 |
+| 1,800 to 1,860 | Thrush Hill | Office 18 tiles south, across a green. Mail post at 1,832 |
 | 1,900 | | Branch site 7 |
 | 1,950 | Gallows Corner | Fork `night-mail:fork_gallows`, swing bar. Old Road and New Cut, each 150 road tiles, rejoin at 2,100. A washout site at tile 2,050 of each |
 | 2,150 | Dun Bridge | Bridge `night-mail:bridge_dun`, two lamps |
-| 2,200 to 2,260 | Dunmere | Office 30 tiles north along a plank causeway (normal ground) with marsh either side (slow). Crumb's kennel at the causeway head. Mail post at 2,230 |
+| 2,200 to 2,260 | Dunmere | Office 30 tiles north along a plank causeway (normal ground) with marsh either side (slow). Crumb's kennel at the causeway head. Mail post at 2,232 |
 | 2,290 | | Branch site 8 |
 | 2,320 | Quay Bar | Toll gate `night-mail:gate_quay_bar` |
 | 2,400 | Saltwick Quay | Finish. The packet boat's lamp |
@@ -260,6 +260,7 @@ The files are `content/calls/`.
 | `night-mail:light_window` | lit window tiles in villages and the yard | 2, orange | M2 |
 | `night-mail:light_lodge` | each toll lodge, lit while the keeper is awake | 3, orange | M2 |
 | `night-mail:light_office` | each post office door | 4, pale blue, so offices read from a distance | M2 |
+| `night-mail:light_mail_post` | a roadside mail post in use; the office door's light is out then | 3, pale blue | M3 |
 | `night-mail:light_bridge_lamp` | a lit bridge lamp | 4, white, flicker rising in its last 10 seconds | M4 |
 | `night-mail:light_quay` | the packet boat | 7, green | M2 |
 | `night-mail:light_brazier` | the pickets' brazier in the yard | 5, red-orange, strong flicker | M2 |
@@ -268,7 +269,7 @@ Where each is set: windows and the brazier are the `light` property of their
 tiles (`countryside/12`, `yard/2` and `yard/10`), so a window painted anywhere is lit. The
 offices and the quay are placed `light` entities, from `OFFICE_LIGHT` and
 `QUAY_LIGHT` in `map-scripts/post_road.ts`. The quay's hangs over the water
-where the packet boat will lie. `COACH_LAMP`, `LANTERN` and `LODGE_LIGHT` are in
+where the packet boat will lie. `COACH_LAMP`, `LANTERN`, `POST_LANTERN` and `LODGE_LIGHT` are in
 the `coach`, `run` and `roadworks` modules.
 
 ### Sounds (audio module)
@@ -315,6 +316,7 @@ horn note itself. The hooves sound from the leaders' tile.
 | `roadworks` module: sheep and dogs | shoo and pet actions; each half second for dogs | Moves a shooed sheep; walks the dog toward the nearest carrier and trips them | R15, R16 |
 | Bag guard (in `run`) | a pick-up request | Refuses a second mailbag | R7 |
 | Office counter and doorstep scripts | action key at a counter; stepping on a doorstep | Gives an up bag while the office has one; takes the right down bag and scores it | R8, R12 |
+| Mail posts (in `run`) | the coach leaves; action key at a post | Shuts the offices the crew-size table names and puts their posts in use; gives the up bag, takes the down bag and scores it | R21 |
 | `run` module: start | a crew's copy is created | Reads the card and crew size, places branches, sheep, washouts and bags, starts the 30-second count | R3, R21, R29 |
 | `run` module: score and end | bag events; coach stopped or at the quay | Keeps the score, shows the result, saves unlocks and best nights, writes the board, moves the crew to the yard, closes the copy | R19, R20, R23, R26 |
 | `run` module: crew list and room | logouts, logins, an empty copy, the yard gate | Keeps the crew list from the start, abandons an empty run after 60 seconds, refuses the gate when 100 copies run | R22, R30 |

@@ -5,7 +5,7 @@ import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { office, PATH, type Point } from '../map-scripts/post_road.ts';
 import type { NightCard } from '../modules/run/night_card.ts';
-import { OfficeCounter } from '../modules/run/shared.ts';
+import { MailPost, OfficeCounter } from '../modules/run/shared.ts';
 import { startWithCard } from '../modules/shared/test_cards.ts';
 import { copyOf, crewOf } from '../modules/shared/test_road.ts';
 
@@ -36,6 +36,17 @@ function loadOn(world: TestWorld, road: MapInstance) {
         return [village, bags];
       }),
     ),
+    shut: road.entities.with(OfficeCounter).flatMap((id) => {
+      const counter = road.entities.get(id, OfficeCounter);
+      return counter?.shut ? [counter.village] : [];
+    }),
+    /** The up bags on each post in use. */
+    posts: Object.fromEntries(
+      road.entities.with(MailPost).flatMap((id) => {
+        const post = road.entities.get(id, MailPost);
+        return post?.inUse ? [[post.village, post.bags]] : [];
+      }),
+    ),
     branches: roadworks.branches(road).map((b) => b.roadTile),
     sheep,
     dogs: roadworks.dogs(road).map((d) => d.name),
@@ -56,17 +67,21 @@ async function onRoad(startGame: Start, card: Partial<NightCard>, size: number) 
   return { world, bots, road, coachLeaves };
 }
 
-const offices = (bags: number, two: readonly string[] = []) =>
-  Object.fromEntries(['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'].map((v) => [v, two.includes(v) ? 2 : bags]));
+const offices = (bags: number, two: readonly string[] = [], posts: readonly string[] = []) =>
+  Object.fromEntries(
+    ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'].map((v) => [v, posts.includes(v) ? 0 : two.includes(v) ? 2 : bags]),
+  );
+const THREE_POSTS = ['nettlecombe', 'crowle', 'dunmere'];
 const flock = (n: number) => ({ 440: n, 1350: n, 1760: n });
 
-/** The table, a row for each size: bags, branches, sheep, Biscuit on night 2, one player's drag, and what the bags come to. */
+/** The table, a row for each size: bags at the offices, villages with a mail post, branches, sheep, Biscuit on night 2, one player's drag, and what the bags come to. */
 const TABLE = [
-  { size: 2, bags: offices(1), branches: [480, 1070], sheep: flock(2), dogs: [], dragMs: 3000, total: 12, best: 170 },
-  { size: 3, bags: offices(1), branches: [480, 1070, 1900], sheep: flock(3), dogs: ['Biscuit'], dragMs: 4000, total: 12, best: 170 },
+  { size: 2, bags: offices(1, [], THREE_POSTS), posts: THREE_POSTS, branches: [480, 1070], sheep: flock(2), dogs: [], dragMs: 3000, total: 12, best: 170 },
+  { size: 3, bags: offices(1, [], ['dunmere']), posts: ['dunmere'], branches: [480, 1070, 1900], sheep: flock(3), dogs: ['Biscuit'], dragMs: 4000, total: 12, best: 170 },
   {
     size: 4,
     bags: offices(1, ['mossford', 'thrush_hill']),
+    posts: [],
     branches: [480, 1070, 1400, 1900],
     sheep: flock(4),
     dogs: ['Biscuit'],
@@ -74,15 +89,22 @@ const TABLE = [
     total: 14,
     best: 190,
   },
-  { size: 5, bags: offices(2), branches: [480, 1070, 1400, 1900, 2290], sheep: flock(5), dogs: ['Biscuit'], dragMs: 4000, total: 18, best: 230 },
+  { size: 5, bags: offices(2), posts: [], branches: [480, 1070, 1400, 1900, 2290], sheep: flock(5), dogs: ['Biscuit'], dragMs: 4000, total: 18, best: 230 },
 ] as const;
 
-for (const { size, bags, branches, sheep, dogs, dragMs, total, best } of TABLE)
+for (const { size, bags, posts, branches, sheep, dogs, dragMs, total, best } of TABLE)
   scenario(`R21: night 2 with ${size} bots has the load of the table, and one of them drags a branch in ${dragMs / 1000} seconds`, async (t) => {
     const { world, bots, road, coachLeaves } = await onRoad(t.startGame, NIGHT_2, size);
     await coachLeaves();
     const load = loadOn(world, road);
-    expect({ ...load, branches: [...load.branches].sort((a, b) => a - b) }).toEqual({ bags, branches, sheep, dogs });
+    expect({ ...load, branches: [...load.branches].sort((a, b) => a - b) }).toEqual({
+      bags,
+      shut: posts,
+      posts: Object.fromEntries(posts.map((v) => [v, 1])),
+      branches,
+      sheep,
+      dogs,
+    });
     expect(world.server.modules.use('run').score(road)).toMatchObject({ bags: total, best });
 
     const [alice] = bots as [Bot];
@@ -108,7 +130,7 @@ scenario('R21: Biscuit is out from night 3 for a crew of 2, night 2 for 3 or 4, 
 
 scenario('R21: the size counts as the coach leaves, and stays when someone logs out', async (t) => {
   const { world, bots, road, coachLeaves } = await onRoad(t.startGame, NIGHT_2, 5);
-  expect(loadOn(world, road)).toMatchObject({ bags: offices(1), branches: [480, 1070], sheep: flock(2), dogs: [] });
+  expect(loadOn(world, road)).toMatchObject({ bags: offices(1), shut: [], posts: {}, branches: [480, 1070], sheep: flock(2), dogs: [] });
   const logOut = async (bot: Bot) => {
     const id = bot.self().id as EntityId;
     bot.close();
@@ -144,9 +166,21 @@ scenario('R21, R29: a player alone gets the load of two, and what a card leaves 
   const { world, road, coachLeaves } = await onRoad(t.startGame, {}, 1);
   await coachLeaves();
   expect(world.server.modules.use('run').card(road).name).toBe('Practice Run');
-  expect(loadOn(world, road)).toEqual({ bags: offices(1), branches: [], sheep: {}, dogs: [] });
+  expect(loadOn(world, road)).toEqual({
+    bags: offices(1, [], THREE_POSTS),
+    shut: THREE_POSTS,
+    posts: { nettlecombe: 1, crowle: 1, dunmere: 1 },
+    branches: [],
+    sheep: {},
+    dogs: [],
+  });
 
   const five = await onRoad(t.startGame, { features: ['toll_gates'], branchSites: [], night: undefined }, 5);
   await five.coachLeaves();
-  expect(loadOn(five.world, five.road)).toEqual({ bags: offices(0), branches: [], sheep: {}, dogs: [] });
+  expect(loadOn(five.world, five.road)).toEqual({ bags: offices(0), shut: [], posts: {}, branches: [], sheep: {}, dogs: [] });
+
+  // Without bags no office is shut, however small the crew.
+  const two = await onRoad(t.startGame, { features: ['toll_gates'], branchSites: [] }, 2);
+  await two.coachLeaves();
+  expect(loadOn(two.world, two.road)).toMatchObject({ bags: offices(0), shut: [], posts: {} });
 });

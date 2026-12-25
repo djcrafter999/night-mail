@@ -94,8 +94,13 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
     const over = npc.list(instance).find((id) => npc.npcOf(id) === speaker);
     if (over !== undefined) bark(instance, { over, speaker, occasion, to: player as EntityId, ...(bag !== undefined && { bag }) });
   };
-  ctx.on(BagTaken, (instance, { village, entity }) => postmaster(instance, village, entity, 'take'));
-  ctx.on(BagDelivered, (instance, { village, entity }) => postmaster(instance, village, entity, 'delivery'));
+  // Nobody is at a roadside mail post to say anything.
+  ctx.on(BagTaken, (instance, { village, entity, atPost }) => {
+    if (!atPost) postmaster(instance, village, entity, 'take');
+  });
+  ctx.on(BagDelivered, (instance, { village, entity, atPost }) => {
+    if (!atPost) postmaster(instance, village, entity, 'delivery');
+  });
   ctx.on(NoBagsLeft, (instance, { village, entity }) => postmaster(instance, village, entity, 'none_left'));
   ctx.on(WrongBag, (instance, { village, entity, bag }) =>
     postmaster(instance, village, entity, 'wrong_bag', inventory.item(bag)?.name),

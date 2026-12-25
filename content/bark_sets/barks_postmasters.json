@@ -46,10 +46,18 @@
       "speaker": "night-mail:postmaster_hobbs_end",
       "lines": {
         "take": [
+          "Take it. It has been ready since dusk.",
+          "There. Pull the door to behind you."
+        ],
+        "take_dog": [
           "Take it, and don't run past the dog.",
           "There. He only wants to carry it for you."
         ],
         "delivery": [
+          "Put it down there. I'll see to it.",
+          "Thank you. You needn't wait."
+        ],
+        "delivery_dog": [
           "Put it down there. Not where he can reach.",
           "Thank you. You needn't wait."
         ],
@@ -58,6 +66,10 @@
           "No. That's the {bag}. They'll be missing it."
         ],
         "none_left": [
+          "There are no more. I'd have said.",
+          "None left. You may look, if you like."
+        ],
+        "none_left_dog": [
           "There are no more. I'd have said.",
           "None left. Ask the dog, if you doubt me."
         ]

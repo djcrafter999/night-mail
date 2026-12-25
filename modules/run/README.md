@@ -81,7 +81,8 @@ the server's part and `yard_panels.ts` the browser's.
   asks again on every tick until then. A new coach started by an admin in that
   time calls it off. The map's shared copy, which only tests use, stays open.
 - A run that reached the quay earns a lamp: tin at 60 percent of the best score,
-  brass at 80 and gold at 95 (`lampOf` in `score.ts`).
+  brass at 80 and gold at 95 (`lampOf` in `score.ts`). A practice run earns none:
+  `run:ended` has `practice` in place of `lamp`, and the result says so.
 - The score (R19) is 10 for each bag aboard or delivered, 5 for each clean swap,
   20 if the coach reached the quay, and 5 off for each bag lost, never below
   zero. A mailbag is lost when it goes from the ground and nobody picked it up:

@@ -63,11 +63,13 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
     if (cleanSwap) guard(instance, 'swap');
   });
   ctx.on(BagFlung, (instance) => guard(instance, 'fling'));
-  // He shouts what he sees. Issue 44 adds the bridges.
+  // He shouts what he sees.
   ctx.on(CoachAlarm, (instance, { blockedTile }) => {
+    const [ahead] = coach.way(instance, blockedTile, blockedTile + 1);
     if (roadworks.gates(instance).some((gate) => gate.roadTile === blockedTile)) guard(instance, 'alarm_gate');
     else if (roadworks.branches(instance).some((branch) => branch.roadTile === blockedTile)) guard(instance, 'alarm_branch');
     else if (roadworks.sheepOn(instance, blockedTile)) guard(instance, 'alarm_sheep');
+    else if (roadworks.bridges(instance).some(({ at }) => at.x === ahead?.x && at.y === ahead.y)) guard(instance, 'alarm_bridge');
   });
   // By the washout it is too late, so he shouts at the bar: nearing a fork that would send them there.
   ctx.system(

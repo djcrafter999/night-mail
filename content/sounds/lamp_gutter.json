@@ -1,0 +1,1 @@
+{ "file": "lamp_gutter.ogg", "range": 16, "pitchSpread": 0.05, "on": [{ "event": "roadworks:lampGuttered", "at": "at" }] }

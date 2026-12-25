@@ -290,6 +290,19 @@ const BRIDGES = {
   low_road: eastwardFrom(BRANCHES.low_road.path, BRIDGE_TILES.low_road.roadTile - BRANCHES.low_road.from),
   dun: eastwardFrom(PATH, BRIDGE_TILES.dun.roadTile),
 };
+/** Where a bridge's lamps stand: in the verge, north of the road just before it and south of the road just after. */
+export function bridgeLamps(bridge: keyof typeof BRIDGE_TILES): { first: Point; lamps: [Point, Point] } {
+  const { roadTile: n, otherWay } = BRIDGE_TILES[bridge];
+  const { path, from }: { path: readonly Point[]; from: number } = otherWay ? BRANCHES.low_road : { path: PATH, from: 0 };
+  const [before, first, after] = [n - 1, n, n + BRIDGE_LENGTH].map((tile) => path[tile - from]) as [Point, Point, Point];
+  return {
+    first,
+    lamps: [
+      [before[0], before[1] - 2],
+      [after[0], after[1] + 2],
+    ],
+  };
+}
 /** The ford lies against Mossford bridge's north side, this many tiles up the river. */
 const FORD_LENGTH = 12;
 
@@ -638,6 +651,10 @@ export function buildPostRoad(b: MapBuilder): string {
     const { fork: name, from } = BRANCHES[ways[1]];
     const [x, y] = barPost(id);
     map.place({ id: `fork_${id}`, type: 'fork', x, y, props: { name, roadTile: from, ways: [...ways], washoutTile } });
+  }
+  for (const id of Object.keys(BRIDGE_TILES) as (keyof typeof BRIDGE_TILES)[]) {
+    const { first, lamps } = bridgeLamps(id);
+    map.place({ id: `bridge_${id}`, type: 'bridge', x: first[0], y: first[1], props: { ...BRIDGE_TILES[id], lamps: lamps.map(([x, y]) => [x, y]) } });
   }
   for (const crossing of Object.keys(CROSSINGS) as (keyof typeof CROSSINGS)[]) {
     const [x, y] = sheepHome(crossing);

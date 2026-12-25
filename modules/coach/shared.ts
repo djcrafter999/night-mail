@@ -174,6 +174,12 @@ export interface CoachApi {
    * the coach is stopped at. Call it during setup.
    */
   places(nameOf: (instance: MapInstance, roadTile: number) => string | undefined): void;
+  /**
+   * Adds something only the horses mind (R18): a tile of the path they will not step
+   * onto now, though players can. It stops the coach, and sounds the alarm, as
+   * a blocking tile does. Call it during setup.
+   */
+  balks(at: (instance: MapInstance, tile: FloorPoint) => boolean): void;
   /** Adds things the guard blows the gate or village call for (R24): `list` gives the ones on a copy. Call it during setup. */
   landmarks(list: (instance: MapInstance) => readonly Landmark[]): void;
   /**

@@ -1,6 +1,6 @@
 /**
  * The placeholder sounds: the guard's four horn calls, the lodge bell, the
- * toll gate, a branch dragged clear, a mailbag landing, the coach's hooves, a
+ * toll gate, a bridge lamp, a branch dragged clear, a mailbag landing, the coach's hooves, a
  * player knocked down, a dog, the start and the two ends of a run, and a crew
  * member's shout. Issues 58 and 59 make the final ones.
  *
@@ -56,6 +56,26 @@ horn('horn_alarm', [0, 1, 2, 3, 4, 5, 6].map((i) => [i * 0.135, 0.055]));
     partials(b, t, 98, [[1, 0.6, 0.09], [2.7, 0.25, 0.05]], { gain, attack: 0.002 });
   }
   out('swing_bar', b, 0.7);
+}
+{ // lamp_lit: a flint struck twice, then the wick catches with a soft puff and settles to a hiss
+  const b = buffer(1.1);
+  for (const [t, gain] of [[0, 0.7], [0.2, 1]]) mix(b, shape(highpass(noise(0.08, 301 + Math.round(t * 10)), 3200), (s) => Math.exp(-s * 70)), t, gain);
+  mix(b, shape(lowpass(noise(0.45, 305), 620), (s) => Math.min(1, s / 0.04) * Math.exp(-s * 9)), 0.27, 2.2);
+  mix(b, shape(bandpass(noise(0.75, 306), 2400, 0.8), (s) => Math.min(1, s / 0.1) * Math.exp(-s * 5)), 0.3, 0.22);
+  partials(b, 0.3, hz('E5'), [[1, 0.12, 0.2], [2.4, 0.05, 0.1]], { attack: 0.02 });
+  out('lamp_lit', b, 0.65);
+}
+{ // lamp_gutter: a flame flapping for want of oil, quicker as it goes, with a small tin rattle
+  const b = buffer(1.8);
+  let t = 0.02;
+  for (let i = 0; i < 9; i++) {
+    const gain = 1 - i * 0.06;
+    mix(b, shape(lowpass(noise(0.16, 311 + i), 480), (s) => Math.sin((Math.PI * s) / 0.16) ** 2), t, 2 * gain);
+    mix(b, shape(bandpass(noise(0.05, 331 + i), 2900, 2), (s) => Math.exp(-s * 80)), t + 0.05, 0.45 * gain);
+    if (i % 3 === 0) partials(b, t + 0.04, 1320, [[1, 0.1, 0.05], [2.76, 0.06, 0.03]], { gain, attack: 0.001 });
+    t += 0.25 - i * 0.017;
+  }
+  out('lamp_gutter', b, 0.65);
 }
 { // branch_drag: a leafy branch scraped over chalk in two heaves, twigs snapping
   const b = buffer(1.3);

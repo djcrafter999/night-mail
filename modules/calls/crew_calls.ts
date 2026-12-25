@@ -47,7 +47,6 @@ export function crewCalls(ctx: ServerContext<typeof callsModule>): void {
   const onRoad = (instance: MapInstance, road: readonly FloorPoint[], at: FloorPoint): OnLine =>
     nearestOnRoad(road, forksAndBridges(instance.map.meta.properties).forks, at);
 
-  // Issue 44 adds the bridge lamps.
   const features = (instance: MapInstance, road: readonly FloorPoint[]): Place[] => [
     ...roadworks.gates(instance).map(({ entity, name, roadTile, tiles }) => {
       const bell = instance.entities.get(entity, Position);
@@ -61,6 +60,7 @@ export function crewCalls(ctx: ServerContext<typeof callsModule>): void {
       tiles: road.slice(Math.max(0, roadTile - CROSSING_REACH), roadTile + CROSSING_REACH + 1),
     })),
     ...roadworks.bars(instance).map(({ name, roadTile, post, tiles }) => ({ name, roadTile, otherWay: false, tiles: [post, ...tiles] })),
+    ...roadworks.bridges(instance).map(({ name, roadTile, otherWay, lamps }) => ({ name, roadTile, otherWay, tiles: lamps.map(({ at }) => at) })),
     ...(dragged.get(instance) ?? []).map((at) => ({ name: 'Branch', ...onRoad(instance, road, at), tiles: [at] })),
   ];
   const villages = (instance: MapInstance, road: readonly FloorPoint[]): Place[] => {

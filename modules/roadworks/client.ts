@@ -53,10 +53,13 @@ export const roadworks = defineClient(roadworksModule, (ctx) => {
     draw: ({ serverMs, tileSize, zoom, originX, originY, floor }) => {
       const holds = ctx.entities().flatMap((entity) => entity.get(Hold)?.now ?? []);
       const share = (hold: (typeof holds)[number]): number => (serverMs - hold.startMs) / hold.ms;
-      return holds.flatMap((hold) => {
+      return holds.flatMap((hold, i) => {
         if (hold.at.floor !== floor) return [];
-        // Held together, every ring shows the hold that is furthest on, because that one finishes it.
-        const done = hold.together ? Math.max(...holds.filter((h) => h.entity === hold.entity).map(share)) : share(hold);
+        const sameTile = (h: (typeof holds)[number]): boolean => h.at.x === hold.at.x && h.at.y === hold.at.y && h.at.floor === hold.at.floor;
+        // One ring on a tile, or the ring of whoever came last would hide the others.
+        if (holds.findIndex(sameTile) !== i) return [];
+        // It shows the hold that is furthest on, because that one finishes it. Held together, so does every ring on the feature.
+        const done = Math.max(...holds.filter((h) => sameTile(h) || (hold.together && h.entity === hold.entity)).map(share));
         const x = ((hold.at.x + 0.5) * tileSize - originX) * zoom;
         const y = ((hold.at.y + 0.5) * tileSize - originY) * zoom;
         return [

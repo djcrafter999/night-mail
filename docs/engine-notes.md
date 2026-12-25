@@ -548,6 +548,23 @@ sent; all of these are still missing on v1.3.0.
   none of its five settings hides them. The request goes to
   flagstone-engine through the project manager.
 
+### A phone shows the page shrunk
+
+- **Needed for:** reading the game on a phone. The design leaves touch out, so nothing waits on it.
+- **Stand-in in the game:** none (issue 151). The panels fit a narrow window, which helps once the page is
+  laid out at the phone's own width.
+- **Engine's answer:** missing on v1.3.0, seen on 2026-12-25 in Chromium emulating a phone 390 px wide:
+  the client's page has no viewport setting, so it is laid out 980 px wide. The request goes to
+  flagstone-engine through the project manager.
+
+### Names and floating lines are small, and dark at night
+
+- **Needed for:** short lines such as "You've only two arms.", on a road that is always dark.
+- **Stand-in in the game:** none (issue 152).
+- **Engine's answer:** missing on v1.3.0, read in the source on 2026-12-25: names are 10 px and
+  floating text is 11 px at every zoom, both lie under the light, and there is no setting. The request
+  goes to flagstone-engine through the project manager.
+
 ## Known engine problems
 
 The kickoff started on engine 1.3.0. Read this list before an engine

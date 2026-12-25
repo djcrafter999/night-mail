@@ -65,6 +65,24 @@ export function clearOf(
   return y - height < 0 ? foot : y;
 }
 
+/**
+ * Where the middle of a bark goes when there is no room for it over the window
+ * it lies across: beside the window, on its speaker's side. It stays over its
+ * speaker if there is no room there either.
+ */
+export function besideOf(
+  windows: readonly Box[],
+  { x, foot, width, height }: { readonly x: number; readonly foot: number; readonly width: number; readonly height: number },
+  viewWidth: number,
+): number {
+  const over = windows.filter((w) => x + width / 2 > w.left && x - width / 2 < w.right && foot > w.top && foot - height < w.bottom);
+  if (over.length === 0) return x;
+  const [left, right] = [Math.min(...over.map((w) => w.left)), Math.max(...over.map((w) => w.right))];
+  const onLeft = x < (left + right) / 2;
+  const middle = onLeft ? left - WINDOW_GAP - width / 2 : right + WINDOW_GAP + width / 2;
+  return middle - width / 2 < 0 || middle + width / 2 > viewWidth ? x : middle;
+}
+
 /** The calls module's browser API. */
 export interface CallsClientApi {
   /** What the player's route strip shows now. Undefined on a map without a road. */
@@ -165,8 +183,10 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
       const foot = footOf({ top: topOf(at.y) - bag, bottom: topOf(at.y + 1), named }, me && topOf(me.y), height);
       // Not over the route strip, for a speaker near the top of the view. One who is out of view keeps their line there.
       const under = onRoad && topOf(at.y + 1) > 0 ? Math.max(foot, STRIP_BOTTOM + height) : foot;
-      const y = clearOf(windows, { x, foot: under, width: bubble.offsetWidth, height });
-      bubble.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+      const width = bubble.offsetWidth;
+      const y = clearOf(windows, { x, foot: under, width, height });
+      const middle = besideOf(windows, { x, foot: y, width, height }, layer.clientWidth);
+      bubble.style.transform = `translate(${Math.round(middle)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
     }
   };
   // Nothing is drawn in the canvas: this is where a module learns how the view lies.

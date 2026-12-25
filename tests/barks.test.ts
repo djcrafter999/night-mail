@@ -7,7 +7,7 @@ import { expect, test } from 'vitest';
 import { PATH, type Point, tollBar } from '../map-scripts/post_road.ts';
 import { YARD_START } from '../map-scripts/yard.ts';
 import { Barks } from '../modules/calls/barks.ts';
-import { clearOf, footOf } from '../modules/calls/client.ts';
+import { besideOf, clearOf, footOf } from '../modules/calls/client.ts';
 import { type BarkSet, Barked } from '../modules/calls/shared.ts';
 import { sharedRoad } from '../modules/shared/test_road.ts';
 
@@ -248,4 +248,15 @@ test('a bark moves up clear of a window that is being read, if there is room', (
   expect(clearOf([], bark)).toBe(74);
   // No room above.
   expect(clearOf([{ ...page, top: 30 }], bark)).toBe(74);
+});
+
+test('a bark with no room above a window moves beside it, on its speaker\'s side', () => {
+  const board = { left: 475, right: 891, top: 20, bottom: 746 };
+  const bark = { x: 491, foot: 333, width: 226, height: 40 };
+  expect(besideOf([board], bark, 1366)).toBe(358);
+  expect(besideOf([board], { ...bark, x: 850 }, 1366)).toBe(1008);
+  // Clear of the window, or with no room beside it, it stays over its speaker.
+  expect(besideOf([board], { ...bark, x: 200 }, 1366)).toBe(200);
+  expect(besideOf([], bark, 1366)).toBe(491);
+  expect(besideOf([{ ...board, left: 100 }], { ...bark, x: 120 }, 1366)).toBe(120);
 });

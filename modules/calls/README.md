@@ -46,7 +46,7 @@ Written, but nothing sets them off yet:
 | Speaker | Occasions | Waits for |
 |---------|-----------|-----------|
 | `night-mail:guard` | `quay_night_5` | night 5 (issue 50) |
-| `night-mail:picket_leader` | `tip_3_washout`, `tip_4_lamps`, `tip_5_election` | the cards of nights 3 to 5: nothing more to do than add them |
+| `night-mail:picket_leader` | `tip_4_lamps`, `tip_5_election` | the cards of nights 4 and 5: nothing more to do than add them |
 
 That a character has finished a run is saved (`ctx.use('run').hasFinished`). What Mrs
 Stott has to say of the last run is not: a player who logs out first does not hear it.
@@ -77,6 +77,7 @@ as a line, road tile 0 at the left.
 | a thick black stretch with a name over it | a village, from its near sign to its far one |
 | a bar across the line, its name under it | a toll gate: red while closed, striped amber once the bell has rung, and only its two green posts while open. A night without gates has none |
 | a loop under the line | the other way at a fork, which the coach's path does not take |
+| a red cross in a gap in the line | a washout, on nights with a swing bar: the way at the fork the coach must not take |
 | two blue rails over water | a bridge |
 | a glowing lamp | where the coach's leaders were at the last horn call (R24), on the loop if it went the other way |
 | a coloured dot with an initial | a crew member; the player's own has the heavier ring |

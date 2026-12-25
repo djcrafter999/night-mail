@@ -111,8 +111,7 @@ The component `run:progress` on the character, version 1, in `shared.ts`:
 - The score (R19) is 10 for each bag aboard or delivered, 5 for each clean swap,
   20 if the coach reached the quay, and 5 off for each bag lost, never below
   zero. A mailbag is lost when it goes from the ground and nobody picked it up:
-  its 90 seconds ran out, or anything else removed it, so trampling (issue 32)
-  only has to destroy the bag. A flung bag nobody fetches is lost too. A bag
+  its 90 seconds ran out, or the coach ran over it (R6). A flung bag nobody fetches is lost too. A bag
   still in someone's hands or on the ground at the end costs nothing.
 - The best score is that of a run with every up bag aboard, every down bag
   delivered, a clean swap in every village and the quay. It counts the bags the

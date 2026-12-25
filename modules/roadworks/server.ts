@@ -7,6 +7,7 @@ import {
   ActionIntent,
   BellRung,
   Branch,
+  BranchDragged,
   GateMoved,
   Hold,
   LODGE_LIGHT,
@@ -122,7 +123,10 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
     const [nearest] = within(instance, player);
     if (nearest === undefined) return reject('nothing_here');
     if (nearest.holdMs !== undefined) {
-      instance.entities.set(player, Hold, { now: { at: nearest.at, startMs: nowMs(), ms: nearest.holdMs } });
+      const { at, holdMs: ms, togetherMs, entity } = nearest;
+      const shared = togetherMs === undefined ? null : (entity ?? null);
+      // Whether it is held together is settled by the system below, on this same tick.
+      instance.entities.set(player, Hold, { now: { at, entity: shared, startMs: nowMs(), ms, together: false } });
       return OK;
     }
     const refused = nearest.use(player);
@@ -139,29 +143,58 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
       after: ['core:movement'],
       before: ['coach:drive'],
       run: (instance) => {
-        for (const player of instance.entities.with(Hold)) {
-          const hold = instance.entities.get(player, Hold)?.now;
-          if (!hold) continue;
-          // Out of reach, or someone else has finished it.
-          const feature = within(instance, player).find(
+        const holding = (player: EntityId) => instance.entities.get(player, Hold)?.now;
+        const heldBy = (player: EntityId): RoadFeature | undefined => {
+          const hold = holding(player);
+          if (!hold) return undefined;
+          return within(instance, player).find(
             ({ at, holdMs }) => holdMs !== undefined && at.x === hold.at.x && at.y === hold.at.y,
           );
-          if (feature !== undefined && nowMs() < hold.startMs + hold.ms) continue;
+        };
+        // Those out of reach let go first, so that they no longer count as helping.
+        const hands = new Map<number, number>();
+        for (const player of instance.entities.with(Hold)) {
+          const hold = holding(player);
+          if (!hold) continue;
+          if (heldBy(player) === undefined) endHold(instance, player);
+          else if (hold.entity !== null) hands.set(hold.entity, (hands.get(hold.entity) ?? 0) + 1);
+        }
+        for (const player of instance.entities.with(Hold)) {
+          let hold = holding(player);
+          if (!hold) continue;
+          const feature = heldBy(player);
+          // Someone else finished it on this tick.
+          if (feature?.holdMs === undefined) {
+            endHold(instance, player);
+            continue;
+          }
+          const together = hold.entity !== null && (hands.get(hold.entity) ?? 0) > 1;
+          if (together !== hold.together) {
+            // The share already done is kept, and the rest goes at the new speed.
+            const ms = together ? (feature.togetherMs ?? feature.holdMs) : feature.holdMs;
+            const startMs = Math.floor(nowMs() - ((nowMs() - hold.startMs) / hold.ms) * ms);
+            hold = { ...hold, startMs, ms, together };
+            instance.entities.set(player, Hold, { now: hold });
+          }
+          if (nowMs() < hold.startMs + hold.ms) continue;
           endHold(instance, player);
-          feature?.use(player);
+          feature.use(player);
         }
       },
     }),
   );
 
-  // Branches (R14): each of a branch's tiles can be held on.
+  // Branches (R14): each of a branch's tiles can be held on, and whoever is on any of them is dragging it with the others.
   api.features((instance) =>
     api.branches(instance).flatMap(({ entity, tiles }) =>
       tiles.map((at) => ({
         at,
         holdMs: config.branchHoldMs,
+        togetherMs: config.branchTogetherMs,
+        entity,
         use: () => {
           api.clearBranch(instance, entity);
+          instance.events.emit(BranchDragged, { at: tiles[1] as FloorPoint });
           return undefined;
         },
       })),

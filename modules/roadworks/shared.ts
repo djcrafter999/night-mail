@@ -24,6 +24,11 @@ export const RoadworksConfigSchema = z.strictObject({
   gateTile: TileRef.default('night-mail:countryside/7').describe('The tile of a closed toll gate; it must block.'),
   branchTile: TileRef.default('night-mail:countryside/9').describe('The tile of a fallen branch; it must block.'),
   branchHoldMs: z.int().positive().default(4000).describe('Time one player holds the action key to drag a branch clear.'),
+  branchTogetherMs: z
+    .int()
+    .positive()
+    .default(1500)
+    .describe('Time two or more players holding it together take to drag a branch clear.'),
   gateWakeMs: z.int().positive().default(8000).describe('Time from the bell until the gate opens.'),
   gateOpenMs: z.int().positive().default(45_000).describe('Time an opened gate stays open.'),
   gateHoldTiles: z
@@ -90,10 +95,17 @@ export const Hold = defineComponent({
       .strictObject({
         /** The feature's tile. */
         at: FloorPointSchema,
-        /** Server time at which the hold began. */
+        /** The entity being held, for one that several players can hold together; otherwise null. */
+        entity: z.int().nullable(),
+        /**
+         * Server time at which the hold would have begun had it always gone at its
+         * present speed. It moves when `ms` changes, so the share done stays the same.
+         */
         startMs: z.number(),
-        /** How long it takes. */
+        /** How long the whole of it takes at its present speed. */
         ms: z.int(),
+        /** Whether someone else holds the same entity now. */
+        together: z.boolean(),
       })
       .nullable(),
   }),
@@ -112,6 +124,13 @@ export const ReleaseIntent = defineIntent({ name: 'roadworks:release', schema: z
 export const BellRung = defineEvent({
   name: 'roadworks:bellRung',
   schema: z.strictObject({ gate: z.int(), at: FloorPointSchema }),
+  broadcast: true,
+});
+
+/** A player dragged a branch clear; `at` is where its middle lay. */
+export const BranchDragged = defineEvent({
+  name: 'roadworks:branchDragged',
+  schema: z.strictObject({ at: FloorPointSchema }),
   broadcast: true,
 });
 
@@ -137,7 +156,7 @@ export const roadworksModule = defineModule({
   components: { TollGate, Branch, Hold, Sheep },
   entityTypes: { toll_gate: TollGateProps, branch_site: BranchSiteProps, sheep_crossing: SheepCrossingProps },
   intents: { ActionIntent, ReleaseIntent },
-  events: { BellRung, GateMoved, RungAgain, SheepShooed },
+  events: { BellRung, BranchDragged, GateMoved, RungAgain, SheepShooed },
 });
 
 /** Something on the road that the action key works on. */
@@ -145,6 +164,13 @@ export interface RoadFeature {
   readonly at: FloorPoint;
   /** How long the key must be held before `use` runs. Without it, `use` runs when the key goes down. */
   readonly holdMs?: number;
+  /**
+   * How long the hold takes while two or more players are on the same `entity`,
+   * at any of its features. Without either, everyone holds alone.
+   */
+  readonly togetherMs?: number;
+  /** The entity this feature is a part of. */
+  readonly entity?: EntityId;
   /** Uses it for a player within 1 tile. Returns a reject code if it cannot be used now. */
   use(player: EntityId): string | undefined;
 }

@@ -68,7 +68,7 @@ export function keepScore(
   let lying: EntityId[] = [];
 
   // A bag is lost when it goes from the ground and nobody picked it up. Players act before any system runs, so between
-  // these two systems only the 90 seconds running out, or the coach's wheels (R6, issue 32), can take one away.
+  // these two systems only the 90 seconds running out, or the coach's horses (R6), can take one away.
   ctx.system(
     defineSystem({
       id: 'run:lying',

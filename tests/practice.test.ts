@@ -9,7 +9,8 @@ import { YARD_GATE, YARD_PLACES } from '../map-scripts/yard.ts';
 import type {} from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
 import type { NightCard } from '../modules/run/night_card.ts';
-import { NightBoardView, OfficeCounter } from '../modules/run/shared.ts';
+import { resultLines } from '../modules/run/result_panel.ts';
+import { NightBoardView, OfficeCounter, RunEnded } from '../modules/run/shared.ts';
 import { copyOf } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
@@ -92,6 +93,11 @@ scenario('R29: a lone coach takes 360 ms a tile all the way to the quay, and a p
   // 360 ms are 7.2 ticks of 50.
   expect(world.tick - left).toBe(Math.ceil((PATH.length - 1) * 7.2));
 
+  // Every point there is, and still no lamp: the way-bill says why.
+  const ended = RunEnded.schema.parse(alice.events().find((e) => e.name === RunEnded.name)?.data);
+  expect(ended).toMatchObject({ practice: true, delivered: 6 });
+  expect(ended.lamp).toBeUndefined();
+  expect(resultLines(ended).at(-1)).toEqual(['Lamp', 'none in practice']);
   await alice.waitFor(() => alice.mapId() === YARD, { timeoutTicks: 500 });
   await alice.waitFor(() => alice.self().get(NightBoardView) != null);
   expect(alice.self().get(NightBoardView)).toMatchObject({ open: [NIGHT_1], lamps: {} });

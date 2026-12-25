@@ -111,6 +111,8 @@ export function startAndEnd(
         instance.events.emit(RunEnded, {
           ...counts,
           ...(status.stoppedAt !== undefined && { stoppedAt: status.stoppedAt }),
+          // R29: only a night on the board has lamps.
+          ...(run.card(instance).night === undefined && { practice: true as const, lamp: undefined }),
         });
         if (run.canGoHome(instance))
           instance.events.emit(CrewGoesHome, { atMs: ((instance.tick + resultTicks) * 1000) / world.tickRate });

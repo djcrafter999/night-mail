@@ -70,7 +70,7 @@ export function dogs(
   const underHoof = (instance: MapInstance): readonly FloorPoint[] => {
     const status = coach.status(instance);
     if (status?.state !== 'moving') return [];
-    return roadOf(instance.map.meta.properties)?.slice(Math.max(0, status.tile), status.tile + COACH_TILES + 1) ?? [];
+    return coach.way(instance, status.tile, status.tile + COACH_TILES + 1);
   };
 
   /** A way for a dog, never further from his kennel than his leash, nor through a door. The last tile may be taken. */

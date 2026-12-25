@@ -14,6 +14,40 @@ export function roadOf(properties: unknown): readonly FloorPoint[] | undefined {
   return roads.get(properties);
 }
 
+/**
+ * The other way at a fork, from the road tile where it leaves `road.path` to
+ * the one where it joins it again: its tile n is road tile `roadTile` + n. In
+ * the map's properties as `forks`.
+ */
+export interface Fork {
+  readonly name: string;
+  readonly roadTile: number;
+  readonly path: readonly FloorPoint[];
+}
+
+const ForkProperties = z.object({
+  forks: z.array(z.object({ name: z.string(), roadTile: z.int().nonnegative(), path: z.array(z.tuple([z.int(), z.int()])).min(3) })),
+});
+const forks = new WeakMap<object, readonly Fork[]>();
+
+/** The forks in a map's properties: none if it lists none. Throws if one does not start and end on the road, as many tiles apart by either way. */
+export function forksOf(properties: unknown): readonly Fork[] {
+  if (typeof properties !== 'object' || properties === null) return [];
+  const known = forks.get(properties);
+  if (known !== undefined) return known;
+  const road = roadOf(properties);
+  const found = (ForkProperties.safeParse(properties).data?.forks ?? []).map((fork) => ({
+    ...fork,
+    path: fork.path.map(([x, y]) => ({ x, y, floor: 0 })),
+  }));
+  for (const { name, roadTile, path } of found)
+    for (const n of [0, path.length - 1])
+      if (path[n]?.x !== road?.[roadTile + n]?.x || path[n]?.y !== road?.[roadTile + n]?.y)
+        throw new Error(`The other way at ${name} is not on the road at road tile ${roadTile + n}.`);
+  forks.set(properties, found);
+  return found;
+}
+
 /** The two tiles in a straight line behind a path's first tile, the far one first. */
 export function behindStart([first, second]: readonly FloorPoint[]): [FloorPoint, FloorPoint] {
   if (first === undefined || second === undefined) throw new Error('The path is too short.');

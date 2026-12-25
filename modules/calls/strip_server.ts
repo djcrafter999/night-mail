@@ -1,9 +1,9 @@
 import type { EntityId, z } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
 import { defineSystem, type FloorPoint, type MapInstance, PlayerControlled, Position } from '@flagstone-engine/sim';
-import { roadOf } from '../coach/path.ts';
+import { type Fork, roadOf } from '../coach/path.ts';
 import { HornBlown } from '../coach/shared.ts';
-import { type Fork, forksAndBridges, nearestOnRoad } from './road_line.ts';
+import { forksAndBridges, nearestOnRoad } from './road_line.ts';
 import { type callsModule, StripCrew, StripRoad } from './shared.ts';
 
 /** How often the crew's dots move. In that time a runner covers less than two pixels of the strip. */
@@ -19,6 +19,7 @@ type Dots = z.output<typeof StripCrew.schema>;
 interface Strip {
   /** The leaders' road tile at the last horn call. */
   coach: number | null;
+  coachOtherWay: boolean;
   /** The characters who have come to this copy, in that order: it gives each a colour that stays theirs. */
   readonly seats: string[];
   /** What each of the crew carried when the dots were last made. */
@@ -44,7 +45,7 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
   const stripOf = (instance: MapInstance): Strip => {
     let strip = strips.get(instance);
     if (strip === undefined) {
-      strip = { coach: null, seats: [], carried: '', road: undefined, crew: undefined };
+      strip = { coach: null, coachOtherWay: false, seats: [], carried: '', road: undefined, crew: undefined };
       strips.set(instance, strip);
     }
     return strip;
@@ -52,7 +53,8 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
 
   // R24: the only thing that moves the coach's marker. The place in the horn's sound is not the coach's (issue 90).
   ctx.on(HornBlown, (instance) => {
-    stripOf(instance).coach = coach.status(instance)?.tile ?? null;
+    const status = coach.status(instance);
+    Object.assign(stripOf(instance), { coach: status?.tile ?? null, coachOtherWay: status?.otherWay ?? false });
   });
 
   /** What of a road never changes: it is as it was when the first player came to that copy. */
@@ -102,8 +104,8 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
         const players = ctx.players().filter(({ entity, online }) => online && world.instanceOf(entity) === instance);
         const { ways, ...lie } = lieOf(instance, road);
         const bars = roadworks.gates(instance).map(({ entity, name, roadTile, state }) => ({ gate: entity, name, roadTile, state }));
-        const key = JSON.stringify([strip.coach, bars]);
-        if (strip.road?.key !== key) strip.road = { key, value: { ...lie, coach: strip.coach, bars } };
+        const key = JSON.stringify([strip.coach, strip.coachOtherWay, bars]);
+        if (strip.road?.key !== key) strip.road = { key, value: { ...lie, coach: strip.coach, coachOtherWay: strip.coachOtherWay, bars } };
         const isNew = players.some(({ entity }) => sent.get(entity)?.crew === undefined);
         // A dot can wait half a second to move, but a bag shows at once.
         const carried = JSON.stringify(players.map(({ entity }) => bagOf(entity)));

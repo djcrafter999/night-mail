@@ -1,7 +1,6 @@
 import type { EntityId } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
 import { defineSystem, type FloorPoint, type MapInstance, Position } from '@flagstone-engine/sim';
-import { roadOf } from '../coach/path.ts';
 import type { Bark, callsModule } from './shared.ts';
 
 const VILLAGER = 'night-mail:villager';
@@ -29,9 +28,8 @@ export function villagers(ctx: ServerContext<typeof callsModule>, bark: (instanc
       run: (instance) => {
         const status = coach.status(instance);
         const leaders = status?.entities[0];
-        const path = roadOf(instance.map.meta.properties);
-        if (status?.state !== 'moving' || leaders === undefined || path === undefined) return;
-        const lead = path[status.tile];
+        if (status?.state !== 'moving' || leaders === undefined) return;
+        const [lead, ...ahead] = coach.way(instance, status.tile, status.tile + 1 + WARN_TILES);
         if (lead === undefined) return;
         const people = npc.list(instance).flatMap((id) => {
           const at = npc.npcOf(id) === VILLAGER ? instance.entities.get(id, Position) : undefined;
@@ -41,7 +39,6 @@ export function villagers(ctx: ServerContext<typeof callsModule>, bark: (instanc
         let said = spoken.get(instance);
         if (said?.coach !== leaders) spoken.set(instance, (said = { coach: leaders, who: new Set() }));
 
-        const ahead = path.slice(status.tile + 1, status.tile + 1 + WARN_TILES);
         for (const { entity: player } of ctx.players()) {
           const at = world.instanceOf(player) === instance ? instance.entities.get(player, Position) : undefined;
           if (at === undefined || !ahead.some((tile) => between(tile, at) === 0 && tile.floor === at.floor)) continue;

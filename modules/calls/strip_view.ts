@@ -136,12 +136,13 @@ function drawRoad({ length, bars, villages, forks, bridges }: Road, x: (roadTile
 }
 
 /** The coach's lamp, where it was at the last horn call. */
-function drawCoach(at: number, x: (roadTile: number) => number): HTMLElement {
+function drawCoach(at: number, otherWay: boolean, x: (roadTile: number) => number): HTMLElement {
   const lamp = piece(
-    `left:${x(at) - 8}px;top:${LINE_Y - 8}px;width:17px;height:17px;box-sizing:border-box;border-radius:50%;border:3px solid ${INK};` +
+    `left:${x(at) - 8}px;top:${(otherWay ? OTHER_WAY_Y : LINE_Y) - 8}px;width:17px;height:17px;box-sizing:border-box;border-radius:50%;border:3px solid ${INK};` +
       'background:radial-gradient(#fffbe0 20%,#ffc21a 75%);box-shadow:0 0 7px 4px rgba(255,176,0,.75)',
   );
   lamp.dataset['coach'] = `${at}`;
+  if (otherWay) lamp.dataset['otherWay'] = 'true';
   return lamp;
 }
 
@@ -202,7 +203,7 @@ export class StripPanel {
     const key = JSON.stringify([width, strip]);
     if (key === this.drawn) return;
     this.drawn = key;
-    this.still.replaceChildren(...drawRoad(road, x), ...(road.coach === null ? [] : [drawCoach(road.coach, x)]));
+    this.still.replaceChildren(...drawRoad(road, x), ...(road.coach === null ? [] : [drawCoach(road.coach, road.coachOtherWay, x)]));
 
     for (const [entity, dot] of this.dots)
       if (!crew.some((c) => c.entity === entity)) {

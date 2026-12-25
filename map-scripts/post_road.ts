@@ -2,12 +2,13 @@ import type { MapBuilder } from '@flagstone-engine/schema';
 
 /**
  * Builds the Saltwick Road, `night-mail:post_road`, from a table of road
- * segments: road tiles 0 to 1,200 so far, Hartle Cross to Half-Way Bar.
+ * segments: road tiles 0 to 2,400, Hartle Cross to Saltwick Quay.
  * `world.ts` runs it. The places are listed in docs/content.md, "Places on
  * the road".
  *
  * The coach's path is stored in the map's properties as `road.path`, one
- * [x, y] per road tile, so `road.path[150]` is road tile 150.
+ * [x, y] per road tile, so `road.path[150]` is road tile 150. It takes the
+ * High Road and the Old Road; `BRANCHES` has the other way at each fork.
  */
 
 export type Point = readonly [x: number, y: number];
@@ -45,8 +46,7 @@ const SEGMENTS: readonly Segment[] = [
   ['north', 124], // 698, Nettle Bar at 650
   ['east', 126], // 824, Nettlecombe 700 to 760
   ['south', 36], // 860, Hobb's Fork
-  // The High Road, 180 tiles. The Low Road (issue 17) is planned to run
-  // south 58, west 26, north 14, west 10, south 28, west 44 from the fork.
+  // The High Road, 180 tiles.
   ['west', 56],
   ['south', 44],
   ['west', 38],
@@ -54,7 +54,30 @@ const SEGMENTS: readonly Segment[] = [
   ['east', 14], // 1,040, the roads rejoin
   ['south', 18],
   ['east', 108], // 1,166, Hobb's End 1,100 to 1,160
-  ['north', 34], // 1,200, Half-Way Bar
+  ['north', 158], // 1,324, Half-Way Bar at 1,200
+  ['east', 46], // 1,370, Lamb Lane at 1,350
+  ['south', 70], // 1,440, the hill path leaves the road
+  // The Crowle loop, 160 tiles round the hill.
+  ['west', 20],
+  ['south', 36],
+  ['east', 79], // 1,575, Crowle 1,500 to 1,560
+  ['north', 25], // 1,600, the hill path comes back
+  ['north', 30],
+  ['east', 30],
+  ['north', 50], // 1,710, Crowle Bar at 1,700
+  ['east', 34],
+  ['south', 44], // 1,788, Crowle Down at 1,760
+  ['east', 84], // 1,872, Thrush Hill 1,800 to 1,860
+  ['south', 40],
+  ['west', 38], // 1,950, Gallows Corner
+  // The Old Road, 150 tiles.
+  ['west', 81],
+  ['south', 47],
+  ['east', 22], // 2,100, the roads rejoin
+  ['south', 26],
+  ['east', 149], // 2,275, Dun Bridge at 2,150, Dunmere 2,200 to 2,260
+  ['north', 114], // 2,389, Quay Bar at 2,320
+  ['east', 11], // 2,400, Saltwick Quay
 ];
 
 /** Every tile of the coach's path, in order. */
@@ -78,6 +101,38 @@ const roadTile = (n: number): Point => {
   return p;
 };
 
+/** The other way at each fork, which the coach does not take until the swing bars (issue 42). */
+export const BRANCHES = {
+  /** From Hobb's Fork. */
+  low_road: {
+    from: 860,
+    path: walk(roadTile(860), [
+      ['south', 58],
+      ['west', 26],
+      ['north', 14],
+      ['west', 10],
+      ['south', 28],
+      ['west', 44],
+    ]),
+  },
+  /** From Gallows Corner. */
+  new_cut: {
+    from: 1950,
+    path: walk(roadTile(1950), [
+      ['south', 20],
+      ['east', 22],
+      ['south', 27],
+      ['west', 81],
+    ]),
+  },
+} as const satisfies Record<string, { from: number; path: readonly Point[] }>;
+
+/** Every stretch of road, with the road tile its first tile is. */
+const ROADS: readonly { readonly from: number; readonly path: readonly Point[] }[] = [
+  { from: 0, path: PATH },
+  ...Object.values(BRANCHES),
+];
+
 interface Village {
   readonly name: string;
   /** The road tiles its limits run between. */
@@ -94,6 +149,9 @@ const VILLAGES = {
   mossford: { name: 'Mossford', limits: [300, 360], at: 330, side: -1, away: 14 },
   nettlecombe: { name: 'Nettlecombe', limits: [700, 760], at: 730, side: 1, away: 22 },
   hobbs_end: { name: "Hobb's End", limits: [1100, 1160], at: 1130, side: -1, away: 10 },
+  crowle: { name: 'Crowle', limits: [1500, 1560], at: 1530, side: -1, away: 26 },
+  thrush_hill: { name: 'Thrush Hill', limits: [1800, 1860], at: 1830, side: 1, away: 18 },
+  dunmere: { name: 'Dunmere', limits: [2200, 2260], at: 2230, side: -1, away: 30 },
 } as const satisfies Record<string, Village>;
 
 /**
@@ -125,6 +183,8 @@ const TOLL_BARS = {
   hartle_bar: { name: 'Hartle Bar', at: 150 },
   nettle_bar: { name: 'Nettle Bar', at: 650 },
   half_way_bar: { name: 'Half-Way Bar', at: 1200 },
+  crowle_bar: { name: 'Crowle Bar', at: 1700 },
+  quay_bar: { name: 'Quay Bar', at: 2320 },
 } as const satisfies Record<string, { name: string; at: number }>;
 
 /**
@@ -137,13 +197,32 @@ export function tollBar(bar: keyof typeof TOLL_BARS): { gate: Point; window: Poi
   return { gate: [x, y], window: [x + 3, y], keeper: [x + 4, y], bell: [x + 3, y + 1] };
 }
 
-/** Branch sites 1 to 4, by road tile. A site past the end of the road so far is placed when the road reaches it. */
-export const BRANCH_SITES = [480, 620, 1070, 1260];
+/** Branch sites 1 to 8, by road tile. */
+export const BRANCH_SITES = [480, 620, 1070, 1260, 1400, 1650, 1900, 2290];
 
-/** Mossford Water: the bridge starts at this road tile. The river is as wide as the bridge is long. */
-const BRIDGE = { at: 560, length: 6 };
-/** The ford lies against the bridge's north side, this many tiles up the river. */
+/** Every bridge is this long, on a road that runs east or west, and the water under it as wide. */
+const BRIDGE_LENGTH = 6;
+const eastwardFrom = (path: readonly Point[], n: number): Point => {
+  const ends = [path[n], path[n + BRIDGE_LENGTH - 1]] as [Point, Point];
+  return ends[0][0] < ends[1][0] ? ends[0] : ends[1];
+};
+/** The west end of each bridge, on the coach's path. The bridges start at road tiles 560, 960 (of the Low Road) and 2,150. */
+const BRIDGES = {
+  mossford: eastwardFrom(PATH, 560),
+  low_road: eastwardFrom(BRANCHES.low_road.path, 960 - BRANCHES.low_road.from),
+  dun: eastwardFrom(PATH, 2150),
+};
+/** The ford lies against Mossford bridge's north side, this many tiles up the river. */
 const FORD_LENGTH = 12;
+
+/**
+ * The footpath over Crowle hill, 70 tiles from road tile 1,440 past the office
+ * door to road tile 1,600. It is the one way to cut off a loop of the road.
+ */
+export const HILL_PATH: readonly Point[] = walk(roadTile(1440), [
+  ['south', 11],
+  ['east', 59],
+]);
 
 /** Fields reach this far from the road. Past that is woodland. */
 const FIELD_DEPTH = 24;
@@ -172,6 +251,8 @@ const T = {
   bridge: 'countryside/5',
   counter: 'countryside/6',
   bell: 'countryside/8',
+  marsh: 'countryside/10',
+  planks: 'countryside/11',
 } as const;
 type Tile = keyof typeof T;
 const BLOCKING: ReadonlySet<Tile> = new Set(['wall', 'water', 'tree', 'roof', 'hedge', 'counter', 'bell']);
@@ -199,6 +280,11 @@ class Land {
   rect(x: number, y: number, w: number, h: number, tile: Tile): void {
     for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.set(i, j, tile);
   }
+  /** An oval that reaches `rx` and `ry` tiles from its middle. */
+  oval(x: number, y: number, rx: number, ry: number, tile: Tile): void {
+    for (let j = -ry; j <= ry; j++)
+      for (let i = -rx; i <= rx; i++) if ((i / rx) ** 2 + (j / ry) ** 2 <= 1) this.set(x + i, y + j, tile);
+  }
 
   /** Visits cells outwards from `from`, 4-way, wherever `enter` allows. */
   spread(from: readonly Point[], enter: (x: number, y: number, previous: number) => boolean): void {
@@ -218,10 +304,11 @@ class Land {
 function drawFields(land: Land): void {
   const nearest = new Int32Array(WIDTH * HEIGHT).fill(-1);
   const distance = new Int32Array(WIDTH * HEIGHT);
-  PATH.forEach(([x, y], n) => {
-    nearest[y * WIDTH + x] = n;
-  });
-  land.spread(PATH, (x, y, previous) => {
+  for (const { from, path } of ROADS)
+    path.forEach(([x, y], i) => {
+      nearest[y * WIDTH + x] = from + i;
+    });
+  land.spread(ROADS.flatMap(({ path }) => path), (x, y, previous) => {
     const cell = y * WIDTH + x;
     if (nearest[cell] !== -1) return false;
     nearest[cell] = nearest[previous] as number;
@@ -250,28 +337,40 @@ function drawFields(land: Land): void {
 }
 
 /** Mossford Water, from the north edge of the map to the south, with the ford beside the bridge. */
-function drawRiver(land: Land): void {
-  const [bridgeX, bridgeY] = roadTile(BRIDGE.at);
+function drawMossfordWater(land: Land): void {
+  const [bridgeX, bridgeY] = BRIDGES.mossford;
   const straightFrom = bridgeY - FORD_LENGTH - 4;
   for (let y = 0; y < HEIGHT; y++) {
     const bend = y < straightFrom ? Math.round(5 * Math.sin((straightFrom - y) / 14)) - 5 : -5;
-    land.rect(bridgeX + bend + 5, y, BRIDGE.length, 1, 'water');
+    land.rect(bridgeX + bend + 5, y, BRIDGE_LENGTH, 1, 'water');
   }
-  land.rect(bridgeX, bridgeY - 1 - FORD_LENGTH, BRIDGE.length, FORD_LENGTH, 'ford');
+  land.rect(bridgeX, bridgeY - 1 - FORD_LENGTH, BRIDGE_LENGTH, FORD_LENGTH, 'ford');
 }
 
-/** The road, three tiles wide, a verge each side, and the bridge deck. */
+/** The beck under the Low Road, from a tarn to a pool, and the Dun, from its mere to the south edge of the map. */
+function drawBeckAndDun(land: Land): void {
+  const [beckX, beckY] = BRIDGES.low_road;
+  land.oval(beckX + 2, beckY - 20, 12, 6, 'water');
+  land.rect(beckX, beckY - 18, BRIDGE_LENGTH, 40, 'water');
+  land.oval(beckX + 11, beckY + 22, 11, 4, 'water');
+
+  const [dunX, dunY] = BRIDGES.dun;
+  land.oval(dunX + 26, dunY - 13, 26, 7, 'water');
+  land.rect(dunX, dunY - 13, BRIDGE_LENGTH, HEIGHT, 'water');
+}
+
+/** The road, three tiles wide, a verge each side, and the bridge decks. */
 function drawRoad(land: Land): void {
-  const around = (reach: number, paint: (x: number, y: number, n: number) => void): void =>
-    PATH.forEach(([x, y], n) => {
-      for (let j = y - reach; j <= y + reach; j++) for (let i = x - reach; i <= x + reach; i++) paint(i, j, n);
-    });
+  const around = (reach: number, paint: (x: number, y: number) => void): void => {
+    for (const { path } of ROADS)
+      for (const [x, y] of path)
+        for (let j = y - reach; j <= y + reach; j++) for (let i = x - reach; i <= x + reach; i++) paint(i, j);
+  };
   around(2, (x, y) => {
     if (land.get(x, y) !== 'water' && land.get(x, y) !== 'ford') land.set(x, y, 'verge');
   });
   around(1, (x, y) => land.set(x, y, 'road'));
-  const [x, y] = roadTile(BRIDGE.at);
-  land.rect(x, y - 1, BRIDGE.length, 3, 'bridge');
+  for (const [x, y] of Object.values(BRIDGES)) land.rect(x, y - 1, BRIDGE_LENGTH, 3, 'bridge');
 }
 
 /** A post office, 7 by 5, with its door towards the road. */
@@ -319,7 +418,43 @@ function drawVillages(land: Land): void {
   for (const dx of [-22, -12, 10, 20]) drawCottage(land, hobbs[0] + dx, hobbsRoad - 8);
   for (const dx of [-16, 6]) drawCottage(land, hobbs[0] + dx, hobbsRoad + 4);
 
+  // Crowle: the office is on the hill the road loops round. The footpath over
+  // the hill goes by its door, and a lane comes up from the village.
+  const crowle = office('crowle').door;
+  const crowleRoad = roadTile(VILLAGES.crowle.at)[1];
+  for (const [x, y] of HILL_PATH) land.set(x, y, 'lane');
+  land.rect(crowle[0], crowle[1] + 1, 1, crowleRoad - 2 - crowle[1], 'lane');
+  for (const dx of [-20, -11, 7, 17]) drawCottage(land, crowle[0] + dx, crowleRoad - 8);
+  for (const dx of [-24, -13, 4, 15]) drawCottage(land, crowle[0] + dx, crowleRoad + 4);
+
+  // Thrush Hill: the office is across a green, with nothing in the way.
+  const thrush = office('thrush_hill').door;
+  const thrushRoad = roadTile(VILLAGES.thrush_hill.at)[1];
+  land.rect(thrush[0] - 12, thrushRoad + 3, 25, thrush[1] - thrushRoad - 3, 'grass');
+  for (const dx of [-26, -14, 3, 17]) drawCottage(land, thrush[0] + dx, thrushRoad - 8);
+  for (const dx of [-20, 16]) drawCottage(land, thrush[0] + dx, thrushRoad + 6);
+
+  // Dunmere: the office stands in the water at the end of a plank causeway,
+  // with marsh either side of the nearer half. Hedges stay where they are.
+  const dunmere = office('dunmere').door;
+  const dunmereRoad = roadTile(VILLAGES.dunmere.at)[1];
+  const shore = dunmere[1] + 11;
+  for (let y = shore; y < dunmereRoad - 2; y++)
+    for (let x = dunmere[0] - 18; x <= dunmere[0] + 18; x++) if (land.get(x, y) !== 'hedge') land.set(x, y, 'marsh');
+  land.rect(dunmere[0] - 16, dunmere[1] - 8, 33, shore - dunmere[1] + 8, 'water');
+  land.rect(dunmere[0] - 1, dunmere[1] + 1, 3, dunmereRoad - 2 - dunmere[1], 'planks');
+  for (const dx of [-25, 20]) drawCottage(land, dunmere[0] + dx, dunmereRoad - 8);
+  for (const dx of [-26, -14, 3, 17]) drawCottage(land, dunmere[0] + dx, dunmereRoad + 4);
+
   for (const village of Object.keys(VILLAGES) as (keyof typeof VILLAGES)[]) drawOffice(land, village);
+}
+
+/** Saltwick Quay: the road ends on paved ground at the edge of the harbour. */
+function drawQuay(land: Land): void {
+  const [x, y] = roadTile(PATH.length - 1);
+  for (let j = y - 7; j <= y + 7; j++)
+    for (let i = x - 5; i <= x + 3; i++) if (land.get(i, j) !== 'road') land.set(i, j, 'street');
+  land.rect(x + 4, y - 24, WIDTH, 49, 'water');
 }
 
 /** A toll keeper's lodge, on cleared ground, with a door at the back. */
@@ -352,9 +487,11 @@ function closePockets(land: Land): void {
 export function buildPostRoad(b: MapBuilder): string {
   const land = new Land();
   drawFields(land);
-  drawRiver(land);
+  drawMossfordWater(land);
+  drawBeckAndDun(land);
   drawVillages(land);
   drawRoad(land);
+  drawQuay(land);
   const bars = Object.keys(TOLL_BARS) as (keyof typeof TOLL_BARS)[];
   for (const bar of bars) drawLodge(land, bar);
   closePockets(land);
@@ -387,9 +524,8 @@ export function buildPostRoad(b: MapBuilder): string {
     });
   }
   BRANCH_SITES.forEach((n, i) => {
-    const [x, y] = PATH[n] ?? [];
-    if (x !== undefined && y !== undefined)
-      map.place({ id: `branch_site_${i + 1}`, type: 'branch_site', x, y, props: { roadTile: n } });
+    const [x, y] = roadTile(n);
+    map.place({ id: `branch_site_${i + 1}`, type: 'branch_site', x, y, props: { roadTile: n } });
   });
   for (const village of Object.keys(VILLAGES) as (keyof typeof VILLAGES)[]) {
     const { door, counter, postmaster } = office(village);

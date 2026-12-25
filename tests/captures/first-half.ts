@@ -11,9 +11,10 @@ const TICKS_A_TILE = 6;
  * Bar, the way `tests/first_half.test.ts` does. The browser's player takes
  * Nettle Bar, Nettlecombe and Half-Way Bar; a bot takes the rest. The GIF is
  * Nettle Bar: the gate opens, the coach's lamps come in out of the dark and a
- * bag is thrown aboard. It takes about 7 minutes. The
+ * bag is thrown aboard. The coach then goes on to Crowle Bar, which nobody
+ * rings, and stops there. It takes about 10 minutes. The
  * small window keeps the GIF smooth on a machine without a graphics card:
- *   npx flagstone capture tests/captures/first-half.ts --as alice --size 640x448 --timeout-ms 600000
+ *   npx flagstone capture tests/captures/first-half.ts --as alice --size 640x448 --timeout-ms 900000
  */
 export const firstHalf = capture(async (c) => {
   const me = c.player.name;
@@ -99,9 +100,9 @@ export const firstHalf = capture(async (c) => {
   await c.shot('first-half-start');
   await Promise.all([frontRunner(front), backRunner(back)]);
   c.expect((await c.player.panel('run:result')) === null, 'both were done before the coach came to Half-Way Bar');
-  await c.waitFor(async () => (await c.player.panel('run:result')) !== null, { timeoutMs: 60_000, message: 'no result showed' });
+  await c.waitFor(async () => (await c.player.panel('run:result')) !== null, { timeoutMs: 240_000, message: 'no result showed' });
   await c.wait(500);
   await c.shot('first-half-result');
   const text = (await c.player.panel('run:result')) ?? '';
-  c.expect(text.includes('was never stopped') && (text.match(/3 × 10/g) ?? []).length === 2, `the result reads: ${text}`);
+  c.expect(text.includes('stopped at Crowle Bar') && (text.match(/3 × 10/g) ?? []).length === 2, `the result reads: ${text}`);
 });

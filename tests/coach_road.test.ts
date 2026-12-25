@@ -28,7 +28,7 @@ function openRoad(world: TestWorld) {
 }
 
 for (const paceMs of [300, 280, 240])
-  scenario(`R1, R27: at ${paceMs} ms a tile the coach runs from road tile 0 to 1,200 together and to time`, async (t) => {
+  scenario(`R1, R27: at ${paceMs} ms a tile the coach runs from road tile 0 to 2,400 together and to time`, async (t) => {
     const world = await t.startGame(game);
     const { road, coach } = openRoad(world);
     const { entities, tile } = coach.startOnRoad(road, paceMs);
@@ -59,7 +59,7 @@ for (const paceMs of [300, 280, 240])
     reached.forEach((ticks, n) => expect(ticks * TICK_MS, `road tile ${n}`).toBeGreaterThanOrEqual(n * paceMs));
     expect((reached[1000] as number) * TICK_MS).toBe(1000 * paceMs); // at 300 ms, exactly 300 seconds
     await world.advance({ ticks: 1 });
-    expect(coach.status(road)).toMatchObject({ tile: 1200, state: 'arrived' });
+    expect(coach.status(road)).toMatchObject({ tile: 2400, state: 'arrived' });
   });
 
 scenario('R27: a player beside the road cannot step onto a tile of the coach, and can once it is by', async (t) => {

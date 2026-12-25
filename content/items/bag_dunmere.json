@@ -1,0 +1,7 @@
+{
+  "name": "Dunmere bag",
+  "description": "Mail for Dunmere. Take it to the post office doorstep.",
+  "sprite": "night-mail:bags",
+  "animation": "dunmere",
+  "tags": ["mailbag"]
+}

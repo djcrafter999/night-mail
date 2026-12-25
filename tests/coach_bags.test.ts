@@ -81,7 +81,7 @@ scenario('R9: an up bag goes aboard outside any village, from within 1 tile of t
   expect(eventsOf(alice, 'run:bagAboard')).toEqual([{ entity: alice.self().id, cleanSwap: false, points: 10 }]);
   expect(eventsOf(alice, 'run:bagCaught')).toEqual([]);
   expect(run.coachBags(road)).toEqual({
-    waiting: ['mossford', 'nettlecombe', 'hobbs_end'],
+    waiting: ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'],
     thrown: 1,
     cleanSwaps: 0,
     points: 10,
@@ -153,7 +153,7 @@ scenario("R10: an empty-handed player catches the Mossford bag inside Mossford's
   expect(carried(carol)).toBe('night-mail:bag_nettlecombe');
   expect(eventsOf(carol, 'run:secondBagRefused')).toEqual([{ text: "You've only two arms." }]);
   expect(eventsOf(alice, 'run:bagCaught')).toEqual([{ entity: alice.self().id, village: 'mossford', cleanSwap: false }]);
-  expect(run.coachBags(road)).toEqual({ waiting: ['nettlecombe', 'hobbs_end'], thrown: 0, cleanSwaps: 0, points: 0 });
+  expect(run.coachBags(road)).toEqual({ waiting: ['nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'], thrown: 0, cleanSwaps: 0, points: 0 });
 
   await bodyAt(303);
   expect(await act(bob)).toEqual({ ok: false, code: 'nothing_to_catch' });
@@ -182,7 +182,7 @@ scenario('R10, R12: throwing an up bag in Mossford gives its bag in the same act
   expect(await act(bob)).toEqual({ ok: true });
   await world.advance({ ticks: 1 });
   expect(carried(bob)).toBeUndefined();
-  expect(run.coachBags(road)).toEqual({ waiting: ['nettlecombe', 'hobbs_end'], thrown: 2, cleanSwaps: 1, points: 25 });
+  expect(run.coachBags(road)).toEqual({ waiting: ['nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'], thrown: 2, cleanSwaps: 1, points: 25 });
 
   expect(await alice.moveTo(x, y - 14)).toEqual({ ok: true });
   expect(run.deliveries(road)).toEqual({ villages: ['mossford'], points: 10 });
@@ -193,7 +193,7 @@ scenario('R11: with nobody near, each down bag is flung onto the verge by the fa
   const { road, coach, bodyAt, bodyTile, put, lying } = setUp(world);
   coach.startOnRoad(road, 100);
   const seen: unknown[] = [];
-  for (const village of ['mossford', 'nettlecombe', 'hobbs_end'] as const) {
+  for (const village of ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'] as const) {
     const far = signs(village)[1] as { roadTile: number; at: Point };
     const [px, py] = tile(far.roadTile);
     await bodyAt(far.roadTile);
@@ -206,13 +206,13 @@ scenario('R11: with nobody near, each down bag is flung onto the verge by the fa
     expect(lying()).toContainEqual({ item: `night-mail:bag_${village}`, ...verge });
     seen.push(verge);
   }
-  expect(bodyTile()).toBe(1161);
+  expect(bodyTile()).toBe(2261);
 
   // It lies there like any dropped bag.
   const alice = await world.bot('alice');
-  const last = seen[2] as { x: number; y: number };
+  const last = seen[5] as { x: number; y: number };
   await put(alice, [last.x + 1, last.y]);
-  const id = road.entities.with(GroundItem).find((e) => road.entities.get(e, GroundItem)?.item === 'night-mail:bag_hobbs_end');
+  const id = road.entities.with(GroundItem).find((e) => road.entities.get(e, GroundItem)?.item === 'night-mail:bag_dunmere');
   expect(await alice.intent('inventory:pickUp', { entity: id })).toEqual({ ok: true });
 });
 
@@ -238,6 +238,9 @@ scenario("R10: a sign with the village's name stands at each end of every villag
     ['mossford', 'Mossford'],
     ['nettlecombe', 'Nettlecombe'],
     ['hobbs_end', "Hobb's End"],
+    ['crowle', 'Crowle'],
+    ['thrush_hill', 'Thrush Hill'],
+    ['dunmere', 'Dunmere'],
   ] as const)
     for (const { at } of signs(village)) {
       const here = road.index.at(at[0], at[1], 0).map((id) => road.entities.get(id, Name)?.name);
@@ -260,5 +263,5 @@ scenario('each copy of the road has its own coach and bags, and a new coach has 
   expect(run.coachBags(road)?.thrown).toBe(1);
   expect(run.coachBags(copy)?.thrown).toBe(0);
   coach.startOnRoad(road, 300);
-  expect(run.coachBags(road)).toMatchObject({ thrown: 0, waiting: ['mossford', 'nettlecombe', 'hobbs_end'] });
+  expect(run.coachBags(road)).toMatchObject({ thrown: 0, waiting: ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'] });
 });

@@ -1,0 +1,9 @@
+{
+  "name": "Captain Loveday",
+  "sprite": "night-mail:character",
+  "faction": "mail",
+  "attackable": false,
+  "behaviour": {
+    "fightsBack": false
+  }
+}

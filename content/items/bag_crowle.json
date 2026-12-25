@@ -1,0 +1,7 @@
+{
+  "name": "Crowle bag",
+  "description": "Mail for Crowle. Take it to the post office doorstep.",
+  "sprite": "night-mail:bags",
+  "animation": "crowle",
+  "tags": ["mailbag"]
+}

@@ -23,8 +23,20 @@
       "frames": [3],
       "ms": 1000
     },
-    "bell": {
+    "crowle": {
       "frames": [4],
+      "ms": 1000
+    },
+    "thrush_hill": {
+      "frames": [5],
+      "ms": 1000
+    },
+    "dunmere": {
+      "frames": [6],
+      "ms": 1000
+    },
+    "bell": {
+      "frames": [7],
       "ms": 1000
     }
   }

@@ -12,6 +12,7 @@ import { OfficeCounter } from '../modules/run/shared.ts';
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
 const NIGHT_1 = 'content/night_cards/night_1.json';
+const FIVE_CLOSED = Array.from({ length: 5 }, () => 'closed');
 
 /** The problems `flagstone validate` finds with night 1's card changed, as "code path message". */
 async function problemsWith(change: Record<string, unknown>): Promise<string[]> {
@@ -86,23 +87,19 @@ async function ride(world: TestWorld) {
   return { alice, road, coach };
 }
 
-scenario('night 1 closes every gate, drops 2 branches and stocks every office, on each copy of the road', async (t) => {
+scenario('night 1 places 2 branches, closes 5 gates and stocks 6 offices, on each copy of the road', async (t) => {
   const world = await t.startGame(game);
   await world.bot('alice');
   const crew = world.server.world.instances.create(ROAD as MapInstance['mapId'], 'crew');
   for (const road of [world.instance(ROAD) as MapInstance, crew]) {
     expect(world.server.modules.use('run').card(road).name).toBe('A Fine Night');
-    expect(setOutOn(world, road)).toEqual({
-      branches: [480, 1070],
-      gates: ['closed', 'closed', 'closed'],
-      bags: [1, 1, 1],
-    });
+    expect(setOutOn(world, road)).toEqual({ branches: [480, 1070], gates: FIVE_CLOSED, bags: [1, 1, 1, 1, 1, 1] });
   }
 });
 
 scenario('R29: the practice card has gates and bags, no branches, and a coach at 360 ms a tile', async (t) => {
   const world = await startWith(t.startGame, 'night-mail:practice');
-  expect(setOutOn(world)).toEqual({ branches: [], gates: ['closed', 'closed', 'closed'], bags: [1, 1, 1] });
+  expect(setOutOn(world)).toEqual({ branches: [], gates: FIVE_CLOSED, bags: [1, 1, 1, 1, 1, 1] });
   const { road, coach } = await ride(world);
   // 100 tiles of 360 ms are 720 ticks of 50.
   await world.advance({ ticks: 719 });
@@ -122,7 +119,7 @@ scenario('a card sets the lantern, the pace and the branch sites', async (t) => 
 
 scenario('what a card leaves out is not on the road: no gate stops the coach and it has no bags', async (t) => {
   const world = await startWith(t.startGame, { features: [], branchSites: [], paceMs: 50 });
-  expect(setOutOn(world)).toEqual({ branches: [], gates: [], bags: [0, 0, 0] });
+  expect(setOutOn(world)).toEqual({ branches: [], gates: [], bags: [0, 0, 0, 0, 0, 0] });
   const { road, coach } = await ride(world);
   expect(world.server.modules.use('run').coachBags(road)).toMatchObject({ waiting: [] });
   while (coach.status(road)?.state === 'moving') await world.advance({ ticks: 1 });

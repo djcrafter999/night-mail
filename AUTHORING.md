@@ -3,9 +3,8 @@
 This folder is the game. It lists six engine modules one by one in
 `flagstone.config.ts`: inventory, NPCs, parties, instances, lighting and
 audio. `docs/engine-notes.md`, "Modules", says why each is on and why the
-others are off. It holds the yard, where characters start, the first half
-of the road, and a small test map with a road that bends twice, for trying
-modules out.
+others are off. It holds the yard, where characters start, the road, and a
+small test map with a road that bends twice, for trying modules out.
 
 Run every command in this folder as `npx flagstone <command>`. Every
 command takes `--json` (machine-readable output) and `--help`, and exits

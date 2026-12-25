@@ -77,7 +77,8 @@ verges open, so runners can go round it and the coach cannot.
 Branch site *n* is `branch_site_<n>` (type `branch_site`), placed on its road
 tile from `BRANCH_SITES` in the same file. A branch blocks the same three tiles
 as a gate would. All eight sites are placed, and the night card's `branchSites`
-choose which have a branch: 1 and 3 on night 1.
+choose which have a branch: 1 and 3 on night 1. Two players can reach every
+one of them from both ends.
 
 The villagers' spawners are `villager_<village>_<n>`, from `VILLAGER_HOMES` in
 the same file: 4 each in Mossford and Crowle, 2 in Dunmere, 3 in the others. Their
@@ -274,7 +275,7 @@ the `coach`, `run` and `roadworks` modules.
 | `night-mail:gate_bell` | lodge bell | at the lodge, 30 | M1 |
 | `night-mail:gate_creak` | gate opening or closing | at the gate, 20 | M1 |
 | `night-mail:bag_thump` | a bag thrown, caught, dropped, delivered or flung | at the player, or where a flung bag lands, 12 | M1 |
-| `night-mail:branch_drag` | scraping wood | at the branch, 12 | M3 |
+| `night-mail:branch_drag` | scraping wood, as a branch comes clear | at the branch, 12 | M3 |
 | `night-mail:sheep_bleat` | a shooed sheep | at the sheep, 16 | M3 |
 | `night-mail:dog_bark` | Biscuit or Crumb starting a chase | at the dog, 20 | M3 |
 | `night-mail:bowled` | a thud and a yelp | at the player, 16 | M3 |

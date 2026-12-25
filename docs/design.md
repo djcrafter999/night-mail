@@ -130,7 +130,9 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
 - **R14 Branches.** A fallen branch blocks the road across its full
   width. A player adjacent to it who holds the action key drags it clear
   in 4 seconds. Two or more players holding together clear it in 1.5
-  seconds. Letting go resets the count.
+  seconds. Letting go resets the count. The count is each player's own: help
+  that comes part of the way through speeds up what is left, and when a helper
+  lets go the other keeps their share and goes on at the slow speed.
 - **R15 Sheep.** A sheep on the coach's path blocks it. A player within 1
   tile who presses the action key shoos it: it bolts to a free tile at
   least 4 tiles from the road on its home side, and wanders back in time.
@@ -242,7 +244,8 @@ Owns everything on the road that the crew acts on: toll gates and bells
 module turns into blocking or open tiles on the running copy. It also
 owns the action key: one key (E) that does whatever the nearest feature
 within 1 tile allows, with a ring that fills while it is held, and a
-second ring colour when a second player joins the hold.
+second ring colour when a second player joins the hold: gold for one
+player, blue for two or more.
 
 ### Bags (inventory module, with `run`)
 

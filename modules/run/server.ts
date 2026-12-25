@@ -9,6 +9,7 @@ import type {} from '../roadworks/shared.ts';
 import {
   BagDelivered,
   BagTaken,
+  BRANCH_SITES_USED,
   DELIVERY_POINTS,
   LANTERN,
   MAILBAG_TAG,
@@ -23,6 +24,7 @@ import {
 export const run = defineServer(runModule, (ctx): RunApi => {
   const { world } = ctx;
   const inventory = ctx.use('inventory');
+  const roadworks = ctx.use('roadworks');
   const npc = ctx.use('npc');
   const lighting = ctx.use('lighting');
   /** The villages that have had their down bag, on each copy of the map. */
@@ -71,8 +73,12 @@ export const run = defineServer(runModule, (ctx): RunApi => {
       stock(instance, counter, props.village, props.bags);
     }
   };
-  for (const instance of world.instances.list()) openOffices(instance);
-  ctx.onInstanceCreated(openOffices);
+  const setOut = (instance: MapInstance): void => {
+    openOffices(instance);
+    roadworks.dropBranches(instance, BRANCH_SITES_USED);
+  };
+  for (const instance of world.instances.list()) setOut(instance);
+  ctx.onInstanceCreated(setOut);
 
   const takeBag = (instance: MapInstance, entity: EntityId, counter: EntityId): string | undefined => {
     const { village, bags } = instance.entities.get(counter, OfficeCounter) ?? { village: '', bags: 0 };
@@ -90,7 +96,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     return undefined;
   };
   // The action key takes a bag from the counter beside the player.
-  ctx.use('roadworks').features((instance) =>
+  roadworks.features((instance) =>
     instance.entities.with(OfficeCounter, Position).map((counter) => ({
       at: instance.entities.get(counter, Position) as FloorPoint,
       use: (entity) => takeBag(instance, entity, counter),

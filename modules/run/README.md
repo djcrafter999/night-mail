@@ -25,6 +25,8 @@ modules: [[run, {}]] // needs coach, inventory, lighting, npc and roadworks
 - A player who arrives on a map with a road (`road.path`) carries a lantern,
   a light of radius 4 (`LANTERN` in `shared.ts`). It goes out when they
   arrive on any other map. The night cards will set the radius (R28).
+- Every copy of the road opens with a branch on sites 1 and 3 (R14). The
+  night card and the crew's size will choose them (issues 19 and 36).
 
 ## Placed entity `office_counter`
 

@@ -122,6 +122,9 @@ export function tollBar(bar: keyof typeof TOLL_BARS): { gate: Point; window: Poi
   return { gate: [x, y], window: [x + 3, y], keeper: [x + 4, y], bell: [x + 3, y + 1] };
 }
 
+/** Branch sites 1 to 4, by road tile. A site past the end of the road so far is placed when the road reaches it. */
+export const BRANCH_SITES = [480, 620, 1070, 1260];
+
 /** Mossford Water: the bridge starts at this road tile. The river is as wide as the bridge is long. */
 const BRIDGE = { at: 560, length: 6 };
 /** The ford lies against the bridge's north side, this many tiles up the river. */
@@ -369,6 +372,11 @@ export function buildPostRoad(b: MapBuilder): string {
       props: { npc: 'night-mail:toll_keeper' },
     });
   }
+  BRANCH_SITES.forEach((n, i) => {
+    const [x, y] = PATH[n] ?? [];
+    if (x !== undefined && y !== undefined)
+      map.place({ id: `branch_site_${i + 1}`, type: 'branch_site', x, y, props: { roadTile: n } });
+  });
   for (const village of Object.keys(VILLAGES) as (keyof typeof VILLAGES)[]) {
     const { door, counter, postmaster } = office(village);
     const at = ([x, y]: Point) => ({ x, y });

@@ -64,6 +64,11 @@ window beside it. `tollBar()` gives the positions. In the map the gate is
 is `keeper_<bar>`. A closed gate blocks the three road tiles and leaves the
 verges open, so runners can go round it and the coach cannot.
 
+Branch site *n* is `branch_site_<n>` (type `branch_site`), placed on its road
+tile from `BRANCH_SITES` in the same file. A branch blocks the same three tiles
+as a gate would. Until the night cards choose, sites 1 and 3 have one. Site 4
+is past the end of the M1 road, so the map gets it when issue 17 builds on.
+
 ## NPCs and monsters
 
 Nothing fights and the stats module is off, so the stats sketch is "none"

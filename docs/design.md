@@ -77,7 +77,7 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
   Dealer's Choice. It moves from road tile 0 to 2,400 and never pauses
   while the run is live.
 - **R2 Ground.** A player takes 200 ms to cross a normal tile (grass,
-  lane, village street). The road costs 0.8 (160 ms). Plough and marsh
+  lane, village street). The road costs 0.75 (150 ms). Plough and marsh
   cost 1.5 (300 ms). A ford costs 2.0 (400 ms). Hedges, walls, deep water
   and buildings block.
 - **R4 Blocked means stopped.** If the tile the lead horses would enter

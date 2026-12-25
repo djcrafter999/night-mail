@@ -240,4 +240,4 @@ None.
 | `run` module: crew list and room | logouts, logins, an empty copy, the yard gate | Keeps the crew list from the start, abandons an empty run after 60 seconds, refuses the gate when 100 copies run | R22, R30 |
 | `calls` module | keys 1 to 5; bark events | Shows calls and barks; draws the route strip and the carrier's bag icon | R25 |
 | Lantern script (in `run`) | a player arrives on or leaves the road | Sets or removes the player's light at the card's radius | R28 |
-| Ground table (map-building script) | building the map | Gives road tiles a cost of 0.8, plough and marsh 1.5, fords 2.0 | R2 |
+| Ground table (map-building script) | building the map | Gives road tiles a cost of 0.75, plough and marsh 1.5, fords 2.0 | R2 |

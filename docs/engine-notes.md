@@ -32,13 +32,13 @@ again, and could not read the engine's issues, so whether a gap or issue is
 still open rests on the packet's own check. The installed code does correct
 the plan in four places, found at the kickoff:
 
-- **The road is no faster than grass (R2).** The engine runs 20 ticks a
+- **The packet's road was no faster than grass (R2).** The engine runs 20 ticks a
   second and rounds every step up to whole ticks of 50 ms. A road cost of
   0.8 means 160 ms, which becomes 200 ms, the same as grass. Timed over 10
   tiles with a bot in a throwaway copy: cost 1 took 41 ticks, 0.8 took 41,
   0.75 took 31, 1.5 took 61 and 2 took 81 (one of those ticks is the
-  request). A cost of 0.75 gives a road of 150 ms. Changing the number in
-  `design.md` waits for Jacob; settle it before the road is built in M1.
+  request). A cost of 0.75 gives a road of 150 ms. Jacob chose
+  0.75 on 2026-12-25, and `design.md` has it.
 - **Paces that are not multiples of 50 ms (R1, R16, R29).** For the same
   reason a plain step at 280, 240, 360 or 180 ms takes 300, 250, 400 or
   200 ms, so nights 3 and 4 would run at night 1's pace and the dog at a
@@ -108,7 +108,7 @@ Game config in words: tile size 32, a player's step 200 ms, view radius
 - **Run-time tile changes.** Gates, branches, swing bars, washouts and
   unlit bridges are blocking tiles set and cleared on the crew's copy.
   The road map does not save tiles, so every copy starts clean.
-- **Tile properties.** The time multiplier: 0.8 on road tiles, 1.5 on
+- **Tile properties.** The time multiplier: 0.75 on road tiles, 1.5 on
   plough and marsh, 2.0 on fords.
 - **Guards.** One refuses a pick-up that would give a second bag. One
   refuses a player's steps while bowled over or tripped.

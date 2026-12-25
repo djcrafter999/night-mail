@@ -1,5 +1,4 @@
 import { fileURLToPath } from 'node:url';
-import type { EntityId } from '@flagstone-engine/schema';
 import { openProject } from '@flagstone-engine/server';
 import type { MapInstance } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
@@ -8,6 +7,7 @@ import { YARD_GATE, YARD_PLACES } from '../map-scripts/yard.ts';
 import type { NightCard } from '../modules/run/night_card.ts';
 import { NightBoardView } from '../modules/run/shared.ts';
 import { boardRows } from '../modules/run/yard_panels.ts';
+import { copyOf } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -50,9 +50,7 @@ async function goOut(world: TestWorld, bot: Bot): Promise<MapInstance> {
   const [x, y] = YARD_GATE[1] as (typeof YARD_GATE)[number];
   await bot.moveTo(x, y);
   await bot.waitFor(() => bot.mapId() === ROAD);
-  const road = world.server.world.instances.list().find((i) => i.mapId === ROAD && i.entities.exists(bot.self().id as EntityId));
-  if (road === undefined) throw new Error('The bot is on no road.');
-  return road;
+  return copyOf(world, bot);
 }
 
 scenario('the action key opens the board from beside it, with the nights that are open and tonight’s', async (t) => {

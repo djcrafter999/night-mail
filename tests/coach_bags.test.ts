@@ -8,6 +8,7 @@ import { PATH, type Point, signs } from '../map-scripts/post_road.ts';
 import type {} from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
 import type {} from '../modules/run/shared.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -56,7 +57,7 @@ function setUp(world: TestWorld) {
 const act = (bot: Bot) => bot.intent('roadworks:action', {});
 
 scenario('R9: an up bag goes aboard outside any village, from within 1 tile of the body only', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, run, coach, bodyAt, give, put } = setUp(world);
   const alice = await world.bot('alice');
   const bob = await world.bot('bob');
@@ -92,7 +93,7 @@ scenario('R9: an up bag goes aboard outside any village, from within 1 tile of t
 });
 
 scenario('R9: using the up bag from the bag window throws it too, and is refused away from the coach', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, run, coach, bodyAt, give, put } = setUp(world);
   const alice = await world.bot('alice');
   const [x, y] = tile(30);
@@ -111,7 +112,7 @@ scenario('R9: using the up bag from the bag window throws it too, and is refused
 });
 
 scenario('R9: standing still beside the road, a player has the body in reach for at least 3 tiles of its way', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, run, coach, bodyAt, give, put } = setUp(world);
   const alice = await world.bot('alice');
   const [x, y] = tile(30);
@@ -131,7 +132,7 @@ scenario('R9: standing still beside the road, a player has the body in reach for
 });
 
 scenario("R10: an empty-handed player catches the Mossford bag inside Mossford's limits, and only once", async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, run, coach, bodyAt, give, put, lying } = setUp(world);
   const alice = await world.bot('alice');
   const bob = await world.bot('bob');
@@ -164,7 +165,7 @@ scenario("R10: an empty-handed player catches the Mossford bag inside Mossford's
 });
 
 scenario('R10, R12: throwing an up bag in Mossford gives its bag in the same action, a clean swap, and the bag is delivered', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, run, coach, bodyAt, give, put } = setUp(world);
   const alice = await world.bot('alice');
   const bob = await world.bot('bob');
@@ -190,7 +191,7 @@ scenario('R10, R12: throwing an up bag in Mossford gives its bag in the same act
 });
 
 scenario('R11: with nobody near, each down bag is flung onto the verge by the far sign once the body has passed it', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, bodyAt, bodyTile, put, lying } = setUp(world);
   coach.startOnRoad(road, 100);
   const seen: unknown[] = [];
@@ -218,7 +219,7 @@ scenario('R11: with nobody near, each down bag is flung onto the verge by the fa
 });
 
 scenario('R23: a coach that has stopped takes no bags and gives none', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, run, coach, give, put } = setUp(world);
   const alice = await world.bot('alice');
   const [x, y] = tile(30);
@@ -233,7 +234,7 @@ scenario('R23: a coach that has stopped takes no bags and gives none', async (t)
 });
 
 scenario("R10: a sign with the village's name stands at each end of every village's limits", async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road } = setUp(world);
   for (const [village, name] of [
     ['mossford', 'Mossford'],
@@ -250,7 +251,7 @@ scenario("R10: a sign with the village's name stands at each end of every villag
 });
 
 scenario('each copy of the road has its own coach and bags, and a new coach has a full load', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, run, coach, bodyAt, give, put } = setUp(world);
   const copy = world.server.world.instances.create(ROAD as MapInstance['mapId'], 'crew');
   const alice = await world.bot('alice');

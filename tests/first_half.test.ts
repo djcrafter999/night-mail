@@ -1,16 +1,17 @@
 import { fileURLToPath } from 'node:url';
-import type { MapInstance } from '@flagstone-engine/sim';
-import { scenario } from '@flagstone-engine/testkit';
+import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { PATH, type Point } from '../map-scripts/post_road.ts';
 import type {} from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
 import type {} from '../modules/run/shared.ts';
+import { copyOf, crewOf } from '../modules/shared/test_road.ts';
 import { botRunner, eventsOf } from './bot_runner.ts';
 import { backRunner, frontRunner } from './crew_plan.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
+type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 
 /**
  * Nobody is helped: after the start no admin command, no cleared gate and no
@@ -18,14 +19,13 @@ const ROAD = 'night-mail:post_road';
  */
 scenario('two bots run from road tile 0 to Half-Way Bar ahead of the coach, with three gates, two branches and three villages', async (t) => {
   const world = await t.startGame(game);
-  const alice = await world.bot('alice', { history: 20_000 });
-  const bob = await world.bot('bob', { history: 20_000 });
+  const [alice, bob] = (await crewOf(world, 'alice', 'bob')) as [Bot, Bot];
   const [x, y] = PATH[0] as Point;
   for (const [i, bot] of [alice, bob].entries()) {
     expect(world.command(`teleport ${bot.name} ${x + i} ${y + 2} 0 ${ROAD}`)).toMatchObject({ ok: true });
     await bot.waitFor(() => bot.mapId() === ROAD);
   }
-  const road = world.instance(ROAD) as MapInstance;
+  const road = copyOf(world, alice);
   const { coach, run, roadworks } = {
     coach: world.server.modules.use('coach'),
     run: world.server.modules.use('run'),

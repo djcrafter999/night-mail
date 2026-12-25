@@ -5,6 +5,7 @@ import { expect } from 'vitest';
 import { PATH, type Point } from '../map-scripts/post_road.ts';
 import type {} from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -50,7 +51,7 @@ async function watchedRoad(world: TestWorld) {
 }
 
 scenario('R4, R5: a block at road tile 100 sounds the alarm from tile 88 every 2 seconds and stops the coach at 99', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, roadworks, seen, alarms, runTo } = await watchedRoad(world);
   roadworks.block(road, [roadTile(BLOCK)]);
   coach.startOnRoad(road, 300);
@@ -73,7 +74,7 @@ scenario('R4, R5: a block at road tile 100 sounds the alarm from tile 88 every 2
 });
 
 scenario('R5: the alarm stops when the block is cleared, and sounds again for the next one', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, roadworks, seen, alarms, runTo } = await watchedRoad(world);
   roadworks.block(road, [roadTile(BLOCK)]);
   coach.startOnRoad(road, 300);
@@ -95,7 +96,7 @@ scenario('R5: the alarm stops when the block is cleared, and sounds again for th
 });
 
 scenario('R4, R5: a closed toll gate sounds the alarm, and the coach is stopped at that toll bar', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, seen, alarms, runTo } = await watchedRoad(world);
   coach.startOnRoad(road, 240);
   await runTo(200);
@@ -105,7 +106,7 @@ scenario('R4, R5: a closed toll gate sounds the alarm, and the coach is stopped 
 });
 
 scenario('R4: a coach that meets a branch is stopped at a fallen branch', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, roadworks, runTo } = await watchedRoad(world);
   for (const { tiles } of roadworks.gates(road)) roadworks.clear(road, tiles);
   roadworks.dropBranches(road, ['branch_site_1']);
@@ -115,7 +116,7 @@ scenario('R4: a coach that meets a branch is stopped at a fallen branch', async 
 });
 
 scenario('R4, R5: something standing on the road, as a sheep will, sounds the alarm and stops the coach too', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, alarms, runTo } = await watchedRoad(world);
   const sheep = road.entities.create();
   road.entities.set(sheep, Position, { ...roadTile(30), facing: 'south' });
@@ -127,7 +128,7 @@ scenario('R4, R5: something standing on the road, as a sheep will, sounds the al
 });
 
 scenario('R5, R6: a player on the road ahead sets off no alarm', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, road, coach, alarms, runTo } = await watchedRoad(world);
   const { x, y } = roadTile(30);
   expect(world.command(`teleport alice ${x} ${y} 0 ${ROAD}`)).toMatchObject({ ok: true });
@@ -139,7 +140,7 @@ scenario('R5, R6: a player on the road ahead sets off no alarm', async (t) => {
 });
 
 scenario('R4: a block on one copy of the road neither stops nor alarms the coach on another', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach, roadworks, alarms, runTo } = await watchedRoad(world);
   const copy = world.server.world.instances.create(ROAD as MapInstance['mapId'], 'crew');
   roadworks.block(copy, [roadTile(20)]);

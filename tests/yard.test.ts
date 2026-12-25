@@ -6,6 +6,7 @@ import config from '../flagstone.config.ts';
 import { ARRIVAL } from '../map-scripts/post_road.ts';
 import { DUSK, YARD_GATE, YARD_PLACES, YARD_START } from '../map-scripts/yard.ts';
 import type {} from '../modules/coach/shared.ts';
+import { copyOf } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const YARD = 'night-mail:yard';
@@ -34,13 +35,15 @@ scenario('a new character appears in the yard, and the gate takes them to the st
 scenario('R3: time in the yard starts no run; going through the gate does', async (t) => {
   const world = await t.startGame(game);
   const coach = world.server.modules.use('coach');
-  const road = world.instance(ROAD) as MapInstance;
   const alice = await world.bot('alice');
   await world.advance({ seconds: 60 });
-  expect(coach.status(road)).toBeUndefined();
+  // No road is open but the one that belongs to nobody.
+  expect(world.server.modules.use('instances').list()).toEqual([]);
+  expect(coach.status(world.instance(ROAD) as MapInstance)).toBeUndefined();
   const [x, y] = YARD_GATE[1] as (typeof YARD_GATE)[number];
   await alice.moveTo(x, y);
   await alice.waitFor(() => alice.mapId() === ROAD);
+  const road = copyOf(world, alice);
   await world.advance({ seconds: 29 });
   expect(coach.status(road)).toBeUndefined();
   await world.advance({ seconds: 2 });

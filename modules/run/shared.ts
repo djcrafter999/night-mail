@@ -1,3 +1,4 @@
+import type {} from '@flagstone-engine/instances/shared';
 import type {} from '@flagstone-engine/inventory/shared';
 import { type EntityId, ref, z } from '@flagstone-engine/schema';
 import { defineComponent, defineEvent, defineIntent, defineModule, FloorPointSchema, type MapInstance } from '@flagstone-engine/sim';
@@ -170,6 +171,13 @@ export const PostmasterSays = defineEvent({
   broadcast: false,
 });
 
+/** Sent to a player the road has no place for, in the yard: it is full (R30), or the run is another crew's or over (R22). */
+export const TurnedAway = defineEvent({
+  name: 'run:turnedAway',
+  schema: z.strictObject({ text: z.string() }),
+  broadcast: false,
+});
+
 /** Sent to a player who arrives on the road before the coach has left (R3). `atMs` is in the server's time, as `ctx.clock()` gives it. */
 export const CoachLeaves = defineEvent({
   name: 'run:coachLeaves',
@@ -218,6 +226,7 @@ export const runModule = defineModule({
     BagThump,
     ThrowRefused,
     PostmasterSays,
+    TurnedAway,
     CoachLeaves,
     ClockStrikes,
     RunEnded,
@@ -240,6 +249,13 @@ export interface CoachBags {
   readonly points: number;
 }
 
+/** A character on a run's crew list. */
+export interface CrewMember {
+  /** The character's ID, as in `PlayerControlled`: it stays the same through a logout, unlike the entity. */
+  readonly character: string;
+  readonly name: string;
+}
+
 /** The score of a run and what it is made of (R19). */
 export interface RunScore {
   /** Up bags aboard, down bags delivered, clean swaps, and bags trampled or left to disappear. */
@@ -258,6 +274,12 @@ export interface RunScore {
 export interface RunApi {
   /** The night card this copy of the map was set up from when it opened. */
   card(instance: MapInstance): NightCard;
+  /**
+   * The crew of the run on this copy of the map (R3): the characters who were
+   * there when the coach left. Whoever logs out stays on it (R22). Empty
+   * before a coach starts; a new coach has a new crew.
+   */
+  crew(instance: MapInstance): readonly CrewMember[];
   /** The item ID of the mailbag a character carries, if any. */
   carriedBag(entity: EntityId): string | undefined;
   /**

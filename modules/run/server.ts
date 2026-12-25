@@ -7,6 +7,7 @@ import { type FloorPoint, type MapInstance, Position, Sprite, Unsaved } from '@f
 import { roadOf } from '../coach/path.ts';
 import type {} from '../roadworks/shared.ts';
 import { coachBags } from './coach_bags.ts';
+import { crews } from './crew.ts';
 import { crewNotices } from './crew_notices.ts';
 import { nightBoard } from './night_board.ts';
 import type { NightCard } from './night_card.ts';
@@ -145,9 +146,11 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     })),
   );
 
+  const { crew, sentHome } = crews(ctx, { carriedBag });
   const kept: Omit<RunApi, 'score'> = {
     ...coachBags(ctx, inventory, { card, carriedBag }, refuseSecondBag),
     card,
+    crew,
     carriedBag,
     deliver: (entity, village) => {
       const instance = world.instanceOf(entity);
@@ -168,7 +171,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     },
   };
   const { score, startAfresh } = keepScore(ctx, inventory, kept, (instance) => upBags.get(instance) ?? 0);
-  startAndEnd(ctx, { card, score }, (instance) => {
+  startAndEnd(ctx, { card, score }, sentHome, (instance) => {
     delivered.delete(instance);
     startAfresh(instance);
   });

@@ -6,6 +6,7 @@ import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { ARRIVAL, BRANCHES, HILL_PATH, office, PATH, type Point, signs, villagers } from '../map-scripts/post_road.ts';
 import { YARD_PEOPLE, YARD_PLACES } from '../map-scripts/yard.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -35,7 +36,7 @@ async function botOnRoad(world: TestWorld): Promise<MapInstance> {
 }
 
 scenario('no NPC can be attacked, and none is hostile', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const npc = world.server.modules.use('npc');
   const ids = readdirSync(new URL('../content/npcs/', import.meta.url)).map((file) => file.replace('.json', ''));
   expect(ids).toEqual(expect.arrayContaining(['landlady', 'picket', 'picket_leader', 'toll_keeper', 'villager']));
@@ -47,7 +48,7 @@ scenario('no NPC can be attacked, and none is hostile', async (t) => {
 });
 
 scenario('Mrs Stott and Ned Farthing stand still, the pickets stay round the brazier, and nobody is in the way', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const alice = await world.bot('alice');
   const yard = world.instance(YARD) as MapInstance;
   for (const [name, count] of [
@@ -78,7 +79,7 @@ scenario('Mrs Stott and Ned Farthing stand still, the pickets stay round the bra
 });
 
 scenario('in 12 minutes no villager sets foot on a road tile', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const road = await botOnRoad(world);
   const homes = VILLAGES.flatMap((village) => villagers(village));
   const people = npcsOn(world, road, 'villager');
@@ -117,7 +118,7 @@ function costsFrom(map: MapInstance, [fromX, fromY]: Point, reach: number): Map<
 
 // The run above is one roll of the dice. This is every walk a villager can choose.
 scenario("no way between two tiles of a villager's ground is shortest by the road, a lane or a doorstep", async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const road = await botOnRoad(world);
   for (const village of VILLAGES) {
     const { door } = office(village);

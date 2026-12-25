@@ -73,6 +73,22 @@ tile from `BRANCH_SITES` in the same file. A branch blocks the same three tiles
 as a gate would. Until the night cards choose, sites 1 and 3 have one. Site 4
 is past the end of the M1 road, so the map gets it when issue 17 builds on.
 
+### Places in the yard
+
+The yard comes from `map-scripts/yard.ts`. A new character stands at
+(28, 16). The inn is along the north side, and what hangs on its front is
+used from the row below, y 11. `YARD_PLACES` in the same file gives the
+positions:
+
+| Place | Tiles | Until its issue it is |
+|-------|-------|-----------------------|
+| Inn door | (20, 10) | scenery; Mrs Stott stands by it (issue 26) |
+| Night board | (24, 10) and (25, 10) | scenery (issue 25) |
+| Best-crews board | (28, 10) and (29, 10) | scenery (issue 48) |
+| Notice wall | (13, 10) to (15, 10) | scenery (issue 49) |
+| Brazier | (18, 21), with open ground round it for the pickets | scenery, with no light of its own (issues 26 and 28) |
+| Yard gate | (42, 18) to (42, 20), portals `yard_gate_1` to `yard_gate_3` | working: each leads to the verge beside road tile 0 |
+
 ## NPCs and monsters
 
 Nothing fights and the stats module is off, so the stats sketch is "none"

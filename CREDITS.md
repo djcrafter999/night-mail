@@ -7,6 +7,7 @@ its license. Add a line whenever you import something.
 |------|---------------------|--------|---------|
 | Placeholder tiles and sprites | `tilesets/placeholder-tileset.png`, `sprites/placeholder-*.png` | Flagstone template | MIT |
 | Placeholder countryside tiles | `tilesets/countryside.png` | Original, drawn by `art-scripts/countryside.mjs` in this repository | This repository's |
+| Placeholder inn yard tiles | `tilesets/yard.png` | Original, drawn by `art-scripts/yard.mjs` in this repository | Same as this repository |
 | Placeholder mailbags and counter bell | `sprites/bags.png` | Original, drawn by `art-scripts/bags.mjs` in this repository | Same as this repository |
 | Placeholder village sign | `sprites/village_sign.png` | Original, drawn by `art-scripts/village_sign.mjs` in this repository | Same as this repository |
 | Placeholder horses and coach | `sprites/coach_*.png` | Original, drawn by `art-scripts/coach.mjs` in this repository | Same as this repository |

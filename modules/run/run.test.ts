@@ -3,6 +3,7 @@ import { Bag, GroundItem } from '@flagstone-engine/inventory/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import { scenario } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
+import { botOnField } from '../shared/test_field.ts';
 import type {} from './shared.ts';
 
 const game = fileURLToPath(new URL('../..', import.meta.url));
@@ -15,8 +16,8 @@ function must<T>(value: T | undefined): T {
 
 scenario('R7: a second bag is refused, and a dropped bag can be picked up by someone else', async (t) => {
   const world = await t.startGame(game);
-  const alice = await world.bot('alice');
-  const bob = await world.bot('bob');
+  const alice = await botOnField(world, 'alice');
+  const bob = await botOnField(world, 'bob');
   const inventory = world.server.modules.use('inventory');
   const run = world.server.modules.use('run');
   const test = must(world.instance('night-mail:test'));
@@ -48,7 +49,7 @@ scenario('R7: a second bag is refused, and a dropped bag can be picked up by som
 for (const name of ['bag_up', 'bag_mossford', 'bag_nettlecombe', 'bag_hobbs_end'])
   scenario(`R7: a dropped ${name} is gone after 90 seconds`, async (t) => {
     const world = await t.startGame(game);
-    const alice = await world.bot('alice');
+    const alice = await botOnField(world, 'alice');
     const item = `night-mail:${name}`;
     expect(world.server.modules.use('inventory').give(alice.self().id as EntityId, item)).toBe(0);
     expect(world.server.modules.use('run').carriedBag(alice.self().id as EntityId)).toBe(item);

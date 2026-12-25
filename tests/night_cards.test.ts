@@ -36,6 +36,8 @@ test('validate accepts the cards as they are and rejects what a card cannot say'
     [{ features: ['bags', 'bags'], branchSites: [] }, '/features'],
     [{ features: ['bags'] }, '/branchSites'],
     [{ branchSites: [] }, '/branchSites'],
+    // A crew of five needs five.
+    [{ branchSites: ['branch_site_1', 'branch_site_3'] }, '/branchSites'],
     [{ paceMs: 0 }, '/paceMs'],
     [{ forks: { hobbs: 'canal', gallows: 'old_road' } }, '/forks'],
     [{ lampMs: -1 }, '/lampMs'],

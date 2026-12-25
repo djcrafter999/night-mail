@@ -45,6 +45,8 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
     return first + Number(index);
   };
 
+  /** How long one player holds on a branch, on the copies where it is not the config's time. */
+  const branchHolds = new WeakMap<MapInstance, number>();
   const lists: ((instance: MapInstance) => readonly RoadFeature[])[] = [];
 
   const features: RoadworksApi['features'] = (list) => {
@@ -97,6 +99,7 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
         api.block(instance, tiles, config.branchTile);
       }
     },
+    setBranchHold: (instance, ms) => void branchHolds.set(instance, ms),
     clearBranch: (instance, id) => {
       const branch = instance.entities.get(id, Branch);
       if (branch === undefined) return;
@@ -192,7 +195,7 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
     api.branches(instance).flatMap(({ entity, tiles }) =>
       tiles.map((at) => ({
         at,
-        holdMs: config.branchHoldMs,
+        holdMs: branchHolds.get(instance) ?? config.branchHoldMs,
         togetherMs: config.branchTogetherMs,
         entity,
         use: () => {

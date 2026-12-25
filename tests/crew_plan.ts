@@ -156,7 +156,7 @@ async function pastBranch(r: Runner, from: number, branch: number, to: number, s
  * swap and a delivery in every village. Each runner does two villages.
  */
 export const PERFECT_NIGHT_1: readonly ((r: Runner) => Promise<void>)[] = [
-  // Hartle Bar, Mossford, the branch at 1,070, Hobb's End and Quay Bar.
+  // Hartle Bar, Mossford, the branches at 1,070 and 1,900, Hobb's End and Quay Bar.
   async (r) => {
     await r.walk([...along(0, 148), atBell('hartle_bar')]);
     await r.coachAt(0);
@@ -167,8 +167,9 @@ export const PERFECT_NIGHT_1: readonly ((r: Runner) => Promise<void>)[] = [
     await pastBranch(r, 330, 1070, 1130, -1);
     await cleanSwap(r, 'hobbs_end');
     // On the far side of the road from whoever waits at Crowle, Thrush Hill and Dunmere.
-    const ahead = [...along(1130, 1720, 1), ...along(1720, 2000, -1), ...along(2000, 2318, 1)];
-    await r.walk([...toOffice('hobbs_end', -1).back, ...ahead, atBell('quay_bar')]);
+    await r.walk([...toOffice('hobbs_end', -1).back, ...along(1130, 1720, 1)]);
+    await pastBranch(r, 1720, 1900, 2000, -1);
+    await r.walk([...along(2000, 2318, 1), atBell('quay_bar')]);
     await r.coachAt(2280);
     await r.act();
   },

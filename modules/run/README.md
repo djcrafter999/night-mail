@@ -23,8 +23,8 @@ edited during `flagstone dev` counts for copies opened after that.
 | `text` | The two lines under it on the night board: the joke, and what is new |
 | `night` | Its place on the night board. Night 1 is open to everyone, and a later one once a run on the night before has opened it (R20). Without it, as for practice, the card is not on the board |
 | `paceMs` | The coach's time for a road tile (R1) |
-| `features` | What is on the road: `toll_gates`, `branches`, `bags`, `sheep` (two at each crossing until the crew's size counts, issue 36), `biscuit` (the dog at Hobb's End). What is not listed is not there, and `validate` refuses any other name. An issue that builds a new problem adds its name to `NIGHT_FEATURES` in `night_card.ts` |
-| `branchSites` | With `branches`: the placed branch sites that have one (R14). The crew's size will choose how many (issue 36) |
+| `features` | What is on the road: `toll_gates`, `branches`, `bags`, `sheep`. Biscuit, the dog at Hobb's End, is not a feature: see "Crew size". What is not listed is not there, and `validate` refuses any other name. An issue that builds a new problem adds its name to `NIGHT_FEATURES` in `night_card.ts` |
+| `branchSites` | With `branches`: at least 5 placed branch sites, in the order they are used (R14). A crew of two has a branch on the first 2, a crew of five on the first 5 |
 | `forks` | The open branch of each fork: `hobbs` and `gallows`. Only `high_road` and `old_road` for now, which the coach's path takes (issue 42) |
 | `lampMs` | How long a bridge lamp burns (R18); left out on a night without them. Not used yet (issue 44) |
 | `lanternRadius` | The radius of every player's lantern (R28) |
@@ -35,11 +35,23 @@ pick it gets `card` in the module's config, `night-mail:night_1` by default.
 
 A player who goes through the gate without a party gets `practiceCard`,
 `night-mail:practice` by default, whatever they picked (R29). The card is night
-1's road without the branches and with a slower coach. Its bags are what a crew
-of two gets: one up bag at each office, which is every card's load until the
-crew's size counts (issue 36). A run is practice when its card has no `night`:
-that is what keeps it off the board and what saving progress must go by (issue
-23). To try a night alone in `flagstone dev`, set `practiceCard` to it.
+1's road without the branches and with a slower coach. A player alone has a crew
+of two's load, so one up bag at each office. A run is practice when its card has
+no `night`: that is what keeps it off the board and what saving progress must go
+by (issue 23). To try a night alone in `flagstone dev`, set `practiceCard` to it.
+
+### Crew size
+
+`crew_size.ts` has the table under "Crew size" in `docs/design.md` (R21), and
+`nightLoad(card, crewSize)` gives a night's load from it. A copy of the road
+opens with a crew of two's load. When its first coach leaves and the crew is known,
+what a bigger crew has over that is added: up bags, branches, sheep and Biscuit. The
+time one player takes to drag a branch is set then too. The load then stays as it is,
+whoever leaves. A problem the card does not have stays out for every size.
+
+Biscuit is out by the card's `night` and the crew's size: from night 3 for a crew
+of two, night 2 for three or four, and night 1 for five. A card
+without a `night` never has him.
 
 ## The night board and the page
 
@@ -115,8 +127,7 @@ The component `run:progress` on the character, version 1, in `shared.ts`:
   still in someone's hands or on the ground at the end costs nothing.
 - The best score is that of a run with every up bag aboard, every down bag
   delivered, a clean swap in every village and the quay. It counts the bags the
-  copy opened with, which the night card sets now and the crew's size will too
-  (issue 36): 170 for 12 bags, 230 for 18.
+  crew's size put on the road (R21): 170 for 12 bags, 190 for 14, 230 for 18.
 - Each party has its own copy of the road, and a player without a party has one
   alone (`instancePolicy` in the map, the engine's `instances` module). A copy
   starts one run by itself. `coach:road <player>` starts another without putting
@@ -157,15 +168,14 @@ The component `run:progress` on the character, version 1, in `shared.ts`:
 - A player who arrives on a map with a road (`road.path`) carries a lantern,
   a light (`LANTERN` in `shared.ts`) with the radius on the night card (R28).
   It goes out when they arrive on any other map.
-- Every copy of the road opens with a branch on each of its night card's
-  `branchSites` (R14): sites 1 and 3 on night 1.
+- Branches lie on the first of the night card's `branchSites`, as many as the crew's
+  size calls for (R14, R21): on night 1, sites 1 and 3, then 7, 5 and 8.
 
 ## Placed entity `office_counter`
 
-`{ "village": "mossford", "bags": 1 }`: `bags` (default 1) is how many up
-bags it starts with. Every running copy of the map gets its own counter.
-They are read when a copy opens, so restart `flagstone dev` after changing
-one.
+`{ "village": "mossford" }`. The crew's size decides how many up bags it has.
+Every running copy of the map gets its own counter. They are read when a copy
+opens, so restart `flagstone dev` after changing one.
 
 A doorstep is an engine `trigger` named `doorstep_<village>` that runs
 `night-mail:office_doorstep` (`scripts/office_doorstep.ts`).

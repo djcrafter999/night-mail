@@ -7,7 +7,7 @@
   "night": 1,
   "paceMs": 300,
   "features": ["toll_gates", "branches", "bags"],
-  "branchSites": ["branch_site_1", "branch_site_3"],
+  "branchSites": ["branch_site_1", "branch_site_3", "branch_site_7", "branch_site_5", "branch_site_8"],
   "forks": { "hobbs": "high_road", "gallows": "old_road" },
   "lanternRadius": 4
 }

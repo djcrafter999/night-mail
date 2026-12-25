@@ -14,7 +14,7 @@ module, which gates watch, `lighting`, and `npc` for the sheep.
   reach, starts it over. Everyone near sees the hold as a ring filling on the
   feature.
 - **Branches (R14).** A branch blocks the three road tiles, not the verges. A
-  player beside any of its tiles holds E for 4 seconds to clear it. While two or
+  player beside any of its tiles holds E for 4 seconds to clear it (3 in a crew of two: R21). While two or
   more hold it, on any of its tiles, it goes at the speed of 1.5 seconds for the whole.
 - **Holding together.** Each player has a count of their own, which is lost when
   they let go; the first to be full finishes the job. A second player changes the speed of
@@ -57,8 +57,8 @@ is set by the module.
 ## Placed entity `branch_site`
 
 `{ "roadTile": 480 }`, placed on that road tile. Nothing lies there until
-`dropBranches` names the site. The `run` module drops those on the night card as
-a copy of the road opens.
+`dropBranches` names the site. The `run` module drops as many of those on the night
+card as the crew's size calls for (R21).
 
 ## Placed entity `sheep_crossing`
 
@@ -70,8 +70,8 @@ road must be straight there for as far as they wander. Nothing is there until `p
 
 `{ "name": "Biscuit" }`, the dog's name, placed where the kennel stands. His own
 place is the tile south of it. Nothing is there until `letDogsOut` names the
-kennel. The `run` module lets out `kennel_hobbs_end` when the night card's
-features have `biscuit`.
+kennel. The `run` module lets out `kennel_hobbs_end` when the crew's size and the
+night call for it (R21).
 
 ## Config
 
@@ -81,7 +81,7 @@ features have `biscuit`.
 | `layer` | `ground` | The map layer it is set on, in place of the tile there |
 | `gateTile` | `night-mail:countryside/7` | The tile of a closed toll gate |
 | `branchTile` | `night-mail:countryside/9` | The tile of a fallen branch |
-| `branchHoldMs` | 4000 | How long one player holds E to clear a branch |
+| `branchHoldMs` | 4000 | How long one player holds E to clear a branch, unless `setBranchHold` gave the copy another time |
 | `branchTogetherMs` | 1500 | How long two or more take together |
 | `gateWakeMs` | 8000 | From the bell until the gate opens |
 | `gateOpenMs` | 45000 | How long it stays open |
@@ -104,6 +104,8 @@ features have `biscuit`.
   `{ entity, roadTile, tiles }`, and `clearBranch(instance, entity)` clears one.
   A test that needs an open road clears them all:
   `for (const { entity } of roadworks.branches(road)) roadworks.clearBranch(road, entity)`.
+- `setBranchHold(instance, ms)`: how long one player holds to clear a branch on that
+  copy. The `run` module sets it as the coach leaves.
 - `crossings(instance)`: the crossings that have sheep, each `{ name, roadTile }`.
 - `putSheep(instance, perCrossing)`: puts that many sheep at every crossing, in
   place of any there; 0 takes them away. `sheep(instance)` lists them, each

@@ -82,7 +82,8 @@ verges open, so runners can go round it and the coach cannot.
 Branch site *n* is `branch_site_<n>` (type `branch_site`), placed on its road
 tile from `BRANCH_SITES` in the same file. A branch blocks the same three tiles
 as a gate would. All eight sites are placed, and the night card's `branchSites`
-choose which have a branch: 1 and 3 on night 1. Two players can reach every
+say which have a branch, in order: on night 1, sites 1 and 3 for a crew of two, then
+7, 5 and 8 as the crew grows. Two players can reach every
 one of them from both ends.
 
 The villagers' spawners are `villager_<village>_<n>`, from `VILLAGER_HOMES` in
@@ -189,7 +190,7 @@ with the milestone in its row.
 |----|------|------|----------------------|-------|------------|----------------|-----------|
 | `night-mail:practice` | Practice Run | 360 ms | toll gates, bags; two-player load | both fixed open on the High Road and Old Road | not used | 4 | M2 |
 | `night-mail:night_1` | A Fine Night | 300 ms | toll gates, branches, bags | both fixed | not used | 4 | M1 (three villages), M2 (full) |
-| `night-mail:night_2` | Lambing Night | 300 ms | adds sheep and Biscuit | both fixed | not used | 4 | M3 |
+| `night-mail:night_2` | Lambing Night | 300 ms | adds sheep; Biscuit comes by crew size | both fixed | not used | 4 | M3 |
 | `night-mail:night_3` | The Fork | 280 ms | adds the swing bar at Hobb's Fork | Hobb's Fork: washout on the Low Road. Gallows Corner fixed | not used | 4 | M4 |
 | `night-mail:night_4` | No Moon | 280 ms | adds bridge lamps | Hobb's Fork: washout on the High Road (so the coach must cross the Low Road bridge). Gallows Corner fixed | 60 s | 3 | M4 |
 | `night-mail:night_5` | Election Night | 240 ms | two up bags at every office; Crumb | Hobb's Fork: washout on the High Road. Gallows Corner: washout on the Old Road | 40 s | 3 | M4 |

@@ -15,8 +15,8 @@ const [FIRST, SECOND, THIRD] = PERFECT_NIGHT_1 as readonly [Plan, Plan, Plan];
  * A crew of three plays all of night 1, the way `tests/perfect_run.test.ts`
  * does: from the yard and its night board, over the whole road, to the quay,
  * the result and the yard again. No admin command helps them. The browser's
- * player takes Hartle Bar, Mossford, the branch at 1,070, Hobb's End and Quay
- * Bar, then runs on to the quay to see the coach in; two bots take the rest.
+ * player takes Hartle Bar, Mossford, the branches at 1,070 and 1,900, Hobb's End
+ * and Quay Bar, then runs on to the quay to see the coach in; two bots take the rest.
  * It takes about 14 minutes. The small window keeps the GIFs smooth on a
  * machine without a graphics card:
  *   npx flagstone capture tests/captures/whole-night.ts --as alice --size 640x448 --timeout-ms 1200000

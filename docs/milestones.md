@@ -28,17 +28,17 @@ scaffold's placeholder art and placeholder sounds throughout.
 
 **Done when.**
 
-- [ ] `npx flagstone validate` passes with only the six engine modules on
+- [x] `npx flagstone validate` passes with only the six engine modules on
   and none of the starter's rats, quest or firebolt left.
-- [ ] A scenario test walks the chain from road tile 0 to 1,200 and the
+- [x] A scenario test walks the chain from road tile 0 to 1,200 and the
   lead horses arrive 360 seconds after leaving, within one tick per tile.
-- [ ] A scenario test with a closed Hartle Bar ends the run as "Stopped
+- [x] A scenario test with a closed Hartle Bar ends the run as "Stopped
   at Hartle Bar"; with the bell rung in time the chain passes.
-- [ ] A scenario test with two bots completes a clean swap at Mossford
+- [x] A scenario test with two bots completes a clean swap at Mossford
   and delivers the Mossford bag.
-- [ ] A capture shows the coach's lamps entering a dark screen, a gate
+- [x] A capture shows the coach's lamps entering a dark screen, a gate
   opening and a bag thrown aboard, as a GIF.
-- [ ] `docs/engine-notes.md` records what was found for each of the three
+- [x] `docs/engine-notes.md` records what was found for each of the three
   undocumented calls, and which fallback, if any, was used.
 
 **Playtest.** Two tabs. One player takes Hartle Bar and Mossford, the

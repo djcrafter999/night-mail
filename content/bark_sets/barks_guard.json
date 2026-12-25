@@ -1,0 +1,67 @@
+{
+  "voices": [
+    {
+      "speaker": "night-mail:guard",
+      "lines": {
+        "village_mossford": [
+          "Mossford! Hands up for Mossford!",
+          "Mossford! Look lively, Mossford!"
+        ],
+        "village_nettlecombe": [
+          "Nettlecombe! Wake up, Nettlecombe!",
+          "Nettlecombe! Mind the plough!"
+        ],
+        "village_hobbs_end": [
+          "Hobb's End! Bag for Hobb's End!",
+          "Hobb's End! Who's for the Widow?"
+        ],
+        "village_crowle": [
+          "Crowle! Up the hill with it! Crowle!",
+          "Crowle! Bag for the curate!"
+        ],
+        "village_thrush_hill": [
+          "Thrush Hill! Whose turn is it? Thrush Hill!",
+          "Thrush Hill! Either twin will do!"
+        ],
+        "village_dunmere": [
+          "Dunmere! Mind the planks! Dunmere!",
+          "Dunmere! Bag for the Captain!"
+        ],
+        "swap": [
+          "Clean as a whistle!",
+          "Oh, prettily done!",
+          "One up, one down. Lovely!"
+        ],
+        "fling": [
+          "It's in the hedge, then!",
+          "Nobody? Then the verge can have it!",
+          "I threw it. You find it!"
+        ],
+        "alarm_gate": [
+          "Gate! GATE!",
+          "He's shut! The gate's shut!"
+        ],
+        "alarm_branch": [
+          "Branch!",
+          "Tree down! Shift it, SHIFT IT!"
+        ],
+        "alarm_sheep": [
+          "Sheep!",
+          "Mutton in the road!"
+        ],
+        "alarm_bar": [
+          "The bar, the BAR!",
+          "Swing it! The other way!"
+        ],
+        "quay": [
+          "Saltwick. To time.",
+          "Saltwick Quay. Supper."
+        ],
+        "quay_night_5": [
+          "He nodded. Did you see? He nodded.",
+          "Eleven years, and he nodded. You saw it."
+        ]
+      }
+    }
+  ]
+}

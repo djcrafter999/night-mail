@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Bag } from '@flagstone-engine/inventory/shared';
 import type { EntityId } from '@flagstone-engine/schema';
@@ -5,6 +6,7 @@ import { type MapInstance, Sprite } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { office, type Point } from '../map-scripts/post_road.ts';
+import { type BarkSet, Barked } from '../modules/calls/shared.ts';
 import { OfficeCounter } from '../modules/run/shared.ts';
 import { sharedRoad } from '../modules/shared/test_road.ts';
 
@@ -38,6 +40,17 @@ async function put(world: TestWorld, bot: Bot, [x, y]: Point): Promise<void> {
 const carried = (bot: Bot): string | undefined => bot.self().get(Bag)?.slots[0]?.item;
 const eventsOf = (bot: Bot, name: string): unknown[] =>
   bot.events().flatMap((e) => (e.name === name ? [e.data] : []));
+/** A postmaster's lines for an occasion, as written. */
+const linesFor = (village: Village, occasion: string): string[] => {
+  const set = JSON.parse(readFileSync(new URL('../content/bark_sets/barks_postmasters.json', import.meta.url), 'utf8')) as BarkSet;
+  return set.voices.find((v) => v.speaker === `night-mail:postmaster_${village}`)?.lines[occasion] ?? [];
+};
+/** What postmasters said to a bot. */
+const barks = (bot: Bot) =>
+  bot.events().flatMap((e) => {
+    const { entity, speaker, occasion, text } = e.name === Barked.name ? Barked.schema.parse(e.data) : { speaker: '' };
+    return speaker.startsWith('night-mail:postmaster_') ? [{ entity, speaker, occasion, text }] : [];
+  });
 const counterSeenBy = (bot: Bot) => bot.entities().find((e) => e.get(OfficeCounter) !== undefined);
 
 function setUp(world: TestWorld) {
@@ -80,7 +93,7 @@ for (const village of VILLAGES)
     // Leaving over the doorstep with an up bag is nothing to the office.
     expect(await alice.moveTo(...outside)).toEqual({ ok: true });
     expect(carried(alice)).toBe('night-mail:bag_up');
-    expect(eventsOf(alice, 'run:postmasterSays')).toEqual([]);
+    expect(barks(alice).filter((b) => b.occasion !== 'take')).toEqual([]);
 
     // None left, for anyone: bob, or alice with empty hands again.
     empty(alice);
@@ -93,7 +106,9 @@ for (const village of VILLAGES)
       expect(await bot.intent('roadworks:action', {})).toEqual({ ok: false, code: 'none_left' });
       await world.advance({ ticks: 1 });
       expect(carried(bot)).toBeUndefined();
-      expect(eventsOf(bot, 'run:postmasterSays')).toEqual([{ entity: postmaster?.id, text: 'No more bags here.' }]);
+      expect(barks(bot).filter((b) => b.occasion !== 'take')).toEqual([
+        { entity: postmaster?.id, speaker: `night-mail:postmaster_${village}`, occasion: 'none_left', text: expect.toBeOneOf(linesFor(village, 'none_left')) },
+      ]);
     }
   });
 
@@ -124,10 +139,15 @@ scenario("R12: the Mossford bag is refused on Nettlecombe's doorstep and scores 
   expect(carried(alice)).toBe('night-mail:bag_mossford');
   const crabb = alice.find(NAMES.nettlecombe);
   expect(crabb).toBeDefined();
-  expect(eventsOf(alice, 'run:postmasterSays')).toEqual([
-    { entity: crabb?.id, text: "Not ours. That's the Mossford bag." },
+  expect(barks(alice)).toEqual([
+    {
+      entity: crabb?.id,
+      speaker: 'night-mail:postmaster_nettlecombe',
+      occasion: 'wrong_bag',
+      text: expect.toBeOneOf(linesFor('nettlecombe', 'wrong_bag').map((line) => line.replace('{bag}', 'Mossford bag'))),
+    },
   ]);
-  expect(eventsOf(bob, 'run:postmasterSays')).toEqual([]);
+  expect(barks(bob)).toEqual([]);
   expect(run.deliveries(road)).toEqual({ villages: [], points: 0 });
 
   await put(world, alice, tiles('mossford').outside);

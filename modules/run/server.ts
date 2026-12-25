@@ -1,6 +1,5 @@
 import { Bag, ItemRemoved, PickUpIntent } from '@flagstone-engine/inventory/shared';
 import type {} from '@flagstone-engine/lighting/shared';
-import type {} from '@flagstone-engine/npc/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { type FloorPoint, type MapInstance, Position, Sprite, Unsaved } from '@flagstone-engine/sim';
@@ -21,12 +20,13 @@ import {
   DELIVERY_POINTS,
   LANTERN,
   MAILBAG_TAG,
+  NoBagsLeft,
   OfficeCounter,
-  PostmasterSays,
   type RunApi,
   runModule,
   SecondBagRefused,
   UP_BAG,
+  WrongBag,
 } from './shared.ts';
 import { keepScore } from './score.ts';
 import { startAndEnd } from './start_end.ts';
@@ -36,7 +36,6 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const inventory = ctx.use('inventory');
   const roadworks = ctx.use('roadworks');
   const coach = ctx.use('coach');
-  const npc = ctx.use('npc');
   const lighting = ctx.use('lighting');
   const cards = ctx.content('night_cards');
   const progress = nightProgress(ctx);
@@ -68,12 +67,6 @@ export const run = defineServer(runModule, (ctx): RunApi => {
 
   const refuseSecondBag = (entity: EntityId): void =>
     ctx.notify(SecondBagRefused, { text: "You've only two arms." }, [entity]);
-
-  /** Shows a line over the village's postmaster, to one player. */
-  const postmasterSays = (instance: MapInstance, village: string, to: EntityId, text: string): void => {
-    const postmaster = npc.list(instance).find((id) => npc.npcOf(id) === `night-mail:postmaster_${village}`);
-    ctx.notify(PostmasterSays, { entity: postmaster ?? to, text }, [to]);
-  };
 
   // R7: one bag each. The only things to pick up in this game are mailbags.
   ctx.guard((_instance, entity, intent) => {
@@ -138,7 +131,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
       return 'one_bag';
     }
     if (bags === 0) {
-      postmasterSays(instance, village, entity, 'No more bags here.');
+      instance.events.emit(NoBagsLeft, { entity, village });
       return 'none_left';
     }
     if (inventory.give(entity, UP_BAG) > 0) return 'bag_full';
@@ -168,7 +161,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
       // R23: scoring is over, so the office takes nothing more.
       if ((coach.status(instance)?.state ?? 'moving') !== 'moving') return 'run_over';
       if (bag !== `night-mail:bag_${village}`) {
-        postmasterSays(instance, village, entity, `Not ours. That's the ${inventory.item(bag)?.name}.`);
+        instance.events.emit(WrongBag, { entity, village, bag });
         return 'wrong_village';
       }
       inventory.take(entity, bag);

@@ -184,10 +184,17 @@ export const ThrowRefused = defineEvent({
   broadcast: false,
 });
 
-/** Something a postmaster says to one player. `entity` is the speaker. */
-export const PostmasterSays = defineEvent({
-  name: 'run:postmasterSays',
-  schema: z.strictObject({ entity: z.number(), text: z.string() }),
+/** Sent to other modules only: a character asked at a counter that has no bags left (R8). */
+export const NoBagsLeft = defineEvent({
+  name: 'run:noBagsLeft',
+  schema: z.strictObject({ entity: z.number(), village: z.string() }),
+  broadcast: false,
+});
+
+/** Sent to other modules only: a character brought `village` a down bag that is another village's (R12). `bag` is its item ID. */
+export const WrongBag = defineEvent({
+  name: 'run:wrongBag',
+  schema: z.strictObject({ entity: z.number(), village: z.string(), bag: z.string() }),
   broadcast: false,
 });
 
@@ -239,7 +246,7 @@ export const runModule = defineModule({
   id: 'run',
   version: '0.1.0',
   configSchema: RunConfigSchema,
-  dependsOn: ['coach', 'instances', 'inventory', 'lighting', 'npc', 'parties', 'roadworks'],
+  dependsOn: ['coach', 'instances', 'inventory', 'lighting', 'parties', 'roadworks'],
   components: { OfficeCounter, NightBoardView, Progress },
   contentTypes: { night_cards: NightCardSchema },
   intents: { ChooseNightIntent },
@@ -253,7 +260,8 @@ export const runModule = defineModule({
     BagFlung,
     BagThump,
     ThrowRefused,
-    PostmasterSays,
+    NoBagsLeft,
+    WrongBag,
     TurnedAway,
     CoachLeaves,
     ClockStrikes,

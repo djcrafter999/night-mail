@@ -50,7 +50,7 @@ module, which gates watch, `lighting`, and `npc` for the sheep.
 - **Forks (R17).** On a night with a swing bar at a fork, one way is washed out for three
   road tiles and the bar starts across the other, so that the coach would go to the washout. A
   player beside the bar or its post holds E for 3 seconds to swing it over; two or more
-  take 1 second. The bar blocks the way it lies across, but runners can go round it and round the washout.
+  take 1 second. A swing ends the hold of everyone on it, so it is not put back until somebody presses again. The bar blocks the way it lies across, but runners can go round it and round the washout.
   Once the coach's leaders are on the fork's tile the way is settled and nobody can swing it. A
   washout cannot be cleared, and stops the coach at "the washout at Hobb's Fork". The code is in
   `forks.ts` and `forks_shared.ts`.

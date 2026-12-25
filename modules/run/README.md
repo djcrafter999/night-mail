@@ -172,7 +172,7 @@ The component `run:progress` on the character, version 1, in `shared.ts`:
   It goes out when they arrive on any other map.
 - Branches lie on the first of the night card's `branchSites`, as many as the crew's
   size calls for (R14, R21): on night 1, sites 1 and 3, then 7, 5 and 8, and on
-  night 2, sites 2 and 7, then 3, 8 and 6.
+  night 2, sites 2 and 7, then 3, 8 and 6, and on night 3, sites 4 and 8, then 1, 5 and 7.
 
 ## Placed entity `office_counter`
 

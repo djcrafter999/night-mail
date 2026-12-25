@@ -101,7 +101,7 @@ scenario('with only night 1 open a character hears its three tips, each once a v
 scenario('a night the game has no card for yet gives no tip, and nobody hears one out of sight of the brazier', async (t) => {
   const world = await t.startGame(game);
   const alice = await world.bot('alice', { history: 20_000 });
-  open(world, alice, [2, 3]);
+  open(world, alice, [2, 5]);
   const [nedX, nedY] = YARD_PEOPLE.picket_leader[0];
   await put(world, alice, [nedX + 20, nedY], YARD);
   await world.advance({ seconds: 20 });

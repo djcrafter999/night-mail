@@ -1,9 +1,14 @@
 import type { EntityId, MapId, z } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
-import { defineSystem, type MapInstance, PlayerControlled, TransferFailedEvent } from '@flagstone-engine/sim';
+import { DIRECTION_OFFSETS, defineSystem, type MapInstance, PlayerControlled, Position, TransferFailedEvent } from '@flagstone-engine/sim';
 import { roadOf } from '../coach/path.ts';
 import { CHAIN_LENGTH } from '../coach/shared.ts';
+import { putOn } from '../shared/moves.ts';
 import { type CrewMember, type RunApi, RunEnded, type runModule, TurnedAway } from './shared.ts';
+
+/** How long a player refused at the gate takes to slide back out of it, and how soon they are told again. */
+const BACK_MS = 200;
+const REPEAT_MS = 3000;
 
 export interface Crew {
   readonly crew: RunApi['crew'];
@@ -92,11 +97,24 @@ export function crews(ctx: ServerContext<typeof runModule>, run: Pick<RunApi, 'c
   });
   ctx.onPlayerLeave((_instance, entity) => void homeward.delete(entity));
 
-  // R30: the instances module has no room for another copy, so the gate leaves them in the yard.
-  ctx.on(TransferFailedEvent, (_instance, { entity, map, reason }) => {
+  // R30: the instances module has no room for another copy. The gate puts them back a step, or they would walk on past it.
+  const refusedAt = new Map<EntityId, number>();
+  ctx.onPlayerLeave((_instance, entity) => void refusedAt.delete(entity));
+  ctx.on(TransferFailedEvent, (instance, { entity: id, map, reason }) => {
+    const entity = id as EntityId;
     const properties = world.project.maps.get(map as MapId)?.meta.properties;
     if (reason !== 'no_instance' || properties === undefined || roadOf(properties) === undefined) return;
-    ctx.notify(TurnedAway, { text: 'The road is full tonight.' }, [entity as EntityId]);
+    const at = instance.entities.get(entity, Position);
+    if (at !== undefined) {
+      const { x, y } = DIRECTION_OFFSETS[at.facing];
+      const back = { x: at.x - x, y: at.y - y, floor: at.floor };
+      if (instance.isFree(back.x, back.y, back.floor)) putOn(instance, entity, back, BACK_MS);
+    }
+    // Someone who keeps pushing at the gate is not told at every step.
+    const last = refusedAt.get(entity);
+    if (last !== undefined && world.tick - last < world.ticksFor(REPEAT_MS)) return;
+    refusedAt.set(entity, world.tick);
+    ctx.notify(TurnedAway, { text: 'The road is full tonight.' }, [entity]);
   });
 
   return { crew, sentHome: (entity) => homeward.has(entity) };

@@ -18,10 +18,12 @@ export const crewRoad = capture(async (c) => {
   c.record({ fps: 8 });
   const walk = mate.moveTo(42, 20);
   await c.player.hold('KeyD', 1200);
+  await c.wait(300);
+  const out = ((await c.player.panel('run:start')) ?? '') !== '';
+  if (!out) await c.shot('road-full');
   await walk;
   await c.wait(1200);
-  const out = ((await c.player.panel('run:start')) ?? '') !== '';
-  await c.shot(out ? 'crew-road-arrived' : 'road-full');
+  if (out) await c.shot('crew-road-arrived');
   await c.stop(out ? 'crew-road' : 'road-full');
   if (out) c.expect(stranger.find('mate') === undefined && mate.find('stranger') === undefined, 'the stranger has the road alone');
 });

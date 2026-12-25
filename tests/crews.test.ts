@@ -239,13 +239,17 @@ scenario('R30: with room for 2 copies, a third party is refused at the gate unti
   const [erin, frank] = (await crewOf(world, 'erin', 'frank')) as [Bot, Bot];
 
   const [x, y] = YARD_GATE[0] as Point;
-  expect(await erin.moveTo(x, y)).toEqual({ ok: true });
-  await world.advance({ ticks: 2 });
-  expect(erin.mapId()).toBe(YARD);
+  expect(await erin.moveTo(x - 1, y)).toEqual({ ok: true });
+  await erin.intent('core:step', { dir: 'east' });
+  await world.advance({ seconds: 1 });
+  // Put back out of the gateway.
+  expect([erin.mapId(), erin.self().x, erin.self().y]).toEqual([YARD, x - 1, y]);
   expect(told(erin)).toEqual(['The road is full tonight.']);
   expect(told(frank)).toEqual([]);
-  // Out of the gateway, for the next one through.
-  expect(await erin.moveTo(x - 2, y)).toEqual({ ok: true });
+  // Pushing at it does not say so again at every step.
+  for (let i = 0; i < 3; i++) await erin.intent('core:step', { dir: 'east' }).then(() => world.advance({ ms: 500 }));
+  expect(told(erin)).toHaveLength(1);
+  expect(await erin.moveTo(x - 3, y)).toEqual({ ok: true });
   // A full road still has room for the rest of a crew that is on it.
   await throughGate(bob);
   expect(copyOf(world, bob)).toBe(copyOf(world, alice));

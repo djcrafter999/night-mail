@@ -58,7 +58,8 @@ alone (issue 24) will choose instead.
   yard, without the mailbag they carried.
 - A party member who goes through the gate after the coach has left is not in the
   crew and is sent back to the yard.
-- With 100 copies running (`maxInstances`), the yard gate refuses a new crew (R30).
+- With 100 copies running (`maxInstances`), the yard gate refuses a new crew (R30)
+  and puts whoever tries a step back.
   Members of a crew that has a copy still get in.
 - A character who carries a mailbag (an item tagged `mailbag`) is refused
   a second: `inventory:pickUp` is rejected with `one_bag`, and "You've only

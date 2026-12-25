@@ -1,0 +1,25 @@
+{
+  "npc": "night-mail:elder",
+  "start": [
+    { "if": [{ "quest": "night-mail:rat_tails", "is": "ready" }], "to": "turn_in" },
+    { "if": [{ "quest": "night-mail:rat_tails", "is": "active" }], "to": "waiting" },
+    { "if": [{ "quest": "night-mail:rat_tails", "is": "done" }], "to": "thanks" },
+    { "to": "hello" }
+  ],
+  "nodes": {
+    "hello": {
+      "text": "Rats in the forest east of here, {player}! Bring me three rat tails and I will pay you.",
+      "choices": [
+        { "text": "I will.", "do": [{ "startQuest": "night-mail:rat_tails" }], "to": "accepted" },
+        { "text": "Maybe later." }
+      ]
+    },
+    "accepted": { "text": "Take the road east, through the portal." },
+    "waiting": { "text": "Three rat tails, {player}. The forest is east of here." },
+    "turn_in": {
+      "text": "You have them!",
+      "choices": [{ "text": "Here you are.", "do": [{ "completeQuest": "night-mail:rat_tails" }], "to": "thanks" }]
+    },
+    "thanks": { "text": "Thank you! The village sleeps easier." }
+  }
+}

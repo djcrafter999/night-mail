@@ -1,0 +1,7 @@
+node_modules
+data
+dist
+deploy/.env
+.git
+art-source
+.claude

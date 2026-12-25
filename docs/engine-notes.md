@@ -1,0 +1,290 @@
+# Night Mail: engine notes
+
+- **Targets:** Flagstone v1.3.0. Written on v1.2.2, checked against
+  v1.3.0 (repository head `263d7ca`) on 2026-12-25
+- **Installed:** v1.3.0, every engine package at exactly that version
+- **Packet made:** 2026-12-23, Game Studio round 2026-12-v1.2.2-r10
+
+## What v1.3.0 changed for this game
+
+This packet was written on v1.2.2 and checked on 2026-12-25 against
+v1.3.0 (released 2026-12-24): its release notes, source and open issues.
+Nothing was run.
+
+- **No engine module's code changed,** so the module facts here hold.
+  The open engine issues named below are still open.
+- **Saving got cheaper, which changes nothing here.** A save now writes
+  only what changed. The road saves no tiles or entities; characters and
+  the board's store are saved as before.
+- **Long walks no longer stop for good** at the first thing in the way,
+  a v1.2.2 bug that players clicking far down a busy road would have
+  met, and a bot's walk no longer reports "stopped" while it waits for
+  someone, which matters to every bot-crew test. Start on v1.3.0 or
+  later.
+- A fix for private copies that lost changes when entered again does not
+  touch this game, because the road is never saved.
+
+## Engine changes since the packet
+
+None: the packet was checked against v1.3.0 and the game starts on v1.3.0,
+the newest release on 2026-12-25. No gap below has closed. The installed
+code does correct the plan in four places, found at the kickoff:
+
+- **The road is no faster than grass (R2).** The engine runs 20 ticks a
+  second and rounds every step up to whole ticks of 50 ms. A road cost of
+  0.8 means 160 ms, which becomes 200 ms, the same as grass. Timed over 10
+  tiles with a bot in a throwaway copy: cost 1 took 41 ticks, 0.8 took 41,
+  0.75 took 31, 1.5 took 61 and 2 took 81 (one of those ticks is the
+  request). A cost of 0.75 gives a road of 150 ms. Changing the number in
+  `design.md` waits for Jacob; settle it before the road is built in M1.
+- **Paces that are not multiples of 50 ms (R1, R16, R29).** For the same
+  reason a plain step at 280, 240, 360 or 180 ms takes 300, 250, 400 or
+  200 ms, so nights 3 and 4 would run at night 1's pace and the dog at a
+  walking player's. The `coach` and `roadworks` modules must keep the exact
+  time a step is due and start it on the next tick, so steps alternate
+  between lengths and the average is right. Not tried yet: M1's
+  chain-walking issue should prove it at 280 ms too.
+- **A sound's range is at most 100 tiles (R24).** `validate` refuses the
+  horn's 160 (TW1001). Range only sets loudness and pan in the browser; the
+  server chooses who hears. A stand-in to prove in M1: for each crew member
+  within 160 tiles, play the call at a point on the line to the coach, at
+  100/160 of the real distance.
+- **Loudness falls with the square of the distance,** not in a straight line
+  as `milestones.md`, M5, assumes. At three quarters of its range a sound
+  plays at 1/16 of its volume. Expect to need the fallback of three
+  recordings.
+
+Checked and right: a sound played at a point without listeners reaches every
+copy of the map; the party window prints refusals only through chat; a map
+may be 640 by 192; the six modules need none of the others.
+
+One target conflicts with the design, not the engine: M6 asks for a capture
+from first login to the end of a practice run in under 10 minutes, but
+practice takes 2,400 tiles at 360 ms, which is 14 minutes 24 seconds.
+
+## Modules
+
+The game lists its modules one by one. It does not start from the kit-rpg
+preset, which would bring ten modules it has no use for. `flagstone new`
+copies a full-kit starter, so the first backlog issue strips it down.
+
+| Module | On? | Config that matters (in words) | Why |
+|--------|-----|--------------------------------|-----|
+| inventory | yes | One bag slot, so a character can hold one item. No equipment slots. Ground items disappear after 90 seconds. No owners-only window on dropped items (zero), so any crew member can pick a bag up. Pick-up range 1 tile. No currency shown | Mailbags are items that are carried, dropped, picked up and lost |
+| npc | yes | Factions `mail`, `trust`, `pickets`, `villagers`, `livestock`, none hostile to anyone. Think time 500 ms. Every type not attackable | Keepers, postmasters, villagers, pickets and sheep. Each copy of the road gets its own from the spawners |
+| parties | yes | Largest party 5. The share and loot settings do nothing here | The crew, and the key to its copy of the road |
+| instances | yes | Empty copies kept 60 seconds. At most 100 copies of a map | One copy of the road per crew |
+| lighting | yes | Maps without a setting are bright. `night-mail:post_road` has a fixed dark blue ambient; `night-mail:yard` a fixed dusk ambient. The day length is not used | It is always night: lamps, lanterns and windows are the only light |
+| audio | yes | 16 voices (the default). Music quieter than effects | The horn is the clock |
+| stats, combat, skills | no | | Nothing fights or levels |
+| flags, quests, dialogue, shops | no | | Progress is saved by the `run` module; speech is barks |
+| chat | no | | Jacob decided on 2026-12-24 to leave it off at launch; see `design.md`, "Open questions" |
+| trade, guilds, pvp, building | no | | Not this game |
+| particles, weather | no | | Could add dust and rain later; not needed and particles vanish in the dark (issue 35) |
+
+Game config in words: tile size 32, a player's step 200 ms, view radius
+16 tiles (see the open question in `design.md`), the start position in
+`night-mail:yard`, one player sprite.
+
+## Game-local modules
+
+| Id | What it does | Depends on | Milestone |
+|----|--------------|------------|-----------|
+| `coach` | The three-entity coach, its path and pace, look-ahead and stopping, bowling players over, the bag manifest, the horn | inventory, audio, lighting | M1 |
+| `roadworks` | The action key and hold ring; toll gates, branches, swing bars, bridge lamps as run-time tile changes; sheep shooing; the dogs | npc, audio, lighting | M1 |
+| `run` | Night cards, crew list and size table, start count, score, result, saves on the character, the board in the module's store, sending the crew home | parties, instances, inventory, `coach`, `roadworks` | M1 (simple), M2 |
+| `calls` | The five calls, barks, the route strip, the bag icon over a carrier | parties, `coach` | M2 (barks), M3 |
+
+## Hooks and scripts
+
+- **Instance policy.** The engine's own per-party policy is enough. The
+  `run` module listens for a copy being created and released to start and
+  clean up a run. No policy of the game's own.
+- **Module-moved entities.** The coach chain and the dogs are entities
+  the game spawns with the core position, movement and sprite components
+  and steps itself. They are not NPCs, so nothing leashes them.
+- **Run-time tile changes.** Gates, branches, swing bars, washouts and
+  unlit bridges are blocking tiles set and cleared on the crew's copy.
+  The road map does not save tiles, so every copy starts clean.
+- **Tile properties.** The time multiplier: 0.8 on road tiles, 1.5 on
+  plough and marsh, 2.0 on fords.
+- **Guards.** One refuses a pick-up that would give a second bag. One
+  refuses a player's steps while bowled over or tripped.
+- **Saved data.** A component on the character holds nights opened, best
+  score and lamp per night, and notices read. The board is in the `run`
+  module's key-value store.
+- **Key bindings.** E (action), Q (drop the bag), 1 to 5 (calls).
+- **Positional sound at a point.** Horn calls are played at the coach's
+  coordinates with a long range, so players too far away to be sent the
+  coach entity still hear it. **Name the listeners in every such call:**
+  the crew members in that copy who are within the sound's range. With no
+  listeners named, a sound at a point goes to the players in every copy
+  of the map, so each crew would hear all the other coaches. A sound
+  played on an entity stays inside its own copy (read in the v1.3.0
+  source).
+- **Notices without chat.** The instances and parties modules report "no
+  room" and refused invitations only through the chat module, which is
+  off. The `run` module refuses the full road at the gate itself (R30)
+  and shows both notices on screen.
+- **Admin commands the game adds** (M6): start a given night for a party,
+  move the coach to a road tile, end a run. From the engine it relies on
+  the instance list and close commands.
+
+## Performance budget
+
+- **Players:** 100 on a server, in up to 20 crews of 5, or more, smaller
+  crews.
+- **Per copy of the road:** 3 chain entities, up to 2 dogs, up to 15
+  sheep, about 20 villagers, 5 keepers, 6 postmasters: about 50 moving or
+  standing things. Twenty copies is about 1,000, at the edge of what the
+  engine's performance page measured: 1,000 NPCs with 100 players on one
+  map kept the 99th-percentile tick at 26 to 44 ms of 50, on 2 cores and
+  1.1.0. Twenty private copies are **unconfirmed**; M6's load test
+  measures them. Villagers are the first thing to cut.
+- **Map memory:** unconfirmed; nobody has measured it. Each copy is 640 by 192 tiles, about
+  123,000. A hundred solo practice copies would be far more map than the
+  engine has been tested with. M6's load test sets the real limit on
+  copies, and rule R30's number follows it.
+- **Network:** players receive entities within 16 tiles. The horn is a
+  sound event, not an entity, so it costs one small message per call per
+  crew member.
+
+## What M1 must prove
+
+The brief lists three things this game leans on as public but
+undocumented. Each has an issue at the top of M1 and a fallback.
+
+| Call | Used for | If it does not work as hoped |
+|------|----------|------------------------------|
+| Spawning and stepping an entity from a module, with the engine's pathfinder | The coach chain, the dogs | One entity for the whole coach. Dogs become stationary and bark, tripping anyone who passes within 1 tile |
+| Setting and clearing tiles on a running copy (open issue 17) | Gates, branches, bars, washouts, bridges | A placed entity that blocks, spawned and removed by the module |
+| Moving an entity to a tile from a module (open issue 17), and queueing a step for it | Bowled-over players, shooed sheep, sending the crew home | Being bowled over only holds the player in place. Shooed sheep are removed and spawn again at home |
+
+## Engine gaps
+
+Each has a stand-in inside the game; none is a patch to the engine.
+Engine bugs and missing features go to the flagstone-engine project as a
+message, with the plugin's engine-bug-report skill, never as an issue or
+comment on its repository. "Not asked yet" means the draft has not been
+sent; all of these are still missing on v1.3.0.
+
+### No vehicles or multi-tile entities
+
+- **Needed for:** the coach, M1.
+- **Stand-in in the game:** a chain of three one-tile entities moved by
+  the `coach` module. This is a stand-in for a missing feature, not a
+  workaround for a bug.
+- **Engine's answer:** unconfirmed: not asked yet.
+- **Message draft:** "core: an entity that occupies more than one
+  tile". A game wants a coach, cart or boat that is two or three tiles
+  long, blocks all of them and moves as one. Today a module chains
+  one-tile entities and keeps them in step itself. A footprint on the
+  movement component, honoured by walkability and the pathfinder, would
+  replace that.
+
+### Tile changes, entity moves and queued steps are undocumented
+
+- **Needed for:** gates and every road feature, bowl-over, M1.
+- **Stand-in in the game:** use the public calls and test them in M1.
+- **Engine's answer:** tile changes and moving an entity work, and only
+  the guide is missing (2026-12-24, on v1.2.2; open issue 17). A queued
+  step for a player is unconfirmed: not asked yet.
+- **Message draft:** only if M1 finds a problem: what it found about
+  queued steps for a player, and how the browser's own step prediction
+  behaved. Mention issue 17.
+
+### No run, round or match module
+
+- **Needed for:** starting a run for a party, a clock, a crew list that
+  survives a logout, a result, a best-scores board, M2.
+- **Stand-in in the game:** the game-local `run` module.
+- **Engine's answer:** unconfirmed: not asked yet.
+- **Message draft:** "A match module: a run for a party or a set of
+  players, with a start, a clock, a result and a saved best-scores
+  list". Several Flagstone games (races, heats, co-op runs) each write
+  this. A shared module would give a run its own member list, events for
+  start and end, a result panel and a store of best results.
+
+### A party is lost on logout
+
+- **Needed for:** a player whose browser drops for a moment mid-run, M2.
+- **Stand-in in the game:** the run keeps its own crew list, and the
+  engine already returns a player to a copy that is still running.
+- **Engine's answer:** unconfirmed: not asked yet.
+- **Message draft:** "parties: keep a member's place for a short
+  time after a disconnect". A setting for how long a logged-out member
+  stays in the party would let co-op games survive a dropped connection
+  without each keeping a list of its own.
+
+### No zoomed-out view or minimap
+
+- **Needed for:** seeing 2,400 tiles of road and where the crew is, M3.
+- **Stand-in in the game:** the route strip drawn by `calls`.
+- **Engine's answer:** unconfirmed: not asked yet.
+- **Message draft:** "client: a minimap or overview widget a module
+  can feed". A HUD widget that draws a map's tiles small, with markers a
+  module supplies, would serve any game with a long route.
+
+### No sound loop that follows an entity
+
+- **Needed for:** the coach's hooves and wheels, M2.
+- **Stand-in in the game:** a two-second positional sound replayed at
+  the coach's position.
+- **Engine's answer:** unconfirmed: not asked yet.
+- **Message draft:** "audio: a positional loop attached to an
+  entity". The browser API has named loops, but they are not positional
+  and the server cannot start one on an entity. A loop that follows an
+  entity, with a range, would cover vehicles, rivers and machines.
+
+### No module call to walk an NPC to a tile (open issue 13)
+
+- **Needed for:** shooed sheep running off, a keeper walking to his gate,
+  M3.
+- **Stand-in in the game:** the sheep is moved to its new tile; the
+  keeper stays in his window and the gate opens after a wait.
+- **Engine's answer:** missing, confirmed 2026-12-24. Setting an NPC's
+  path works only within its leash, so a large leash can stand in.
+- **Message draft:** none new; issue 13 covers it.
+
+### Module panels are hard to theme; default panels cannot be switched off (open issue 16)
+
+- **Needed for:** the route strip and result panel matching the game's
+  look; hiding the equipment window, which this game never uses, M5.
+- **Stand-in in the game:** style what can be styled; leave the rest.
+- **Engine's answer:** unconfirmed: not asked yet; the issue is open.
+- **Message draft:** none new; issue 16 covers it.
+
+### Scenario tests have no network delay
+
+- **Needed for:** tuning "beside the coach" and the hold times, M6.
+- **Stand-in in the game:** captures and playtests with real browsers.
+- **Engine's answer:** unconfirmed: not asked yet.
+- **Message draft:** "test: simulated latency for scenario bots". An
+  option that delays each bot's intents and updates by a set time would
+  let timing rules be tested without a browser.
+
+### Refusals are shown only in the chat window
+
+- **Needed for:** forming a crew by name in the yard with chat off, M2.
+- **Stand-in in the game:** the `run` module checks party invitations
+  with the world-level intent guard, which is given the name typed, and
+  sends the player a short on-screen notice when nobody by that name is
+  online or they are already in a crew. Prove it in M2.
+- **Engine's answer:** unconfirmed: not asked yet. Read in the v1.3.0
+  source of the parties module. Its window also still says "Chat: /p
+  text" with chat off; leave that unless it can be hidden by the theme.
+- **Message draft:** "parties: show refusals without the chat module".
+  With chat off, inviting a misspelt name does nothing visible, because
+  the reason is printed only in the chat window. The party window could
+  show it, and hide its hint about `/p`.
+
+## Known engine problems
+
+The kickoff started on engine 1.3.0. Read this list before an engine
+upgrade, and check each entry against the new version. An entry gives the
+problem, the stand-in and where it is in the code, when to remove it, and
+its issue here (label `engine`).
+
+None in v1.3.0 that touch this game: the engine's changelog lists no fix
+after it (read 2026-12-25). The limits the plan must work round are under
+"Engine changes since the packet" and "Engine gaps".

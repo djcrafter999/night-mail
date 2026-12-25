@@ -1,0 +1,243 @@
+# Night Mail: content list
+
+Every piece of content the game ships, with its id. Ids are
+`night-mail:<name>`. Positions on the road are given as road tiles, 0 to
+2,400 (see `design.md`, "Rules"). "M" is the milestone that adds the row.
+
+## Maps
+
+| Id | Name | Size (tiles) | Floors | Contents | Milestone |
+|----|------|--------------|--------|----------|-----------|
+| `night-mail:post_road` | The Saltwick Road | 640 x 192 | 1 | The road (3 tiles wide: the coach's path in the middle and a road tile each side), 2,400 path tiles long, winding from the west edge to the east. Six villages with offices, five toll bars, two forks, three bridges, three sheep crossings, eight branch sites, fields, plough, a hill, a river, a mere. Fixed dark ambient. Built by the scaffold's map-building script from a table of road segments. M1 builds road tiles 0 to 1,200; M2 the rest | M1, M2 |
+| `night-mail:yard` | The Stopped Clock, Hartle Cross | 48 x 40 | 1 | Inn front, stable arch, brazier and pickets, night board, best-crews board, notice wall, yard gate (portal to the road). Fixed dusk ambient, lit windows. Music | M2 |
+
+### Places on the road
+
+| Road tile | Place | What is there |
+|-----------|-------|---------------|
+| 0 | Hartle Cross yard gate | Start. Crew arrival point on the verge |
+| 150 | Hartle Bar | Toll gate `night-mail:gate_hartle_bar`, lodge and bell |
+| 300 to 360 | Mossford | Limits signs. Office 14 tiles north by a street. Roadside mail post at 330 |
+| 440 | Mossford Common | Sheep crossing `night-mail:crossing_common` |
+| 480 | | Branch site 1 |
+| 560 | Mossford Water | Bridge `night-mail:bridge_mossford`, 6 tiles long, two lamps |
+| 620 | | Branch site 2 |
+| 650 | Nettle Bar | Toll gate `night-mail:gate_nettle_bar` |
+| 700 to 760 | Nettlecombe | Office 22 tiles south across plough (slow), or 34 tiles round by the lane. Mail post at 730 |
+| 860 | Hobb's Fork | Fork `night-mail:fork_hobbs`, swing bar, the scratched milestone. High Road and Low Road, each 180 road tiles, rejoin at 1,040 |
+| 860 to 1,040 (Low Road) | | Bridge `night-mail:bridge_low_road` at Low Road tile 960; washout site at Low Road tile 1,000 |
+| 860 to 1,040 (High Road) | | Washout site at High Road tile 1,000 |
+| 1,070 | | Branch site 3 |
+| 1,100 to 1,160 | Hobb's End | Office 10 tiles north, down a lane past Biscuit's kennel. Mail post at 1,130 |
+| 1,200 | Half-Way Bar | Toll gate `night-mail:gate_half_way_bar`. End of the M1 road |
+| 1,260 | | Branch site 4 |
+| 1,350 | Lamb Lane | Sheep crossing `night-mail:crossing_lamb_lane` |
+| 1,400 | | Branch site 5 |
+| 1,440 to 1,600 | Crowle loop | The road loops round the hill (160 road tiles). A footpath over the hill, past the office, is 70 tiles of normal ground |
+| 1,500 to 1,560 | Crowle | Office 26 tiles up the hill path. Mail post at 1,530 |
+| 1,650 | | Branch site 6 |
+| 1,700 | Crowle Bar | Toll gate `night-mail:gate_crowle_bar` |
+| 1,760 | Crowle Down | Sheep crossing `night-mail:crossing_down` |
+| 1,800 to 1,860 | Thrush Hill | Office 18 tiles south, across a green. Mail post at 1,830 |
+| 1,900 | | Branch site 7 |
+| 1,950 | Gallows Corner | Fork `night-mail:fork_gallows`, swing bar. Old Road and New Cut, each 150 road tiles, rejoin at 2,100. A washout site at tile 2,050 of each |
+| 2,150 | Dun Bridge | Bridge `night-mail:bridge_dun`, two lamps |
+| 2,200 to 2,260 | Dunmere | Office 30 tiles north along a plank causeway (normal ground) with marsh either side (slow). Crumb's kennel at the causeway head. Mail post at 2,230 |
+| 2,290 | | Branch site 8 |
+| 2,320 | Quay Bar | Toll gate `night-mail:gate_quay_bar` |
+| 2,400 | Saltwick Quay | Finish. The packet boat's lamp |
+
+## NPCs and monsters
+
+Nothing fights and the stats module is off, so the stats sketch is "none"
+for every row. All are marked not attackable.
+
+| Id | Name | Faction | Behaviour | Stats sketch | Loot | Where | Milestone |
+|----|------|---------|-----------|--------------|------|-------|-----------|
+| `night-mail:toll_keeper` | Mr Slow | trust | Stands still in the lodge window | none | none | Each of the five lodges | M1 |
+| `night-mail:postmaster_mossford` | Miss Agnew | mail | Stands at the counter | none | none | Mossford office | M1 |
+| `night-mail:postmaster_nettlecombe` | Old Josiah Crabb | mail | Stands (asleep pose) | none | none | Nettlecombe office | M1 |
+| `night-mail:postmaster_hobbs_end` | The Widow Yeo | mail | Stands | none | none | Hobb's End office | M1 |
+| `night-mail:postmaster_crowle` | Mr Wren | mail | Stands | none | none | Crowle office | M2 |
+| `night-mail:postmaster_thrush_hill` | Dot and Dash Pargeter | mail | Stands (two figures in one sprite) | none | none | Thrush Hill office | M2 |
+| `night-mail:postmaster_dunmere` | Captain Loveday | mail | Stands | none | none | Dunmere office | M2 |
+| `night-mail:villager` | Villager | villagers | Wanders 3 tiles from home, 600 ms a tile; spawners keep them 3 tiles or more from the road | none | none | 2 to 4 in each village | M2 |
+| `night-mail:sheep` | Sheep | livestock | Wanders 6 tiles from a home 4 tiles off the road, 500 ms a tile, so it strays onto the road | none | none | The three crossings, 2 to 5 each by crew size | M3 |
+| `night-mail:landlady` | Mrs Stott | mail | Stands at the inn door | none | none | Yard | M2 |
+| `night-mail:picket_leader` | Ned Farthing | pickets | Stands by the brazier | none | none | Yard | M2 |
+| `night-mail:picket` | Picket | pickets | Wanders 1 tile | none | none | Yard, 4 of them | M2 |
+
+### Module-moved entities
+
+These are not NPCs. The game's modules spawn and move them.
+
+| Id | Name | Moved by | Behaviour | Milestone |
+|----|------|----------|-----------|-----------|
+| `night-mail:coach_leaders` | The leaders | `coach` | Front of the chain; follows the path at the night's pace | M1 |
+| `night-mail:coach_wheelers` | The wheelers | `coach` | Follows the leaders one tile behind | M1 |
+| `night-mail:coach_body` | The coach | `coach` | Follows the wheelers; carries the lamps, the horn and the guard | M1 |
+| `night-mail:guard` | Mr Pellow | `coach` | Not a separate entity on the grid: drawn on the body's sprite. His id is used for barks | M1 |
+| `night-mail:dog` | Biscuit | `roadworks` | Chases bag carriers near Hobb's End's lane (rule R16) | M3 |
+| `night-mail:dog_crumb` | Crumb | `roadworks` | The same at Dunmere's causeway, on night 5 and Dealer's Choice | M4 |
+
+## Items
+
+No item has a value: there is no currency. All bags do not stack.
+
+| Id | Name | Kind | Slot / use | Effect or stats | Source | Value | Milestone |
+|----|------|------|------------|-----------------|--------|-------|-----------|
+| `night-mail:bag_up` | Up bag | mailbag | Use beside the coach to throw aboard | Scores 10 aboard | Any office counter or roadside mail post | none | M1 |
+| `night-mail:bag_mossford` | Mossford bag | mailbag | Carry to Mossford's doorstep | Scores 10 delivered | Caught from the coach in Mossford's limits | none | M1 |
+| `night-mail:bag_nettlecombe` | Nettlecombe bag | mailbag | Carry to Nettlecombe's doorstep | Scores 10 | Caught in Nettlecombe's limits | none | M1 |
+| `night-mail:bag_hobbs_end` | Hobb's End bag | mailbag | Carry to Hobb's End's doorstep | Scores 10 | Caught in Hobb's End's limits | none | M1 |
+| `night-mail:bag_crowle` | Crowle bag | mailbag | Carry to Crowle's doorstep | Scores 10 | Caught in Crowle's limits | none | M2 |
+| `night-mail:bag_thrush_hill` | Thrush Hill bag | mailbag | Carry to Thrush Hill's doorstep | Scores 10 | Caught in Thrush Hill's limits | none | M2 |
+| `night-mail:bag_dunmere` | Dunmere bag | mailbag | Carry to Dunmere's doorstep | Scores 10 | Caught in Dunmere's limits | none | M2 |
+
+## Loot tables
+
+None. Nothing drops loot.
+
+## Skills and status effects
+
+None. The skills and stats modules are off. "Cannot move for 2 seconds"
+(bowled over, tripped by the dog) is a guard in the game's own modules
+that refuses the player's move steps for that time, with a dizzy-stars
+draw over the head.
+
+## Quests
+
+None, by design. See `story.md`, "Quests". The night cards below do that
+job.
+
+## Dialogues
+
+None. The dialogue module is off. Speech is barks: see "Bark sets" below.
+
+## Shops
+
+None.
+
+## Other content types
+
+### Night cards (`run` module)
+
+| Id | Name | Pace | Features switched on | Forks | Lamps burn | Lantern radius | Milestone |
+|----|------|------|----------------------|-------|------------|----------------|-----------|
+| `night-mail:practice` | Practice Run | 360 ms | toll gates, bags; two-player load | both fixed open on the High Road and Old Road | not used | 4 | M2 |
+| `night-mail:night_1` | A Fine Night | 300 ms | toll gates, branches, bags | both fixed | not used | 4 | M1 (three villages), M2 (full) |
+| `night-mail:night_2` | Lambing Night | 300 ms | adds sheep and Biscuit | both fixed | not used | 4 | M3 |
+| `night-mail:night_3` | The Fork | 280 ms | adds the swing bar at Hobb's Fork | Hobb's Fork: washout on the Low Road. Gallows Corner fixed | not used | 4 | M4 |
+| `night-mail:night_4` | No Moon | 280 ms | adds bridge lamps | Hobb's Fork: washout on the High Road (so the coach must cross the Low Road bridge). Gallows Corner fixed | 60 s | 3 | M4 |
+| `night-mail:night_5` | Election Night | 240 ms | two up bags at every office; Crumb | Hobb's Fork: washout on the High Road. Gallows Corner: washout on the Old Road | 40 s | 3 | M4 |
+| `night-mail:night_wild` | Dealer's Choice | 240 ms | everything; branch sites, double-bag offices and both washouts rolled per run | both rolled | 40 s | 3 | M4 |
+
+### Road features (kinds of placed entity, `roadworks` and `coach` modules)
+
+| Id | Kind | Count on the road | Rule | Milestone |
+|----|------|-------------------|------|-----------|
+| `night-mail:gate_hartle_bar`, `night-mail:gate_nettle_bar`, `night-mail:gate_half_way_bar`, `night-mail:gate_crowle_bar`, `night-mail:gate_quay_bar` | toll gate with lodge bell | 5 | R13 | M1 (first three), M2 |
+| `night-mail:branch_site` | place where a branch can lie | 8 | R14 | M1 (sites 1 to 4), M3 (party hold, all sites) |
+| `night-mail:crossing_common`, `night-mail:crossing_lamb_lane`, `night-mail:crossing_down` | sheep crossing: a sheep spawn area beside the road | 3 | R15 | M3 |
+| `night-mail:kennel` | a dog's home point | 2 | R16 | M3, M4 |
+| `night-mail:fork_hobbs`, `night-mail:fork_gallows` | fork with a swing bar and two washout sites | 2 | R17 | M4 |
+| `night-mail:bridge_mossford`, `night-mail:bridge_low_road`, `night-mail:bridge_dun` | bridge with two lamps | 3 | R18 | M4 |
+| `night-mail:office_counter` | counter that gives up bags | 6 | R8 | M1 |
+| `night-mail:office_doorstep` | trigger that takes a village's down bag | 6 | R12 | M1 |
+| `night-mail:mail_post` | roadside post that gives the up bag and takes the down bag, when the crew-size table says so | 6 (used: 0 to 3) | R21 | M3 |
+| `night-mail:village_sign` | start and end of a village's limits | 12 | R10, R11 | M1 |
+| `night-mail:night_board` | opens the night panel | 1, yard | R3 | M2 |
+| `night-mail:crews_board` | opens the best-crews panel | 1, yard | R26 | M4 |
+| `night-mail:notice_wall` | opens the notices a character has earned | 1, yard | story | M4 |
+
+### Notices (`run` module, text pages)
+
+| Id | Title | Earned by finishing | Milestone |
+|----|-------|---------------------|-----------|
+| `night-mail:notice_1` | From the Surveyor of Mails, declining a shilling | night 1 | M4 |
+| `night-mail:notice_2` | The Outriders' Strike Book: duties of a lambing night | night 2 | M4 |
+| `night-mail:notice_3` | Turnpike Trust: washout at Hobb's Fork | night 3 | M4 |
+| `night-mail:notice_4` | Guard's log, eleven years since | night 4 | M4 |
+| `night-mail:notice_5` | Dead Letter Office: mails carried late | night 5 | M4 |
+| `night-mail:notice_6` | Settled at ninepence | Dealer's Choice | M4 |
+
+### Bark sets (`calls` module)
+
+| Id | Speaker | Occasions | Lines to write | Milestone |
+|----|---------|-----------|----------------|-----------|
+| `night-mail:barks_guard` | Mr Pellow | village call (6 names), clean swap, fling, alarm (5 kinds of block), quay, night 5 quay | about 30 | M2 |
+| `night-mail:barks_landlady` | Mrs Stott | hiring, each lamp, stopped run, each night opened | about 16 | M2 |
+| `night-mail:barks_pickets` | Farthing and pickets | one tip per problem, opened night by night; jeers | about 24 | M3 |
+| `night-mail:barks_toll_keeper` | The Slows | bell, opening, second ring, closing | about 12 | M2 |
+| `night-mail:barks_postmasters` | The six postmasters | take a bag, delivery, wrong bag, each in voice; the Widow Yeo's late line | about 20 | M2 |
+| `night-mail:barks_villagers` | Villagers | coach passing, player about to be bowled over | about 10 | M3 |
+
+### Calls (`calls` module)
+
+| Id | Key | Text | Attaches to |
+|----|-----|------|-------------|
+| `night-mail:call_mine` | 1 | "Mine!" | nearest feature or village within 20 tiles |
+| `night-mail:call_help` | 2 | "Help here!" | the caller's place on the strip |
+| `night-mail:call_clear` | 3 | "Clear!" | nearest feature |
+| `night-mail:call_bag` | 4 | "Bag's coming!" | the caller |
+| `night-mail:call_coach` | 5 | "Coach!" | the caller |
+
+### Lights (lighting module)
+
+| Id | On | Radius, colour | Milestone |
+|----|----|----------------|-----------|
+| `night-mail:light_coach_lamp` | the coach body, two lamps | 6, warm yellow, slight flicker | M1 |
+| `night-mail:light_lantern` | every player on the road | 4 (3 on late nights), pale yellow | M1 |
+| `night-mail:light_window` | lit window tiles in villages and the yard | 2, orange | M2 |
+| `night-mail:light_lodge` | each toll lodge, lit while the keeper is awake | 3, orange | M2 |
+| `night-mail:light_office` | each post office door | 4, pale blue, so offices read from a distance | M2 |
+| `night-mail:light_bridge_lamp` | a lit bridge lamp | 4, white, flicker rising in its last 10 seconds | M4 |
+| `night-mail:light_quay` | the packet boat | 7, green | M2 |
+| `night-mail:light_brazier` | the pickets' brazier in the yard | 5, red-orange, strong flicker | M2 |
+
+### Sounds (audio module)
+
+| Id | What | Positional, range | Milestone |
+|----|------|-------------------|-----------|
+| `night-mail:horn_plain` | one long note | at the coach, 160 tiles | M1 |
+| `night-mail:horn_gate` | long, short, long | at the coach, 160 | M1 |
+| `night-mail:horn_village` | two short, one long | at the coach, 160 | M1 |
+| `night-mail:horn_alarm` | fast short notes | at the coach, 160 | M1 |
+| `night-mail:hooves` | two seconds of hooves and wheels, repeated | at the coach, 24 | M2 |
+| `night-mail:gate_bell` | lodge bell | at the lodge, 30 | M1 |
+| `night-mail:gate_creak` | gate opening or closing | at the gate, 20 | M1 |
+| `night-mail:bag_thump` | a bag thrown, caught, dropped or delivered | at the player, 12 | M1 |
+| `night-mail:branch_drag` | scraping wood | at the branch, 12 | M3 |
+| `night-mail:sheep_bleat` | a shooed sheep | at the sheep, 16 | M3 |
+| `night-mail:dog_bark` | Biscuit or Crumb starting a chase | at the dog, 20 | M3 |
+| `night-mail:bowled` | a thud and a yelp | at the player, 16 | M3 |
+| `night-mail:swing_bar` | a heavy bar swinging | at the fork, 20 | M4 |
+| `night-mail:lamp_lit` | a lamp catching | at the lamp, 12 | M4 |
+| `night-mail:lamp_gutter` | a lamp about to go out | at the lamp, 16 | M4 |
+| `night-mail:run_start` | the yard clock striking, then the first horn | everyone on the copy | M2 |
+| `night-mail:run_finish` | the packet's bell and a cheer | everyone on the copy | M2 |
+| `night-mail:coach_stopped` | hooves halting, then one slow clock tick | everyone on the copy | M2 |
+| `night-mail:call_shout` | a short "hoy" when a crew member calls | at the caller, 40 | M3 |
+| `night-mail:yard_music` | fiddle and squeezebox loop | music of `night-mail:yard` | M5 |
+
+## Scripts the game needs
+
+| Script / module | Trigger | Does | Rule |
+|-----------------|---------|------|------|
+| `coach` module: chain mover | every tick of a live run | Steps the three chain entities along the copy's path at the card's pace; picks the branch at a fork from the bar | R1, R17, R27 |
+| `coach` module: look-ahead | before each step, and each second | Stops the run on a block; sounds the alarm for a block within 12 tiles | R4, R5 |
+| `coach` module: bowl-over | a player or a ground bag on the next tile | Moves and holds the player, drops their bag, or tramples the bag | R6 |
+| `coach` module: manifest | action key or up-bag use beside the body; body passing a far sign | Throw aboard, catch, clean swap, fling | R9, R10, R11 |
+| `coach` module: horn | timer and road positions | Plays the four calls at the coach, to that crew only, and tells `calls` to move the strip marker | R24 |
+| `roadworks` module: action key | E pressed or held near a feature | Picks the nearest feature within 1 tile and runs its action, with a hold ring and a count of players holding | R13 to R18 |
+| `roadworks` module: toll gates | bell rung; timers; coach near | Sets and clears the gate's blocking tiles; wakes and dims the lodge light | R13 |
+| `roadworks` module: branches, swing bars, lamps | hold completed; lamp timer | Clears branch tiles; swaps which branch the bar blocks; lights a lamp and puts it out when it has burned | R14, R17, R18 |
+| `roadworks` module: sheep and dogs | shoo and pet actions; each half second for dogs | Moves a shooed sheep; walks the dog toward the nearest carrier and trips them | R15, R16 |
+| Bag guard (in `run`) | a pick-up request | Refuses a second mailbag | R7 |
+| Office counter and doorstep scripts | action key at a counter; stepping on a doorstep | Gives an up bag while the office has one; takes the right down bag and scores it | R8, R12 |
+| `run` module: start | a crew's copy is created | Reads the card and crew size, places branches, sheep, washouts and bags, starts the 30-second count | R3, R21, R29 |
+| `run` module: score and end | bag events; coach stopped or at the quay | Keeps the score, shows the result, saves unlocks and best nights, writes the board, moves the crew to the yard, closes the copy | R19, R20, R23, R26 |
+| `run` module: crew list and room | logouts, logins, an empty copy, the yard gate | Keeps the crew list from the start, abandons an empty run after 60 seconds, refuses the gate when 100 copies run | R22, R30 |
+| `calls` module | keys 1 to 5; bark events | Shows calls and barks; draws the route strip and the carrier's bag icon | R25 |
+| Lantern script (in `run`) | a player arrives on or leaves the road | Sets or removes the player's light at the card's radius | R28 |
+| Ground table (map-building script) | building the map | Gives road tiles a cost of 0.8, plough and marsh 1.5, fords 2.0 | R2 |

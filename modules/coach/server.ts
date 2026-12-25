@@ -29,6 +29,7 @@ import {
   type CoachStatus,
   CoachStopped,
   coachModule,
+  HornBlown,
   type HornCall,
   type Landmark,
 } from './shared.ts';
@@ -52,8 +53,8 @@ interface Chain {
   blown: number | undefined;
   /** The tick the hooves last began to sound. */
   hooves: number | undefined;
-  /** Calls held back until the one before is a second old. */
-  readonly held: Set<HornCall>;
+  /** Calls held back until the one before is a second old, each with the place it is for. */
+  readonly held: Map<HornCall, string | undefined>;
   /** The road tile up to which the guard has blown for landmarks. */
   passed: number;
 }
@@ -183,10 +184,10 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
 
   const landmarkLists: Parameters<CoachApi['landmarks']>[0][] = [];
   /** The road tiles at which the leaders set off a gate or village call. */
-  const callsOn = (instance: MapInstance): { call: Landmark['kind']; roadTile: number }[] =>
+  const callsOn = (instance: MapInstance): { call: Landmark['kind']; roadTile: number; place: string | undefined }[] =>
     landmarkLists
       .flatMap((list) => list(instance))
-      .map(({ kind, roadTile }) => ({ call: kind, roadTile: kind === 'gate' ? roadTile - config.gateCallTiles : roadTile }));
+      .map(({ kind, roadTile, place }) => ({ call: kind, roadTile: kind === 'gate' ? roadTile - config.gateCallTiles : roadTile, place }));
 
   /** Whether the guard will have a call other than the plain one to blow in less than `withinMs` from now, as far as he can see. */
   const callIsNear = (instance: MapInstance, chain: Chain, departed: number, withinMs: number): boolean => {
@@ -199,8 +200,9 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
   };
 
   /** Sounds a call at the coach for the players on its copy of the map who are in range, and nobody else. */
-  const blow = (instance: MapInstance, chain: Chain, call: HornCall): void => {
+  const blow = (instance: MapInstance, chain: Chain, call: HornCall, place?: string): void => {
     chain.blown = instance.tick;
+    instance.events.emit(HornBlown, { call, ...(place !== undefined && { place }) });
     const { at } = bodyOf(chain);
     for (const { entity, online } of ctx.players()) {
       const ear = online && world.instanceOf(entity) === instance ? instance.entities.get(entity, Position) : undefined;
@@ -220,15 +222,17 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
         if (chain === undefined || chain.state !== 'moving' || chain.departed === undefined) return;
         const lead = leadTile(chain) - chain.behind;
         if (lead > chain.passed) {
-          for (const { call, roadTile } of callsOn(instance))
-            if (roadTile > chain.passed && roadTile <= lead) chain.held.add(call);
+          for (const { call, roadTile, place } of callsOn(instance))
+            if (roadTile > chain.passed && roadTile <= lead) chain.held.set(call, place);
           chain.passed = lead;
         }
-        if (chain.alarmed === instance.tick) chain.held.add('alarm');
+        if (chain.alarmed === instance.tick) chain.held.set('alarm', undefined);
         if (chain.blown !== undefined && instance.tick < chain.blown + instance.ticksFor(config.hornGapMs)) return;
-        const held = (['alarm', 'gate', 'village'] as const).find((call) => chain.held.delete(call));
-        if (held !== undefined) blow(instance, chain, held);
-        else if (
+        const held = (['alarm', 'gate', 'village'] as const).find((call) => chain.held.has(call));
+        if (held !== undefined) {
+          blow(instance, chain, held, chain.held.get(held));
+          chain.held.delete(held);
+        } else if (
           (instance.tick - chain.departed) % instance.ticksFor(config.hornEveryMs) === 0 &&
           !callIsNear(instance, chain, chain.departed, config.hornGapMs)
         )
@@ -309,7 +313,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
         alarmed: undefined,
         blown: undefined,
         hooves: undefined,
-        held: new Set(),
+        held: new Map(),
         passed: -1,
       };
       chains.set(instance, chain);

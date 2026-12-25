@@ -1,0 +1,130 @@
+{
+  "voices": [
+    {
+      "speaker": "night-mail:postmaster_mossford",
+      "lines": {
+        "take": [
+          "Sealed, weighed and waiting. Unlike some.",
+          "One bag. I shall want a receipt."
+        ],
+        "delivery": [
+          "Eleven letters and a parcel. Correct.",
+          "Received. Sign here. Oh, never mind, run."
+        ],
+        "wrong_bag": [
+          "That's the {bag}. This is Mossford. Read.",
+          "The {bag}? I have no form for that."
+        ],
+        "none_left": [
+          "No more bags. I have the receipt to prove it.",
+          "Gone, and entered in the book as gone."
+        ]
+      }
+    },
+    {
+      "speaker": "night-mail:postmaster_nettlecombe",
+      "lines": {
+        "take": [
+          "Is it night again already?",
+          "Take it. Quietly, there's a good soul."
+        ],
+        "delivery": [
+          "Hm? Oh. Put it with the others.",
+          "Letters. They only want answering."
+        ],
+        "wrong_bag": [
+          "Not ours. Even I can see it's the {bag}.",
+          "The {bag}? Then I needn't have woken."
+        ],
+        "none_left": [
+          "No more bags. I was lying on the last one.",
+          "None left. Good night."
+        ]
+      }
+    },
+    {
+      "speaker": "night-mail:postmaster_hobbs_end",
+      "lines": {
+        "take": [
+          "Take it, and don't run past the dog.",
+          "There. He only wants to carry it for you."
+        ],
+        "delivery": [
+          "Put it down there. Not where he can reach.",
+          "Thank you. You needn't wait."
+        ],
+        "wrong_bag": [
+          "That is the {bag}. It isn't for me.",
+          "No. That's the {bag}. They'll be missing it."
+        ],
+        "none_left": [
+          "There are no more. I'd have said.",
+          "None left. Ask the dog, if you doubt me."
+        ]
+      }
+    },
+    {
+      "speaker": "night-mail:postmaster_crowle",
+      "lines": {
+        "take": [
+          "A steep path is good for the soul.",
+          "Take it, and go down in peace. But quickly."
+        ],
+        "delivery": [
+          "Bless you. Do stay for the sermon. No?",
+          "You climbed all that way! There is hope."
+        ],
+        "wrong_bag": [
+          "That's the {bag}, my lamb. This is Crowle. Run.",
+          "The {bag}. We are all lost sometimes."
+        ],
+        "none_left": [
+          "No more bags. There are always hymns.",
+          "All gone, my child. Travel light."
+        ]
+      }
+    },
+    {
+      "speaker": "night-mail:postmaster_thrush_hill",
+      "lines": {
+        "take": [
+          "\"It's her turn.\" \"It is not.\" \"Take it.\"",
+          "\"I sealed it.\" \"I licked it.\""
+        ],
+        "delivery": [
+          "\"Mine.\" \"Ours.\" \"Mine to open.\"",
+          "\"You're late.\" \"They're early.\""
+        ],
+        "wrong_bag": [
+          "\"That's the {bag}.\" \"I was going to say that.\"",
+          "\"Not ours.\" \"The {bag}.\" \"I said not ours.\""
+        ],
+        "none_left": [
+          "\"None left.\" \"She gave it away.\" \"I did not.\"",
+          "\"All gone.\" \"I told you so.\" \"You told nobody.\""
+        ]
+      }
+    },
+    {
+      "speaker": "night-mail:postmaster_dunmere",
+      "lines": {
+        "take": [
+          "Mind the planks. They mind you.",
+          "Bag away! Handsomely, now. No, faster."
+        ],
+        "delivery": [
+          "Safe in harbour. Well hauled!",
+          "Stowed! And the tide not even turned."
+        ],
+        "wrong_bag": [
+          "That's the {bag}. You're off your course!",
+          "The {bag}? Wrong port. Put about!"
+        ],
+        "none_left": [
+          "Hold's empty. Not a bag aboard.",
+          "None left. She sailed with you, I think."
+        ]
+      }
+    }
+  ]
+}

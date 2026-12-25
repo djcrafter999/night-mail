@@ -114,6 +114,13 @@ export const BellRung = defineEvent({
   broadcast: true,
 });
 
+/** Sent to other modules only: someone rang a bell whose keeper is already on his way. */
+export const RungAgain = defineEvent({
+  name: 'roadworks:rungAgain',
+  schema: z.strictObject({ gate: z.int() }),
+  broadcast: false,
+});
+
 /** A toll gate opened or closed; `at` is the middle of the gate. */
 export const GateMoved = defineEvent({
   name: 'roadworks:gateMoved',
@@ -129,7 +136,7 @@ export const roadworksModule = defineModule({
   components: { TollGate, Branch, Hold },
   entityTypes: { toll_gate: TollGateProps, branch_site: BranchSiteProps },
   intents: { ActionIntent, ReleaseIntent },
-  events: { BellRung, GateMoved },
+  events: { BellRung, GateMoved, RungAgain },
 });
 
 /** Something on the road that the action key works on. */

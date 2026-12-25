@@ -41,8 +41,8 @@ starts it, 30 seconds after the first player arrives.
   nobody names is "road tile 100". `roadworks` names the toll bars and
   fallen branches. Call it during setup.
 - `landmarks(list)`: adds what the guard blows for. `list(instance)` returns
-  `{ kind: 'gate' | 'village', roadTile }` for each toll gate and each near
-  sign on a copy. `roadworks` gives the gates and `run` the villages. Call it
+  `{ kind: 'gate' | 'village', roadTile, place? }` for each toll gate and each
+  near sign on a copy; `place` is the village's short name. `roadworks` gives the gates and `run` the villages. Call it
   during setup.
 
 `path.ts` has `tilesThrough(corners)`, every tile along straight lines, and
@@ -97,6 +97,11 @@ tile it is on, where the guard sits.
   path. `night-mail:run_finish` plays on it, for everyone on the copy.
 - `coach:stopped` `{ body, at, tile, place }`: once, when a block stops the
   coach. `tile` is the leaders' road tile. `night-mail:coach_stopped` plays on it. The `run` module then shows the result.
+
+For other modules only, never sent to a browser:
+
+- `coach:hornBlown` `{ call, place? }`: the guard blows a call, whether or not
+  anybody is near enough to hear it. `place` is the landmark's.
 
 ## Commands
 

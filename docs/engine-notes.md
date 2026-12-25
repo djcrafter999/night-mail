@@ -97,8 +97,8 @@ trying modules out, which no player reaches: tests take a bot there with
 |----|--------------|------------|-----------|
 | `coach` | The three-entity coach, its path and pace, look-ahead and stopping, bowling players over, the horn | inventory, audio, lighting | M1 |
 | `roadworks` | The action key and hold ring; toll gates, branches, swing bars, bridge lamps as run-time tile changes; sheep shooing; the dogs | `coach`; later npc, audio, lighting | M1 |
-| `run` | Post office counters and deliveries, the bags thrown, caught and flung at the coach, night cards, crew list and size table, start count, score, result, saves on the character, the board in the module's store, sending the crew home | parties, instances, inventory, npc, `coach`, `roadworks` | M1 (simple), M2 |
-| `calls` | The five calls, barks, the route strip, the bag icon over a carrier | parties, `coach` | M2 (barks), M3 |
+| `run` | Post office counters and deliveries, the bags thrown, caught and flung at the coach, night cards, crew list and size table, start count, score, result, saves on the character, the board in the module's store, sending the crew home | parties, instances, inventory, `coach`, `roadworks` | M1 (simple), M2 |
+| `calls` | The five calls, barks, the route strip, the bag icon over a carrier | `coach`, `roadworks`, `run`, inventory, npc; later parties | M2 (barks), M3 |
 
 ## Hooks and scripts
 

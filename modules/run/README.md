@@ -8,7 +8,7 @@ result (R19). Saved progress comes with issue 23.
 ```ts
 import { run } from '#run';
 
-modules: [[run, {}]] // needs coach, instances, inventory, lighting, npc, parties and roadworks
+modules: [[run, {}]] // needs coach, instances, inventory, lighting, parties and roadworks
 ```
 
 ## Night cards
@@ -131,7 +131,7 @@ the server's part and `yard_panels.ts` the browser's.
 `{ "village": "mossford", "bags": 1 }`: `bags` (default 1) is how many up
 bags it starts with. Every running copy of the map gets its own counter.
 They are read when a copy opens, so restart `flagstone dev` after changing
-one. The postmaster who speaks is `night-mail:postmaster_<village>`.
+one.
 
 A doorstep is an engine `trigger` named `doorstep_<village>` that runs
 `night-mail:office_doorstep` (`scripts/office_doorstep.ts`).
@@ -148,8 +148,10 @@ each village, at the ends of its limits. `roadTile` counts along the map's
   `{ text }`: sent to one player, to open the board, to open the page, and to
   show a line about their crew.
 - `run:secondBagRefused` `{ text }`: sent to the player who was refused.
-- `run:postmasterSays` `{ entity, text }`: a line over a postmaster, sent to
-  the player spoken to. The `calls` module's barks replace it (issue 27).
+- `run:noBagsLeft` `{ entity, village }` and `run:wrongBag`
+  `{ entity, village, bag }`: a counter with no bags left, and a doorstep that
+  refused another village's bag. For other modules only: the postmaster's
+  answer is a bark of the `calls` module.
 - `run:bagTaken` `{ entity, village }` and `run:bagDelivered`
   `{ entity, village, points }`: seen by everyone near.
 - `run:bagAboard` `{ entity, cleanSwap, points }`, `run:bagCaught`

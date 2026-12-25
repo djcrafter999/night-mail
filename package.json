@@ -43,6 +43,10 @@
     "#roadworks": {
       "browser": "./modules/roadworks/client.ts",
       "default": "./modules/roadworks/server.ts"
+    },
+    "#calls": {
+      "browser": "./modules/calls/client.ts",
+      "default": "./modules/calls/server.ts"
     }
   }
 }

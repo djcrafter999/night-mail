@@ -4,7 +4,7 @@ import type { EntityId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { type MapInstance, Position } from '@flagstone-engine/sim';
 import { CHAIN_LENGTH, CoachAlarm, HornBlown } from '../coach/shared.ts';
-import { BellRung, GateMoved, RungAgain } from '../roadworks/shared.ts';
+import { BellRung, BISCUITS_KENNEL, GateMoved, RungAgain } from '../roadworks/shared.ts';
 import { BagAboard, BagDelivered, BagFlung, BagTaken, NoBagsLeft, type Lamp, RunEnded, WrongBag } from '../run/shared.ts';
 import { type Bark, Barked, type CallsApi, callsModule } from './shared.ts';
 import { routeStrip } from './strip_server.ts';
@@ -84,8 +84,11 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
   ctx.on(GateMoved, (instance, { gate, open }) => keeper(instance, gate, open ? 'open' : 'close'));
 
   // The postmasters, each to the player they serve.
-  const postmaster = (instance: MapInstance, village: string, player: number, occasion: string, bag?: string): void => {
+  const postmaster = (instance: MapInstance, village: string, player: number, what: string, bag?: string): void => {
     const speaker = `night-mail:postmaster_${village}`;
+    // The Widow Yeo has other lines for the nights Biscuit is out.
+    const dogIsOut = village === 'hobbs_end' && roadworks.dogs(instance).some(({ kennel }) => kennel === BISCUITS_KENNEL);
+    const occasion = dogIsOut && what !== 'wrong_bag' ? `${what}_dog` : what;
     const over = npc.list(instance).find((id) => npc.npcOf(id) === speaker);
     if (over !== undefined) bark(instance, { over, speaker, occasion, to: player as EntityId, ...(bag !== undefined && { bag }) });
   };

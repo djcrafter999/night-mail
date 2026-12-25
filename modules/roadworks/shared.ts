@@ -35,6 +35,12 @@ export const RoadworksConfigSchema = z.strictObject({
     .nonnegative()
     .default(10)
     .describe('An open gate waits for the coach once its leaders are this many road tiles away.'),
+  dogPaceMs: z.int().positive().default(180).describe('Time a dog takes for a tile, whatever the ground.'),
+  dogSightTiles: z.int().positive().default(8).describe('A dog goes after a bag carrier this near, or nearer.'),
+  dogLeashTiles: z.int().positive().default(14).describe('The furthest a dog goes from his kennel.'),
+  dogTripMs: z.int().positive().default(1500).describe('How long a carrier a dog trips cannot move.'),
+  dogSitMs: z.int().positive().default(6000).describe('How long a dog sits after tripping someone.'),
+  dogPetMs: z.int().positive().default(10_000).describe('How long a dog stays where he is when petted.'),
 });
 export type RoadworksConfig = z.output<typeof RoadworksConfigSchema>;
 
@@ -71,6 +77,14 @@ export const TollGate = defineComponent({
 /** A place where a branch can fall (R14), across the road at `roadTile` of the map's `road.path`. */
 export const BranchSiteProps = z.strictObject({
   roadTile: z.int().positive().describe('The road tile a branch falls across.'),
+});
+
+/** The placed kennel in the lane to Hobb's End post office. */
+export const BISCUITS_KENNEL = 'kennel_hobbs_end';
+
+/** A placed kennel (R16). Its dog lies on the tile south of it, on the nights he is let out. */
+export const KennelProps = z.strictObject({
+  name: z.string().describe("The dog's name."),
 });
 
 /** On the entity that stands for a fallen branch, until it is cleared. */
@@ -147,15 +161,29 @@ export const GateMoved = defineEvent({
   broadcast: true,
 });
 
+/** A dog sets off after someone with a bag. `night-mail:dog_bark` plays on it. */
+export const DogBarked = defineEvent({
+  name: 'roadworks:dogBarked',
+  schema: z.strictObject({ dog: z.int(), at: FloorPointSchema }),
+  broadcast: true,
+});
+
+/** Someone petted a dog. */
+export const DogPetted = defineEvent({
+  name: 'roadworks:dogPetted',
+  schema: z.strictObject({ dog: z.int() }),
+  broadcast: true,
+});
+
 export const roadworksModule = defineModule({
   id: 'roadworks',
   version: '0.1.0',
   configSchema: RoadworksConfigSchema,
-  dependsOn: ['coach', 'lighting'],
+  dependsOn: ['coach', 'inventory', 'lighting'],
   components: { TollGate, Branch, Hold },
-  entityTypes: { toll_gate: TollGateProps, branch_site: BranchSiteProps },
+  entityTypes: { toll_gate: TollGateProps, branch_site: BranchSiteProps, kennel: KennelProps },
   intents: { ActionIntent, ReleaseIntent },
-  events: { BellRung, BranchDragged, GateMoved, RungAgain },
+  events: { BellRung, BranchDragged, GateMoved, RungAgain, DogBarked, DogPetted },
 });
 
 /** Something on the road that the action key works on. */
@@ -170,6 +198,8 @@ export interface RoadFeature {
   readonly togetherMs?: number;
   /** The entity this feature is a part of. */
   readonly entity?: EntityId;
+  /** Whether the key finds it for this player. Without it, it does for everyone. */
+  offeredTo?(player: EntityId): boolean;
   /** Uses it for a player within 1 tile. Returns a reject code if it cannot be used now. */
   use(player: EntityId): string | undefined;
 }
@@ -189,6 +219,18 @@ export interface BranchStatus {
   readonly entity: EntityId;
   readonly roadTile: number;
   readonly tiles: readonly FloorPoint[];
+}
+
+/** A dog on a running copy of a map. */
+export interface DogStatus {
+  readonly entity: EntityId;
+  /** The ID of the placed kennel he comes from. */
+  readonly kennel: string;
+  readonly name: string;
+  /** `home`: at his kennel or on his way there. `sitting`: he has just tripped someone. */
+  readonly state: 'home' | 'chasing' | 'sitting' | 'petted';
+  /** The tile he lies on. */
+  readonly home: FloorPoint;
 }
 
 /** What other modules and scripts get from ctx.use('roadworks'). */
@@ -213,6 +255,10 @@ export interface RoadworksApi {
   dropBranches(instance: MapInstance, sites?: readonly string[]): void;
   /** Clears a branch off the road. */
   clearBranch(instance: MapInstance, branch: EntityId): void;
+  /** Puts out the kennels with these IDs and their dogs, if they are not out yet; without a list, every one. */
+  letDogsOut(instance: MapInstance, kennels?: readonly string[]): void;
+  /** The dogs out on a running copy of a map. */
+  dogs(instance: MapInstance): DogStatus[];
   /** Adds features the action key works on: `list` gives the ones now on a copy. Call it during setup. */
   features(list: (instance: MapInstance) => readonly RoadFeature[]): void;
 }

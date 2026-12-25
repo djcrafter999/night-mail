@@ -1,0 +1,1 @@
+{ "file": "dog_bark.ogg", "range": 20, "pitchSpread": 0.06, "on": [{ "event": "roadworks:dogBarked", "at": "at" }] }

@@ -23,7 +23,7 @@ edited during `flagstone dev` counts for copies opened after that.
 | `text` | The two lines under it on the night board: the joke, and what is new |
 | `night` | Its place on the night board. Night 1 is open to everyone, and a later one once a run on the night before has opened it (R20). Without it, as for practice, the card is not on the board |
 | `paceMs` | The coach's time for a road tile (R1) |
-| `features` | What is on the road: `toll_gates`, `branches`, `bags`. What is not listed is not there, and `validate` refuses any other name. An issue that builds a new problem adds its name to `NIGHT_FEATURES` in `night_card.ts` |
+| `features` | What is on the road: `toll_gates`, `branches`, `bags`, `biscuit` (the dog at Hobb's End). What is not listed is not there, and `validate` refuses any other name. An issue that builds a new problem adds its name to `NIGHT_FEATURES` in `night_card.ts` |
 | `branchSites` | With `branches`: the placed branch sites that have one (R14). The crew's size will choose how many (issue 36) |
 | `forks` | The open branch of each fork: `hobbs` and `gallows`. Only `high_road` and `old_road` for now, which the coach's path takes (issue 42) |
 | `lampMs` | How long a bridge lamp burns (R18); left out on a night without them. Not used yet (issue 44) |

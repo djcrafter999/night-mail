@@ -46,7 +46,9 @@ starts it, 30 seconds after the first player arrives.
   near sign on a copy; `place` is the village's short name. `roadworks` gives the gates and `run` the villages. Call it
   during setup.
 - `knockDown(instance, player, ms, to?)`: the player drops what they carry and
-  cannot move for `ms`. With `to`, a free tile, they slide there first. See
+  cannot move for `ms`. With `to`, a free tile on their floor, they slide there first;
+  without it their walk ends with the step they are taking. The dogs of
+  `roadworks` use it too. See
   "Knocked down".
 
 `path.ts` has `tilesThrough(corners)`, every tile along straight lines, and

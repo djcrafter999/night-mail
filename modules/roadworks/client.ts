@@ -1,6 +1,6 @@
 import { defineClient, type EffectItem } from '@flagstone-engine/client';
 import { floatOverhead } from '../shared/overhead.ts';
-import { ActionIntent, Hold, ReleaseIntent, roadworksModule } from './shared.ts';
+import { ActionIntent, DogPetted, Hold, ReleaseIntent, roadworksModule } from './shared.ts';
 
 /** Why the action key did nothing, for the player who pressed it. Other codes stay silent; the keeper himself answers a second ring. */
 const REFUSED: Readonly<Record<string, string>> = {
@@ -66,6 +66,8 @@ export const roadworks = defineClient(roadworksModule, (ctx) => {
       });
     },
   });
+
+  ctx.on(DogPetted, ({ dog }) => floatOverhead(ctx, dog, 'Good dog!', '#9fe870', 2000));
 
   return {};
 });

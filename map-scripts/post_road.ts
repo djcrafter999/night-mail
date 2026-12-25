@@ -204,6 +204,9 @@ export function villagers(village: keyof typeof VILLAGES): Point[] {
   return VILLAGER_HOMES[village].map(([dx, dy]) => [x + dx, y + dy]);
 }
 
+/** Biscuit's kennel, in the garden west of the lane to Hobb's End post office. He lies on the tile south of it. */
+export const KENNEL: Point = [roadTile(VILLAGES.hobbs_end.at)[0] - 2, roadTile(VILLAGES.hobbs_end.at)[1] - 7];
+
 /** The toll bars, by the road tile their gate lies across. */
 const TOLL_BARS = {
   hartle_bar: { name: 'Hartle Bar', at: 150 },
@@ -606,6 +609,7 @@ export function buildPostRoad(b: MapBuilder): string {
       }),
     );
   }
+  map.place({ id: 'kennel_hobbs_end', type: 'kennel', x: KENNEL[0], y: KENNEL[1], props: { name: 'Biscuit' } });
   map.place({ id: 'light_quay', type: 'light', x: QUAY_LAMP[0], y: QUAY_LAMP[1], props: { ...QUAY_LIGHT } });
   return `Built the post road (road tiles 0 to ${PATH.length - 1}).`;
 }

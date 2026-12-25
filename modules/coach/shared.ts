@@ -165,7 +165,7 @@ export interface CoachApi {
   /**
    * Knocks a player down: they drop what they carry and cannot move for `ms`.
    * With `to`, a free tile, they slide there first; without it their walk ends
-   * where they are. Call it from a system or an intent.
+   * with the step they are taking. Call it from a system or an intent.
    */
   knockDown(instance: MapInstance, player: EntityId, ms: number, to?: FloorPoint): void;
 }

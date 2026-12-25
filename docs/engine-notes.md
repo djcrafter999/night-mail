@@ -27,8 +27,10 @@ Nothing was run.
 ## Engine changes since the packet
 
 None: the packet was checked against v1.3.0 and the game starts on v1.3.0,
-the newest release on 2026-12-25. No gap below has closed. The installed
-code does correct the plan in four places, found at the kickoff:
+the newest release on 2026-12-25. The kickoff did not check every gap below
+again, and could not read the engine's issues, so whether a gap or issue is
+still open rests on the packet's own check. The installed code does correct
+the plan in four places, found at the kickoff:
 
 - **The road is no faster than grass (R2).** The engine runs 20 ticks a
   second and rounds every step up to whole ticks of 50 ms. A road cost of

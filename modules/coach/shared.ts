@@ -18,8 +18,10 @@ export const coachModule = defineModule({
 });
 
 /**
- * `night-mail:light_coach_lamp`: the coach's two lamps, warm yellow. An entity
- * carries one light, so this is the glow of both.
+ * `night-mail:light_coach_lamp`: the coach's two lamps, warm yellow.
+ *
+ * ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/86. An entity carries only one light, so this one
+ * stands for both lamps. Remove when the engine can give an entity two.
  */
 export const COACH_LAMP = { radius: 6, color: '#ffc864', intensity: 1, flicker: 0.12 } as const;
 

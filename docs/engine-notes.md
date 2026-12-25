@@ -121,9 +121,8 @@ start in `night-mail:test`, a small map for trying modules out.
 - **Map properties.** The coach's path is `road.path` in the road map's
   properties. The server reads it as `instance.map.meta.properties`; the
   engine also sends it to every client that enters the map.
-- **Lights.** The lighting module gives an entity one light, and lights are
-  not content with IDs. So the coach's two lamps are one light on the body,
-  and the settings are constants in the module that lights them:
+- **Lights.** Lights are not content with IDs, so their settings are
+  constants in the module that lights them:
   `COACH_LAMP` in `coach`, `LANTERN` in `run`. A light is not saved with the
   character: `run` sets it each time a player arrives on a map.
 - **Guards.** One refuses a pick-up that would give a second bag. One
@@ -387,6 +386,19 @@ sent; all of these are still missing on v1.3.0.
 - **Message draft:** "inventory: a way to have no currency". A setting
   such as `currency: false` that hides the counter in the bag window would
   serve any game without money.
+
+### An entity carries only one light
+
+- **Needed for:** the coach's two lamps, two lights on the body, M1.
+- **Stand-in in the game:** one light of radius 6 on the body for both
+  lamps, `COACH_LAMP` in `modules/coach/shared.ts`, marked `ENGINE-GAP`.
+  Remove it when the engine can give an entity two lights (issue 86).
+- **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25 with a
+  probe test: `setLight` refuses a list, and a second light replaces the
+  first. The request goes to flagstone-engine through the project manager.
+- **Message draft:** "lighting: let an entity carry more than one light".
+  `setLight` could take a list, each light with an offset from the entity,
+  for a coach with two lamps or a cart with one at each end.
 
 ### Scenario tests have no network delay
 

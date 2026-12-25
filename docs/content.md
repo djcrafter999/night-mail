@@ -203,7 +203,7 @@ None.
 
 | Id | On | Radius, colour | Milestone |
 |----|----|----------------|-----------|
-| `night-mail:light_coach_lamp` | the coach body: one light for both lamps | 6, warm yellow, slight flicker | M1 |
+| `night-mail:light_coach_lamp` | the coach body, two lamps | 6, warm yellow, slight flicker | M1 |
 | `night-mail:light_lantern` | every player on the road | 4 (3 on late nights), pale yellow | M1 |
 | `night-mail:light_window` | lit window tiles in villages and the yard | 2, orange | M2 |
 | `night-mail:light_lodge` | each toll lodge, lit while the keeper is awake | 3, orange | M2 |

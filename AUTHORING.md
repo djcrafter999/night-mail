@@ -139,8 +139,9 @@ npx flagstone map place cave portal 1 10 --id to_test --props '{"to":{"map":"nig
 npx flagstone map check            # unreachable areas, blocked entities, bad portal targets
 ```
 
-The test map comes from `map-scripts/world.ts`: running it again
-rebuilds it and drops anything placed with map commands. Either keep
+The test maps, `test` and `test_private` (the same field with a copy for
+each party), come from `map-scripts/world.ts`: running it again rebuilds
+them and drops anything placed with map commands. Either keep
 changing the script (its tile constants are the placeholder tileset's
 global IDs), or stop running it once you edit with commands.
 

@@ -2,7 +2,8 @@ import type { MapBuilder } from '@flagstone-engine/schema';
 
 /**
  * Builds the test map: a small field with a road that bends twice, where
- * modules are tried out before the real road exists.
+ * modules are tried out before the real road exists. `test_private` is the
+ * same field, but each party gets its own copy of it, as crews will of the road.
  *
  * The files in content/maps/ are this script's output. To change the map,
  * edit this script, delete content/maps/ and run:
@@ -16,8 +17,8 @@ const WALL = 5;
 const WATER = 6;
 const TREE = 7;
 
-export default (b: MapBuilder): string => {
-  const test = b.newMap('test', {
+function field(b: MapBuilder, name: string) {
+  const test = b.newMap(name, {
     width: 32,
     height: 24,
     tilesets: ['night-mail:placeholder'],
@@ -37,6 +38,12 @@ export default (b: MapBuilder): string => {
   ] as const)
     test.set(x, y, TREE);
   test.place({ id: 'start', type: 'spawn_point', x: 3, y: 5 });
+  return test;
+}
 
-  return 'Built the test map (a road with two bends).';
+export default (b: MapBuilder): string => {
+  field(b, 'test');
+  field(b, 'test_private').props({ instancePolicy: 'perParty' });
+
+  return 'Built the test maps (a road with two bends).';
 };

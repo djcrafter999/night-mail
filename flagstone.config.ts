@@ -7,6 +7,7 @@ import { parties } from '@flagstone-engine/parties';
 import { defineGame } from '@flagstone-engine/schema';
 import { coach } from '#coach';
 import { run } from '#run';
+import { roadworks } from '#roadworks';
 
 export default defineGame({
   id: 'night-mail',
@@ -51,5 +52,6 @@ export default defineGame({
     [audio, { maxVoices: 16, musicVolume: 0.5, effectsVolume: 1 }],
     [coach, {}],
     [run, {}],
+    [roadworks, {}],
   ],
 });

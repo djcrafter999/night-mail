@@ -213,6 +213,13 @@ export const ThrowRefused = defineEvent({
   broadcast: false,
 });
 
+/** Sent to other modules only, just before `run:ended`: the run opened a night on the board to a character (R20). `night` is its number. */
+export const NightOpened = defineEvent({
+  name: 'run:nightOpened',
+  schema: z.strictObject({ entity: z.number(), night: z.int() }),
+  broadcast: false,
+});
+
 /** Sent to other modules only: a character asked at a counter that has no bags left (R8). */
 export const NoBagsLeft = defineEvent({
   name: 'run:noBagsLeft',
@@ -299,6 +306,7 @@ export const runModule = defineModule({
     BagFlung,
     BagThump,
     ThrowRefused,
+    NightOpened,
     NoBagsLeft,
     WrongBag,
     TurnedAway,
@@ -377,6 +385,8 @@ export interface RunApi {
   villages(instance: MapInstance): readonly VillageLimits[];
   /** Whether a character has ever finished a night on the board, as saved on them. */
   hasFinished(player: EntityId): boolean;
+  /** Whether a character has ever finished the night with this number, a card's `night`. */
+  hasFinishedNight(player: EntityId, night: number): boolean;
   /** The numbers of the nights on the board that a character may run (R20). A night the game has no card for is not among them. */
   nightsOpen(player: EntityId): readonly number[];
   /** The item ID of the mailbag a character carries, if any. */

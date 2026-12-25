@@ -1,7 +1,7 @@
 {
   "name": "Nettlecombe bag",
   "description": "Mail for Nettlecombe. Take it to the post office doorstep.",
-  "sprite": "night-mail:bags",
+  "sprite": "night-mail:bag_lying",
   "animation": "nettlecombe",
   "tags": ["mailbag"]
 }

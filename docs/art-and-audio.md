@@ -47,7 +47,7 @@ placeholder art out.
 | Villager | sprite | 4 directions, 3 frames, 2 looks | `night-mail:villager` | M5 | M5 |
 | Sheep | sprite | 4 directions, 2 frames, a bolt frame | `night-mail:sheep` | M5 | M5 |
 | Dogs | sprite | 4 directions, 3-frame run, a sit | `night-mail:dog`, `night-mail:dog_crumb` | M5 | M5 |
-| Bags | icon | 7: the up bag (red seal) and six down bags, each with its village's initial stencilled large | the seven bag items | M5 | M5 |
+| Bags | icon | 7: the up bag (red seal) and six down bags, each with its village's initial stencilled large. On the ground a bag is half size, low and to the right on its tile (`bag_lying`), so that it and a player there both show | the seven bag items | M5 | M5 |
 | HUD marks | icon | hold ring, bag-over-head, dizzy stars, five call icons, tin, brass and gold lamps, silver horn, strip markers for bar, village, fork, bridge | `calls`, `roadworks`, `run` | M5 | M5 |
 
 No per-entity tint exists (open issue 15), so the two pairs of horses and

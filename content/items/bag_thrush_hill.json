@@ -1,7 +1,7 @@
 {
   "name": "Thrush Hill bag",
   "description": "Mail for Thrush Hill. Take it to the post office doorstep.",
-  "sprite": "night-mail:bags",
+  "sprite": "night-mail:bag_lying",
   "animation": "thrush_hill",
   "tags": ["mailbag"]
 }

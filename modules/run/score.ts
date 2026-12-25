@@ -16,7 +16,7 @@ import {
 } from './shared.ts';
 
 /** What a crew did in a run, as the score counts it (R19). */
-export type Tally = Omit<RunScore, 'score' | 'best' | 'lamp'>;
+export type Tally = Omit<RunScore, 'score' | 'best' | 'lamp' | 'bags'>;
 
 /** The score of a run: never below zero (R19). */
 export function scoreOf({ aboard, delivered, cleanSwaps, lost, atQuay }: Tally): number {
@@ -98,6 +98,7 @@ export function keepScore(
     if (final !== undefined) return final;
     const bags = run.coachBags(instance);
     if (bags === undefined) return undefined;
+    const [upBags, downBags] = [upBagsOn(instance), bags.loaded];
     const tally: Tally = {
       aboard: bags.thrown,
       delivered: run.deliveries(instance).villages.length,
@@ -105,9 +106,9 @@ export function keepScore(
       lost: lost.get(instance) ?? 0,
       atQuay: coach.status(instance)?.state === 'arrived',
     };
-    const points = { score: scoreOf(tally), best: bestScore({ upBags: upBagsOn(instance), downBags: bags.loaded }) };
+    const points = { score: scoreOf(tally), best: bestScore({ upBags, downBags }) };
     const lamp = lampOf({ ...points, atQuay: tally.atQuay });
-    return { ...tally, ...points, ...(lamp !== undefined && { lamp }) };
+    return { ...tally, ...points, bags: upBags + downBags, ...(lamp !== undefined && { lamp }) };
   };
   return {
     score,

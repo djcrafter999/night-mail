@@ -5,7 +5,7 @@ import { defineServer } from '@flagstone-engine/server';
 import { type MapInstance, Position } from '@flagstone-engine/sim';
 import { CHAIN_LENGTH, CoachAlarm, HornBlown } from '../coach/shared.ts';
 import { BellRung, GateMoved, RungAgain } from '../roadworks/shared.ts';
-import { BagAboard, BagDelivered, BagFlung, BagTaken, NoBagsLeft, RunEnded, WrongBag } from '../run/shared.ts';
+import { BagAboard, BagDelivered, BagFlung, BagTaken, NoBagsLeft, type Lamp, RunEnded, WrongBag } from '../run/shared.ts';
 import { type Bark, Barked, type CallsApi, callsModule } from './shared.ts';
 
 const GUARD = 'night-mail:guard';
@@ -18,6 +18,7 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
   const inventory = ctx.use('inventory');
   const npc = ctx.use('npc');
   const roadworks = ctx.use('roadworks');
+  const run = ctx.use('run');
   const sets = ctx.content('bark_sets');
 
   /** The tick each line still showing goes, by speaker, occasion and listener. */
@@ -94,13 +95,14 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
     postmaster(instance, village, entity, 'wrong_bag', inventory.item(bag)?.name),
   );
 
-  // Mrs Stott, to whoever comes into her yard. Until nights are saved (issue 23), what a player has done counts only
-  // while they stay logged in, and nobody has a lamp for her to speak of.
-  const lastRun = new Map<EntityId, 'finished' | 'stopped' | 'told'>();
-  ctx.on(RunEnded, (instance, { stoppedAt }) => {
+  // Mrs Stott, to whoever comes into her yard: about the run they are back from, once, or to hire them until they have
+  // finished one. What she has to say of a run is forgotten when they log out.
+  const lastRun = new Map<EntityId, 'stopped' | 'finished' | 'told' | `lamp_${Lamp}`>();
+  ctx.on(RunEnded, (instance, { stoppedAt, lamp }) => {
     if (stoppedAt === undefined) guard(instance, 'quay');
-    for (const { entity } of ctx.players())
-      if (world.instanceOf(entity) === instance) lastRun.set(entity, stoppedAt === undefined ? 'finished' : 'stopped');
+    // Only a night on the board has lamps: practice has none.
+    const last = lamp !== undefined && run.card(instance).night !== undefined ? (`lamp_${lamp}` as const) : stoppedAt === undefined ? 'finished' : 'stopped';
+    for (const { entity } of ctx.players()) if (world.instanceOf(entity) === instance) lastRun.set(entity, last);
   });
   ctx.onPlayerLeave((_instance, player) => {
     lastRun.delete(player);
@@ -109,8 +111,9 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
     const over = npc.list(instance).find((id) => npc.npcOf(id) === LANDLADY);
     const last = lastRun.get(player);
     if (over === undefined || last === 'finished' || last === 'told') return;
-    bark(instance, { over, speaker: LANDLADY, occasion: last === 'stopped' ? 'stopped' : 'hiring', to: player });
-    if (last === 'stopped') lastRun.set(player, 'told');
+    if (last === undefined && run.hasFinished(player)) return;
+    bark(instance, { over, speaker: LANDLADY, occasion: last ?? 'hiring', to: player });
+    if (last !== undefined) lastRun.set(player, 'told');
   });
 
   return { config, bark };

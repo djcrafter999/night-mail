@@ -71,6 +71,26 @@ export const NIGHT_BOARD_TILES = 2;
 export const Lamp = z.enum(['tin', 'brass', 'gold']);
 export type Lamp = z.output<typeof Lamp>;
 
+/** The share of a night's bags aboard or delivered that opens the next night (R20), in percent. */
+export const UNLOCK_PERCENT = 60;
+
+/**
+ * A character's progress, saved on the character. Data that does not match the schema is dropped when it loads, so a
+ * change of shape needs a new version and a `migrate`.
+ */
+export const Progress = defineComponent({
+  id: 'run:progress',
+  version: 1,
+  schema: z.strictObject({
+    /** The numbers of the nights opened (the cards' `night`). Night 1 is open to everyone and is not listed. */
+    opened: z.array(z.int().positive()),
+    /** For each card ID with a finished run: the best score, and the best lamp if there is one. */
+    best: z.record(z.string(), z.strictObject({ score: z.int().nonnegative(), lamp: Lamp.optional() })),
+  }),
+  sync: 'none',
+  persist: true,
+});
+
 /** What the night board shows a player. Kept up to date while they are on a map with a board. */
 export const NightBoardView = defineComponent({
   id: 'run:nightBoard',
@@ -231,7 +251,7 @@ export const runModule = defineModule({
   version: '0.1.0',
   configSchema: RunConfigSchema,
   dependsOn: ['coach', 'instances', 'inventory', 'lighting', 'parties', 'roadworks'],
-  components: { OfficeCounter, NightBoardView },
+  components: { OfficeCounter, NightBoardView, Progress },
   contentTypes: { night_cards: NightCardSchema },
   intents: { ChooseNightIntent },
   entityTypes: { night_board: NightBoardSchema, office_counter: OfficeCounterSchema, village_sign: VillageSignSchema },
@@ -291,6 +311,8 @@ export interface RunScore {
   readonly best: number;
   /** The lamp the score earns. Only a coach that has reached the quay earns one. */
   readonly lamp?: Lamp;
+  /** All the bags on that copy of the road, up and down. */
+  readonly bags: number;
 }
 
 /** What other modules and scripts get from ctx.use('run'). */
@@ -303,6 +325,8 @@ export interface RunApi {
    * before a coach starts; a new coach has a new crew.
    */
   crew(instance: MapInstance): readonly CrewMember[];
+  /** Whether a character has ever finished a night on the board, as saved on them. */
+  hasFinished(player: EntityId): boolean;
   /** The item ID of the mailbag a character carries, if any. */
   carriedBag(entity: EntityId): string | undefined;
   /**

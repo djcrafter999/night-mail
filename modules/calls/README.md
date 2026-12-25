@@ -30,21 +30,21 @@ sets it off, in `server.ts` or through `bark()`.
 | `night-mail:toll_keeper` | `bell`, `second_ring`, `open`, `close` | the bell of his gate, a ring while he is on his way, his gate moving | everyone who can see him |
 | `night-mail:postmaster_<village>` | `take`, `none_left` | the counter | the player served |
 | | `delivery`, `wrong_bag` | the doorstep | the player served |
-| `night-mail:landlady` | `hiring` | a player comes into the yard and has not finished a run | that player |
+| `night-mail:landlady` | `hiring` | a player comes into the yard and has never finished a run | that player |
 | | `stopped` | the player comes into the yard after their coach was stopped, once a run | that player |
+| | `lamp_tin`, `lamp_brass`, `lamp_gold` | the player comes into the yard after a run that earned that lamp, once a run | that player |
 
 Written, but nothing sets them off yet:
 
 | Speaker | Occasions | Waits for |
 |---------|-----------|-----------|
-| `night-mail:landlady` | `lamp_tin`, `lamp_brass`, `lamp_gold` | lamps (issue 23) |
 | `night-mail:guard` | `alarm_sheep` | sheep (issue 34) |
 | | `alarm_bar` | the swing bar (issue 42) |
 | | `quay_night_5` | night 5 (issue 50) |
 | `night-mail:postmaster_hobbs_end` | `take_dog`, `delivery_dog`, `none_left_dog` | Biscuit (issue 35): in place of the lines without `_dog` on a night he is on the road |
 
-Until nights are saved (issue 23), what a player has finished is only known
-while they stay logged in, so Mrs Stott hires them again after a new login.
+That a character has finished a run is saved (`ctx.use('run').hasFinished`). What Mrs
+Stott has to say of the last run is not: a player who logs out first does not hear it.
 
 ## Rules
 

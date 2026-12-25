@@ -3,7 +3,7 @@
 The run. So far it holds the one-bag rule, the post office counters,
 deliveries, the bags thrown and caught at the coach, lanterns (R7 to R12 and
 R28 in `docs/design.md`), the night cards, the start (R3), the score and the
-result (R19). Saved progress comes with issue 23.
+result (R19), and what a character has opened and earned (R20).
 
 ```ts
 import { run } from '#run';
@@ -21,7 +21,7 @@ edited during `flagstone dev` counts for copies opened after that.
 |-------|---------|
 | `name` | The night's name, as players read it |
 | `text` | The two lines under it on the night board: the joke, and what is new |
-| `night` | Its place on the night board. Night 1 is open to everyone, and a later one once the night before is finished (issue 23). Without it, as for practice, the card is not on the board |
+| `night` | Its place on the night board. Night 1 is open to everyone, and a later one once a run on the night before has opened it (R20). Without it, as for practice, the card is not on the board |
 | `paceMs` | The coach's time for a road tile (R1) |
 | `features` | What is on the road: `toll_gates`, `branches`, `bags`. What is not listed is not there, and `validate` refuses any other name. An issue that builds a new problem adds its name to `NIGHT_FEATURES` in `night_card.ts` |
 | `branchSites` | With `branches`: the placed branch sites that have one (R14). The crew's size will choose how many (issue 36) |
@@ -59,11 +59,36 @@ the server's part and `yard_panels.ts` the browser's.
 - "How the mail runs" (`run:help`, its words in `help_text.ts`) opens once for a
   character with no finished run, on a map with a night board. A server
   restart forgets who has seen it. A button on the board opens it again.
-- What a character has finished, opened and earned comes from `NightProgress` in
-  `night_progress.ts`. Until issue 23 saves it, that is `NO_PROGRESS`: only
-  night 1 is open, with no lamps and no finished run.
+- What a character has finished, opened and earned is saved on the character:
+  see "Saved progress".
 - A refused party invitation shows why, for the player who sent it
   (`crew_notices.ts`, a stand-in: issue 102).
+
+## Saved progress
+
+The component `run:progress` on the character, version 1, in `shared.ts`:
+
+```json
+{
+  "opened": [2],
+  "best": { "night-mail:night_1": { "score": 170, "lamp": "gold" } }
+}
+```
+
+- `opened`: the numbers of the nights opened, a card's `night`. Night 1 is open
+  to everyone and not listed. Numbers and not card IDs, because finishing night 1
+  opens night 2 before that card exists.
+- `best`: for each card with a finished run, the best score, and the best lamp
+  if any run earned one. They may come from different runs, because the best
+  possible score depends on the bags.
+- It is saved when the coach reaches the quay, for every character on that copy of
+  the road then (R20). At least 60 percent of the bags aboard or delivered open
+  the next night. Nobody loses anything by a worse run.
+- A stopped or abandoned run saves nothing. Neither does a card without a
+  `night`, as for practice.
+- The engine drops saved data that does not match the schema. To change the
+  shape, raise `version` and write a `migrate`; it waits for Jacob.
+- The rules are in `night_progress.ts`, the lamps in `score.ts` (`lampOf`).
 
 ## Rules
 
@@ -194,6 +219,8 @@ each village, at the ends of its limits. `roadTile` counts along the map's
 is the ID in the engine's `PlayerControlled`, which outlives a logout; the entity
 does not. Empty before a coach starts; a new coach has a new crew.
 
+`hasFinished(entity)`: whether the character has ever finished a night on the board.
+
 `carriedBag(entity)`: the item ID of the mailbag a character carries, or
 `undefined`.
 
@@ -206,7 +233,7 @@ copy of the map, and the points for them. A new coach starts afresh.
 beside them.
 
 `score(instance)`: the score so far, its parts, whether the coach has reached
-the quay, the best score and the lamp. Final once `run:ended` is sent. Undefined before a coach starts; a new coach
+the quay, the best score, the lamp and how many bags there were. Final once `run:ended` is sent. Undefined before a coach starts; a new coach
 starts afresh.
 
 `coachBags(instance)`: the villages whose down bag is still aboard, how many

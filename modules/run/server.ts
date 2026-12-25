@@ -9,6 +9,7 @@ import { coachBags } from './coach_bags.ts';
 import { crews } from './crew.ts';
 import { crewNotices } from './crew_notices.ts';
 import { nightBoard } from './night_board.ts';
+import { nightProgress } from './night_progress.ts';
 import type { NightCard } from './night_card.ts';
 import {
   BagCaught,
@@ -37,16 +38,22 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const coach = ctx.use('coach');
   const lighting = ctx.use('lighting');
   const cards = ctx.content('night_cards');
-  const chosenFor = nightBoard(ctx);
+  const progress = nightProgress(ctx);
+  const chosenFor = nightBoard(ctx, progress);
   crewNotices(ctx);
   /** The card of each copy of the map, kept as it was when the copy opened. */
-  const dealt = new WeakMap<MapInstance, NightCard>();
-  const card: RunApi['card'] = (instance) => {
-    const found = dealt.get(instance) ?? cards.get(chosenFor(instance) ?? config.card);
-    if (found === undefined) throw new Error(`There is no night card ${config.card}.`);
-    dealt.set(instance, found);
-    return found;
+  const dealt = new WeakMap<MapInstance, { readonly id: string; readonly card: NightCard }>();
+  const deal = (instance: MapInstance): { readonly id: string; readonly card: NightCard } => {
+    const known = dealt.get(instance);
+    if (known !== undefined) return known;
+    const id = chosenFor(instance) ?? config.card;
+    const found = cards.get(id);
+    if (found === undefined) throw new Error(`There is no night card ${id}.`);
+    const fresh = { id, card: found };
+    dealt.set(instance, fresh);
+    return fresh;
   };
+  const card: RunApi['card'] = (instance) => deal(instance).card;
   /** The up bags the offices of each copy of the map opened with. */
   const upBags = new WeakMap<MapInstance, number>();
   /** The villages that have had their down bag, on each copy of the map. */
@@ -145,6 +152,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     ...coachBags(ctx, inventory, { card, carriedBag }, refuseSecondBag),
     card,
     crew,
+    hasFinished: progress.hasFinished,
     carriedBag,
     deliver: (entity, village) => {
       const instance = world.instanceOf(entity);
@@ -167,9 +175,17 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     },
   };
   const { score, settle, startAfresh } = keepScore(ctx, inventory, kept, (instance) => upBags.get(instance) ?? 0);
-  startAndEnd(ctx, { card, settle, ...wayHome }, (instance) => {
-    delivered.delete(instance);
-    startAfresh(instance);
-  });
+  startAndEnd(
+    ctx,
+    { card, settle, ...wayHome },
+    (instance) => {
+      delivered.delete(instance);
+      startAfresh(instance);
+    },
+    (instance, result) => {
+      const { id, card } = deal(instance);
+      progress.finish(instance, { id, night: card.night }, result);
+    },
+  );
   return { ...kept, score };
 });

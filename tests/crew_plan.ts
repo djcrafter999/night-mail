@@ -47,7 +47,7 @@ function column(x: number, from: number, to: number): Point[] {
 }
 
 /** The road tile across from each office, and the side of the road it is on. */
-const OFFICES = {
+export const OFFICES = {
   mossford: { at: 330, side: -1 },
   nettlecombe: { at: 730, side: 1 },
   hobbs_end: { at: 1130, side: -1 },
@@ -57,7 +57,7 @@ const OFFICES = {
 } as const;
 
 /** From the road at a village's office to the tile inside its door, and the way back. */
-function toOffice(village: keyof typeof OFFICES, side: -1 | 1): { road: Point; inside: Point; there: Point[]; back: Point[] } {
+export function toOffice(village: keyof typeof OFFICES, side: -1 | 1): { road: Point; inside: Point; there: Point[]; back: Point[] } {
   const { door, counter } = office(village);
   const { at: roadTile } = OFFICES[village];
   const road = beside(roadTile, side);
@@ -66,7 +66,7 @@ function toOffice(village: keyof typeof OFFICES, side: -1 | 1): { road: Point; i
 }
 
 /** The verge tile a village's mail post is used from, the road tile across from it, and the way between them. */
-function atMailPost(village: keyof typeof OFFICES): { roadTile: number; road: Point; verge: Point } {
+export function atMailPost(village: keyof typeof OFFICES): { roadTile: number; road: Point; verge: Point } {
   const { at, side } = OFFICES[village];
   const [x, y] = mailPost(village);
   // Every village's road runs east.
@@ -75,7 +75,7 @@ function atMailPost(village: keyof typeof OFFICES): { roadTile: number; road: Po
 }
 
 /** The tile the bell is rung from. */
-const atBell = (bar: Parameters<typeof tollBar>[0]): Point => {
+export const atBell = (bar: Parameters<typeof tollBar>[0]): Point => {
   const [x, y] = tollBar(bar).bell;
   return [x - 1, y];
 };
@@ -143,7 +143,7 @@ export async function frontRunner(r: Runner): Promise<void> {
 }
 
 /** From the road at an office: takes the up bag, swaps it for the village's bag as the coach goes by, and delivers that. */
-async function cleanSwap(r: Runner, village: keyof typeof OFFICES): Promise<void> {
+export async function cleanSwap(r: Runner, village: keyof typeof OFFICES): Promise<void> {
   const { at, side } = OFFICES[village];
   const { there, back } = toOffice(village, side);
   await r.walk(there);
@@ -155,7 +155,7 @@ async function cleanSwap(r: Runner, village: keyof typeof OFFICES): Promise<void
 }
 
 /** The same at a village whose mail post is in use, from the road anywhere before it. */
-async function cleanSwapAtPost(r: Runner, village: keyof typeof OFFICES, from: number): Promise<void> {
+export async function cleanSwapAtPost(r: Runner, village: keyof typeof OFFICES, from: number): Promise<void> {
   const { roadTile, road, verge } = atMailPost(village);
   await r.walk([...along(from, roadTile, OFFICES[village].side), verge]);
   await r.act();
@@ -167,7 +167,7 @@ async function cleanSwapAtPost(r: Runner, village: keyof typeof OFFICES, from: n
 }
 
 /** Drags a branch at a road tile clear, on the way from one road tile to another. */
-async function pastBranch(r: Runner, from: number, branch: number, to: number, side: -1 | 1): Promise<void> {
+export async function pastBranch(r: Runner, from: number, branch: number, to: number, side: -1 | 1): Promise<void> {
   await r.walk(along(from, branch - 1, side));
   await r.dragBranch();
   await r.walk(along(branch + 1, to, side));

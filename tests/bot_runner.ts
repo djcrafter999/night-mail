@@ -1,6 +1,8 @@
 import type { TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
+import type { Point } from '../map-scripts/post_road.ts';
 import type { Runner } from './crew_plan.ts';
+import { CROSSING_REACH, type Drover } from './lambing_plan.ts';
 
 /** 300 ms a road tile, in ticks. */
 const TICKS_A_TILE = 6;
@@ -25,5 +27,72 @@ export function botRunner(world: TestWorld, bot: Bot): Runner {
       await bot.intent('roadworks:release', {});
     },
     coachAt: (roadTile, part = 'leaders') => until(leaves + (roadTile + (part === 'body' ? 2 : 0)) * TICKS_A_TILE),
+  };
+}
+
+/** Road tiles before a crossing at which the coach is near enough for its sheep to matter: a sheep shooed sooner is back again. */
+const WATCH_FROM = 20;
+
+/** A bot for a night with sheep. It goes round whoever stands in its way, and minds a crossing by what it sees there. */
+export function botDrover(world: TestWorld, bot: Bot): Drover {
+  const runner = botRunner(world, bot);
+  const leaves = (eventsOf(bot, 'run:coachLeaves')[0] as { atMs: number }).atMs / 50;
+  const walk = async (tiles: readonly Point[]): Promise<void> => {
+    for (const [i, [x, y]] of tiles.entries()) {
+      let result = await bot.moveTo(x, y);
+      // A sheep on a tile on the way is no matter, but on the last one it has to be waited for.
+      for (let tries = 0; !result.ok && i === tiles.length - 1 && tries < 20; tries++) {
+        await world.advance({ ticks: 5 });
+        result = await bot.moveTo(x, y);
+      }
+      if (i === tiles.length - 1) expect(result, `${bot.name} to ${x},${y}`).toEqual({ ok: true });
+    }
+  };
+  return {
+    ...runner,
+    walk,
+    coachAt: async (roadTile, part) => {
+      await runner.coachAt(roadTile, part);
+      // Said here, or the failure would be of whatever comes next on a road that is over.
+      expect(eventsOf(bot, 'run:ended'), `${bot.name}, with the coach due on road tile ${roadTile}`).toEqual([]);
+    },
+    mindSheep: async (crossing, second) => {
+      const { at, tile, from } = crossing;
+      /** How far past the crossing's middle the coach's leaders are. */
+      const coach = () => (world.tick - leaves) / TICKS_A_TILE - at;
+      await runner.coachAt(at - CROSSING_REACH - WATCH_FROM);
+      let goal = '';
+      while (coach() < CROSSING_REACH + 1) {
+        const others = bot.entities().filter((e) => e.id !== bot.self().id);
+        const me = from([bot.self().x, bot.self().y]);
+        const near = others
+          .filter((e) => e.name === 'Sheep')
+          .map((e) => from([e.x, e.y]))
+          .filter(({ past, depth }) => Math.abs(depth) <= 2 && past > coach() && past <= CROSSING_REACH)
+          // The one that can soonest be in the horses' way: a sheep takes a tile in the time they take nearly two.
+          .sort((a, b) => a.past + 2 * Math.abs(a.depth) - (b.past + 2 * Math.abs(b.depth)));
+        if (near.some(({ past, depth }) => Math.abs(past - me.past) <= 1 && Math.abs(depth - me.depth) <= 1)) {
+          await bot.intent('roadworks:action', {});
+          goal = '';
+          continue;
+        }
+        const sheep = near[second && near.length > 1 ? 1 : 0];
+        // Beside the sheep, or a little ahead of the horses, and never on the coach's path.
+        const ahead = Math.round(Math.min(CROSSING_REACH, Math.max(-CROSSING_REACH, coach()) + (second ? 9 : 4)));
+        const goals = sheep
+          ? [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => ({ past: sheep.past + i, depth: sheep.depth + j })))
+          : [{ past: ahead, depth: 1 }];
+        const away = (to: { past: number; depth: number }) => Math.abs(to.past - me.past) + Math.abs(to.depth - me.depth);
+        const [best] = goals
+          .filter(({ past, depth }) => depth !== 0 && !others.some((e) => e.x === tile(past, depth)[0] && e.y === tile(past, depth)[1]))
+          .sort((a, b) => away(a) - away(b));
+        if (best !== undefined && `${best.past},${best.depth}` !== goal) {
+          // Without waiting to be there: the sheep may be somewhere else by then.
+          goal = `${best.past},${best.depth}`;
+          const [x, y] = tile(best.past, best.depth);
+          await bot.intent('core:moveTo', { x, y, floor: 0 });
+        } else await world.advance({ ticks: 1 });
+      }
+    },
   };
 }

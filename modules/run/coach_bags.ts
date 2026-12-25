@@ -45,7 +45,7 @@ export function coachBags(
   inventory: InventoryApi,
   { card, carriedBag }: Pick<RunApi, 'card' | 'carriedBag'>,
   refuseSecondBag: (entity: EntityId) => void,
-): Pick<RunApi, 'throwAboard' | 'coachBags'> {
+): Pick<RunApi, 'throwAboard' | 'coachBags' | 'villages'> {
   const { world } = ctx;
   const coach = ctx.use('coach');
   const cargoes = new WeakMap<MapInstance, Cargo>();
@@ -168,6 +168,13 @@ export function coachBags(
   );
 
   return {
+    villages: (instance) =>
+      signsOn(instance).map(({ village, first, last }) => ({
+        village,
+        name: first.props.name,
+        near: first.props.roadTile,
+        far: last.props.roadTile,
+      })),
     throwAboard: (player) => {
       const instance = world.instanceOf(player);
       const me = instance?.entities.get(player, Position);

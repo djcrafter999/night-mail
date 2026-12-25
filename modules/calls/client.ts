@@ -1,7 +1,9 @@
 import { defineClient, type EffectFrame } from '@flagstone-engine/client';
 import { Name } from '@flagstone-engine/sim';
+import { roadOf } from '../coach/path.ts';
 import { Barks } from './barks.ts';
-import { Barked, callsModule } from './shared.ts';
+import { Barked, callsModule, StripCrew, StripRoad } from './shared.ts';
+import { type RouteStrip, StripPanel } from './strip_view.ts';
 
 /** From the top of the speaker's tile to the foot of the bark, in CSS pixels: room for the name the engine draws there. */
 const ABOVE_NAME = 20;
@@ -58,7 +60,19 @@ export function clearOf(
   return y - height < 0 ? foot : y;
 }
 
-export const calls = defineClient(callsModule, (ctx) => {
+/** The calls module's browser API. */
+export interface CallsClientApi {
+  /** What the player's route strip shows now. Undefined on a map without a road. */
+  strip(): RouteStrip | undefined;
+}
+
+declare module '@flagstone-engine/client' {
+  interface ClientModuleApis {
+    calls: CallsClientApi;
+  }
+}
+
+export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
   const barks = new Barks();
   ctx.on(Barked, (e) => barks.say(e, ctx.clock()));
   ctx.onMapEnter(() => barks.clear());
@@ -127,5 +141,25 @@ export const calls = defineClient(callsModule, (ctx) => {
     },
   });
 
-  return {};
+  const strip = (): RouteStrip | undefined => {
+    const self = ctx.self();
+    const me = self === null ? undefined : ctx.entity(self);
+    const road = me?.get(StripRoad);
+    // The components stay on a player who goes back to the yard.
+    if (road === undefined || roadOf(ctx.map()?.properties) === undefined) return undefined;
+    return { ...road, crew: (me?.get(StripCrew)?.dots ?? []).map((dot) => ({ ...dot, self: dot.entity === self })) };
+  };
+  ctx.panel({
+    id: 'calls:strip',
+    title: 'The road',
+    hud: true,
+    mount(el) {
+      const panel = new StripPanel();
+      (el.closest('.tw-panels') ?? el).append(panel.element);
+      ctx.onFrame(() => panel.show(strip()));
+      return () => panel.element.remove();
+    },
+  });
+
+  return { strip };
 });

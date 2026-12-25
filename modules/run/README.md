@@ -218,6 +218,9 @@ each village, at the ends of its limits. `roadTile` counts along the map's
 is the ID in the engine's `PlayerControlled`, which outlives a logout; the entity
 does not. Empty before a coach starts; a new coach has a new crew.
 
+`villages(instance)`: the villages along the road in order, `{ village, name, near, far }`
+each: the short name, the name on the signs, and the road tiles of its limits.
+
 `hasFinished(entity)`: whether the character has ever finished a night on the board.
 
 `carriedBag(entity)`: the item ID of the mailbag a character carries, or

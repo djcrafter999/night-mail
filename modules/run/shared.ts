@@ -290,6 +290,16 @@ export interface CoachBags {
   readonly points: number;
 }
 
+/** A village on the road. Its limits are the road tiles from its near sign to its far one, both included (R10). */
+export interface VillageLimits {
+  /** Its short name, as in its bag `night-mail:bag_<village>`. */
+  readonly village: string;
+  /** The name on its signs. */
+  readonly name: string;
+  readonly near: number;
+  readonly far: number;
+}
+
 /** A character on a run's crew list. */
 export interface CrewMember {
   /** The character's ID, as in `PlayerControlled`: it stays the same through a logout, unlike the entity. */
@@ -325,6 +335,8 @@ export interface RunApi {
    * before a coach starts; a new coach has a new crew.
    */
   crew(instance: MapInstance): readonly CrewMember[];
+  /** The villages on this copy of the map, in the order the coach comes to them. */
+  villages(instance: MapInstance): readonly VillageLimits[];
   /** Whether a character has ever finished a night on the board, as saved on them. */
   hasFinished(player: EntityId): boolean;
   /** The item ID of the mailbag a character carries, if any. */

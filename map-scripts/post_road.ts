@@ -8,7 +8,9 @@ import type { MapBuilder } from '@flagstone-engine/schema';
  *
  * The coach's path is stored in the map's properties as `road.path`, one
  * [x, y] per road tile, so `road.path[150]` is road tile 150. It takes the
- * High Road and the Old Road; `BRANCHES` has the other way at each fork.
+ * High Road and the Old Road; `BRANCHES` has the other way at each fork, which
+ * the map's properties hold as `forks`, beside its `bridges`. The route strip
+ * reads both.
  */
 
 export type Point = readonly [x: number, y: number];
@@ -105,6 +107,7 @@ const roadTile = (n: number): Point => {
 export const BRANCHES = {
   /** From Hobb's Fork. */
   low_road: {
+    fork: "Hobb's Fork",
     from: 860,
     path: walk(roadTile(860), [
       ['south', 58],
@@ -117,6 +120,7 @@ export const BRANCHES = {
   },
   /** From Gallows Corner. */
   new_cut: {
+    fork: 'Gallows Corner',
     from: 1950,
     path: walk(roadTile(1950), [
       ['south', 20],
@@ -125,7 +129,7 @@ export const BRANCHES = {
       ['west', 81],
     ]),
   },
-} as const satisfies Record<string, { from: number; path: readonly Point[] }>;
+} as const satisfies Record<string, { fork: string; from: number; path: readonly Point[] }>;
 
 /** Every stretch of road, with the road tile its first tile is. */
 const ROADS: readonly { readonly from: number; readonly path: readonly Point[] }[] = [
@@ -231,11 +235,17 @@ const eastwardFrom = (path: readonly Point[], n: number): Point => {
   const ends = [path[n], path[n + BRIDGE_LENGTH - 1]] as [Point, Point];
   return ends[0][0] < ends[1][0] ? ends[0] : ends[1];
 };
-/** The west end of each bridge, on the coach's path. The bridges start at road tiles 560, 960 (of the Low Road) and 2,150. */
+/** The road tile each bridge starts at. `otherWay`: it is on the way at a fork that the coach's path does not take. */
+const BRIDGE_TILES = {
+  mossford: { name: 'Mossford Water', roadTile: 560, otherWay: false },
+  low_road: { name: 'Low Road Bridge', roadTile: 960, otherWay: true },
+  dun: { name: 'Dun Bridge', roadTile: 2150, otherWay: false },
+} as const;
+/** The west end of each bridge. */
 const BRIDGES = {
-  mossford: eastwardFrom(PATH, 560),
-  low_road: eastwardFrom(BRANCHES.low_road.path, 960 - BRANCHES.low_road.from),
-  dun: eastwardFrom(PATH, 2150),
+  mossford: eastwardFrom(PATH, BRIDGE_TILES.mossford.roadTile),
+  low_road: eastwardFrom(BRANCHES.low_road.path, BRIDGE_TILES.low_road.roadTile - BRANCHES.low_road.from),
+  dun: eastwardFrom(PATH, BRIDGE_TILES.dun.roadTile),
 };
 /** The ford lies against Mossford bridge's north side, this many tiles up the river. */
 const FORD_LENGTH = 12;
@@ -543,7 +553,15 @@ export function buildPostRoad(b: MapBuilder): string {
     const cells = land.cells.flatMap((t, cell) => (t === tile ? [{ x: cell % WIDTH, y: Math.floor(cell / WIDTH) }] : []));
     map.cells(cells, T[tile]);
   }
-  map.props({ instancePolicy: 'perParty', properties: { lighting: { ambient: NIGHT }, road: { path: PATH.map(([x, y]) => [x, y]) } } });
+  map.props({
+    instancePolicy: 'perParty',
+    properties: {
+      lighting: { ambient: NIGHT },
+      road: { path: PATH.map(([x, y]) => [x, y]) },
+      forks: Object.values(BRANCHES).map(({ fork, from, path }) => ({ name: fork, roadTile: from, path: path.map(([x, y]) => [x, y]) })),
+      bridges: Object.values(BRIDGE_TILES).map((bridge) => ({ ...bridge })),
+    },
+  });
   map.place({ id: 'arrival', type: 'spawn_point', x: ARRIVAL[0], y: ARRIVAL[1] });
   for (const bar of bars) {
     const { name, at } = TOLL_BARS[bar];

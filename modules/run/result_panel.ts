@@ -42,8 +42,7 @@ export function startAndResult(ctx: ClientContext<typeof runModule>): void {
   let closesAtMs: number | undefined;
   let goingHome = false;
   /** The last line of the result: when the crew goes home. */
-  const wayHome = document.createElement('div');
-  wayHome.style.cssText = 'margin-top:8px;font-size:13px;opacity:.8;text-align:center';
+  let wayHome: HTMLElement | undefined;
 
   ctx.panel({
     id: 'run:start',
@@ -68,12 +67,15 @@ export function startAndResult(ctx: ClientContext<typeof runModule>): void {
     title: 'The way-bill',
     position: 'center',
     mount() {
+      const line = document.createElement('div');
+      line.style.cssText = 'margin-top:8px;font-size:13px;opacity:.8;text-align:center';
+      wayHome = line;
       ctx.onFrame(() => {
         if (closesAtMs === undefined) return;
         const left = Math.ceil((closesAtMs - ctx.clock()) / 1000);
         const text = goingHome ? `Back to the yard in ${left} s` : '';
         if (left > 0) {
-          if (wayHome.textContent !== text) wayHome.textContent = text;
+          if (line.textContent !== text) line.textContent = text;
           return;
         }
         closesAtMs = undefined;
@@ -94,9 +96,9 @@ export function startAndResult(ctx: ClientContext<typeof runModule>): void {
         row.append(...[label, value].map((text) => Object.assign(document.createElement('span'), { textContent: text })));
         return row;
       }),
-      wayHome,
+      ...(wayHome === undefined ? [] : [wayHome]),
     );
-    wayHome.textContent = '';
+    if (wayHome !== undefined) wayHome.textContent = '';
     goingHome = false;
     closesAtMs = ctx.clock() + RESULT_MS;
     result.open();

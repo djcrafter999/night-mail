@@ -247,7 +247,7 @@ None.
 | Script / module | Trigger | Does | Rule |
 |-----------------|---------|------|------|
 | `coach` module: chain mover | every tick of a live run | Steps the three chain entities along the copy's path at the card's pace; picks the branch at a fork from the bar | R1, R17, R27 |
-| `coach` module: look-ahead | before each step, and each second | Stops the run on a block; sounds the alarm for a block within 12 tiles | R4, R5 |
+| `coach` module: look-ahead | before each step, and every tick | Stops the run on a block, with the name of the place; sounds the alarm every 2 seconds for a block within 12 tiles | R4, R5 |
 | `coach` module: bowl-over | a player or a ground bag on the next tile | Moves and holds the player, drops their bag, or tramples the bag | R6 |
 | `coach` module: manifest | action key or up-bag use beside the body; body passing a far sign | Throw aboard, catch, clean swap, fling | R9, R10, R11 |
 | `coach` module: horn | timer and road positions | Plays the four calls at the coach, to that crew only, and tells `calls` to move the strip marker | R24 |

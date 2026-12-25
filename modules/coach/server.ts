@@ -10,13 +10,14 @@ import {
   type FloorPoint,
   type MapInstance,
   Movement,
+  PlayerControlled,
   Position,
   Sprite,
   Unsaved,
 } from '@flagstone-engine/sim';
 import { putOn, queueStep } from '../shared/moves.ts';
 import { behindStart, gapIn, roadOf, tilesThrough } from './path.ts';
-import { CHAIN_LENGTH, COACH_LAMP, type CoachApi, type CoachStatus, coachModule } from './shared.ts';
+import { CHAIN_LENGTH, COACH_LAMP, CoachAlarm, type CoachApi, type CoachStatus, CoachStopped, coachModule } from './shared.ts';
 
 interface Chain {
   readonly entities: readonly EntityId[];
@@ -30,6 +31,9 @@ interface Chain {
   /** Steps started so far. */
   steps: number;
   state: CoachStatus['state'];
+  stoppedAt: string | undefined;
+  /** The tick of the last alarm call. */
+  alarmed: number | undefined;
 }
 
 function facing(from: FloorPoint, to: FloorPoint): Direction {
@@ -60,7 +64,38 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
     entities: chain.entities,
     tile: leadTile(chain) - chain.behind,
     state: chain.state,
+    ...(chain.stoppedAt !== undefined && { stoppedAt: chain.stoppedAt }),
   });
+  /** The body and the tile it is on, for events: the guard rides there. */
+  const bodyOf = (chain: Chain) => ({
+    body: chain.entities[CHAIN_LENGTH - 1] as EntityId,
+    at: chain.path[leadTile(chain) - (CHAIN_LENGTH - 1)] as FloorPoint,
+  });
+
+  const placeNames: Parameters<CoachApi['places']>[0][] = [];
+  const nameOf = (instance: MapInstance, roadTile: number): string => {
+    for (const name of placeNames) {
+      const place = name(instance, roadTile);
+      if (place !== undefined) return place;
+    }
+    return `road tile ${roadTile}`;
+  };
+
+  /**
+   * Something the guard warns of: a blocking tile or thing. Not a player, who
+   * is no block to the coach (R6), nor the leaders, who hold the tile they are
+   * stepping onto.
+   */
+  const isBlock = (instance: MapInstance, chain: Chain, { x, y, floor }: FloorPoint): boolean =>
+    instance.grid.blocksMove(x, y, floor) ||
+    instance.index
+      .at(x, y, floor)
+      .some(
+        (id) =>
+          instance.entities.get(id, Blocker)?.movement === true &&
+          !instance.entities.has(id, PlayerControlled) &&
+          !chain.entities.includes(id),
+      );
 
   ctx.system(
     defineSystem({
@@ -79,7 +114,11 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
           return;
         }
         if (!instance.isFree(next.x, next.y, next.floor)) {
+          const tile = lead - chain.behind;
+          const place = nameOf(instance, tile + 1);
           chain.state = 'stopped';
+          chain.stoppedAt = place;
+          instance.events.emit(CoachStopped, { ...bodyOf(chain), tile, place });
           return;
         }
         const ticks = due(chain, chain.steps + 1) - due(chain, chain.steps);
@@ -100,11 +139,32 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
     }),
   );
 
+  // R5: the alarm call, while a block lies close ahead of a coach on the move.
+  ctx.system(
+    defineSystem({
+      id: 'coach:alarm',
+      after: ['coach:drive'],
+      run: (instance) => {
+        const chain = chains.get(instance);
+        if (chain === undefined || chain.state !== 'moving') return;
+        if (chain.alarmed !== undefined && instance.tick < chain.alarmed + instance.ticksFor(config.alarmEveryMs)) return;
+        const ahead = leadTile(chain) + 1;
+        const block = chain.path.slice(ahead, ahead + config.alarmTiles).findIndex((tile) => isBlock(instance, chain, tile));
+        if (block < 0) return;
+        chain.alarmed = instance.tick;
+        instance.events.emit(CoachAlarm, { ...bodyOf(chain), blockedTile: ahead + block - chain.behind });
+      },
+    }),
+  );
+
   const api: CoachApi = {
     config,
     status: (instance) => {
       const chain = chains.get(instance);
       return chain && statusOf(chain);
+    },
+    places: (name) => {
+      placeNames.push(name);
     },
     start: (instance, { path: ahead, paceMs, behind = [] }) => {
       if (!Number.isInteger(paceMs) || paceMs < 1000 / world.tickRate)
@@ -132,7 +192,17 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
         return id;
       });
       lighting.setLight(entities[CHAIN_LENGTH - 1] as EntityId, COACH_LAMP);
-      const chain: Chain = { entities, path, behind: behind.length, paceMs, departed: undefined, steps: 0, state: 'moving' };
+      const chain: Chain = {
+        entities,
+        path,
+        behind: behind.length,
+        paceMs,
+        departed: undefined,
+        steps: 0,
+        state: 'moving',
+        stoppedAt: undefined,
+        alarmed: undefined,
+      };
       chains.set(instance, chain);
       return statusOf(chain);
     },

@@ -30,5 +30,15 @@
     "@types/node": "^26.6.11",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
+  },
+  "imports": {
+    "#coach": {
+      "browser": "./modules/coach/client.ts",
+      "default": "./modules/coach/server.ts"
+    },
+    "#run": {
+      "browser": "./modules/run/client.ts",
+      "default": "./modules/run/server.ts"
+    }
   }
 }

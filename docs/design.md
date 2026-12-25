@@ -205,7 +205,8 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
 ### The coach (`coach`, game-local)
 
 Spawns the three-entity chain at road tile 0 of a new copy, and walks it
-along the stored path at the night's pace (R1, R27). Before each step it
+along the stored path at the night's pace (R1, R27). It counts from the
+moment it left, so its average pace is exact at any speed. Before each step it
 reads the next tile: a block ends the run (R4), a player is bowled over
 (R6), a bag is trampled (R6). It reads the fork's swing bar when it
 reaches a fork (R17). It keeps the manifest of bags aboard, hands down
@@ -247,8 +248,9 @@ second ring colour when a second player joins the hold.
 
 Bags are items: one kind of up bag and six kinds of down bag, one per
 village. The inventory module carries, drops and picks them up, and
-removes them from the ground after 90 seconds (R7). A guard in the game's
-modules refuses a pick-up that would give a character a second bag. The
+removes them from the ground after 90 seconds (R7). A guard in the `run`
+module refuses a pick-up that would give a character a second bag, and
+shows the refusal over that player's head, to them alone. The
 bag window is the engine's own; a small bag icon over the head of anyone
 carrying shows the crew who has what. Post office counters and doorsteps
 (R8, R12) are a placed entity and a trigger.

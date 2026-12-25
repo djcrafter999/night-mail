@@ -5,6 +5,8 @@ import { lighting } from '@flagstone-engine/lighting';
 import { npc } from '@flagstone-engine/npc';
 import { parties } from '@flagstone-engine/parties';
 import { defineGame } from '@flagstone-engine/schema';
+import { coach } from '#coach';
+import { run } from '#run';
 
 export default defineGame({
   id: 'night-mail',
@@ -47,5 +49,7 @@ export default defineGame({
     [instances, { emptyLifetimeMs: 60_000, maxInstances: 100 }],
     [lighting, { defaultMap: 'none' }],
     [audio, { maxVoices: 16, musicVolume: 0.5, effectsVolume: 1 }],
+    [coach, {}],
+    [run, {}],
   ],
 });

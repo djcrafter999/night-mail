@@ -44,8 +44,8 @@ the plan in four places, found at the kickoff:
   200 ms, so nights 3 and 4 would run at night 1's pace and the dog at a
   walking player's. The `coach` and `roadworks` modules must keep the exact
   time a step is due and start it on the next tick, so steps alternate
-  between lengths and the average is right. Not tried yet: M1's
-  chain-walking issue should prove it at 280 ms too.
+  between lengths and the average is right. Proven for the coach on
+  2026-12-25 (issue 2): see "What M1 must prove". The dog should do the same.
 - **A sound's range is at most 100 tiles (R24).** `validate` refuses the
   horn's 160 (TW1001). Range only sets loudness and pan in the browser; the
   server chooses who hears. A stand-in to prove in M1: for each crew member
@@ -106,7 +106,8 @@ start in `night-mail:test`, a small map for trying modules out.
   clean up a run. No policy of the game's own.
 - **Module-moved entities.** The coach chain and the dogs are entities
   the game spawns with the core position, movement and sprite components
-  and steps itself. They are not NPCs, so nothing leashes them.
+  and steps itself (the chain: `modules/coach`). They are not NPCs, so
+  nothing leashes them.
 - **Run-time tile changes.** Gates, branches, swing bars, washouts and
   unlit bridges are blocking tiles set and cleared on the crew's copy.
   The road map does not save tiles, so every copy starts clean.
@@ -170,6 +171,35 @@ undocumented. Each has an issue at the top of M1 and a fallback.
 | Spawning and stepping an entity from a module, with the engine's pathfinder | The coach chain, the dogs | One entity for the whole coach. Dogs become stationary and bark, tripping anyone who passes within 1 tile |
 | Setting and clearing tiles on a running copy (open issue 17) | Gates, branches, bars, washouts, bridges | A placed entity that blocks, spawned and removed by the module |
 | Moving an entity to a tile from a module (open issue 17), and queueing a step for it | Bowled-over players, shooed sheep, sending the crew home | Being bowled over only holds the player in place. Shooed sheep are removed and spawn again at home |
+
+### Found: a module can walk the chain (issue 2, 2026-12-25)
+
+It works, and the fallback of one entity for the whole coach is not needed.
+The `coach` module spawns three entities and writes each step into the
+engine's public `Movement` component itself, in a system that runs after
+`core:movement`.
+
+- **On time.** Scenario tests walk the chain 50 tiles round two bends at
+  300, 280, 240 and 360 ms a tile. Every tile is reached on the first tick
+  at or after its exact time, and 50 tiles take exactly 50 times the pace.
+- **Together.** The three are on consecutive tiles on every tick.
+- **Smooth.** Drawn positions were read from the browser every frame at 60
+  frames a second, at 300 and 280 ms: the pace drawn was within 0.1 ms a
+  tile of the
+  one asked for, no frame stood still, none moved more than 2.3 pixels, and
+  the entities stayed exactly one tile apart. This was on one machine, with
+  no network delay. The GIFs are
+  `docs/screenshots/issue-2-coach-chain-300.gif` and `-280.gif`.
+- **Players cannot enter its tiles** (R27): the engine refuses the step
+  with `occupied`, both for the tile an entity stands on and the one it is
+  stepping onto.
+
+Do not give the chain an engine path (`Movement.path`) or a `core:step`.
+Both refuse a tile that another entity is still leaving, so the chain would
+come apart, both multiply by the ground's cost, so the road would speed the
+coach up, and a path walks round whatever is in the way. Because the module
+writes the step, it must check the leaders' next tile itself
+(`instance.isFree`).
 
 ## Engine gaps
 

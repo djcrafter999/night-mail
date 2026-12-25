@@ -71,11 +71,12 @@ export function crewsBoardPage(names: ReturnType<typeof boardNights>, nights: Ni
   });
   const board = nights[night];
   const anyHorn = CLASSES.some(([size]) => board?.[size].some(({ horn }) => horn));
+  // Ten crews of five are higher than a small window, so the rows scroll below the nights.
   return element(
     'div',
     'width:min(640px, 90vw);font-size:13px',
     element('div', 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px', ...tabs),
-    element('div', 'display:flex;gap:6px;align-items:flex-start', ...CLASSES.map(([size, heading]) => column(heading, board?.[size] ?? []))),
+    element('div', 'display:flex;gap:6px;align-items:flex-start;max-height:calc(100vh - 170px);overflow-y:auto', ...CLASSES.map(([size, heading]) => column(heading, board?.[size] ?? []))),
     ...(anyHorn ? [element('div', 'margin-top:6px', silverHorn(), ` ${HORN_MEANS}`)] : []),
   );
 }

@@ -1,0 +1,11 @@
+{
+  "name": "Villager",
+  "sprite": "night-mail:character",
+  "faction": "villagers",
+  "attackable": false,
+  "speedMs": 600,
+  "behaviour": {
+    "fightsBack": false,
+    "wander": 3
+  }
+}

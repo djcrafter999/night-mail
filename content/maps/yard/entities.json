@@ -2,5 +2,11 @@
   {"id":"start","type":"spawn_point","x":28,"y":16},
   {"id":"yard_gate_1","type":"portal","x":42,"y":18,"props":{"to":{"map":"night-mail:post_road","x":4,"y":26}}},
   {"id":"yard_gate_2","type":"portal","x":42,"y":19,"props":{"to":{"map":"night-mail:post_road","x":4,"y":26}}},
-  {"id":"yard_gate_3","type":"portal","x":42,"y":20,"props":{"to":{"map":"night-mail:post_road","x":4,"y":26}}}
+  {"id":"yard_gate_3","type":"portal","x":42,"y":20,"props":{"to":{"map":"night-mail:post_road","x":4,"y":26}}},
+  {"id":"landlady","type":"npc_spawner","x":21,"y":11,"props":{"npc":"night-mail:landlady"}},
+  {"id":"picket_leader","type":"npc_spawner","x":17,"y":20,"props":{"npc":"night-mail:picket_leader"}},
+  {"id":"picket_1","type":"npc_spawner","x":15,"y":22,"props":{"npc":"night-mail:picket"}},
+  {"id":"picket_2","type":"npc_spawner","x":18,"y":18,"props":{"npc":"night-mail:picket"}},
+  {"id":"picket_3","type":"npc_spawner","x":21,"y":20,"props":{"npc":"night-mail:picket"}},
+  {"id":"picket_4","type":"npc_spawner","x":20,"y":24,"props":{"npc":"night-mail:picket"}}
 ]

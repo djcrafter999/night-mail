@@ -96,7 +96,7 @@ start in `night-mail:test`, a small map for trying modules out.
 |----|--------------|------------|-----------|
 | `coach` | The three-entity coach, its path and pace, look-ahead and stopping, bowling players over, the bag manifest, the horn | inventory, audio, lighting | M1 |
 | `roadworks` | The action key and hold ring; toll gates, branches, swing bars, bridge lamps as run-time tile changes; sheep shooing; the dogs | npc, audio, lighting | M1 |
-| `run` | Night cards, crew list and size table, start count, score, result, saves on the character, the board in the module's store, sending the crew home | parties, instances, inventory, `coach`, `roadworks` | M1 (simple), M2 |
+| `run` | Post office counters and deliveries, night cards, crew list and size table, start count, score, result, saves on the character, the board in the module's store, sending the crew home | parties, instances, inventory, npc, `coach`, `roadworks` | M1 (simple), M2 |
 | `calls` | The five calls, barks, the route strip, the bag icon over a carrier | parties, `coach` | M2 (barks), M3 |
 
 ## Hooks and scripts

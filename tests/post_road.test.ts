@@ -88,7 +88,9 @@ scenario('each office is reachable from its village and back', async (t) => {
     await put([x, y]);
     // The tile between the door and the counter, where a bag is taken.
     expect(await bot.moveTo(x, (door[1] + counter[1]) / 2), village).toEqual({ ok: true });
-    expect(await bot.moveTo(...postmaster), village).toEqual({ ok: true });
+    // Round the end of the counter, right up to the postmaster, who stands on the tile behind it.
+    expect(await bot.moveTo(postmaster[0] + 1, postmaster[1]), village).toEqual({ ok: true });
+    expect(await bot.step('west'), village).toEqual({ ok: false, code: 'occupied' });
     expect(await bot.moveTo(x, y), village).toEqual({ ok: true });
   }
 });

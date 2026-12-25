@@ -1,0 +1,9 @@
+{
+  "name": "Old Josiah Crabb",
+  "sprite": "night-mail:character",
+  "faction": "mail",
+  "attackable": false,
+  "behaviour": {
+    "fightsBack": false
+  }
+}

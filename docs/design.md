@@ -253,7 +253,11 @@ module refuses a pick-up that would give a character a second bag, and
 shows the refusal over that player's head, to them alone. The
 bag window is the engine's own; a small bag icon over the head of anyone
 carrying shows the crew who has what. Post office counters and doorsteps
-(R8, R12) are a placed entity and a trigger.
+(R8, R12) are a placed entity and a trigger. A counter shows a bag while
+it has one and a bell when it has none. The postmaster behind it speaks up
+when the office has no bags left or the bag on the doorstep is another
+village's, to that player alone. Each copy of the road has its own bags and
+its own count of deliveries.
 
 ### The run (`run`, game-local)
 

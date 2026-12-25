@@ -1,0 +1,9 @@
+{
+  "name": "Miss Agnew",
+  "sprite": "night-mail:character",
+  "faction": "mail",
+  "attackable": false,
+  "behaviour": {
+    "fightsBack": false
+  }
+}

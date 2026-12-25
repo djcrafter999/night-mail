@@ -1,9 +1,10 @@
 // Placeholder mailbags, one 16 px frame each, saved at 2x for the game's 32 px
 // tiles. Issue 57 (M5) draws the real icons. Frames: up bag (red seal), then the
-// down bags with their village's initial. To rebuild:
+// down bags with their village's initial, then the bell that stands on a post
+// office counter with no bags left. To rebuild:
 //   node art-scripts/bags.mjs
 //   npx flagstone art sprite data/art-out/bags.png --name bags --frame 32x32 \
-//     --anims 'idle=0;up=0;mossford=1;nettlecombe=2;hobbs_end=3'
+//     --anims 'idle=0;up=0;mossford=1;nettlecombe=2;hobbs_end=3;bell=4'
 import { Canvas, scaleFor } from './lib/pixelkit.mjs';
 
 const TILE = 32; // flagstone.config.ts tileSize
@@ -16,6 +17,8 @@ const palette = {
   r: '#c8322b', // rope and seal
   w: '#f7d9c8', // seal highlight
   i: '#2a1d14', // stencil ink
+  b: '#d9a53a', // brass
+  h: '#f6d98a', // lit brass
 };
 
 const SACK = [
@@ -41,10 +44,20 @@ const M = ['i...i', 'ii.ii', 'i.i.i', 'i...i', 'i...i'];
 const N = ['i...i', 'ii..i', 'i.i.i', 'i..ii', 'i...i'];
 const H = ['i...i', 'i...i', 'iiiii', 'i...i', 'i...i'];
 
+const BELL = [
+  '.....kk.....',
+  '...kkbbkk...',
+  '..khhbbbbk..',
+  '.khhbbbbbbk.',
+  '.kbbbbbbbbk.',
+  'kkkkkkkkkkkk',
+];
+
 const marks = [SEAL, M, N, H];
-const sheet = new Canvas(GRID * marks.length, GRID);
+const sheet = new Canvas(GRID * (marks.length + 1), GRID);
 marks.forEach((mark, frame) => {
   sheet.art(frame * GRID, 0, SACK, palette);
   sheet.art(frame * GRID + 5, 8, mark, palette);
 });
+sheet.art(marks.length * GRID + 2, 5, BELL, palette);
 sheet.save('data/art-out/bags.png', scaleFor(TILE, GRID));

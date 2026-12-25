@@ -52,7 +52,9 @@ Where these are on the map comes from the segment table in
 an `[x, y]`, in the map's properties. An office is a room 7 by 5: the door
 is its doorstep, the counter is used from the tile just inside the door,
 and the postmaster stands behind it. `office()` in the same file gives the
-three positions. The Low Road is not built yet; its planned route is in
+three positions. The placed entities are `counter_<village>` (type
+`office_counter`), `doorstep_<village>` (a trigger; its script reads the
+village from the id) and `postmaster_<village>` (a spawner). The Low Road is not built yet; its planned route is in
 the segment table.
 
 ## NPCs and monsters

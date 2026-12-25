@@ -95,6 +95,35 @@ the server's part and `yard_panels.ts` the browser's.
 - A refused party invitation shows why, for the player who sent it
   (`crew_notices.ts`, a stand-in: issue 102).
 
+## The best-crews board
+
+A placed `crews_board` (no props) is the left tile of a board two tiles wide.
+The action key beside it opens the panel `run:crewsBoard`: for each night on the
+night board, the ten best runs of crews of 2 or 3 and of crews of 4 or 5, with the
+crew's names (R26). `crews_board.ts` is the server's part and
+`crews_board_panel.ts` the browser's.
+
+- A run is listed when the coach reaches the quay on a card with a `night`, so
+  never practice. Its class goes by the crew list, which is fixed when the coach
+  leaves: someone who logs out on the way is still named. A crew of one is not listed.
+- Runs are listed, not crews: a crew may stand there more than once. Of two equal
+  scores the older stands first.
+- The silver horn stands beside a crew whose members all hold a gold lamp on
+  each of nights 1 to 5, beside their older runs too.
+
+It is saved in the module's store, at the end of each run:
+
+| Key | Value |
+|-----|-------|
+| `crews:small:<card ID>`, `crews:large:<card ID>` | `{ "version": 1, "runs": [{ "score": 170, "crew": [{ "character": "char:7", "name": "wren" }] }] }`, at most ten, best first |
+| `horn:<character>` | `true` for a character with a gold lamp on each of nights 1 to 5 |
+
+- `character` is the ID in `PlayerControlled`. It is there for the horn and never sent to
+  a browser. The name is the one the character had then, and stays when the
+  character is deleted.
+- To change the shape, raise `version` and read the old one too; it waits for
+  Jacob. The server does not start on a shape it cannot read, so that nothing is written over it.
+
 ## Saved progress
 
 The component `run:progress` on the character, version 1, in `shared.ts`:
@@ -221,6 +250,8 @@ each village, at the ends of its limits. `roadTile` counts along the map's
 
 ## Events
 
+- `run:crewsBoardOpened` `{ at, nights }`: sent to a player who used the best-crews
+  board, with the best runs of each card.
 - `run:nightBoardOpened` `{ at }`, `run:helpShown` `{}` and `run:crewNotice`
   `{ text }`: sent to one player, to open the board, to open the page, and to
   show a line about their crew.

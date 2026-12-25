@@ -161,8 +161,8 @@ on a moving entity needs a larger view radius too.
   player's data before using it and never throws.
 - **Saved data.** A component on the character, `run:progress`, holds nights
   opened, and best score and lamp per night (`modules/run/README.md`, "Saved
-  progress"). Notices read join it in M4. The board is in the `run` module's
-  key-value store. The engine drops saved data that does not match its schema,
+  progress"). Notices read join it in M4. The best-crews board is in the `run`
+  module's key-value store (the same file, "The best-crews board"). The engine drops saved data that does not match its schema,
   so a change of shape needs a new version and a `migrate`.
 - **Key bindings.** E (action), Q (drop the bag), 1 to 5 (calls).
 - **Positional sound at a point.** Horn calls are played at the coach's

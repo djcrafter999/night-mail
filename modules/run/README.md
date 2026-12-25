@@ -2,9 +2,8 @@
 
 The run. So far it holds the one-bag rule, the post office counters,
 deliveries, the bags thrown and caught at the coach, lanterns (R7 to R12 and
-R28 in `docs/design.md`), and a first form of the start and the result (R3 and
-R19), and the night cards. The full score and the way home come with later
-issues (20 to 23).
+R28 in `docs/design.md`), the night cards, the start (R3), the score and the
+result (R19). Crews and the way home come with later issues (20, 22 and 23).
 
 ```ts
 import { run } from '#run';
@@ -40,9 +39,18 @@ alone (issue 24) will choose instead.
   arrives before that sees the count. Players standing on the coach's three
   starting tiles slide to the verge. A coach an admin started is left alone.
 - When the coach stops or comes to the end of the road, everyone on the copy
-  sees the result for 20 seconds: where it stopped, the bags aboard and
-  delivered, and 10 for each (R19, first form; clean swaps are not counted
-  until issue 21). Nobody is sent home yet (issue 22).
+  sees the result for 20 seconds: where it stopped, what counted, and the score
+  beside the best that night allowed. Nobody is sent home yet (issue 22).
+- The score (R19) is 10 for each bag aboard or delivered, 5 for each clean swap,
+  20 if the coach reached the quay, and 5 off for each bag lost, never below
+  zero. A mailbag is lost when it goes from the ground and nobody picked it up:
+  its 90 seconds ran out, or anything else removed it, so trampling (issue 32)
+  only has to destroy the bag. A flung bag nobody fetches is lost too. A bag
+  still in someone's hands or on the ground at the end costs nothing.
+- The best score is that of a run with every up bag aboard, every down bag
+  delivered, a clean swap in every village and the quay. It counts the bags the
+  copy opened with, which the night card sets now and the crew's size will too
+  (issue 36): 170 for 12 bags, 230 for 18.
 - A copy of the road starts one run by itself. Until each crew has its own
   copy (issue 20), restart `flagstone dev` to play again, or use
   `coach:road <player>`, which starts a new run without putting back gates,
@@ -105,8 +113,8 @@ each village, at the ends of its limits. `roadTile` counts along the map's
   coach leaves (`CLOCK_STRIKES_MS`). `night-mail:run_start` plays on it: four
   strokes of the yard clock, and the guard's first call follows. A coach an admin
   starts has no clock.
-- `run:ended` `{ aboard, delivered, score, stoppedAt? }`: once a run, to
-  everyone on the copy. `stoppedAt` is the place, and absent if nothing
+- `run:ended` `{ aboard, delivered, cleanSwaps, lost, score, best, stoppedAt? }`:
+  once a run, to everyone on the copy. `stoppedAt` is the place, and absent if nothing
   stopped the coach.
 - `run:bagThump` `{ at }`: sent to everyone on the copy each time a mailbag is
   thrown, caught, dropped, delivered or flung, once for a clean swap. The sound
@@ -129,6 +137,10 @@ copy of the map, and the points for them. A new coach starts afresh.
 `throwAboard(entity)`: throws the character's up bag aboard if the coach is
 beside them.
 
-`coachBags(instance)`: the villages whose down bag is still aboard, the
-throws, the clean swaps and their points. Undefined before a coach starts; a
+`score(instance)`: the score so far, its parts, whether the coach has reached
+the quay, and the best score. Undefined before a coach starts; a new coach
+starts afresh.
+
+`coachBags(instance)`: the villages whose down bag is still aboard, how many
+there were, the throws, the clean swaps and their points. Undefined before a coach starts; a
 new coach starts afresh.

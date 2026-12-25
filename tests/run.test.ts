@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { GroundItem } from '@flagstone-engine/inventory/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import { type MapInstance, Position } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
@@ -122,10 +123,12 @@ scenario('R4, R19: a run stopped at Hartle Bar with nothing done scores 0 and sa
   expect(coach.status(road)?.state).toBe('stopped');
   // Everyone on the road hears of it, near or far.
   for (const bot of [alice, bob])
-    expect(eventsOf(bot, 'run:ended')).toEqual([{ aboard: 0, delivered: 0, score: 0, stoppedAt: 'Hartle Bar' }]);
+    expect(eventsOf(bot, 'run:ended')).toEqual([
+      { aboard: 0, delivered: 0, cleanSwaps: 0, lost: 0, score: 0, best: 170, stoppedAt: 'Hartle Bar' },
+    ]);
 });
 
-scenario('R19: the end message counts 10 for each bag aboard or delivered, when nothing stops the coach', async (t) => {
+scenario('R19: the end message counts 10 for each bag aboard or delivered, 5 for a clean swap and 20 for the quay, and 5 off for each lost', async (t) => {
   const world = await t.startGame(game);
   const { road, coach, clearRoad, give, put, bodyAt, toTheEnd } = setUp(world);
   clearRoad();
@@ -139,7 +142,7 @@ scenario('R19: the end message counts 10 for each bag aboard or delivered, when 
   await bodyAt(30);
   expect(await act(alice)).toEqual({ ok: true });
 
-  // A clean swap in Mossford, and its bag delivered: the swap's 5 points come with the full score (issue 21).
+  // A clean swap in Mossford, and its bag delivered.
   const [mx, my] = tile(330);
   await put(bob, [mx, my - 1]);
   give(bob, 'night-mail:bag_up');
@@ -150,7 +153,38 @@ scenario('R19: the end message counts 10 for each bag aboard or delivered, when 
 
   await toTheEnd();
   expect(coach.status(road)).toMatchObject({ tile: 2400, state: 'arrived' });
-  expect(eventsOf(alice, 'run:ended')).toEqual([{ aboard: 2, delivered: 1, score: 30 }]);
+  // Nobody took the four flung bags between Mossford and Dunmere from the verge, so they disappeared: 5 off each.
+  expect(eventsOf(alice, 'run:ended')).toEqual([{ aboard: 2, delivered: 1, cleanSwaps: 1, lost: 4, score: 35, best: 170 }]);
+});
+
+scenario('R19: a run with one bag left to disappear and no other points scores 0, and a bag picked up again is not lost', async (t) => {
+  const world = await t.startGame(game);
+  const { road, give, put } = setUp(world);
+  const run = world.server.modules.use('run');
+  const alice = await world.bot('alice');
+  const [x, y] = tile(100);
+  await put(alice, [x + 3, y]);
+  give(alice, 'night-mail:bag_up');
+  await world.advance({ ticks: leavesOn(alice) - world.tick });
+  // Dropped and picked up: nothing lost.
+  expect(await alice.intent('inventory:drop', { bag: 0 })).toEqual({ ok: true });
+  const [dropped] = road.entities.with(GroundItem);
+  expect(await alice.intent('inventory:pickUp', { entity: dropped })).toEqual({ ok: true });
+  await world.advance({ ticks: 40 });
+  expect(run.score(road)).toMatchObject({ lost: 0 });
+
+  // Hartle Bar would stop the coach before the 90 seconds are over.
+  for (const gate of world.server.modules.use('roadworks').gates(road).slice(0, 1))
+    world.server.modules.use('roadworks').clear(road, gate.tiles);
+  expect(await alice.intent('inventory:drop', { bag: 0 })).toEqual({ ok: true });
+  await world.advance({ seconds: 88 });
+  expect(run.score(road)).toMatchObject({ lost: 0 });
+  await world.advance({ seconds: 3 });
+  expect(run.score(road)).toMatchObject({ lost: 1, score: 0 });
+  // A branch at 480 ends the run.
+  while (world.server.modules.use('coach').status(road)?.state === 'moving') await world.advance({ ticks: 1 });
+  await world.advance({ ticks: 1 });
+  expect(eventsOf(alice, 'run:ended')).toMatchObject([{ aboard: 0, delivered: 0, cleanSwaps: 0, score: 0 }]);
 });
 
 scenario('a new coach on the same road is a new run, with its own result', async (t) => {

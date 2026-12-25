@@ -1,14 +1,34 @@
 import type { ClientContext } from '@flagstone-engine/client';
 import type { z } from '@flagstone-engine/schema';
-import { BAG_POINTS, CoachLeaves, RESULT_MS, RunEnded, type runModule } from './shared.ts';
+import {
+  ABOARD_POINTS,
+  CLEAN_SWAP_POINTS,
+  CoachLeaves,
+  DELIVERY_POINTS,
+  LOST_POINTS,
+  QUAY_POINTS,
+  RESULT_MS,
+  RunEnded,
+  type runModule,
+} from './shared.ts';
 
 /** The rows of the result, in order: what it is and how it reads. */
-export function resultLines({ aboard, delivered, score, stoppedAt }: z.output<typeof RunEnded.schema>): [label: string, value: string][] {
+export function resultLines({
+  aboard,
+  delivered,
+  cleanSwaps,
+  lost,
+  score,
+  best,
+  stoppedAt,
+}: z.output<typeof RunEnded.schema>): [label: string, value: string][] {
   return [
-    ['The coach', stoppedAt === undefined ? 'was never stopped' : `stopped at ${stoppedAt}`],
-    ['Bags aboard', `${aboard} × ${BAG_POINTS}`],
-    ['Bags delivered', `${delivered} × ${BAG_POINTS}`],
-    ['Score', `${score}`],
+    stoppedAt === undefined ? ['The coach reached the quay', `${QUAY_POINTS}`] : ['The coach', `stopped at ${stoppedAt}`],
+    ['Bags aboard', `${aboard} × ${ABOARD_POINTS}`],
+    ['Bags delivered', `${delivered} × ${DELIVERY_POINTS}`],
+    ['Clean swaps', `${cleanSwaps} × ${CLEAN_SWAP_POINTS}`],
+    ['Bags lost', `${lost} × −${LOST_POINTS}`],
+    ['Score', `${score} of ${best}`],
   ];
 }
 

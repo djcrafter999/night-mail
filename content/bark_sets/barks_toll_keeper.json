@@ -1,0 +1,27 @@
+{
+  "voices": [
+    {
+      "speaker": "night-mail:toll_keeper",
+      "lines": {
+        "bell": [
+          "I'm coming. I said I'm coming.",
+          "Bell's there. I'm coming.",
+          "All right, all right. Boots first."
+        ],
+        "second_ring": [
+          "I heard you the first time.",
+          "Ring it again. It won't make me younger."
+        ],
+        "open": [
+          "There. Open. I was asleep, you know.",
+          "It's open. No, don't thank me.",
+          "Mind the paint."
+        ],
+        "close": [
+          "Shut. And so are my eyes.",
+          "That's that. Good night."
+        ]
+      }
+    }
+  ]
+}

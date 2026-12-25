@@ -30,12 +30,19 @@ export const CoachStopped = defineEvent({
   broadcast: true,
 });
 
+/** Sent to other modules only: the guard blows a call. `place` is what a gate or village call is for, as its landmark names it. */
+export const HornBlown = defineEvent({
+  name: 'coach:hornBlown',
+  schema: z.strictObject({ call: z.enum(['plain', 'gate', 'village', 'alarm']), place: z.string().optional() }),
+  broadcast: false,
+});
+
 export const coachModule = defineModule({
   id: 'coach',
   version: '0.1.0',
   configSchema: CoachConfigSchema,
   dependsOn: ['audio', 'lighting'],
-  events: { CoachAlarm, CoachStopped },
+  events: { CoachAlarm, CoachStopped, HornBlown },
 });
 
 /**
@@ -52,6 +59,8 @@ export type HornCall = 'plain' | 'gate' | 'village' | 'alarm';
 /** Something on the road the guard blows for: a toll gate's road tile, or the first tile of a village's limits. */
 export interface Landmark {
   readonly kind: 'gate' | 'village';
+  /** Which one it is, for `coach:hornBlown`: a village's short name. */
+  readonly place?: string;
   readonly roadTile: number;
 }
 

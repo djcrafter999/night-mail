@@ -12,6 +12,7 @@ import {
   type RoadFeature,
   type RoadworksApi,
   roadworksModule,
+  RungAgain,
   TollGate,
 } from './shared.ts';
 
@@ -223,6 +224,7 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
         use: () => {
           const gate = gateOf(instance, id);
           if (bodyHasPassed(instance, gate)) return 'coach_has_passed';
+          if (gate.state === 'waking') instance.events.emit(RungAgain, { gate: id });
           if (gate.state !== 'closed') return `gate_${gate.state}`;
           const until = instance.tick + instance.ticksFor(config.gateWakeMs);
           instance.entities.set(id, TollGate, { ...gate, state: 'waking', until });

@@ -71,7 +71,7 @@ export function coachBags(
     });
   };
   // R24: the guard blows the village call as the lead horses enter a village's limits.
-  coach.landmarks((instance) => signsOn(instance).map(({ first }) => ({ kind: 'village', roadTile: first.props.roadTile })));
+  coach.landmarks((instance) => signsOn(instance).map(({ village, first }) => ({ kind: 'village', roadTile: first.props.roadTile, place: village })));
 
   /** The limits of every village on a map: from the first of its signs along the road to the last. */
   const limitsOn = (instance: MapInstance): Limits[] => {

@@ -77,6 +77,8 @@ coach included, so check that the coach is clear first (R13).
   feature's own code; a bell's are `gate_waking`, `gate_open` and
   `coach_has_passed`. On a feature with a hold time it starts the hold.
 - `roadworks:release` `{}`: the key comes up. An unfinished hold is lost.
+- `roadworks:rungAgain` `{ gate }`: someone rang while the keeper is on his way. For
+  other modules only: his answer is a bark of the `calls` module.
 - `roadworks:bellRung` `{ gate, at }` and `roadworks:gateMoved`
   `{ gate, open, at }`: sent to everyone on the copy. `gate_bell` and
   `gate_creak` in `content/sounds/` play on them.

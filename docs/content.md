@@ -128,7 +128,7 @@ These are not NPCs. The game's modules spawn and move them.
 | `night-mail:coach_leaders` | The leaders | `coach` | Front of the chain; follows the path at the night's pace | M1 |
 | `night-mail:coach_wheelers` | The wheelers | `coach` | Follows the leaders one tile behind | M1 |
 | `night-mail:coach_body` | The coach | `coach` | Follows the wheelers; carries the lamps, the horn and the guard | M1 |
-| `night-mail:guard` | Mr Pellow | `coach` | Not a separate entity on the grid: drawn on the body's sprite. His id is used for barks | M1 |
+| `night-mail:guard` | Mr Pellow | `coach` | Not a separate entity on the grid: drawn on the body's sprite. His id is used for barks: `content/npcs/guard.json` gives his name and is never spawned | M1 |
 | `night-mail:dog` | Biscuit | `roadworks` | Chases bag carriers near Hobb's End's lane (rule R16) | M3 |
 | `night-mail:dog_crumb` | Crumb | `roadworks` | The same at Dunmere's causeway, on night 5 and Dealer's Choice | M4 |
 
@@ -221,12 +221,15 @@ with the milestone in its row.
 
 | Id | Speaker | Occasions | Lines to write | Milestone |
 |----|---------|-----------|----------------|-----------|
-| `night-mail:barks_guard` | Mr Pellow | village call (6 names), clean swap, fling, alarm (5 kinds of block), quay, night 5 quay | about 30 | M2 |
-| `night-mail:barks_landlady` | Mrs Stott | hiring, each lamp, stopped run, each night opened | about 16 | M2 |
+| `night-mail:barks_guard` | Mr Pellow | village call (6 names), clean swap, fling, alarm (gate, branch, sheep, swing bar; issue 50 adds the washout and the dark bridge), quay, night 5 quay | 30 | M2 |
+| `night-mail:barks_landlady` | Mrs Stott | hiring, each lamp, stopped run; issue 50 adds each night opened | 11 so far | M2 |
 | `night-mail:barks_pickets` | Farthing and pickets | one tip per problem, opened night by night; jeers | about 24 | M3 |
-| `night-mail:barks_toll_keeper` | The Slows | bell, opening, second ring, closing | about 12 | M2 |
-| `night-mail:barks_postmasters` | The six postmasters | take a bag, delivery, wrong bag, each in voice; the Widow Yeo's late line | about 20 | M2 |
+| `night-mail:barks_toll_keeper` | The Slows | bell, opening, second ring, closing | 10 | M2 |
+| `night-mail:barks_postmasters` | The six postmasters | take a bag, delivery, wrong bag, no bags left, each in voice; issue 50 adds the Widow Yeo's late line | 48 so far | M2 |
 | `night-mail:barks_villagers` | Villagers | coach passing, player about to be bowled over | about 10 | M3 |
+
+The sets are `content/bark_sets/`. `modules/calls/README.md` says what sets each
+occasion off, and which wait for a later issue.
 
 ### Calls (`calls` module)
 

@@ -7,7 +7,6 @@ import {
   BagDelivered,
   BagFlung,
   BagTaken,
-  PostmasterSays,
   runModule,
   SecondBagRefused,
   ThrowRefused,
@@ -22,7 +21,6 @@ export const run = defineClient(runModule, (ctx) => {
       if (self !== null) ctx.floatText(self, e.text, '#ffd9a0', 2000);
     });
 
-  ctx.on(PostmasterSays, (e) => ctx.floatText(e.entity, e.text, '#ffffff', 2500));
   ctx.on(BagTaken, (e) => ctx.floatText(e.entity, '+Up bag', '#9fe870', 1200));
   ctx.on(BagDelivered, (e) => ctx.floatText(e.entity, `+${e.points}`, '#9fe870', 2000));
 

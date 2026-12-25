@@ -3,6 +3,7 @@ import { type EntityId, firstGids } from '@flagstone-engine/schema';
 import { defineServer, followPlaced } from '@flagstone-engine/server';
 import { defineSystem, type FloorPoint, type MapInstance, OK, Position, reject, Unsaved } from '@flagstone-engine/sim';
 import { CHAIN_LENGTH } from '../coach/shared.ts';
+import { dogs } from './dogs.ts';
 import {
   ActionIntent,
   BellRung,
@@ -54,6 +55,7 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
     ...sheepAt(ctx, features),
     features,
     config,
+    ...dogs(ctx, features),
     block: (instance, tiles, ref = config.blockTile) => {
       const tile = tileOn(instance, ref);
       for (const { x, y, floor } of tiles) instance.setTile(x, y, floor, config.layer, tile);
@@ -110,6 +112,7 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
     const away = ({ at }: RoadFeature): number => Math.abs(at.x - me.x) + Math.abs(at.y - me.y);
     return lists
       .flatMap((list) => list(instance))
+      .filter(({ offeredTo }) => offeredTo?.(player) ?? true)
       .filter(({ at }) => at.floor === me.floor && Math.abs(at.x - me.x) <= 1 && Math.abs(at.y - me.y) <= 1)
       .sort((a, b) => away(a) - away(b));
   };
@@ -331,6 +334,20 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
       else if (what === 'clear') for (const { entity: branch } of api.branches(instance)) api.clearBranch(instance, branch);
       else return { ok: false, output: 'Say drop or clear.' };
       return { ok: true, output: `${api.branches(instance).length} branch(es) on ${instance.key}.` };
+    },
+  });
+
+  ctx.command({
+    name: 'roadworks:dogs',
+    role: 'admin',
+    usage: '<player>',
+    description: 'Lets the dogs out of every kennel on the copy of the map a player is in.',
+    run: ([player = '']) => {
+      const entity = ctx.findPlayer(player)?.entity;
+      const instance = entity === undefined ? undefined : world.instanceOf(entity);
+      if (instance === undefined) return { ok: false, output: `No player called '${player}' is playing.` };
+      api.letDogsOut(instance);
+      return { ok: true, output: `${api.dogs(instance).length} dog(s) on ${instance.key}.` };
     },
   });
 

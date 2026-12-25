@@ -1,8 +1,8 @@
 # roadworks
 
 What the crew acts on along the road: the action key, the toll gates with
-their lodge bells (design rule R13), fallen branches (R14) and sheep (R15), built on
-blocking and clearing tiles on one running copy of a map. Swing bars and
+their lodge bells (design rule R13), fallen branches (R14), built on
+blocking and clearing tiles on one running copy of a map, sheep (R15) and the dogs (R16). Swing bars and
 bridge lamps (R17 and R18) come later. Needs the `coach`
 module, which gates watch, `lighting`, and `npc` for the sheep.
 
@@ -36,6 +36,17 @@ module, which gates watch, `lighting`, and `npc` for the sheep.
 - A gate reads the coach's `status().tile` as a road tile, so the coach must
   walk the map's `road.path` from its first tile.
 
+- **Dogs (R16).** A dog out of his kennel lies in front of it. He goes after the
+  nearest player with a bag within 8 tiles of him, at 180 ms a tile on any
+  ground, and barks as he sets off. Beside them he knocks them down
+  (`coach.knockDown`): the bag drops and they cannot move for 1.5 seconds. Then he
+  sits for 6 seconds. He never goes more than 14 tiles from his place, nor through
+  a post office door, and goes home when he can get at nobody. Tiles are counted
+  with diagonals, as for the action key. E with empty hands beside him holds him
+  for 10 seconds, sitting or not; for a player with a bag he is no feature at
+  all, so E still throws the bag aboard. He blocks nobody, and leaps to the
+  verge when the horses are within 5 road tiles of him. The code is in `dogs.ts`.
+
 ## Placed entity `toll_gate`
 
 `{ "name": "Hartle Bar", "roadTile": 150 }`, placed where the bell hangs. The
@@ -55,6 +66,13 @@ a copy of the road opens.
 from that road tile, at the middle of the sheep's homes: that is their home side. The
 road must be straight there for as far as they wander. Nothing is there until `putSheep`.
 
+## Placed entity `kennel`
+
+`{ "name": "Biscuit" }`, the dog's name, placed where the kennel stands. His own
+place is the tile south of it. Nothing is there until `letDogsOut` names the
+kennel. The `run` module lets out `kennel_hobbs_end` when the night card's
+features have `biscuit`.
+
 ## Config
 
 | Field | Default | Meaning |
@@ -68,6 +86,9 @@ road must be straight there for as far as they wander. Nothing is there until `p
 | `gateWakeMs` | 8000 | From the bell until the gate opens |
 | `gateOpenMs` | 45000 | How long it stays open |
 | `gateHoldTiles` | 10 | An open gate waits for a coach this many road tiles away |
+| `dogPaceMs` | 180 | A dog's time for a tile. Need not be a multiple of 50 |
+| `dogSightTiles`, `dogLeashTiles` | 8, 14 | How near a carrier must be, and how far he goes from his place |
+| `dogTripMs`, `dogSitMs`, `dogPetMs` | 1500, 6000, 10000 | How long he holds a carrier, sits after it, and stays when petted |
 
 ## API (`ctx.use('roadworks')`)
 
@@ -88,6 +109,9 @@ road must be straight there for as far as they wander. Nothing is there until `p
   `{ entity, roadTile }` with the road tile of its crossing, and `sheepOn(instance,
   roadTile)` says whether one is on that tile of the coach's path. A test that needs a
   sheep to stand still puts it back with `putOn` on every tick.
+- `letDogsOut(instance, kennels?)`: puts out those placed kennels, or every one,
+  with their dogs. `dogs(instance)` lists them, each `{ entity, kennel, name, state,
+  home }`; `state` is `home`, `chasing`, `sitting` or `petted`.
 - `features(list)`: gives the action key more to work on. `list(instance)`
   returns the features now on a copy, each `{ at, holdMs?, togetherMs?, entity?, use(player) }`; `use`
   returns a reject code when it cannot be used. A hold is
@@ -114,9 +138,14 @@ coach included, so check that the coach is clear first (R13).
 - `roadworks:sheepShooed` `{ sheep, at }`: sent to everyone on the copy, with the tile the
   sheep stood on. `sheep_bleat` plays there.
 
+- `roadworks:dogBarked` `{ dog, at }`: a dog sets off after someone, with
+  `dog_bark`. `roadworks:dogPetted` `{ dog }`: someone petted him. Both go to
+  everyone on the copy.
+
 ## Commands
 
 `roadworks:block <player> <x,y> ...` and `roadworks:clear <player> <x,y> ...`
 (admin) change the copy that the player is in. `roadworks:branches <player>
-<drop|clear>` drops a branch on every site of that copy, or clears them all. `roadworks:sheep <player>
-<number>` puts that many sheep at each crossing of that copy, 0 to 5.
+<drop|clear>` drops a branch on every site of that copy, or clears them all. `roadworks:dogs
+<player>` lets the dogs out of every kennel there. `roadworks:sheep
+<player> <number>` puts that many sheep at each crossing there, 0 to 5.

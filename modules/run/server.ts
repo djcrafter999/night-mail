@@ -4,7 +4,7 @@ import type { EntityId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { type FloorPoint, type MapInstance, Position, Sprite, Unsaved } from '@flagstone-engine/sim';
 import { roadOf } from '../coach/path.ts';
-import type {} from '../roadworks/shared.ts';
+import { BISCUITS_KENNEL } from '../roadworks/shared.ts';
 import { coachBags } from './coach_bags.ts';
 import { crews } from './crew.ts';
 import { crewNotices } from './crew_notices.ts';
@@ -123,6 +123,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     openOffices(instance, features.includes('bags'));
     if (features.includes('branches')) roadworks.dropBranches(instance, branchSites);
     if (features.includes('sheep')) roadworks.putSheep(instance, SHEEP_PER_CROSSING);
+    if (features.includes('biscuit')) roadworks.letDogsOut(instance, [BISCUITS_KENNEL]);
     if (!features.includes('toll_gates')) for (const { entity } of roadworks.gates(instance)) roadworks.removeGate(instance, entity);
   };
   for (const instance of world.instances.list()) setOut(instance);

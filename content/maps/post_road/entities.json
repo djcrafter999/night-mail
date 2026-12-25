@@ -76,5 +76,6 @@
   {"id":"postmaster_dunmere","type":"npc_spawner","x":574,"y":143,"props":{"npc":"night-mail:postmaster_dunmere"}},
   {"id":"villager_dunmere_1","type":"npc_spawner","x":570,"y":182,"props":{"npc":"night-mail:villager"}},
   {"id":"villager_dunmere_2","type":"npc_spawner","x":586,"y":182,"props":{"npc":"night-mail:villager"}},
+  {"id":"kennel_hobbs_end","type":"kennel","x":276,"y":169,"props":{"name":"Biscuit"}},
   {"id":"light_quay","type":"light","x":636,"y":62,"props":{"radius":7,"color":"#5cff8c","intensity":1}}
 ]

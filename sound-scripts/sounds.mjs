@@ -1,7 +1,7 @@
 /**
  * The placeholder sounds: the guard's four horn calls, the lodge bell, the
  * toll gate, a branch dragged clear, a mailbag landing, the coach's hooves, a
- * player knocked down, and the start and the two ends of a run. Issues 58 and
+ * player knocked down, a dog, and the start and the two ends of a run. Issues 58 and
  * 59 make the final ones.
  *
  *   sh sound-scripts/build.sh    renders them and encodes content/sounds/*.ogg
@@ -151,4 +151,20 @@ const wheels = (seconds, seed) => mix(lowpass(noise(seconds, seed, 'brown'), 260
   shape(yelp, (s) => Math.min(1, s / 0.015) * Math.max(0, 1 - s / 0.32) ** 1.3);
   mix(b, bandpass(yelp, 1000, 0.8), 0.09, 0.4);
   out('bowled', b, 0.7);
+}
+{ // dog_bark: two gruff barks from a dog who is pleased to see a bag
+  const b = buffer(0.8);
+  for (const [t, gain, pitch] of [[0, 1, 1], [0.3, 0.85, 1.08]]) {
+    const bark = buffer(0.2);
+    let phase = 0;
+    for (let i = 0; i < bark.length; i++) {
+      const s = i / RATE;
+      phase += (2 * Math.PI * pitch * (s < 0.04 ? 260 + s * 5000 : 460 - (s - 0.04) * 1500)) / RATE;
+      for (let n = 1; n <= 7; n++) bark[i] += Math.sin(phase * n) / n;
+    }
+    mix(bark, bandpass(noise(0.2, 520 + Math.round(t * 10)), 1100, 0.9), 0, 0.9);
+    shape(bark, (s) => Math.min(1, s / 0.01) * Math.exp(-s * 18));
+    mix(b, bandpass(bark, 800, 0.7), t, gain);
+  }
+  out('dog_bark', b, 0.7);
 }

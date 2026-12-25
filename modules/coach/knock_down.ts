@@ -54,13 +54,13 @@ export function knockDowns(ctx: ServerContext<typeof coachModule>): CoachApi['kn
     const before = instance.entities.get(entity, Position);
     const movement = instance.entities.get(entity, Movement);
     if (before === undefined || movement === undefined) return;
-    const { x, y, floor } = to ?? before;
-    const at = { x, y, floor };
+    // Someone caught in mid-step ends up on the tile they are stepping onto.
+    const { x, y } = to ?? movement.step?.to ?? before;
+    const at = { x, y, floor: before.floor };
     const until = instance.tick + instance.ticksFor(ms);
     down.set(entity, { until, speedMs: down.get(entity)?.speedMs ?? movement.speedMs });
-    instance.entities.set(entity, Movement, { ...movement, speedMs: HELD_SPEED_MS });
-    // Without a new tile this only ends their walk, on the tile they are on.
-    putOn(instance, entity, at, SLIDE_MS);
+    instance.entities.set(entity, Movement, { ...movement, path: [], speedMs: HELD_SPEED_MS });
+    if (to !== undefined) putOn(instance, entity, at, SLIDE_MS);
     dropAll(instance, entity, at);
     instance.entities.set(entity, Dizzy, { untilMs: (until * 1000) / world.tickRate });
     instance.events.emit(KnockedDown, { entity, at });

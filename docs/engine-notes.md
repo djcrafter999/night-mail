@@ -86,10 +86,34 @@ settings are in `flagstone.config.ts`.
 | particles, weather | no | | Could add dust and rain later; not needed and particles vanish in the dark (issue 35) |
 
 Game config in words: tile size 32, a player's step 200 ms, view radius
-16 tiles (see the open question in `design.md`), the start position in
+30 tiles (see "View radius" below), the start position in
 `night-mail:yard`, one player sprite. `night-mail:test` is a small map for
 trying modules out, which no player reaches: tests take a bot there with
 `botOnField` in `modules/shared/test_field.ts`.
+
+### View radius
+
+`viewRadius` is how far from a player, in tiles, the server sends entities.
+A light belongs to its entity, so it appears all at once when the entity is
+sent. For the coach's lamps to slide in, the body must be sent before its
+light can touch the screen: half the screen's width, plus the light's 6
+tiles, minus 1, because the browser draws a step from the tile it leaves.
+
+The browser zooms in whole steps, so what a window shows depends on its
+height. Under 768 pixels high there is no zoom, and a wide window shows most:
+
+| Window | Tiles to each side | Radius needed |
+|--------|--------------------|---------------|
+| 960 by 540, 1920 by 1080 | 15 | 20 |
+| 1280 by 720 | 20 | 25 |
+| 1366 by 650 | 21.3 | 27 |
+| 1536 by 730 | 24 | 29 |
+| 1600 by 760 | 25 | 30 |
+
+At 30 the lamps slide in on all of these (issue 93, 2026-12-25; captured at
+960 by 540 and 1280 by 720). A window under 768 pixels high and wider than
+1,600 can still show them switch on near its edge. A light of a larger radius
+on a moving entity needs a larger view radius too.
 
 ## Game-local modules
 
@@ -171,7 +195,8 @@ trying modules out, which no player reaches: tests take a bot there with
   123,000. A hundred solo practice copies would be far more map than the
   engine has been tested with. M6's load test sets the real limit on
   copies, and rule R30's number follows it.
-- **Network:** players receive entities within 16 tiles. The horn is a
+- **Network:** players receive entities within 30 tiles (16 until issue
+  93); M6's load test measures what that costs. The horn is a
   sound event, not an entity, so it costs one small message per call per
   crew member.
 
@@ -489,8 +514,8 @@ problem, the stand-in and where it is in the code, when to remove it, and
 its issue here (label `engine`).
 
 - **A sound at an entity the browser cannot see plays at full volume** (v1.3.0,
-  found 2026-12-25). Whatever the sound's range, a player more than 16 tiles
-  from the entity hears it as if it were beside them. It happens with
+  found 2026-12-25). Whatever the sound's range, a player further from the
+  entity than the view radius hears it as if it were beside them. It happens with
   `audio.play(id, entity)` and with a sound cued with `"at": "entity"`. The
   game has no stand-in and needs none: all its sounds play at tiles, the
   hooves too. Keep it so until the fix. Issue 91.

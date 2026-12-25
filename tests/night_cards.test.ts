@@ -8,7 +8,7 @@ import { PATH, type Point } from '../map-scripts/post_road.ts';
 import type {} from '../modules/coach/shared.ts';
 import type { NightCard } from '../modules/run/night_card.ts';
 import { OfficeCounter } from '../modules/run/shared.ts';
-import { copyOf } from '../modules/shared/test_road.ts';
+import { copyOf, crewOf } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -49,6 +49,7 @@ test('validate accepts the cards as they are and rejects what a card cannot say'
   }
 });
 
+type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 type Start = Parameters<Parameters<typeof scenario>[1]>[0]['startGame'];
 
 /** The game with its roads set up from another card: one of its own, or night 1 with a change. */
@@ -76,9 +77,9 @@ function setOutOn(world: TestWorld, road = world.instance(ROAD) as MapInstance) 
   };
 }
 
-/** A bot at the start of the road, once the coach has left. */
+/** A bot at the start of its crew's road, once the coach has left. Its mate stays in the yard: alone it would get the practice run (R29). */
 async function ride(world: TestWorld) {
-  const alice = await world.bot('alice');
+  const [alice] = (await crewOf(world, 'alice', 'bob')) as [Bot, Bot];
   const [x, y] = PATH[0] as Point;
   expect(world.command(`teleport alice ${x + 4} ${y + 2} 0 ${ROAD}`)).toMatchObject({ ok: true });
   await alice.waitFor(() => alice.mapId() === ROAD);

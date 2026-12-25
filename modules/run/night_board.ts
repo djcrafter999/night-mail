@@ -17,8 +17,9 @@ import {
 
 /**
  * The night board in the yard, where the leader picks the crew's night (R3),
- * and the page for new characters. Returns the card ID picked for a copy of
- * the road, which is undefined if its crew has not picked one.
+ * and the page for new characters. Returns the card ID for a copy of the road:
+ * its crew's pick, undefined if they have not picked one, and practice for a
+ * player alone (R29).
  */
 export function nightBoard(ctx: ServerContext<typeof runModule>, progress: NightProgress): (road: MapInstance) => string | undefined {
   const { config, world } = ctx;
@@ -57,6 +58,7 @@ export function nightBoard(ctx: ServerContext<typeof runModule>, progress: Night
     const view: ReturnType<typeof NightBoardView.schema.parse> = {
       chosen: pickOf(leader) ?? config.card,
       leader: leader === player ? null : (playerOf(leader)?.name ?? null),
+      alone: parties.partyOf(player) === undefined,
       open: [],
       lamps: {},
     };
@@ -122,7 +124,7 @@ export function nightBoard(ctx: ServerContext<typeof runModule>, progress: Night
   return (road) => {
     const [, kind, id] = /^(party|player):(.+)$/.exec(instances.ownerOf(road) ?? '') ?? [];
     if (id === undefined) return undefined;
-    if (kind === 'player') return picks.get(id);
+    if (kind === 'player') return config.practiceCard;
     const member = ctx.players().find((p) => String(parties.partyOf(p.entity)) === id);
     return member && pickOf(leaderOf(member.entity));
   };

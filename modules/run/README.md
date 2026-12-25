@@ -30,10 +30,16 @@ edited during `flagstone dev` counts for copies opened after that.
 | `lanternRadius` | The radius of every player's lantern (R28) |
 
 `npx flagstone docs content` has the full schema. A copy of
-the road gets the card its crew's leader picked at the night board, or a player
-alone their own pick. Without a pick it gets the one in the module's config,
-`[run, { card: 'night-mail:night_1' }]` by default. Set it to
-`night-mail:practice` to try that one. A player alone will get practice (issue 24).
+the road gets the card its crew's leader picked at the night board. Without a
+pick it gets `card` in the module's config, `night-mail:night_1` by default.
+
+A player who goes through the gate without a party gets `practiceCard`,
+`night-mail:practice` by default, whatever they picked (R29). The card is night
+1's road without the branches and with a slower coach. Its bags are what a crew
+of two gets: one up bag at each office, which is every card's load until the
+crew's size counts (issue 36). A run is practice when its card has no `night`:
+that is what keeps it off the board and what saving progress must go by (issue
+23). To try a night alone in `flagstone dev`, set `practiceCard` to it.
 
 ## The night board and the page
 
@@ -48,6 +54,8 @@ the server's part and `yard_panels.ts` the browser's.
 - The pick is the leader's own and is kept until the server restarts. A new
   leader brings theirs. It is read when the first of the crew goes through
   the gate, and a later pick counts for the next road.
+- A player alone may pick too, for the crew they lead later. The board tells them
+  that they get the practice run until then.
 - "How the mail runs" (`run:help`, its words in `help_text.ts`) opens once for a
   character with no finished run, on a map with a night board. A server
   restart forgets who has seen it. A button on the board opens it again.

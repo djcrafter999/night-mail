@@ -17,6 +17,8 @@ export default defineGame({
   tileSize: 32,
   startMap: 'night-mail:yard',
   startPosition: { x: 28, y: 16 },
+  // Far enough that a light of radius 6 comes in from the edge of the screen: docs/engine-notes.md, "View radius".
+  viewRadius: 30,
   player: { sprite: 'night-mail:character', speedMs: 200 },
   // The reasons for each setting are in docs/engine-notes.md, "Modules".
   modules: [

@@ -20,7 +20,7 @@ export const nightBoard = capture(async (c) => {
   c.expect((await c.player.panel('run:help')) === null, 'the page closes when the board opens');
   await c.wait(500);
   const board = (await c.player.panel('run:nightBoard')) ?? '';
-  c.expect(board.includes('A Fine Night') && board.includes("Tonight's run") && !board.includes('Practice'), `the board reads: ${board}`);
+  c.expect(board.includes('A Fine Night') && board.includes('Your pick') && !board.includes('Practice Run'), `the board reads: ${board}`);
   await c.shot('night-board', { clip: 'page' });
   await c.player.hold('KeyS', 700);
   await c.waitFor(async () => (await c.player.panel('run:nightBoard')) === null, { message: 'the board stayed open' });

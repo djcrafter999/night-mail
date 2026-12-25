@@ -60,6 +60,7 @@ export const RunConfigSchema = z.strictObject({
   card: ref('night_cards', 'The night card of a copy of the road whose crew has not picked a night at the board.').default(
     'night-mail:night_1',
   ),
+  practiceCard: ref('night_cards', 'The night card of a player who goes out without a party (R29).').default('night-mail:practice'),
 });
 export type RunConfig = z.output<typeof RunConfigSchema>;
 
@@ -99,6 +100,8 @@ export const NightBoardView = defineComponent({
     chosen: z.string(),
     /** The name of the leader who picks it, or null if that is this player. */
     leader: z.string().nullable(),
+    /** Whether the player has no party, and so gets the practice run whatever they pick (R29). */
+    alone: z.boolean(),
     /** The card IDs of the nights open to this player. */
     open: z.array(z.string()),
     /** The player's best lamp for each card ID that has one. */

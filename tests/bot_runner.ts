@@ -1,7 +1,9 @@
 import type { TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import type { Point } from '../map-scripts/post_road.ts';
-import type { Runner } from './crew_plan.ts';
+import { Bag, GroundItem } from '@flagstone-engine/inventory/shared';
+import type { Carrier } from './carrying_plan.ts';
+import { along, type Runner } from './crew_plan.ts';
 import type { ForkRunner } from './fork_plan.ts';
 import { CROSSING_REACH, type Drover } from './lambing_plan.ts';
 import type { Lamplighter } from './no_moon_plan.ts';
@@ -97,10 +99,47 @@ export function botDrover(world: TestWorld, bot: Bot, paceMs = 300): Drover {
   };
 }
 
+/** The ticks a runner takes for a tile. */
+const STEP_TICKS = 4;
+
+/** The same with what one runner needs for a dog, or for two bags at an office. */
+export function botCarrier(world: TestWorld, bot: Bot, paceMs: number): Carrier {
+  const drover = botDrover(world, bot, paceMs);
+  const leaves = (eventsOf(bot, 'run:coachLeaves')[0] as { atMs: number }).atMs / 50;
+  const ticksPerTile = paceMs / 50;
+  return {
+    ...drover,
+    drop: async () => {
+      const slot = bot.self().get(Bag)?.slots.findIndex((s) => s !== null) ?? -1;
+      expect(await bot.intent('inventory:drop', { bag: slot }), `${bot.name} drops a bag`).toEqual({ ok: true });
+    },
+    pickUp: async () => {
+      const { x, y } = bot.self();
+      const [bag] = bot.entities().filter((e) => e.get(GroundItem) != null && Math.max(Math.abs(e.x - x), Math.abs(e.y - y)) <= 1);
+      expect(await bot.intent('inventory:pickUp', { entity: bag?.id }), `${bot.name} picks a bag up at ${x},${y}`).toEqual({ ok: true });
+    },
+    chaseCoach: async (from, side, path) => {
+      let at = from;
+      for (;;) {
+        // The body is two road tiles behind the leaders. Half a second to spare.
+        const bodyAt = (n: number) => leaves + (n + 2) * ticksPerTile;
+        let level = at + 1;
+        while (world.tick + (level - at) * STEP_TICKS + 10 > bodyAt(level)) level++;
+        await drover.walk(along(at, level, side, path));
+        at = level;
+        if (world.tick <= bodyAt(level) + 2) break;
+      }
+      await drover.coachAt(at, 'body');
+      await drover.act();
+      return at;
+    },
+  };
+}
+
 /** The same for a night with a swing bar. */
 export function botForkRunner(world: TestWorld, bot: Bot, paceMs: number): ForkRunner {
   return {
-    ...botDrover(world, bot, paceMs),
+    ...botCarrier(world, bot, paceMs),
     swingBar: async () => {
       const swung = () => eventsOf(bot, 'roadworks:barSwung').length;
       const before = swung();

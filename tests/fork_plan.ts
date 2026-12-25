@@ -1,9 +1,10 @@
 import { type Point, PATH } from '../map-scripts/post_road.ts';
 import { along, cleanSwap, cleanSwapAtPost, pastBranch, toOffice } from './crew_plan.ts';
-import { COMMON, CROSSING_REACH, DOWN, type Drover, LAMB_LANE, ring } from './lambing_plan.ts';
+import { type Carrier, pastBiscuit } from './carrying_plan.ts';
+import { COMMON, CROSSING_REACH, DOWN, LAMB_LANE, ring } from './lambing_plan.ts';
 
 /** One of a crew on a night with a swing bar, played by bots in `fork_night.test.ts`. */
-export interface ForkRunner extends Drover {
+export interface ForkRunner extends Carrier {
   /** Holds the action key until the bar beside them has swung. */
   swingBar(): Promise<void>;
 }
@@ -14,10 +15,10 @@ export const AT_BAR: Point = [(PATH[HOBBS_FORK]?.[0] as number) - 1, (PATH[HOBBS
 
 /**
  * The Fork (night 3) for a crew of two: every gate, branch and crossing, the swing bar,
- * and every bag but those of Hobb's End, where Biscuit is out from this night (issue 51 has them fetched too).
+ * and every bag. From this night Biscuit is out for them at Hobb's End.
  */
 export const FORK_FOR_TWO: readonly ((r: ForkRunner) => Promise<void>)[] = [
-  // Hartle Bar, Mossford, Mossford Common, the swing bar, Crowle, Thrush Hill, the branch at 2,290 and Quay Bar.
+  // Hartle Bar, Mossford, Mossford Common, the swing bar, Hobb's End, Crowle, Thrush Hill, the branch at 2,290 and Quay Bar.
   async (r) => {
     await ring(r, 'hartle_bar', 0, 150, 0);
     await r.walk(along(151, 330, -1));
@@ -26,7 +27,10 @@ export const FORK_FOR_TWO: readonly ((r: ForkRunner) => Promise<void>)[] = [
     await r.mindSheep(COMMON);
     await r.walk([...along(COMMON.at + CROSSING_REACH, HOBBS_FORK - 2, -1), AT_BAR]);
     await r.swingBar();
-    await cleanSwapAtPost(r, 'crowle', HOBBS_FORK);
+    await r.walk(along(HOBBS_FORK, 1130, -1));
+    await pastBiscuit(r);
+    await r.walk(toOffice('hobbs_end', -1).back);
+    await cleanSwapAtPost(r, 'crowle', 1130);
     await r.walk(along(1532, 1830, 1));
     await cleanSwap(r, 'thrush_hill');
     await r.walk(toOffice('thrush_hill', 1).back);

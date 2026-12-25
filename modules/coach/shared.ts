@@ -1,5 +1,5 @@
 import { type EntityId, z } from '@flagstone-engine/schema';
-import { defineEvent, defineModule, type FloorPoint, FloorPointSchema, type MapInstance } from '@flagstone-engine/sim';
+import { defineComponent, defineEvent, defineModule, type FloorPoint, FloorPointSchema, type MapInstance } from '@flagstone-engine/sim';
 
 /** The module's config, given next to it in flagstone.config.ts: [coach, { ... }]. */
 export const CoachConfigSchema = z.strictObject({
@@ -13,6 +13,7 @@ export const CoachConfigSchema = z.strictObject({
   hornGapMs: z.int().positive().default(1000).describe('Least time from the start of one horn call to the start of the next.'),
   hornRange: z.number().positive().default(160).describe('Tiles from the coach within which a crew member hears the horn.'),
   hoovesEveryMs: z.int().positive().default(2000).describe('Length of the hooves sound, which plays again as soon as it ends.'),
+  bowledMs: z.int().positive().default(2000).describe('How long a player the horses bowl over cannot move.'),
   gateCallTiles: z.int().nonnegative().default(60).describe('The gate call sounds this many road tiles before a toll gate.'),
 });
 export type CoachConfig = z.output<typeof CoachConfigSchema>;
@@ -58,12 +59,36 @@ export const CoachArrived = defineEvent({
   broadcast: true,
 });
 
+/** Someone is knocked down and drops what they carry (R6, R16). `at` is the tile they end on. `night-mail:bowled` plays on it. */
+export const KnockedDown = defineEvent({
+  name: 'coach:knockedDown',
+  schema: z.strictObject({ entity: z.int(), at: FloorPointSchema }),
+  broadcast: true,
+});
+
+/** The coach runs over a bag on the road, which is lost (R6). */
+export const BagTrampled = defineEvent({
+  name: 'coach:bagTrampled',
+  schema: z.strictObject({ at: FloorPointSchema }),
+  broadcast: true,
+});
+
+/** Until when a player sees stars, on the server's clock. It stays on them afterwards, out of date. */
+export const Dizzy = defineComponent({
+  id: 'coach:dizzy',
+  schema: z.strictObject({ untilMs: z.number() }),
+  version: 1,
+  persist: false,
+  sync: 'observers',
+});
+
 export const coachModule = defineModule({
   id: 'coach',
   version: '0.1.0',
   configSchema: CoachConfigSchema,
-  dependsOn: ['audio', 'lighting'],
-  events: { CoachAlarm, CoachArrived, CoachHooves, CoachStopped, HornBlown },
+  dependsOn: ['audio', 'inventory', 'lighting'],
+  components: { Dizzy },
+  events: { BagTrampled, CoachAlarm, CoachArrived, CoachHooves, CoachStopped, HornBlown, KnockedDown },
 });
 
 /**
@@ -137,6 +162,12 @@ export interface CoachApi {
   places(nameOf: (instance: MapInstance, roadTile: number) => string | undefined): void;
   /** Adds things the guard blows the gate or village call for (R24): `list` gives the ones on a copy. Call it during setup. */
   landmarks(list: (instance: MapInstance) => readonly Landmark[]): void;
+  /**
+   * Knocks a player down: they drop what they carry and cannot move for `ms`.
+   * With `to`, a free tile, they slide there first; without it their walk ends
+   * where they are. Call it from a system or an intent.
+   */
+  knockDown(instance: MapInstance, player: EntityId, ms: number, to?: FloorPoint): void;
 }
 
 declare module '@flagstone-engine/sim' {

@@ -1,4 +1,5 @@
 import type {} from '@flagstone-engine/audio';
+import { GroundItem } from '@flagstone-engine/inventory/shared';
 import type {} from '@flagstone-engine/lighting/shared';
 import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
@@ -18,8 +19,10 @@ import {
 } from '@flagstone-engine/sim';
 import { putOn, queueStep } from '../shared/moves.ts';
 import { hornPoint } from './horn.ts';
-import { behindStart, gapIn, roadOf, tilesThrough } from './path.ts';
+import { knockDowns } from './knock_down.ts';
+import { behindStart, gapIn, roadOf, tilesThrough, vergeNear } from './path.ts';
 import {
+  BagTrampled,
   CHAIN_LENGTH,
   COACH_LAMP,
   CoachAlarm,
@@ -69,6 +72,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
   const { config, world } = ctx;
   const lighting = ctx.use('lighting');
   const audio = ctx.use('audio');
+  const knockDown = knockDowns(ctx);
   const chains = new WeakMap<MapInstance, Chain>();
 
   /**
@@ -121,6 +125,19 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
           !chain.entities.includes(id),
       );
 
+  /** R6: the horses are about to enter a tile. Players on it are bowled over onto the verge, and bags on it are lost. */
+  const sweep = (instance: MapInstance, chain: Chain, tile: FloorPoint): void => {
+    for (const id of [...instance.index.at(tile.x, tile.y, tile.floor)]) {
+      if (instance.entities.has(id, PlayerControlled)) {
+        const aside = vergeNear(instance, tile, chain.path) ?? instance.findFreeTile(tile);
+        if (aside !== null) knockDown(instance, id, config.bowledMs, aside);
+      } else if (instance.entities.has(id, GroundItem)) {
+        instance.entities.destroy(id);
+        instance.events.emit(BagTrampled, { at: tile });
+      }
+    }
+  };
+
   ctx.system(
     defineSystem({
       id: 'coach:drive',
@@ -138,6 +155,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
           instance.events.emit(CoachArrived, bodyOf(chain));
           return;
         }
+        if (!isBlock(instance, chain, next)) sweep(instance, chain, next);
         if (!instance.isFree(next.x, next.y, next.floor)) {
           const tile = lead - chain.behind;
           const place = nameOf(instance, tile + 1);
@@ -269,6 +287,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
       const chain = chains.get(instance);
       return chain && statusOf(chain);
     },
+    knockDown,
     places: (name) => {
       placeNames.push(name);
     },

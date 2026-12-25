@@ -1,5 +1,5 @@
 import { z } from '@flagstone-engine/schema';
-import type { FloorPoint } from '@flagstone-engine/sim';
+import { DIRECTION_OFFSETS, type FloorPoint, type MapInstance } from '@flagstone-engine/sim';
 
 const RoadProperties = z.object({ road: z.object({ path: z.array(z.tuple([z.int(), z.int()])).min(2) }) });
 
@@ -34,6 +34,31 @@ export function tilesThrough(corners: readonly FloorPoint[]): FloorPoint[] {
     }
   }
   return tiles;
+}
+
+/**
+ * The free verge tile the fewest steps from a tile of the road, going round
+ * whatever blocks the way. The road is three tiles wide with the path in the
+ * middle, so the verge begins two tiles from the path. A tile with a trigger or
+ * a portal is passed over: someone put there would not set it off.
+ */
+export function vergeNear(instance: MapInstance, from: FloorPoint, path: readonly FloorPoint[]): FloorPoint | undefined {
+  const { floor } = from;
+  const onRoad = (x: number, y: number): boolean =>
+    path.some((p) => p.floor === floor && Math.abs(p.x - x) <= 1 && Math.abs(p.y - y) <= 1);
+  const queue = [{ x: from.x, y: from.y, floor }];
+  const seen = new Set([`${from.x},${from.y}`]);
+  for (const tile of queue) {
+    if (instance.isFree(tile.x, tile.y, floor) && !onRoad(tile.x, tile.y) && instance.featuresAt(tile.x, tile.y, floor).length === 0)
+      return tile;
+    for (const dir of ['north', 'east', 'south', 'west'] as const) {
+      const [x, y] = [tile.x + DIRECTION_OFFSETS[dir].x, tile.y + DIRECTION_OFFSETS[dir].y];
+      if (seen.has(`${x},${y}`) || instance.grid.blocksMove(x, y, floor)) continue;
+      seen.add(`${x},${y}`);
+      queue.push({ x, y, floor });
+    }
+  }
+  return undefined;
 }
 
 /** Where two tiles are not neighbours (no diagonals): the index of the second, or -1 if the path has no gap. */

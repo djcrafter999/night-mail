@@ -294,7 +294,7 @@ start of each step and takes it back, so the player shakes by about 6
 pixels all the time (measured). For the 2 seconds of R6 and the 1.5 of R16,
 also set the player's `Movement.speedMs` to 10,000: the shaking was then
 under a fifth of a pixel. Give the old speed back *before* the guard lets go, or the
-first step takes 10 seconds. Issue 32 builds this.
+first step takes 10 seconds. `knockDown` in the `coach` module does this.
 
 ### Found: a player can act on the moving coach (issue 11, 2026-12-25)
 
@@ -343,9 +343,10 @@ sent; all of these are still missing on v1.3.0.
 ### Holding a player in place shakes
 
 - **Needed for:** bowled over (R6) and tripped by the dog (R16), M3.
-- **Stand-in in the game:** none yet. Issue 32 will slow the player to a
-  crawl while a guard refuses their steps, as "Found: moving a player"
-  describes.
+- **Stand-in in the game:** the player is slowed to a crawl while a guard
+  refuses their steps, as "Found: moving a player" describes:
+  `HELD_SPEED_MS` in `modules/coach/knock_down.ts`, marked `ENGINE-GAP`.
+  Remove it when the engine can hold a player (issue 122).
 - **Engine's answer:** unconfirmed: not asked yet.
 - **Message draft:** "core: hold a player in place". A module can refuse a
   player's steps with a guard, but the browser cannot know that, so with a

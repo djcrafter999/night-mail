@@ -5,8 +5,8 @@ wheelers, body) on consecutive tiles, all stepping at once at one pace
 (design rules R1 and R27). Before each step it reads the tile ahead of the
 leaders. If that is not free, the coach stops for good, at the place that
 blocks it (R4). While a block lies within 12 tiles ahead, the guard calls the
-alarm every 2 seconds (R5). A player on the road sets off no alarm, but still
-stops the coach until bowling over is built (issue 32). The guard blows the
+alarm every 2 seconds (R5). A player on the road neither sets off the alarm nor
+stops the coach: the horses bowl them over (R6). The guard blows the
 horn (R24). The bags aboard are the `run` module's. The `run` module
 starts it, 30 seconds after the first player arrives.
 
@@ -21,6 +21,7 @@ starts it, 30 seconds after the first player arrives.
 | `hornGapMs` | 1000 | Least time from the start of one horn call to the start of the next |
 | `hornRange` | 160 | Tiles from the body within which a player hears the horn |
 | `hoovesEveryMs` | 2000 | Length of the hooves sound, which plays again as soon as it ends |
+| `bowledMs` | 2000 | How long a player the horses bowl over cannot move |
 | `gateCallTiles` | 60 | How far before a toll gate the gate call sounds |
 
 ## API (`ctx.use('coach')`)
@@ -44,6 +45,9 @@ starts it, 30 seconds after the first player arrives.
   `{ kind: 'gate' | 'village', roadTile, place? }` for each toll gate and each
   near sign on a copy; `place` is the village's short name. `roadworks` gives the gates and `run` the villages. Call it
   during setup.
+- `knockDown(instance, player, ms, to?)`: the player drops what they carry and
+  cannot move for `ms`. With `to`, a free tile, they slide there first. See
+  "Knocked down".
 
 `path.ts` has `tilesThrough(corners)`, every tile along straight lines, and
 `roadOf(properties)`, the road of a map.
@@ -74,6 +78,21 @@ moves it nearer to each listener, because of the engine's limits (issue 90).
 Anything that must show where the coach is, such as the route strip, has to
 send that itself.
 
+## Knocked down
+
+When the horses are about to enter a tile, anyone on it slides to the nearest
+free verge tile (`vergeNear` in `path.ts`: two tiles or more from the path, not
+on a doorstep or a gate, and never across a wall), drops their bag there and
+cannot move for 2 seconds (R6). A bag on the tile is destroyed, and the `run`
+module counts it as lost. If something else on the tile stops the coach, nothing
+on it is touched. The coach loses no time.
+
+While someone is down, a guard refuses `core:step` and `core:moveTo` with
+`knocked_down`, and their speed is slowed to a crawl to keep the browser from
+shaking them, a stand-in until the engine can hold a player (issue 122). They
+can still use the action key and pick up a bag. `client.ts` draws stars over
+them, from the `coach:dizzy` component.
+
 ## The hooves
 
 `night-mail:hooves` is two seconds of hooves and wheels, heard within 24 tiles.
@@ -93,6 +112,9 @@ tile it is on, where the guard sits.
   clear or the coach stops. The horn's alarm call sounds with it.
 - `coach:hooves` `{ at }`: the hooves begin to sound, at the leaders' tile. Not a
   steady signal of where the coach is: it is left out around horn calls.
+- `coach:knockedDown` `{ entity, at }`: a player is knocked down, and ends on
+  `at`. `night-mail:bowled` plays on it.
+- `coach:bagTrampled` `{ at }`: the horses ran over a bag.
 - `coach:arrived` `{ body, at }`: once, when the leaders are at the end of the
   path. `night-mail:run_finish` plays on it, for everyone on the copy.
 - `coach:stopped` `{ body, at, tile, place }`: once, when a block stops the

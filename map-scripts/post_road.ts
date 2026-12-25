@@ -1,0 +1,325 @@
+import type { MapBuilder } from '@flagstone-engine/schema';
+
+/**
+ * Builds the Saltwick Road, `night-mail:post_road`, from a table of road
+ * segments: road tiles 0 to 1,200 so far, Hartle Cross to Half-Way Bar.
+ * `world.ts` runs it. The places are listed in docs/content.md, "Places on
+ * the road".
+ *
+ * The coach's path is stored in the map's properties as `road.path`, one
+ * [x, y] per road tile, so `road.path[150]` is road tile 150.
+ */
+
+export type Point = readonly [x: number, y: number];
+type Heading = 'north' | 'east' | 'south' | 'west';
+type Segment = readonly [Heading, number];
+
+const STEP: Record<Heading, Point> = { north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0] };
+
+const WIDTH = 640;
+const HEIGHT = 192;
+
+/** Road tile 0, the yard gate at Hartle Cross. */
+const START: Point = [4, 24];
+
+/** The road tile each segment ends on is in the comment. */
+const SEGMENTS: readonly Segment[] = [
+  ['east', 60],
+  ['south', 8],
+  ['east', 48], // 116
+  ['south', 46], // 162, Hartle Bar at 150
+  ['west', 52],
+  ['south', 6],
+  ['west', 32],
+  ['south', 38], // 290
+  ['east', 80], // 370, Mossford 300 to 360
+  ['south', 30],
+  ['west', 50], // 450, Mossford Common at 440
+  ['south', 22],
+  ['east', 102], // 574, Mossford Water at 560
+  ['north', 124], // 698, Nettle Bar at 650
+  ['east', 126], // 824, Nettlecombe 700 to 760
+  ['south', 36], // 860, Hobb's Fork
+  // The High Road, 180 tiles. The Low Road (issue 17) is planned to run
+  // south 58, west 26, north 14, west 10, south 28, west 44 from the fork.
+  ['west', 56],
+  ['south', 44],
+  ['west', 38],
+  ['south', 28],
+  ['east', 14], // 1,040, the roads rejoin
+  ['south', 18],
+  ['east', 108], // 1,166, Hobb's End 1,100 to 1,160
+  ['north', 34], // 1,200, Half-Way Bar
+];
+
+/** Every tile of the coach's path, in order. */
+function walk(start: Point, segments: readonly Segment[]): Point[] {
+  const path: Point[] = [start];
+  let [x, y] = start;
+  for (const [heading, length] of segments)
+    for (let i = 0; i < length; i++) {
+      x += STEP[heading][0];
+      y += STEP[heading][1];
+      path.push([x, y]);
+    }
+  return path;
+}
+
+export const PATH: readonly Point[] = walk(START, SEGMENTS);
+
+const roadTile = (n: number): Point => {
+  const p = PATH[n];
+  if (p === undefined) throw new Error(`The road has no tile ${n}.`);
+  return p;
+};
+
+interface Village {
+  /** The road tiles its limits run between. */
+  readonly limits: readonly [number, number];
+  /** The road tile its office is straight across from. */
+  readonly at: number;
+  /** Which side of the road the office is on: -1 north, 1 south. */
+  readonly side: -1 | 1;
+  /** Tiles from the coach's path to the office doorstep. */
+  readonly away: number;
+}
+
+const VILLAGES = {
+  mossford: { limits: [300, 360], at: 330, side: -1, away: 14 },
+  nettlecombe: { limits: [700, 760], at: 730, side: 1, away: 22 },
+  hobbs_end: { limits: [1100, 1160], at: 1130, side: -1, away: 10 },
+} as const satisfies Record<string, Village>;
+
+/**
+ * Where things stand in a village's office. The door is the doorstep. The
+ * counter is used from the tile between it and the door, and the
+ * postmaster stands behind it.
+ */
+export function office(village: keyof typeof VILLAGES): { door: Point; counter: Point; postmaster: Point } {
+  const { at, side, away } = VILLAGES[village];
+  const [x, y] = roadTile(at);
+  const door = y + side * away;
+  return { door: [x, door], counter: [x, door + side * 2], postmaster: [x, door + side * 3] };
+}
+
+/** Mossford Water: the bridge starts at this road tile. The river is as wide as the bridge is long. */
+const BRIDGE = { at: 560, length: 6 };
+/** The ford lies against the bridge's north side, this many tiles up the river. */
+const FORD_LENGTH = 12;
+
+/** Fields reach this far from the road. Past that is woodland. */
+const FIELD_DEPTH = 24;
+/**
+ * A hedge grows midway between two stretches of road that are more than
+ * this many road tiles apart, so a runner can cut a corner but cannot skip
+ * a loop of the road.
+ */
+const SHORTCUT = 40;
+
+const T = {
+  grass: 'placeholder/0',
+  lane: 'placeholder/1',
+  street: 'placeholder/2',
+  floor: 'placeholder/3',
+  wall: 'placeholder/4',
+  water: 'placeholder/5',
+  tree: 'placeholder/6',
+  door: 'placeholder/7',
+  roof: 'placeholder/11',
+  road: 'countryside/0',
+  verge: 'countryside/1',
+  plough: 'countryside/2',
+  ford: 'countryside/3',
+  hedge: 'countryside/4',
+  bridge: 'countryside/5',
+  counter: 'countryside/6',
+} as const;
+type Tile = keyof typeof T;
+const BLOCKING: ReadonlySet<Tile> = new Set(['wall', 'water', 'tree', 'roof', 'hedge', 'counter']);
+
+/** Repeatable noise in [0, 1) for a cell, so the map is the same on every run. */
+function noise(x: number, y: number, seed: number): number {
+  let n = Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263) ^ Math.imul(seed + 1, 1274126177);
+  n = Math.imul(n ^ (n >>> 13), 1103515245);
+  return ((n ^ (n >>> 16)) >>> 0) / 2 ** 32;
+}
+
+/** The map while it is being drawn: one tile name a cell. */
+class Land {
+  readonly cells: Tile[] = new Array<Tile>(WIDTH * HEIGHT).fill('tree');
+
+  inside(x: number, y: number): boolean {
+    return x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT;
+  }
+  get(x: number, y: number): Tile {
+    return (this.inside(x, y) ? this.cells[y * WIDTH + x] : undefined) ?? 'tree';
+  }
+  set(x: number, y: number, tile: Tile): void {
+    if (this.inside(x, y)) this.cells[y * WIDTH + x] = tile;
+  }
+  rect(x: number, y: number, w: number, h: number, tile: Tile): void {
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.set(i, j, tile);
+  }
+
+  /** Visits cells outwards from `from`, 4-way, wherever `enter` allows. */
+  spread(from: readonly Point[], enter: (x: number, y: number, previous: number) => boolean): void {
+    const queue = from.map(([x, y]) => y * WIDTH + x);
+    for (let i = 0; i < queue.length; i++) {
+      const cell = queue[i] as number;
+      for (const [dx, dy] of Object.values(STEP)) {
+        const x = (cell % WIDTH) + dx;
+        const y = Math.floor(cell / WIDTH) + dy;
+        if (this.inside(x, y) && enter(x, y, cell)) queue.push(y * WIDTH + x);
+      }
+    }
+  }
+}
+
+/** Fields, plough, scattered trees, and the hedges that part one stretch of road from the next. */
+function drawFields(land: Land): void {
+  const nearest = new Int32Array(WIDTH * HEIGHT).fill(-1);
+  const distance = new Int32Array(WIDTH * HEIGHT);
+  PATH.forEach(([x, y], n) => {
+    nearest[y * WIDTH + x] = n;
+  });
+  land.spread(PATH, (x, y, previous) => {
+    const cell = y * WIDTH + x;
+    if (nearest[cell] !== -1) return false;
+    nearest[cell] = nearest[previous] as number;
+    distance[cell] = (distance[previous] as number) + 1;
+    return true;
+  });
+  const inVillage = (n: number): boolean =>
+    Object.values(VILLAGES).some(({ limits: [from, to] }) => n >= from - 6 && n <= to + 6);
+
+  for (let y = 0; y < HEIGHT; y++)
+    for (let x = 0; x < WIDTH; x++) {
+      const cell = y * WIDTH + x;
+      const away = distance[cell] as number;
+      if (away > FIELD_DEPTH) continue;
+      const n = nearest[cell] as number;
+      const parted = Object.values(STEP).some(
+        ([dx, dy]) => land.inside(x + dx, y + dy) && n - (nearest[(y + dy) * WIDTH + x + dx] as number) > SHORTCUT,
+      );
+      const open = away > 5 && !inVillage(n);
+      const field = noise(Math.floor(x / 14), Math.floor(y / 10), 1);
+      if (parted) land.set(x, y, 'hedge');
+      else if (open && field < 0.3) land.set(x, y, 'plough');
+      else if (open && noise(x, y, 2) < 0.03) land.set(x, y, 'tree');
+      else land.set(x, y, 'grass');
+    }
+}
+
+/** Mossford Water, from the north edge of the map to the south, with the ford beside the bridge. */
+function drawRiver(land: Land): void {
+  const [bridgeX, bridgeY] = roadTile(BRIDGE.at);
+  const straightFrom = bridgeY - FORD_LENGTH - 4;
+  for (let y = 0; y < HEIGHT; y++) {
+    const bend = y < straightFrom ? Math.round(5 * Math.sin((straightFrom - y) / 14)) - 5 : -5;
+    land.rect(bridgeX + bend + 5, y, BRIDGE.length, 1, 'water');
+  }
+  land.rect(bridgeX, bridgeY - 1 - FORD_LENGTH, BRIDGE.length, FORD_LENGTH, 'ford');
+}
+
+/** The road, three tiles wide, a verge each side, and the bridge deck. */
+function drawRoad(land: Land): void {
+  const around = (reach: number, paint: (x: number, y: number, n: number) => void): void =>
+    PATH.forEach(([x, y], n) => {
+      for (let j = y - reach; j <= y + reach; j++) for (let i = x - reach; i <= x + reach; i++) paint(i, j, n);
+    });
+  around(2, (x, y) => {
+    if (land.get(x, y) !== 'water' && land.get(x, y) !== 'ford') land.set(x, y, 'verge');
+  });
+  around(1, (x, y) => land.set(x, y, 'road'));
+  const [x, y] = roadTile(BRIDGE.at);
+  land.rect(x, y - 1, BRIDGE.length, 3, 'bridge');
+}
+
+/** A post office, 7 by 5, with its door towards the road. */
+function drawOffice(land: Land, village: keyof typeof VILLAGES): void {
+  const { side } = VILLAGES[village];
+  const { door, counter } = office(village);
+  const [x, y] = door;
+  const back = y + side * 4;
+  land.rect(x - 3, Math.min(y, back), 7, 5, 'wall');
+  land.rect(x - 2, Math.min(y + side, back - side), 5, 3, 'floor');
+  land.rect(counter[0] - 1, counter[1], 3, 1, 'counter');
+  land.set(x, y, 'door');
+}
+
+/** A cottage, 5 by 4, that nobody goes into. */
+function drawCottage(land: Land, x: number, y: number): void {
+  land.rect(x, y, 5, 3, 'roof');
+  land.rect(x, y + 3, 5, 1, 'wall');
+}
+
+function drawVillages(land: Land): void {
+  // Mossford: a street straight up to the office, cottages along it.
+  const mossford = office('mossford').door;
+  const mossfordRoad = roadTile(VILLAGES.mossford.at)[1];
+  land.rect(mossford[0] - 1, mossford[1] + 1, 3, mossfordRoad - 2 - mossford[1], 'street');
+  for (const dx of [-20, -11, 7, 16]) drawCottage(land, mossford[0] + dx, mossfordRoad - 8);
+  for (const dx of [-24, -13, 4, 15]) drawCottage(land, mossford[0] + dx, mossfordRoad + 4);
+
+  // Nettlecombe: plough between the road and the office, and a lane of 34
+  // tiles that leaves the road 12 tiles further on.
+  const nettlecombe = office('nettlecombe').door;
+  const nettlecombeRoad = roadTile(VILLAGES.nettlecombe.at)[1];
+  const front = nettlecombe[1] - 1;
+  const laneX = nettlecombe[0] + 12;
+  land.rect(nettlecombe[0] - 18, nettlecombeRoad + 3, 30, front - nettlecombeRoad - 2, 'plough');
+  land.rect(laneX, nettlecombeRoad + 2, 1, front - nettlecombeRoad - 1, 'lane');
+  land.rect(nettlecombe[0], front, 13, 1, 'lane');
+  for (const dx of [-26, -14, 3, 17]) drawCottage(land, nettlecombe[0] + dx, nettlecombeRoad - 8);
+  for (const dy of [5, 13]) drawCottage(land, laneX + 3, nettlecombeRoad + dy);
+
+  // Hobb's End: one lane north to the office.
+  const hobbs = office('hobbs_end').door;
+  const hobbsRoad = roadTile(VILLAGES.hobbs_end.at)[1];
+  land.rect(hobbs[0], hobbs[1] + 1, 1, hobbsRoad - 2 - hobbs[1], 'lane');
+  for (const dx of [-22, -12, 10, 20]) drawCottage(land, hobbs[0] + dx, hobbsRoad - 8);
+  for (const dx of [-16, 6]) drawCottage(land, hobbs[0] + dx, hobbsRoad + 4);
+
+  for (const village of Object.keys(VILLAGES) as (keyof typeof VILLAGES)[]) drawOffice(land, village);
+}
+
+/** Corners of field shut in by hedges and water become woodland. */
+function closePockets(land: Land): void {
+  const reached = new Set<number>([START[1] * WIDTH + START[0]]);
+  land.spread([START], (x, y) => {
+    const cell = y * WIDTH + x;
+    if (reached.has(cell) || BLOCKING.has(land.get(x, y))) return false;
+    reached.add(cell);
+    return true;
+  });
+  land.cells.forEach((tile, cell) => {
+    if (!BLOCKING.has(tile) && !reached.has(cell)) land.cells[cell] = 'tree';
+  });
+}
+
+export function buildPostRoad(b: MapBuilder): string {
+  const land = new Land();
+  drawFields(land);
+  drawRiver(land);
+  drawVillages(land);
+  drawRoad(land);
+  closePockets(land);
+
+  const map = b.newMap('post_road', {
+    width: WIDTH,
+    height: HEIGHT,
+    tilesets: ['night-mail:placeholder', 'night-mail:countryside'],
+    layers: [
+      { id: 'ground', pass: 'ground' },
+      { id: 'objects', pass: 'sorted' },
+    ],
+  });
+  for (const tile of Object.keys(T) as Tile[]) {
+    const cells = land.cells.flatMap((t, cell) => (t === tile ? [{ x: cell % WIDTH, y: Math.floor(cell / WIDTH) }] : []));
+    map.cells(cells, T[tile]);
+  }
+  map.props({ properties: { road: { path: PATH.map(([x, y]) => [x, y]) } } });
+  // The crew arrives on the verge beside road tile 0.
+  map.place({ id: 'arrival', type: 'spawn_point', x: START[0], y: START[1] + 2 });
+  return `Built the post road (road tiles 0 to ${PATH.length - 1}).`;
+}

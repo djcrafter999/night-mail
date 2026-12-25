@@ -1,9 +1,10 @@
 import type { MapBuilder } from '@flagstone-engine/schema';
+import { buildPostRoad } from './post_road.ts';
 
 /**
- * Builds the test map: a small field with a road that bends twice, where
- * modules are tried out before the real road exists. `test_private` is the
- * same field, but each party gets its own copy of it, as crews will of the road.
+ * Builds the maps: the post road (post_road.ts) and the test maps, a small
+ * field with a road that bends twice, where modules are tried out.
+ * `test_private` is the same field, but each party gets its own copy of it.
  *
  * The files in content/maps/ are this script's output. To change the map,
  * edit this script, delete content/maps/ and run:
@@ -45,5 +46,5 @@ export default (b: MapBuilder): string => {
   field(b, 'test');
   field(b, 'test_private').props({ instancePolicy: 'perParty' });
 
-  return 'Built the test maps (a road with two bends).';
+  return `Built the test maps (a road with two bends). ${buildPostRoad(b)}`;
 };

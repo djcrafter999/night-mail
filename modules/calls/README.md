@@ -41,6 +41,7 @@ Written, but nothing sets them off yet:
 | `night-mail:guard` | `alarm_sheep` | sheep (issue 34) |
 | | `alarm_bar` | the swing bar (issue 42) |
 | | `quay_night_5` | night 5 (issue 50) |
+| `night-mail:postmaster_hobbs_end` | `take_dog`, `delivery_dog`, `none_left_dog` | Biscuit (issue 35): in place of the lines without `_dog` on a night he is on the road |
 
 Until nights are saved (issue 23), what a player has finished is only known
 while they stay logged in, so Mrs Stott hires them again after a new login.
@@ -50,7 +51,8 @@ while they stay logged in, so Mrs Stott hires them again after a new login.
 - A speaker does not say a line for the same occasion, to the same listener,
   while the last one shows. So an alarm every 2 seconds is a shout every 4.
 - The newest line over a speaker takes the place of the one before.
-- The guard's lines show over the coach's body and move with it. He has no name on
+- The guard's lines show by the coach's body and move with it: under it for a player
+  north of the coach, who would be behind the line, and over it for everyone else. He has no name on
   the map, so his lines begin with it: "Mr Pellow: Mossford! ...". His name comes from
   `content/npcs/guard.json`, which is never spawned.
 

@@ -7,8 +7,10 @@ import { CHAIN_LENGTH, CoachAlarm, HornBlown } from '../coach/shared.ts';
 import { BellRung, BISCUITS_KENNEL, GateMoved, RungAgain } from '../roadworks/shared.ts';
 import { BagAboard, BagDelivered, BagFlung, BagTaken, NoBagsLeft, type Lamp, RunEnded, WrongBag } from '../run/shared.ts';
 import { crewCalls } from './crew_calls.ts';
+import { pickets } from './pickets.ts';
 import { type Bark, Barked, type CallsApi, callsModule } from './shared.ts';
 import { routeStrip } from './strip_server.ts';
+import { villagers } from './villagers.ts';
 
 const GUARD = 'night-mail:guard';
 const KEEPER = 'night-mail:toll_keeper';
@@ -127,6 +129,8 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
     if (last !== undefined) lastRun.set(player, 'told');
   });
 
+  pickets(ctx, bark);
+  villagers(ctx, bark);
   routeStrip(ctx);
   crewCalls(ctx);
 

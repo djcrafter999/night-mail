@@ -300,7 +300,10 @@ road as a line, with a mark for each toll bar, village, fork and bridge,
 a dot for each crew member, a bag icon on anyone carrying, and the coach's
 lamp where it was at the last horn call. It stands in for the zoomed-out
 view the engine does not have. The module also draws barks: short lines
-over the heads of NPCs and the guard.
+over the heads of NPCs and the guard. In the yard Ned Farthing gives each
+player one tip for each problem of the nights they have open, and none for a
+later night. On the road the villagers cheer the coach by and shout at a
+player it is about to bowl over.
 
 ### Nights
 

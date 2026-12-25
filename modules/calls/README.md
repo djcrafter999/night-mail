@@ -10,6 +10,7 @@ import { calls } from '#calls';
 modules: [[calls, {}]] // needs coach, inventory, npc, roadworks and run
 ```
 
+`tipEveryMs` (default 8000) is the time from one line of the pickets to the next.
 `barkMs` (default 4000) is how long a line shows. A line that would lie across an
 open window moves up to just above it, if there is room.
 
@@ -34,6 +35,10 @@ sets it off, in `server.ts` or through `bark()`.
 | `night-mail:landlady` | `hiring` | a player comes into the yard and has never finished a run | that player |
 | | `stopped` | the player comes into the yard after their coach was stopped, once a run | that player |
 | | `lamp_tin`, `lamp_brass`, `lamp_gold` | the player comes into the yard after a run that earned that lamp, once a run | that player |
+| `night-mail:picket_leader` | `tip_<night>_<problem>` | the player is in sight of the brazier in the yard and has that night open | that player |
+| `night-mail:picket` | `jeer` | the same, after every second tip, from the picket nearest the player | that player |
+| `night-mail:villager` | `coach_passing` | the coach's leaders come within 10 tiles of them, once a coach | everyone on that copy of the road |
+| | `mind_out` | a player stands on the coach's path with the leaders 8 road tiles away or nearer; the villager nearest the player, within 12 tiles, says it | that player |
 
 Written, but nothing sets them off yet:
 
@@ -41,6 +46,7 @@ Written, but nothing sets them off yet:
 |---------|-----------|-----------|
 | `night-mail:guard` | `alarm_bar` | the swing bar (issue 42) |
 | | `quay_night_5` | night 5 (issue 50) |
+| `night-mail:picket_leader` | `tip_3_washout`, `tip_4_lamps`, `tip_5_election` | the cards of nights 3 to 5: nothing more to do than add them |
 
 That a character has finished a run is saved (`ctx.use('run').hasFinished`). What Mrs
 Stott has to say of the last run is not: a player who logs out first does not hear it.
@@ -50,6 +56,12 @@ Stott has to say of the last run is not: a player who logs out first does not he
 - A speaker does not say a line for the same occasion, to the same listener,
   while the last one shows. So an alarm every 2 seconds is a shout every 4.
 - The newest line over a speaker takes the place of the one before.
+- Ned Farthing's tips (`pickets.ts`) are for each player on their own: the newest night's first, one for each
+  problem, each once. The first comes 5 seconds after they come into the yard, when Mrs Stott has had her say. When they
+  have heard them all he is quiet until their next visit. To add a tip, add an occasion `tip_<night>_<problem>`:
+  nobody without that night open sees it, nor does anybody until the night has a card. What he has told is
+  forgotten when a player logs out. Jeers are for everyone, so they name no problem.
+- A villager who has warned a player does not cheer that coach, because the cheer would hide the warning.
 - The guard's lines show by the coach's body and move with it: under it for a player
   north of the coach, who would be behind the line, and over it for everyone else. He has no name on
   the map, so his lines begin with it: "Mr Pellow: Mossford! ...". His name comes from

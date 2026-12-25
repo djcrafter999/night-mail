@@ -89,8 +89,8 @@ The component `run:progress` on the character, version 1, in `shared.ts`:
 ```
 
 - `opened`: the numbers of the nights opened, a card's `night`. Night 1 is open
-  to everyone and not listed. Numbers and not card IDs, because finishing night 1
-  opens night 2 before that card exists.
+  to everyone and not listed. Numbers and not card IDs, because finishing a night
+  can open a night before its card exists.
 - `best`: for each card with a finished run, the best score, and the best lamp
   if any run earned one. They may come from different runs, because the best
   possible score depends on the bags.
@@ -170,7 +170,8 @@ The component `run:progress` on the character, version 1, in `shared.ts`:
   a light (`LANTERN` in `shared.ts`) with the radius on the night card (R28).
   It goes out when they arrive on any other map.
 - Branches lie on the first of the night card's `branchSites`, as many as the crew's
-  size calls for (R14, R21): on night 1, sites 1 and 3, then 7, 5 and 8.
+  size calls for (R14, R21): on night 1, sites 1 and 3, then 7, 5 and 8, and on
+  night 2, sites 2 and 7, then 3, 8 and 6.
 
 ## Placed entity `office_counter`
 
@@ -249,6 +250,9 @@ does not. Empty before a coach starts; a new coach has a new crew.
 each: the short name, the name on the signs, and the road tiles of its limits.
 
 `hasFinished(entity)`: whether the character has ever finished a night on the board.
+
+`nightsOpen(entity)`: the numbers of the nights on the board that the character may run. A night with no
+card yet is not among them.
 
 `carriedBag(entity)`: the item ID of the mailbag a character carries, or
 `undefined`.

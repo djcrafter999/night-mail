@@ -9,8 +9,8 @@ const REFUSED: Readonly<Record<string, string>> = {
   nothing_to_catch: 'No bag to swap here.',
 };
 
-/** The hold ring, in CSS pixels at zoom 1. */
-const RING = { radius: 13, width: 5, parts: 32, back: 0x1c1a16, fill: 0xffd24a };
+/** The hold ring, in CSS pixels at zoom 1: gold for one player, blue while two or more hold together. */
+const RING = { radius: 13, width: 5, parts: 32, back: 0x1c1a16, alone: 0xffd24a, together: 0x6fd3ff };
 
 /** An arc of the hold ring from the top clockwise, `share` of the way round. */
 function arc(x: number, y: number, zoom: number, share: number, width: number, color: number): EffectItem[] {
@@ -50,17 +50,21 @@ export const roadworks = defineClient(roadworksModule, (ctx) => {
   ctx.effect({
     id: 'roadworks:holds',
     slot: 'screen',
-    draw: ({ serverMs, tileSize, zoom, originX, originY, floor }) =>
-      ctx.entities().flatMap((entity) => {
-        const hold = entity.get(Hold)?.now;
-        if (!hold || hold.at.floor !== floor) return [];
+    draw: ({ serverMs, tileSize, zoom, originX, originY, floor }) => {
+      const holds = ctx.entities().flatMap((entity) => entity.get(Hold)?.now ?? []);
+      const share = (hold: (typeof holds)[number]): number => (serverMs - hold.startMs) / hold.ms;
+      return holds.flatMap((hold) => {
+        if (hold.at.floor !== floor) return [];
+        // Held together, every ring shows the hold that is furthest on, because that one finishes it.
+        const done = hold.together ? Math.max(...holds.filter((h) => h.entity === hold.entity).map(share)) : share(hold);
         const x = ((hold.at.x + 0.5) * tileSize - originX) * zoom;
         const y = ((hold.at.y + 0.5) * tileSize - originY) * zoom;
         return [
           ...arc(x, y, zoom, 1, RING.width + 2, RING.back),
-          ...arc(x, y, zoom, (serverMs - hold.startMs) / hold.ms, RING.width, RING.fill),
+          ...arc(x, y, zoom, done, RING.width, hold.together ? RING.together : RING.alone),
         ];
-      }),
+      });
+    },
   });
 
   return {};

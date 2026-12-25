@@ -16,6 +16,8 @@ const SECOND = 20;
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 
 async function put(world: TestWorld, bot: Bot, [x, y]: Point): Promise<void> {
+  // A teleport to the tile it stands on would land it beside that tile.
+  if (bot.mapId() === ROAD && bot.self().x === x && bot.self().y === y) return;
   expect(world.command(`teleport ${bot.name} ${x} ${y} 0 ${ROAD}`)).toMatchObject({ ok: true });
   await bot.waitFor(() => bot.mapId() === ROAD && bot.self().x === x && bot.self().y === y);
 }
@@ -107,10 +109,125 @@ scenario('R14: the rest of the crew sees who is holding, and a second hold ends 
   await press(bob);
   await world.advance({ ticks: 1 });
   const seen = bob.entities().find((e) => e.name === 'alice')?.get(Hold)?.now;
-  expect(seen).toMatchObject({ at: { x: X, y: Y - 1 }, ms: 4000 });
+  expect(seen).toMatchObject({ at: { x: X, y: Y - 1 }, ms: 1500, together: true });
   await world.advance({ seconds: 3 });
   expect(blocked()).toBe(false);
   expect(holding(bob)).toBeUndefined();
+});
+
+/** Alice and Bob on either side of the branch at site 1, so that they reach different tiles of it. */
+async function twoAtBranch(world: TestWorld) {
+  const at = await atBranch(world);
+  const bob = await world.bot('bob');
+  await put(world, bob, [X, Y + 2]);
+  return { ...at, bob };
+}
+/** Both keys go down on one tick, which this returns. */
+async function pressBoth(road: MapInstance, alice: Bot, bob: Bot): Promise<number> {
+  expect(await Promise.all([press(alice), press(bob)])).toEqual([{ ok: true }, { ok: true }]);
+  return road.tick;
+}
+
+scenario('R14: two holding together clear a branch in 1.5 seconds, and not a tick sooner', async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const { alice, bob, road, blocked, holding } = await twoAtBranch(world);
+  const pressed = await pressBoth(road, alice, bob);
+  await world.advance({ ticks: 1.5 * SECOND - 1 });
+  expect(blocked()).toBe(true);
+  expect([holding(alice)?.together, holding(bob)?.together]).toEqual([true, true]);
+  await world.advance({ ticks: 1 });
+  expect(road.tick - pressed).toBe(1.5 * SECOND);
+  expect(blocked()).toBe(false);
+  expect([holding(alice), holding(bob)]).toEqual([undefined, undefined]);
+});
+
+scenario('R14: a third pair of hands is no faster than two', async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const { alice, bob, road, blocked } = await twoAtBranch(world);
+  const carol = await world.bot('carol');
+  await put(world, carol, [X - 1, Y]);
+  const pressed = await Promise.all([press(carol), pressBoth(road, alice, bob)]);
+  expect(pressed[0]).toEqual({ ok: true });
+  await world.advance({ ticks: 1.5 * SECOND - 1 });
+  expect(blocked()).toBe(true);
+  await world.advance({ ticks: 1 });
+  expect(blocked()).toBe(false);
+});
+
+scenario('R14: help that comes after 2 of the 4 seconds clears the branch in half of 1.5', async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const { alice, bob, blocked } = await twoAtBranch(world);
+  await press(alice);
+  await world.advance({ ticks: 2 * SECOND - 1 });
+  await press(bob);
+  await world.advance({ ticks: 0.75 * SECOND - 1 });
+  expect(blocked()).toBe(true);
+  await world.advance({ ticks: 1 });
+  expect(blocked()).toBe(false);
+});
+
+scenario('R14: when one of two lets go, the other keeps their share and goes on at the slow speed', async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const { alice, bob, road, blocked, holding } = await twoAtBranch(world);
+  const pressed = await pressBoth(road, alice, bob);
+  // Half done together, then 2 seconds alone for the other half.
+  await world.advance({ ticks: 0.75 * SECOND - 1 });
+  await release(bob);
+  expect(road.tick - pressed).toBe(0.75 * SECOND);
+  await world.advance({ ticks: 2 * SECOND - 1 });
+  expect(holding(alice)).toMatchObject({ ms: 4000, together: false });
+  expect(blocked()).toBe(true);
+  await world.advance({ ticks: 1 });
+  expect(blocked()).toBe(false);
+});
+
+scenario('R14: whoever lets go starts from nothing, even if the other held on meanwhile', async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const { alice, bob, road, blocked } = await twoAtBranch(world);
+  await pressBoth(road, alice, bob);
+  await world.advance({ ticks: SECOND - 1 });
+  await release(bob);
+  // Alice lets go of her two thirds as Bob starts again, so he has all 4 seconds before him.
+  await Promise.all([release(alice), press(bob)]);
+  await world.advance({ ticks: 4 * SECOND - 1 });
+  expect(blocked()).toBe(true);
+  await world.advance({ ticks: 1 });
+  expect(blocked()).toBe(false);
+});
+
+scenario('R14: two players at two branches do not help each other', async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const { alice, bob, road, blocked, holding } = await twoAtBranch(world);
+  const [x, y] = PATH[BRANCH_SITES[1] as number] as Point;
+  const [px, py] = PATH[(BRANCH_SITES[1] as number) - 1] as Point;
+  await put(world, bob, [px, py]);
+  expect(Math.abs(x - px) + Math.abs(y - py)).toBe(1);
+  await pressBoth(road, alice, bob);
+  await world.advance({ ticks: 4 * SECOND - 1 });
+  expect([holding(alice)?.together, holding(bob)?.together]).toEqual([false, false]);
+  expect(blocked()).toBe(true);
+  await world.advance({ ticks: 1 });
+  expect(blocked()).toBe(false);
+});
+
+scenario('R14: two clear every one of the eight sites in 1.5 seconds, from both ends of the branch', async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const { alice, bob, road, roadworks } = await twoAtBranch(world);
+  for (const roadTile of BRANCH_SITES) {
+    const lies = () => roadworks.branches(road).some((b) => b.roadTile === roadTile);
+    const [first, , last] = roadworks.branches(road).find((b) => b.roadTile === roadTile)?.tiles ?? [];
+    if (first === undefined || last === undefined) throw new Error(`No branch at ${roadTile}.`);
+    // One step on from each end, along the way the branch lies: the verges.
+    const [dx, dy] = [(last.x - first.x) / 2, (last.y - first.y) / 2];
+    await put(world, alice, [first.x - dx, first.y - dy]);
+    await put(world, bob, [last.x + dx, last.y + dy]);
+    await pressBoth(road, alice, bob);
+    await world.advance({ ticks: 1.5 * SECOND - 1 });
+    expect(lies(), `${roadTile}`).toBe(true);
+    await world.advance({ ticks: 1 });
+    expect(lies(), `${roadTile}`).toBe(false);
+  }
+  expect(roadworks.branches(road)).toEqual([]);
 });
 
 scenario('R14: a branch stops the coach, and a cleared one lets it by', async (t) => {

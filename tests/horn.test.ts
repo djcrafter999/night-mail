@@ -188,7 +188,7 @@ scenario('R24: with two copies of the road running, nobody hears the coach of th
 /** The sound files a player's browser plays for the events a bot was sent, standing where the bot stands. */
 function played(bot: Bot): string[] {
   const files: string[] = [];
-  const names = ['gate_bell', 'gate_creak', 'bag_thump'];
+  const names = ['gate_bell', 'gate_creak', 'branch_drag', 'bag_thump'];
   const read = (name: string) => JSON.parse(readFileSync(`${game}/content/sounds/${name}.json`, 'utf8')) as { file: string };
   const voice = { setGain() {}, stop() {}, ended: true };
   const audio = createAudio(() => ({
@@ -228,6 +228,22 @@ scenario('the lodge bell and the toll gate are heard', async (t) => {
   expect(played(alice)).toEqual(['gate_bell.ogg']);
   await world.advance({ seconds: 8 });
   expect(played(alice)).toEqual(['gate_bell.ogg', 'gate_creak.ogg']);
+});
+
+scenario('R14: a branch is heard once as it is dragged clear, and not before', async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const alice = await world.bot('alice');
+  const roadworks = world.server.modules.use('roadworks');
+  const road = world.instance(ROAD) as MapInstance;
+  roadworks.dropBranches(road);
+  const [middle] = roadworks.branches(road).map((b) => b.tiles[1]);
+  if (middle === undefined) throw new Error('There is no branch.');
+  await put(world, alice, { ...middle, x: middle.x - 1 });
+  expect(await alice.intent('roadworks:action', {})).toEqual({ ok: true });
+  await world.advance({ seconds: 3.5 });
+  expect(played(alice)).toEqual([]);
+  await world.advance({ seconds: 1 });
+  expect(played(alice)).toEqual(['branch_drag.ogg']);
 });
 
 scenario('a bag thumps once when it is dropped, thrown, caught, swapped, delivered or flung', async (t) => {

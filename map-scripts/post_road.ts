@@ -103,7 +103,7 @@ const roadTile = (n: number): Point => {
   return p;
 };
 
-/** The other way at each fork, which the coach does not take until the swing bars (issue 42). */
+/** The other way at each fork, which the coach takes when the night card or the swing bar sends it there. */
 export const BRANCHES = {
   /** From Hobb's Fork. */
   low_road: {
@@ -130,6 +130,19 @@ export const BRANCHES = {
     ]),
   },
 } as const satisfies Record<string, { fork: string; from: number; path: readonly Point[] }>;
+
+/** The forks, with the road tile on either way where a washout begins. The first way is the one the coach's path takes. */
+const FORKS = {
+  hobbs: { ways: ['high_road', 'low_road'], washoutTile: 1000 },
+  gallows: { ways: ['old_road', 'new_cut'], washoutTile: 2050 },
+} as const;
+
+/** The post of a fork's swing bar: in the corner between the two ways, two tiles along each. */
+export function barPost(fork: keyof typeof FORKS): Point {
+  const { from, path } = BRANCHES[FORKS[fork].ways[1]];
+  const [[x, y], [ax, ay], [bx, by]] = [roadTile(from), roadTile(from + 2), path[2] as Point];
+  return [ax + bx - x, ay + by - y];
+}
 
 /** Every stretch of road, with the road tile its first tile is. */
 const ROADS: readonly { readonly from: number; readonly path: readonly Point[] }[] = [
@@ -620,6 +633,12 @@ export function buildPostRoad(b: MapBuilder): string {
     const [x, y] = roadTile(n);
     map.place({ id: `branch_site_${i + 1}`, type: 'branch_site', x, y, props: { roadTile: n } });
   });
+  for (const id of Object.keys(FORKS) as (keyof typeof FORKS)[]) {
+    const { ways, washoutTile } = FORKS[id];
+    const { fork: name, from } = BRANCHES[ways[1]];
+    const [x, y] = barPost(id);
+    map.place({ id: `fork_${id}`, type: 'fork', x, y, props: { name, roadTile: from, ways: [...ways], washoutTile } });
+  }
   for (const crossing of Object.keys(CROSSINGS) as (keyof typeof CROSSINGS)[]) {
     const [x, y] = sheepHome(crossing);
     const { name, at } = CROSSINGS[crossing];

@@ -27,6 +27,7 @@ sets it off, in `server.ts` or through `bark()`.
 | `night-mail:guard` | `village_<village>` | the horn's village call | everyone on that copy of the road who can see the coach |
 | | `swap`, `fling` | a clean swap; a bag nobody caught | the same |
 | | `alarm_gate`, `alarm_branch` | the alarm, for a closed gate or a branch | the same |
+| | `alarm_bar` | the coach is 12 road tiles or fewer from a fork whose bar would send it to the washout. There is no horn alarm for that: the block is far beyond | the same |
 | | `quay` | the coach comes to the end of the road | the same |
 | `night-mail:toll_keeper` | `bell`, `second_ring`, `open`, `close` | the bell of his gate, a ring while he is on his way, his gate moving | everyone who can see him |
 | `night-mail:postmaster_<village>` | `take`, `none_left` | the counter | the player served |
@@ -44,8 +45,7 @@ Written, but nothing sets them off yet:
 
 | Speaker | Occasions | Waits for |
 |---------|-----------|-----------|
-| `night-mail:guard` | `alarm_bar` | the swing bar (issue 42) |
-| | `quay_night_5` | night 5 (issue 50) |
+| `night-mail:guard` | `quay_night_5` | night 5 (issue 50) |
 | `night-mail:picket_leader` | `tip_3_washout`, `tip_4_lamps`, `tip_5_election` | the cards of nights 3 to 5: nothing more to do than add them |
 
 That a character has finished a run is saved (`ctx.use('run').hasFinished`). What Mrs
@@ -78,7 +78,7 @@ as a line, road tile 0 at the left.
 | a bar across the line, its name under it | a toll gate: red while closed, striped amber once the bell has rung, and only its two green posts while open. A night without gates has none |
 | a loop under the line | the other way at a fork, which the coach's path does not take |
 | two blue rails over water | a bridge |
-| a glowing lamp | where the coach's leaders were at the last horn call (R24) |
+| a glowing lamp | where the coach's leaders were at the last horn call (R24), on the loop if it went the other way |
 | a coloured dot with an initial | a crew member; the player's own has the heavier ring |
 
 - The coach's marker moves on `coach:hornBlown` and at no other time, for the whole crew,
@@ -113,9 +113,9 @@ shows on the strip.
 | `here` | where the caller stood: "Wren: Help here!" | `call_help` |
 | `caller` | the caller's dot, and it moves with them | `call_bag`, `call_coach` |
 
-- A feature is a toll gate (or its bell), a sheep crossing that has sheep, or a branch, also one that the crew has
-  dragged clear, because "Clear!" comes after the work. Swing bars and lamps join
-  in issues 42 and 44: add them to `features` in `crew_calls.ts`. A village is its
+- A feature is a toll gate (or its bell), a sheep crossing that has sheep, a swing bar (named as its fork), or a branch, also one that the crew has
+  dragged clear, because "Clear!" comes after the work. Bridge lamps join
+  in issue 44: add them to `features` in `crew_calls.ts`. A village is its
   stretch of road or its post office counter.
 - The nearest is within 20 tiles (`callReach`), as the crow flies. With nothing that near,
   the call shows where the caller stands.

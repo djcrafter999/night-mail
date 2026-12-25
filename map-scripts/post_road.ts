@@ -16,6 +16,9 @@ type Segment = readonly [Heading, number];
 
 const STEP: Record<Heading, Point> = { north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0] };
 
+/** The night: a deep blue, dark enough that only the pale road shows away from a light. */
+export const NIGHT = '#141c38';
+
 const WIDTH = 640;
 const HEIGHT = 192;
 
@@ -354,7 +357,7 @@ export function buildPostRoad(b: MapBuilder): string {
     const cells = land.cells.flatMap((t, cell) => (t === tile ? [{ x: cell % WIDTH, y: Math.floor(cell / WIDTH) }] : []));
     map.cells(cells, T[tile]);
   }
-  map.props({ properties: { road: { path: PATH.map(([x, y]) => [x, y]) } } });
+  map.props({ properties: { lighting: { ambient: NIGHT }, road: { path: PATH.map(([x, y]) => [x, y]) } } });
   // The crew arrives on the verge beside road tile 0.
   map.place({ id: 'arrival', type: 'spawn_point', x: START[0], y: START[1] + 2 });
   for (const bar of bars) {

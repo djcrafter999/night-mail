@@ -1,3 +1,4 @@
+import type {} from '@flagstone-engine/lighting/shared';
 import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import {
@@ -15,7 +16,7 @@ import {
 } from '@flagstone-engine/sim';
 import { putOn, queueStep } from '../shared/moves.ts';
 import { behindStart, gapIn, roadOf, tilesThrough } from './path.ts';
-import { CHAIN_LENGTH, type CoachApi, type CoachStatus, coachModule } from './shared.ts';
+import { CHAIN_LENGTH, COACH_LAMP, type CoachApi, type CoachStatus, coachModule } from './shared.ts';
 
 interface Chain {
   readonly entities: readonly EntityId[];
@@ -39,6 +40,7 @@ function facing(from: FloorPoint, to: FloorPoint): Direction {
 
 export const coach = defineServer(coachModule, (ctx): CoachApi => {
   const { config, world } = ctx;
+  const lighting = ctx.use('lighting');
   const chains = new WeakMap<MapInstance, Chain>();
 
   /**
@@ -129,6 +131,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
         instance.entities.set(id, Blocker, { movement: true, sight: false });
         return id;
       });
+      lighting.setLight(entities[CHAIN_LENGTH - 1] as EntityId, COACH_LAMP);
       const chain: Chain = { entities, path, behind: behind.length, paceMs, departed: undefined, steps: 0, state: 'moving' };
       chains.set(instance, chain);
       return statusOf(chain);

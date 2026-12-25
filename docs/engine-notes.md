@@ -77,7 +77,7 @@ settings are in `flagstone.config.ts`.
 | npc | yes | Factions `mail`, `trust`, `pickets`, `villagers`, `livestock`, none hostile to anyone. Think time 500 ms. Every type not attackable | Keepers, postmasters, villagers, pickets and sheep. Each copy of the road gets its own from the spawners |
 | parties | yes | Largest party 5. The share and loot settings do nothing here | The crew, and the key to its copy of the road |
 | instances | yes | Empty copies kept 60 seconds. At most 100 copies of a map | One copy of the road per crew |
-| lighting | yes | Maps without a setting are bright. `night-mail:post_road` has a fixed dark blue ambient; `night-mail:yard` a fixed dusk ambient. The day length is not used | It is always night: lamps, lanterns and windows are the only light |
+| lighting | yes | Maps without a setting are bright. `night-mail:post_road` has a fixed dark blue ambient (`NIGHT` in `map-scripts/post_road.ts`); `night-mail:yard` a fixed dusk ambient. The day length is not used | It is always night: lamps, lanterns and windows are the only light |
 | audio | yes | 16 voices (the default). Music quieter than effects | The horn is the clock |
 | stats, combat, skills | no | | Nothing fights or levels |
 | flags, quests, dialogue, shops | no | | Progress is saved by the `run` module; speech is barks |
@@ -121,6 +121,10 @@ start in `night-mail:test`, a small map for trying modules out.
 - **Map properties.** The coach's path is `road.path` in the road map's
   properties. The server reads it as `instance.map.meta.properties`; the
   engine also sends it to every client that enters the map.
+- **Lights.** Lights are not content with IDs, so their settings are
+  constants in the module that lights them:
+  `COACH_LAMP` in `coach`, `LANTERN` in `run`. A light is not saved with the
+  character: `run` sets it each time a player arrives on a map.
 - **Guards.** One refuses a pick-up that would give a second bag. One
   refuses a player's steps while bowled over or tripped.
   Both use a module's simple guard (`ctx.guard`), which sees only the
@@ -382,6 +386,19 @@ sent; all of these are still missing on v1.3.0.
 - **Message draft:** "inventory: a way to have no currency". A setting
   such as `currency: false` that hides the counter in the bag window would
   serve any game without money.
+
+### An entity carries only one light
+
+- **Needed for:** the coach's two lamps, two lights on the body, M1.
+- **Stand-in in the game:** one light of radius 6 on the body for both
+  lamps, `COACH_LAMP` in `modules/coach/shared.ts`, marked `ENGINE-GAP`.
+  Remove it when the engine can give an entity two lights (issue 86).
+- **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25 with a
+  probe test: `setLight` refuses a list, and a second light replaces the
+  first. The request goes to flagstone-engine through the project manager.
+- **Message draft:** "lighting: let an entity carry more than one light".
+  `setLight` could take a list, each light with an offset from the entity,
+  for a coach with two lamps or a cart with one at each end.
 
 ### Scenario tests have no network delay
 

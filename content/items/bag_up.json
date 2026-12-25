@@ -1,0 +1,7 @@
+{
+  "name": "Up bag",
+  "description": "Outgoing mail. Throw it aboard the coach.",
+  "sprite": "night-mail:bags",
+  "animation": "up",
+  "tags": ["mailbag"]
+}

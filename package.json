@@ -35,6 +35,10 @@
     "#coach": {
       "browser": "./modules/coach/client.ts",
       "default": "./modules/coach/server.ts"
+    },
+    "#run": {
+      "browser": "./modules/run/client.ts",
+      "default": "./modules/run/server.ts"
     }
   }
 }

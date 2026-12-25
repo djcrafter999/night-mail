@@ -1,8 +1,9 @@
 import type { MapBuilder } from '@flagstone-engine/schema';
+import { buildPostRoad } from './post_road.ts';
 
 /**
- * Builds the test map: a small field with a road that bends twice, where
- * modules are tried out before the real road exists.
+ * Builds the maps: the post road (post_road.ts) and the test map, a small
+ * field with a road that bends twice, where modules are tried out.
  *
  * The files in content/maps/ are this script's output. To change the map,
  * edit this script, delete content/maps/ and run:
@@ -38,5 +39,5 @@ export default (b: MapBuilder): string => {
     test.set(x, y, TREE);
   test.place({ id: 'start', type: 'spawn_point', x: 3, y: 5 });
 
-  return 'Built the test map (a road with two bends).';
+  return `Built the test map (a road with two bends). ${buildPostRoad(b)}`;
 };

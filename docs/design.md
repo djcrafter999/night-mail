@@ -347,6 +347,11 @@ which notices it has read.
 | `night-mail:yard` | 1 | The yard of The Stopped Clock at Hartle Cross: the night board, the best-crews board, Mrs Stott, the pickets, the yard gate | shared | yard gate to `night-mail:post_road` at road tile 0 |
 | `night-mail:post_road` | 1 | The Saltwick Road: 2,400 road tiles from Hartle Cross to Saltwick Quay through six villages, with fields, lanes, a hill, a river and a mere | per party | the run module moves the crew back to `night-mail:yard` |
 
+The road is folded into long loops to fit its map. Hedges, woods and the
+river lie midway between one loop and the next, so a runner can cut a
+corner across a field but cannot skip a loop, except by a path put there
+for it (the Crowle hill path). Road tiles 0 to 1,200 are built so far.
+
 Until the yard is built (M2), characters start in `night-mail:test`, a small
 map with a road that bends twice, used to try modules out. It is not part
 of the game.

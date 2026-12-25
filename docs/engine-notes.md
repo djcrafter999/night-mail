@@ -463,8 +463,14 @@ sent; all of these are still missing on v1.3.0.
 - **Stand-in in the game:** the `run` module checks party invitations
   with the world-level intent guard, which is given the name typed (see
   "Guards" under "Hooks and scripts" for how to write one), and
-  sends the player a short on-screen notice when nobody by that name is
-  online or they are already in a crew. Prove it in M2.
+  shows the player a short on-screen notice: `modules/run/crew_notices.ts`,
+  marked `ENGINE-GAP`. Remove it when the party window shows its own
+  refusals (issue 102).
+- **Tried here** (issue 25, 2026-12-25): it works for every reason an
+  invitation is refused: nobody by that name, yourself, someone already in a
+  crew, not the leader, a full crew. A guard sees whatever a browser sent, so
+  it parses the data with the intent's own schema first. Pressing Join on an
+  invitation that has run out still does nothing visible.
 - **Engine's answer:** unconfirmed: not asked yet. Read in the v1.3.0
   source of the parties module. Its window also still says "Chat: /p
   text" with chat off; leave that unless it can be hidden by the theme.

@@ -19,6 +19,14 @@ const GALLOWS_ROADS = ['old_road'] as const;
 export const NightCardSchema = z
   .strictObject({
     name: z.string().min(1).describe('The name of the night, as players read it.'),
+    text: z
+      .tuple([z.string().min(1), z.string().min(1)])
+      .describe('The two lines under the name on the night board: the joke, and what is new that night.'),
+    night: z
+      .int()
+      .positive()
+      .optional()
+      .describe('Its place on the night board. Night 1 is open to everyone; finishing a night opens the next (R20). Without it the card is not on the board.'),
     paceMs: z.int().positive().describe('Time the coach takes for a road tile (R1). Need not be a multiple of 50.'),
     features: z
       .array(z.enum(NIGHT_FEATURES))

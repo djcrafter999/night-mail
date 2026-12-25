@@ -29,6 +29,7 @@ function setUp(world: TestWorld) {
     inventory: world.server.modules.use('inventory'),
   };
   for (const gate of roadworks.gates(road)) roadworks.clear(road, gate.tiles);
+  for (const { entity } of roadworks.branches(road)) roadworks.clearBranch(road, entity);
   const bodyTile = () => (coach.status(road)?.tile ?? 0) - 2;
   return {
     road,

@@ -1,14 +1,18 @@
 import { Bag, PickUpIntent } from '@flagstone-engine/inventory/shared';
+import type {} from '@flagstone-engine/lighting/shared';
 import type {} from '@flagstone-engine/npc/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { type FloorPoint, type MapInstance, Position, Sprite, Unsaved } from '@flagstone-engine/sim';
+import { roadOf } from '../coach/path.ts';
 import type {} from '../roadworks/shared.ts';
 import { coachBags } from './coach_bags.ts';
 import {
   BagDelivered,
   BagTaken,
+  BRANCH_SITES_USED,
   DELIVERY_POINTS,
+  LANTERN,
   MAILBAG_TAG,
   OfficeCounter,
   PostmasterSays,
@@ -21,7 +25,9 @@ import {
 export const run = defineServer(runModule, (ctx): RunApi => {
   const { world } = ctx;
   const inventory = ctx.use('inventory');
+  const roadworks = ctx.use('roadworks');
   const npc = ctx.use('npc');
+  const lighting = ctx.use('lighting');
   /** The villages that have had their down bag, on each copy of the map. */
   const delivered = new WeakMap<MapInstance, string[]>();
 
@@ -47,6 +53,11 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     return 'one_bag';
   });
 
+  // R28: a lantern for whoever comes onto a map with a road, and none on any other map.
+  ctx.onPlayerArrive((instance, entity) => {
+    lighting.setLight(entity, roadOf(instance.map.meta.properties) === undefined ? null : LANTERN);
+  });
+
   /** Sets how many bags a counter has left. A bag lies on it while there are any, and then only the bell. */
   const stock = (instance: MapInstance, counter: EntityId, village: string, bags: number): void => {
     instance.entities.set(counter, OfficeCounter, { village, bags });
@@ -63,8 +74,12 @@ export const run = defineServer(runModule, (ctx): RunApi => {
       stock(instance, counter, props.village, props.bags);
     }
   };
-  for (const instance of world.instances.list()) openOffices(instance);
-  ctx.onInstanceCreated(openOffices);
+  const setOut = (instance: MapInstance): void => {
+    openOffices(instance);
+    roadworks.dropBranches(instance, BRANCH_SITES_USED);
+  };
+  for (const instance of world.instances.list()) setOut(instance);
+  ctx.onInstanceCreated(setOut);
 
   const takeBag = (instance: MapInstance, entity: EntityId, counter: EntityId): string | undefined => {
     const { village, bags } = instance.entities.get(counter, OfficeCounter) ?? { village: '', bags: 0 };
@@ -82,7 +97,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     return undefined;
   };
   // The action key takes a bag from the counter beside the player.
-  ctx.use('roadworks').features((instance) =>
+  roadworks.features((instance) =>
     instance.entities.with(OfficeCounter, Position).map((counter) => ({
       at: instance.entities.get(counter, Position) as FloorPoint,
       use: (entity) => takeBag(instance, entity, counter),

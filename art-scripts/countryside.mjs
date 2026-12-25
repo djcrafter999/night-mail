@@ -3,7 +3,7 @@
  * that the template's placeholder tileset lacks. Issue 53 replaces them.
  *
  *   node art-scripts/countryside.mjs
- *   npx flagstone art tileset data/art-out/countryside.png --name countryside --blocking 4,6-8
+ *   npx flagstone art tileset data/art-out/countryside.png --name countryside --blocking 4,6-9
  *
  * An import rewrites the .tileset.json: keep its moveCost and tags.
  */
@@ -76,6 +76,19 @@ sheet.tile((t) => {
   t.rect(6, 5, 4, 4, '#e0b23c');
   t.rect(5, 9, 6, 2, '#f3d06a');
   t.rect(7, 11, 2, 2, '#8a6414');
+});
+// 9 fallen branch: a crossed tangle of boughs and leaves, so that it can lie either way across the road
+sheet.tile((t) => {
+  t.speckle(...CHALK, 1);
+  for (let i = 0; i < GRID; i++) {
+    t.rect(i, Math.min(GRID - 2, Math.floor(i * 0.6) + 3), 1, 3, i % 4 ? EARTH[1] : EARTH[2]);
+    t.rect(Math.min(GRID - 2, Math.floor((GRID - 1 - i) * 0.6) + 3), i, 2, 1, i % 5 ? EARTH[0] : EARTH[2]);
+  }
+  for (const [x, y] of [[0, 9], [2, 0], [10, 1], [12, 9], [5, 12], [6, 5]]) {
+    t.rect(x, y, 4, 3, HEDGE[0]);
+    t.rect(x + 1, y, 2, 1, VERGE[1]);
+    t.set(x + 3, y + 2, HEDGE[2]);
+  }
 });
 
 sheet.canvas.save('data/art-out/countryside.png', scaleFor(TILE, GRID));

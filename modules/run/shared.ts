@@ -22,6 +22,16 @@ export const VillageSignSchema = z.strictObject({
   roadTile: z.int().nonnegative().describe('The road tile the sign stands across from.'),
 });
 
+/** `night-mail:light_lantern`: what every player on the road carries (R28), pale yellow. */
+export const LANTERN = { radius: 4, color: '#ffeeb0', intensity: 0.9, flicker: 0 } as const;
+
+/**
+ * The branch sites that have a branch when a copy of the road opens (R14): one
+ * before Nettlecombe and one before Hobb's End. The night card and the crew's
+ * size choose them later (issues 19 and 36).
+ */
+export const BRANCH_SITES_USED = ['branch_site_1', 'branch_site_3'];
+
 /** Placed in a map as `office_counter`. */
 export const OfficeCounterSchema = z.strictObject({
   village: z.string().describe("The village's short name, as in its bag `night-mail:bag_<village>`."),
@@ -101,7 +111,7 @@ export const runModule = defineModule({
   id: 'run',
   version: '0.1.0',
   configSchema: RunConfigSchema,
-  dependsOn: ['inventory', 'npc', 'coach', 'roadworks'],
+  dependsOn: ['coach', 'inventory', 'lighting', 'npc', 'roadworks'],
   components: { OfficeCounter },
   entityTypes: { office_counter: OfficeCounterSchema, village_sign: VillageSignSchema },
   events: { SecondBagRefused, BagTaken, BagDelivered, BagAboard, BagCaught, BagFlung, ThrowRefused, PostmasterSays },

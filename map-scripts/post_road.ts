@@ -16,6 +16,9 @@ type Segment = readonly [Heading, number];
 
 const STEP: Record<Heading, Point> = { north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0] };
 
+/** The night: a deep blue, dark enough that only the pale road shows away from a light. */
+export const NIGHT = '#141c38';
+
 const WIDTH = 640;
 const HEIGHT = 192;
 
@@ -131,6 +134,9 @@ export function tollBar(bar: keyof typeof TOLL_BARS): { gate: Point; window: Poi
   const [x, y] = roadTile(TOLL_BARS[bar].at);
   return { gate: [x, y], window: [x + 3, y], keeper: [x + 4, y], bell: [x + 3, y + 1] };
 }
+
+/** Branch sites 1 to 4, by road tile. A site past the end of the road so far is placed when the road reaches it. */
+export const BRANCH_SITES = [480, 620, 1070, 1260];
 
 /** Mossford Water: the bridge starts at this road tile. The river is as wide as the bridge is long. */
 const BRIDGE = { at: 560, length: 6 };
@@ -364,7 +370,7 @@ export function buildPostRoad(b: MapBuilder): string {
     const cells = land.cells.flatMap((t, cell) => (t === tile ? [{ x: cell % WIDTH, y: Math.floor(cell / WIDTH) }] : []));
     map.cells(cells, T[tile]);
   }
-  map.props({ properties: { road: { path: PATH.map(([x, y]) => [x, y]) } } });
+  map.props({ properties: { lighting: { ambient: NIGHT }, road: { path: PATH.map(([x, y]) => [x, y]) } } });
   // The crew arrives on the verge beside road tile 0.
   map.place({ id: 'arrival', type: 'spawn_point', x: START[0], y: START[1] + 2 });
   for (const bar of bars) {
@@ -379,6 +385,11 @@ export function buildPostRoad(b: MapBuilder): string {
       props: { npc: 'night-mail:toll_keeper' },
     });
   }
+  BRANCH_SITES.forEach((n, i) => {
+    const [x, y] = PATH[n] ?? [];
+    if (x !== undefined && y !== undefined)
+      map.place({ id: `branch_site_${i + 1}`, type: 'branch_site', x, y, props: { roadTile: n } });
+  });
   for (const village of Object.keys(VILLAGES) as (keyof typeof VILLAGES)[]) {
     const { door, counter, postmaster } = office(village);
     const at = ([x, y]: Point) => ({ x, y });

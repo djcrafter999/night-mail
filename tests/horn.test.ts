@@ -34,11 +34,8 @@ const roadTileAt = (distance: number): FloorPoint => {
 };
 
 /** The sounds the server sent a bot. */
-const soundsIn = (messages: Bot['received']) =>
-  messages.flatMap((m) => (m.t === 'event' && m.name === PlaySound.name ? [PlaySound.schema.parse(m.data)] : []));
-const sounds = (bot: Bot) => soundsIn(bot.received);
-const callsIn = (messages: Bot['received']): string[] => soundsIn(messages).map(({ id }) => id.replace('night-mail:horn_', ''));
-const calls = (bot: Bot): string[] => callsIn(bot.received);
+const sounds = (bot: Bot) => bot.events().flatMap((e) => (e.name === PlaySound.name ? [PlaySound.schema.parse(e.data)] : []));
+const calls = (bot: Bot): string[] => sounds(bot).map(({ id }) => id.replace('night-mail:horn_', ''));
 const thumps = (bot: Bot): unknown[] => bot.events().flatMap((e) => (e.name === 'run:bagThump' ? [e.data] : []));
 
 async function put(world: TestWorld, bot: Bot, { x, y }: FloorPoint): Promise<void> {
@@ -65,14 +62,10 @@ async function openRoad(world: TestWorld) {
       const log: { call: string; tick: number; tile: number }[] = [];
       coach.startOnRoad(road, paceMs);
       const left = road.tick + 1;
-      // Only what came since the last tick is read: going through all of it every tick took most of a whole run's time.
-      let last: Bot['received'][number] | undefined;
       for (;;) {
         await world.advance({ ticks: 1 });
         const { tile, state } = coach.status(road) ?? { tile: NaN, state: 'stopped' };
-        const news = alice.received.slice(last === undefined ? 0 : alice.received.lastIndexOf(last) + 1);
-        last = news.at(-1) ?? last;
-        for (const call of callsIn(news)) log.push({ call, tick: road.tick - left, tile });
+        for (const call of calls(alice).slice(log.length)) log.push({ call, tick: road.tick - left, tile });
         if (state !== 'moving' || tile >= roadTile) return log;
         eachTick?.(tile);
       }

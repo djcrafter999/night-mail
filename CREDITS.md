@@ -6,6 +6,7 @@ its license. Add a line whenever you import something.
 | What | Files in `content/` | Source | License |
 |------|---------------------|--------|---------|
 | Placeholder tiles and sprites | `tilesets/placeholder-tileset.png`, `sprites/placeholder-*.png` | Flagstone template | MIT |
+| Placeholder mailbags | `sprites/bags.png` | Original, drawn by `art-scripts/bags.mjs` in this repository | Same as this repository |
 
 A pack you paid for usually lets you ship it in a game but not share its
 files. If this repository holds such art, keep it private.

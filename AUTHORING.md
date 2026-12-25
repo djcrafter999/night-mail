@@ -50,8 +50,9 @@ content/
   sounds/                               sound effects and music
 scripts/*.ts             game logic called from content (defineScript)
 map-scripts/*.ts         scripts that build maps (run with `map script`)
+art-scripts/*.mjs        scripts that draw original art (each says how to run it)
 tests/*.test.ts          scenario tests
-modules/<id>/            game-local modules, if you add any (`module new`)
+modules/<id>/            game-local modules (`module new`), each with a README and a test
 data/                    database and generated files; not part of the game
 ```
 

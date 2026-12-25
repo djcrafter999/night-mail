@@ -1,5 +1,9 @@
 {
   "name": "Practice Run",
+  "text": [
+    "A slow coach, and nobody keeping count.",
+    "Toll bars and bags, and nothing else in the way."
+  ],
   "paceMs": 360,
   "features": ["toll_gates", "bags"],
   "forks": { "hobbs": "high_road", "gallows": "old_road" },

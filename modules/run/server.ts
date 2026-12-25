@@ -7,6 +7,8 @@ import { type FloorPoint, type MapInstance, Position, Sprite, Unsaved } from '@f
 import { roadOf } from '../coach/path.ts';
 import type {} from '../roadworks/shared.ts';
 import { coachBags } from './coach_bags.ts';
+import { crewNotices } from './crew_notices.ts';
+import { nightBoard } from './night_board.ts';
 import type { NightCard } from './night_card.ts';
 import {
   BagCaught,
@@ -33,10 +35,12 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const npc = ctx.use('npc');
   const lighting = ctx.use('lighting');
   const cards = ctx.content('night_cards');
+  const chosenFor = nightBoard(ctx);
+  crewNotices(ctx);
   /** The card of each copy of the map, kept as it was when the copy opened. */
   const dealt = new WeakMap<MapInstance, NightCard>();
   const card: RunApi['card'] = (instance) => {
-    const found = dealt.get(instance) ?? cards.get(config.card);
+    const found = dealt.get(instance) ?? cards.get(chosenFor(instance) ?? config.card);
     if (found === undefined) throw new Error(`There is no night card ${config.card}.`);
     dealt.set(instance, found);
     return found;

@@ -135,6 +135,7 @@ export function buildYard(b: MapBuilder): string {
       props: { to: { map: 'night-mail:post_road', x: ARRIVAL[0], y: ARRIVAL[1] } },
     }),
   );
+  map.place({ id: 'night_board', type: 'night_board', x: nightBoard[0], y: nightBoard[1] });
   for (const [npc, homes] of Object.entries(YARD_PEOPLE))
     homes.forEach(([x, y], i) =>
       map.place({

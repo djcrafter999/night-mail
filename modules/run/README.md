@@ -9,7 +9,7 @@ issues (20 to 23).
 ```ts
 import { run } from '#run';
 
-modules: [[run, {}]] // needs coach, inventory, lighting, npc and roadworks
+modules: [[run, {}]] // needs coach, instances, inventory, lighting, npc, parties and roadworks
 ```
 
 ## Night cards
@@ -21,6 +21,8 @@ edited during `flagstone dev` counts for copies opened after that.
 | Field | Meaning |
 |-------|---------|
 | `name` | The night's name, as players read it |
+| `text` | The two lines under it on the night board: the joke, and what is new |
+| `night` | Its place on the night board. Night 1 is open to everyone, and a later one once the night before is finished (issue 23). Without it, as for practice, the card is not on the board |
 | `paceMs` | The coach's time for a road tile (R1) |
 | `features` | What is on the road: `toll_gates`, `branches`, `bags`. What is not listed is not there, and `validate` refuses any other name. An issue that builds a new problem adds its name to `NIGHT_FEATURES` in `night_card.ts` |
 | `branchSites` | With `branches`: the placed branch sites that have one (R14). The crew's size will choose how many (issue 36) |
@@ -28,10 +30,33 @@ edited during `flagstone dev` counts for copies opened after that.
 | `lampMs` | How long a bridge lamp burns (R18); left out on a night without them. Not used yet (issue 44) |
 | `lanternRadius` | The radius of every player's lantern (R28) |
 
-`npx flagstone docs content` has the full schema. Which card a road gets is the
-module's config, `[run, { card: 'night-mail:night_1' }]` by default. Set it to
-`night-mail:practice` to try that one. The night board (issue 25) and a player
-alone (issue 24) will choose instead.
+`npx flagstone docs content` has the full schema. A copy of
+the road gets the card its crew's leader picked at the night board, or a player
+alone their own pick. Without a pick it gets the one in the module's config,
+`[run, { card: 'night-mail:night_1' }]` by default. Set it to
+`night-mail:practice` to try that one. A player alone will get practice (issue 24).
+
+## The night board and the page
+
+A placed `night_board` (no props) is the left tile of a board two tiles wide.
+The action key beside it opens the panel `run:nightBoard`: the cards with a
+`night`, open or locked, with the character's best lamp. `night_board.ts` is
+the server's part and `yard_panels.ts` the browser's.
+
+- The leader picks, within 1 tile of the board (`run:chooseNight`
+  `{ card }`). Refused with `no_such_night`, `not_at_board`, `not_leader` or
+  `night_locked`. What is open to the leader decides, not what is open to the crew.
+- The pick is the leader's own and is kept until the server restarts. A new
+  leader brings theirs. It is read when the first of the crew goes through
+  the gate, and a later pick counts for the next road.
+- "How the mail runs" (`run:help`, its words in `help_text.ts`) opens once for a
+  character with no finished run, on a map with a night board. A server
+  restart forgets who has seen it. A button on the board opens it again.
+- What a character has finished, opened and earned comes from `NightProgress` in
+  `night_progress.ts`. Until issue 23 saves it, that is `NO_PROGRESS`: only
+  night 1 is open, with no lamps and no finished run.
+- A refused party invitation shows why, for the player who sent it
+  (`crew_notices.ts`, a stand-in: issue 102).
 
 ## Rules
 
@@ -89,6 +114,9 @@ each village, at the ends of its limits. `roadTile` counts along the map's
 
 ## Events
 
+- `run:nightBoardOpened` `{ at }`, `run:helpShown` `{}` and `run:crewNotice`
+  `{ text }`: sent to one player, to open the board, to open the page, and to
+  show a line about their crew.
 - `run:secondBagRefused` `{ text }`: sent to the player who was refused.
 - `run:postmasterSays` `{ entity, text }`: a line over a postmaster, sent to
   the player spoken to. The `calls` module's barks replace it (issue 27).

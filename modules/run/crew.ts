@@ -4,7 +4,7 @@ import { DIRECTION_OFFSETS, defineSystem, type MapInstance, PlayerControlled, Po
 import { roadOf } from '../coach/path.ts';
 import { CHAIN_LENGTH } from '../coach/shared.ts';
 import { putOn } from '../shared/moves.ts';
-import { type CrewMember, type RunApi, RunEnded, type runModule, TurnedAway } from './shared.ts';
+import { CrewGoesHome, type CrewMember, type RunApi, RunEnded, type runModule, TurnedAway } from './shared.ts';
 
 /** How long a player refused at the gate takes to slide back out of it, and how soon they are told again. */
 const BACK_MS = 200;
@@ -14,10 +14,14 @@ export interface Crew {
   readonly crew: RunApi['crew'];
   /** A player who has just arrived but is being sent back to the yard. They start no run. */
   sentHome(entity: EntityId): boolean;
+  /** Whether a copy of the road is a crew's own, which closes when they go home. */
+  canGoHome(instance: MapInstance): boolean;
+  /** Moves everyone on a crew's own road to the yard and closes it (R23). The map's shared copy is left alone. */
+  sendHome(instance: MapInstance): void;
 }
 
 /**
- * Who a run belongs to (R3, R22), and who the road has room for (R30). The
+ * Who a run belongs to (R3, R22), the way home (R23), and who the road has room for (R30). The
  * engine gives each party its own copy of the road, and closes a copy that has
  * been empty for 60 seconds (`emptyLifetimeMs` in flagstone.config.ts), which
  * abandons its run.
@@ -32,8 +36,9 @@ export function crews(ctx: ServerContext<typeof runModule>, run: Pick<RunApi, 'c
   /** Copies somebody has come to through the gate. */
   const opened = new WeakSet<MapInstance>();
   const results = new WeakMap<MapInstance, z.output<typeof RunEnded.schema>>();
-  /** Players on their way back to the yard, and what they are told there. */
-  const homeward = new Map<EntityId, string>();
+  const goesHome = new WeakMap<MapInstance, z.output<typeof CrewGoesHome.schema>>();
+  /** Players on their way back to the yard, and what they are told there. A crew whose run is over has read its result. */
+  const homeward = new Map<EntityId, string | undefined>();
 
   const isRoad = (instance: MapInstance): boolean => roadOf(instance.map.meta.properties) !== undefined;
   /** A crew's own copy. The map's shared copy belongs to nobody, and only tests use it. */
@@ -59,6 +64,7 @@ export function crews(ctx: ServerContext<typeof runModule>, run: Pick<RunApi, 'c
         });
         lists.set(instance, { body, crew: present });
         results.delete(instance);
+        goesHome.delete(instance);
       },
     }),
   );
@@ -71,16 +77,17 @@ export function crews(ctx: ServerContext<typeof runModule>, run: Pick<RunApi, 'c
   });
 
   ctx.on(RunEnded, (instance, result) => void results.set(instance, result));
+  ctx.on(CrewGoesHome, (instance, when) => void goesHome.set(instance, when));
 
   ctx.onPlayerArrive((instance, entity) => {
     if (!isRoad(instance)) {
+      if (!homeward.has(entity)) return;
       const text = homeward.get(entity);
-      if (text === undefined) return;
       homeward.delete(entity);
-      // A mailbag they still carry belongs to the run they lost.
+      // A mailbag they still carry belongs to the run they come from.
       const bag = run.carriedBag(entity);
       if (bag !== undefined) inventory.take(entity, bag);
-      ctx.notify(TurnedAway, { text }, [entity]);
+      if (text !== undefined) ctx.notify(TurnedAway, { text }, [entity]);
       return;
     }
     if (!isPrivateRoad(instance) || homeward.has(entity)) return;
@@ -94,6 +101,8 @@ export function crews(ctx: ServerContext<typeof runModule>, run: Pick<RunApi, 'c
     // The run ended while they were away: they still get its result.
     const result = results.get(instance);
     if (result !== undefined) ctx.notify(RunEnded, result, [entity]);
+    const when = goesHome.get(instance);
+    if (when !== undefined) ctx.notify(CrewGoesHome, when, [entity]);
   });
   ctx.onPlayerLeave((_instance, entity) => void homeward.delete(entity));
 
@@ -117,5 +126,15 @@ export function crews(ctx: ServerContext<typeof runModule>, run: Pick<RunApi, 'c
     ctx.notify(TurnedAway, { text: 'The road is full tonight.' }, [entity]);
   });
 
-  return { crew, sentHome: (entity) => homeward.has(entity) };
+  return {
+    crew,
+    sentHome: (entity) => homeward.has(entity),
+    canGoHome: isPrivateRoad,
+    sendHome: (instance) => {
+      if (!isPrivateRoad(instance)) return;
+      for (const id of instance.entities.with(PlayerControlled)) if (!homeward.has(id)) homeward.set(id, undefined);
+      // Players move at the end of this tick. The module keeps the copy until all of them are out.
+      instances.close(instance);
+    },
+  };
 }

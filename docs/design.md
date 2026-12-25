@@ -210,8 +210,7 @@ moment it left, so its average pace is exact at any speed. The leaders start on
 road tile 0, with the wheelers and the body behind them in the yard gate. Before each step it
 reads the next tile: a block ends the run (R4), a player is bowled over
 (R6), a bag is trampled (R6). It reads the fork's swing bar when it
-reaches a fork (R17). It keeps the manifest of bags aboard, hands down
-bags and takes up bags (R9, R10), and flings unclaimed bags (R11). It
+reaches a fork (R17). The bags aboard are the `run` module's (see "Bags"). It
 carries the coach lamps (two lights on the body) and plays the hoof and
 wheel sounds. The unseen coachman is part of the body's sprite: a hat and
 a whip, never a face.
@@ -245,7 +244,7 @@ owns the action key: one key (E) that does whatever the nearest feature
 within 1 tile allows, with a ring that fills while it is held, and a
 second ring colour when a second player joins the hold.
 
-### Bags (inventory module, with `coach` and `run`)
+### Bags (inventory module, with `run`)
 
 Bags are items: one kind of up bag and six kinds of down bag, one per
 village. The inventory module carries, drops and picks them up, and
@@ -259,6 +258,17 @@ it has one and a bell when it has none. The postmaster behind it speaks up
 when the office has no bags left or the bag on the doorstep is another
 village's, to that player alone. Each copy of the road has its own bags and
 its own count of deliveries.
+
+The `run` module also keeps the manifest of the coach: which down bags are
+still aboard, and the throws and clean swaps so far. The coach's body is a
+thing the action key works on, like a bell (R9, R10); using the up bag from
+the bag window throws it too. While the body steps from one tile to the
+next, a player within 1 tile of either has it in reach, because that is
+where they see it. The body is inside a village's limits from the near
+sign's road tile to the far sign's, both included. The signs stand just off
+the verge on the post office's side, and a flung bag lands on the verge tile
+between the far sign and the road (R11). A coach that has stopped or arrived
+takes and gives no bags.
 
 ### The run (`run`, game-local)
 

@@ -77,6 +77,7 @@ const roadTile = (n: number): Point => {
 };
 
 interface Village {
+  readonly name: string;
   /** The road tiles its limits run between. */
   readonly limits: readonly [number, number];
   /** The road tile its office is straight across from. */
@@ -88,9 +89,9 @@ interface Village {
 }
 
 const VILLAGES = {
-  mossford: { limits: [300, 360], at: 330, side: -1, away: 14 },
-  nettlecombe: { limits: [700, 760], at: 730, side: 1, away: 22 },
-  hobbs_end: { limits: [1100, 1160], at: 1130, side: -1, away: 10 },
+  mossford: { name: 'Mossford', limits: [300, 360], at: 330, side: -1, away: 14 },
+  nettlecombe: { name: 'Nettlecombe', limits: [700, 760], at: 730, side: 1, away: 22 },
+  hobbs_end: { name: "Hobb's End", limits: [1100, 1160], at: 1130, side: -1, away: 10 },
 } as const satisfies Record<string, Village>;
 
 /**
@@ -103,6 +104,18 @@ export function office(village: keyof typeof VILLAGES): { door: Point; counter: 
   const [x, y] = roadTile(at);
   const door = y + side * away;
   return { door: [x, door], counter: [x, door + side * 2], postmaster: [x, door + side * 3] };
+}
+
+/**
+ * The signs at the two ends of a village's limits, and the road tile each is
+ * across from. They stand just off the verge, on the office's side.
+ */
+export function signs(village: keyof typeof VILLAGES): { roadTile: number; at: Point }[] {
+  const { limits, side } = VILLAGES[village];
+  return limits.map((n) => {
+    const [x, y] = roadTile(n);
+    return { roadTile: n, at: [x, y + side * 3] };
+  });
 }
 
 /** The toll bars, by the road tile their gate lies across. */
@@ -380,6 +393,14 @@ export function buildPostRoad(b: MapBuilder): string {
   for (const village of Object.keys(VILLAGES) as (keyof typeof VILLAGES)[]) {
     const { door, counter, postmaster } = office(village);
     const at = ([x, y]: Point) => ({ x, y });
+    signs(village).forEach((sign, i) =>
+      map.place({
+        id: `sign_${village}_${i === 0 ? 'near' : 'far'}`,
+        type: 'village_sign',
+        ...at(sign.at),
+        props: { village, name: VILLAGES[village].name, roadTile: sign.roadTile },
+      }),
+    );
     map.place({ id: `counter_${village}`, type: 'office_counter', ...at(counter), props: { village } });
     // The doorstep script reads the village from this ID.
     map.place({ id: `doorstep_${village}`, type: 'trigger', ...at(door), props: { onEnter: 'night-mail:office_doorstep' } });

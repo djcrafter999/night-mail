@@ -6,8 +6,8 @@ wheelers, body) on consecutive tiles, all stepping at once at one pace
 leaders. If that is not free, the coach stops for good, at the place that
 blocks it (R4). While a block lies within 12 tiles ahead, the guard calls the
 alarm every 2 seconds (R5). A player on the road sets off no alarm, but still
-stops the coach until bowling over is built (issue 32). Bags and the horn's
-sounds are still to come (issues 11 and 12). Nothing starts it by itself
+stops the coach until bowling over is built (issue 32). The horn's sounds are
+still to come (issue 12). The bags aboard are the `run` module's. Nothing starts it by itself
 yet: the run will, 30 seconds after the crew arrives (issue 14).
 
 ## Config

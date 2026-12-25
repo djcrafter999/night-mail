@@ -6,6 +6,7 @@ import { defineServer } from '@flagstone-engine/server';
 import { type FloorPoint, type MapInstance, Position, Sprite, Unsaved } from '@flagstone-engine/sim';
 import { roadOf } from '../coach/path.ts';
 import type {} from '../roadworks/shared.ts';
+import { coachBags } from './coach_bags.ts';
 import {
   BagDelivered,
   BagTaken,
@@ -104,6 +105,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   );
 
   return {
+    ...coachBags(ctx, inventory, carriedBag, refuseSecondBag),
     carriedBag,
     deliver: (entity, village) => {
       const instance = world.instanceOf(entity);

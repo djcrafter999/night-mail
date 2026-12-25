@@ -57,6 +57,10 @@ three positions. The placed entities are `counter_<village>` (type
 village from the id) and `postmaster_<village>` (a spawner). The Low Road is not built yet; its planned route is in
 the segment table.
 
+A village's limits are marked by `sign_<village>_near` and `sign_<village>_far`
+(type `village_sign`, with the village and the road tile). `signs()` gives
+their positions, 3 tiles from the coach's path on the office's side.
+
 A toll bar is a lodge of 3 by 3 on the east side of the road. The bell hangs
 on its front wall and is rung from the verge; the keeper stands behind the
 window beside it. `tollBar()` gives the positions. In the map the gate is
@@ -249,7 +253,7 @@ None.
 | `coach` module: chain mover | every tick of a live run | Steps the three chain entities along the copy's path at the card's pace; picks the branch at a fork from the bar | R1, R17, R27 |
 | `coach` module: look-ahead | before each step, and every tick | Stops the run on a block, with the name of the place; sounds the alarm every 2 seconds for a block within 12 tiles | R4, R5 |
 | `coach` module: bowl-over | a player or a ground bag on the next tile | Moves and holds the player, drops their bag, or tramples the bag | R6 |
-| `coach` module: manifest | action key or up-bag use beside the body; body passing a far sign | Throw aboard, catch, clean swap, fling | R9, R10, R11 |
+| `run` module: manifest | action key or up-bag use beside the body; body passing a far sign | Throw aboard, catch, clean swap, fling | R9, R10, R11 |
 | `coach` module: horn | timer and road positions | Plays the four calls at the coach, to that crew only, and tells `calls` to move the strip marker | R24 |
 | `roadworks` module: action key | E pressed or held near a feature | Picks the nearest feature within 1 tile and runs its action, with a hold ring and a count of players holding | R13 to R18 |
 | `roadworks` module: toll gates | bell rung; timers; coach near | Sets and clears the gate's blocking tiles; wakes and dims the lodge light | R13 |

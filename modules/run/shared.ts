@@ -1,6 +1,6 @@
 import type {} from '@flagstone-engine/inventory/shared';
 import { type EntityId, z } from '@flagstone-engine/schema';
-import { defineComponent, defineEvent, defineModule, type MapInstance } from '@flagstone-engine/sim';
+import { defineComponent, defineEvent, defineModule, FloorPointSchema, type MapInstance } from '@flagstone-engine/sim';
 
 /** The tag in `content/items/` that makes an item a mailbag. */
 export const MAILBAG_TAG = 'mailbag';
@@ -10,6 +10,17 @@ export const UP_BAG = 'night-mail:bag_up';
 
 /** What one delivered down bag scores (R12). */
 export const DELIVERY_POINTS = 10;
+
+/** What an up bag thrown aboard the coach scores (R9), and what a clean swap adds (R10). */
+export const ABOARD_POINTS = 10;
+export const CLEAN_SWAP_POINTS = 5;
+
+/** Placed in a map as `village_sign`, one at each end of a village's limits (R10, R11). */
+export const VillageSignSchema = z.strictObject({
+  village: z.string().describe("The village's short name, as in its bag `night-mail:bag_<village>`."),
+  name: z.string().describe('The name shown on the sign.'),
+  roadTile: z.int().nonnegative().describe('The road tile the sign stands across from.'),
+});
 
 /** `night-mail:light_lantern`: what every player on the road carries (R28), pale yellow. */
 export const LANTERN = { radius: 4, color: '#ffeeb0', intensity: 0.9, flicker: 0 } as const;
@@ -61,6 +72,34 @@ export const BagDelivered = defineEvent({
   broadcast: true,
 });
 
+/** A character threw an up bag aboard the coach (R9). In a clean swap they got the village's down bag for it (R10). */
+export const BagAboard = defineEvent({
+  name: 'run:bagAboard',
+  schema: z.strictObject({ entity: z.number(), cleanSwap: z.boolean(), points: z.int() }),
+  broadcast: true,
+});
+
+/** A character got a village's down bag from the coach (R10), with empty hands or in a clean swap. */
+export const BagCaught = defineEvent({
+  name: 'run:bagCaught',
+  schema: z.strictObject({ entity: z.number(), village: z.string(), cleanSwap: z.boolean() }),
+  broadcast: true,
+});
+
+/** The guard flung a down bag nobody caught onto the verge, at `at` (R11). */
+export const BagFlung = defineEvent({
+  name: 'run:bagFlung',
+  schema: z.strictObject({ village: z.string(), at: FloorPointSchema }),
+  broadcast: true,
+});
+
+/** Sent to a player who used an up bag too far from the coach. */
+export const ThrowRefused = defineEvent({
+  name: 'run:throwRefused',
+  schema: z.strictObject({ text: z.string() }),
+  broadcast: false,
+});
+
 /** Something a postmaster says to one player. `entity` is the speaker. */
 export const PostmasterSays = defineEvent({
   name: 'run:postmasterSays',
@@ -74,9 +113,20 @@ export const runModule = defineModule({
   configSchema: RunConfigSchema,
   dependsOn: ['coach', 'inventory', 'lighting', 'npc', 'roadworks'],
   components: { OfficeCounter },
-  entityTypes: { office_counter: OfficeCounterSchema },
-  events: { SecondBagRefused, BagTaken, BagDelivered, PostmasterSays },
+  entityTypes: { office_counter: OfficeCounterSchema, village_sign: VillageSignSchema },
+  events: { SecondBagRefused, BagTaken, BagDelivered, BagAboard, BagCaught, BagFlung, ThrowRefused, PostmasterSays },
 });
+
+/** The bags of the coach on a copy of the map. */
+export interface CoachBags {
+  /** The villages whose down bag is still aboard. */
+  readonly waiting: readonly string[];
+  /** Up bags thrown aboard, and how many of those throws were clean swaps. */
+  readonly thrown: number;
+  readonly cleanSwaps: number;
+  /** What the throws and clean swaps scored. */
+  readonly points: number;
+}
 
 /** What other modules and scripts get from ctx.use('run'). */
 export interface RunApi {
@@ -90,6 +140,14 @@ export interface RunApi {
   deliver(entity: EntityId, village: string): 'delivered' | 'wrong_village' | 'no_down_bag';
   /** The villages that have had their down bag on this copy of the map, in order, and what that scored. */
   deliveries(instance: MapInstance): { readonly villages: readonly string[]; readonly points: number };
+  /**
+   * Throws the up bag a character carries aboard the coach, if the coach's
+   * body is within 1 tile (R9), with a clean swap where there is one (R10).
+   * Tells the player and returns false if it is not.
+   */
+  throwAboard(entity: EntityId): boolean;
+  /** The bags of the coach on this copy of the map. Undefined before a coach has started; a new coach starts afresh. */
+  coachBags(instance: MapInstance): CoachBags | undefined;
 }
 
 declare module '@flagstone-engine/sim' {

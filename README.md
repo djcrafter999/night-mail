@@ -9,7 +9,7 @@ A co-op game for crews of two to five, in the browser, made with
 12 minutes of small plans made at a sprint. Nobody fights and nothing
 levels: the only thing that gets better is the crew.
 
-So far the repository holds the plan, the first half of the road and a
+So far the repository holds the plan, the road and a
 small test map. The coach comes with milestone M1.
 
 - [Design](docs/design.md): what the game is, with its numbered rules

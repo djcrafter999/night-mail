@@ -2,13 +2,25 @@ import { fileURLToPath } from 'node:url';
 import type { MapInstance } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
-import { office, PATH, type Point } from '../map-scripts/post_road.ts';
+import { BRANCHES, HILL_PATH, office, PATH, type Point } from '../map-scripts/post_road.ts';
 import type {} from '../modules/roadworks/shared.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
 
 const roadTile = (n: number): Point => PATH[n] as Point;
+
+/** The whole road by one way at a fork: the coach's path with that stretch put in its place. */
+const by = ({ from, path }: (typeof BRANCHES)[keyof typeof BRANCHES]): Point[] => [
+  ...PATH.slice(0, from),
+  ...path,
+  ...PATH.slice(from + path.length),
+];
+const ROUTES: readonly (readonly [string, readonly Point[]])[] = [
+  ['the High Road and the Old Road', PATH],
+  ['the Low Road', by(BRANCHES.low_road)],
+  ['the New Cut', by(BRANCHES.new_cut)],
+];
 
 /** A bot standing on the road map at `at`, and the map, with every toll gate and branch out of the way. */
 async function botOnRoad(world: TestWorld, at: Point) {
@@ -56,27 +68,39 @@ function walkingTimes(road: MapInstance, from: Point): Float64Array {
   return times;
 }
 
-scenario('the road runs unbroken, three tiles wide, from road tile 0 to 1,200', async (t) => {
+scenario('the road runs unbroken, three tiles wide, from road tile 0 to 2,400 by either way at each fork', async (t) => {
   const world = await t.startGame(game);
   const { road } = await botOnRoad(world, roadTile(0));
   expect(road.map.meta.properties['road']).toEqual({ path: PATH });
-  expect(PATH).toHaveLength(1201);
-  expect(new Set(PATH.map(String)).size).toBe(1201);
-  PATH.forEach(([x, y], n) => {
-    const [px, py] = PATH[n - 1] ?? [x - 1, y];
-    expect(Math.abs(x - px) + Math.abs(y - py), `step to road tile ${n}`).toBe(1);
-    for (let j = y - 1; j <= y + 1; j++)
-      for (let i = x - 1; i <= x + 1; i++) {
-        expect(road.grid.blocksMove(i, j), `(${i}, ${j}) at road tile ${n}`).toBe(false);
-        expect(road.grid.moveCost(i, j), `(${i}, ${j}) at road tile ${n}`).toBe(0.75);
-      }
-  });
+  for (const [route, path] of ROUTES) {
+    expect(path, route).toHaveLength(2401);
+    expect(new Set(path.map(String)).size, route).toBe(2401);
+    path.forEach(([x, y], n) => {
+      const [px, py] = path[n - 1] ?? [x - 1, y];
+      expect(Math.abs(x - px) + Math.abs(y - py), `step to road tile ${n} by ${route}`).toBe(1);
+      for (let j = y - 1; j <= y + 1; j++)
+        for (let i = x - 1; i <= x + 1; i++) {
+          expect(road.grid.blocksMove(i, j), `(${i}, ${j}) at road tile ${n} by ${route}`).toBe(false);
+          expect(road.grid.moveCost(i, j), `(${i}, ${j}) at road tile ${n} by ${route}`).toBe(0.75);
+        }
+    });
+  }
 });
 
 scenario('a player walks the whole road', async (t) => {
   const world = await t.startGame(game);
   const { bot } = await botOnRoad(world, roadTile(0));
-  for (let n = 50; n <= 1200; n += 50) expect(await bot.moveTo(...roadTile(n)), `road tile ${n}`).toEqual({ ok: true });
+  for (let n = 50; n <= 2400; n += 50) expect(await bot.moveTo(...roadTile(n)), `road tile ${n}`).toEqual({ ok: true });
+});
+
+scenario('a player walks the Low Road and the New Cut', async (t) => {
+  const world = await t.startGame(game);
+  const { bot, put } = await botOnRoad(world, roadTile(0));
+  for (const { path } of Object.values(BRANCHES)) {
+    await put(path[0] as Point);
+    for (let i = 10; i < path.length; i += 10) expect(await bot.moveTo(...(path[i] as Point))).toEqual({ ok: true });
+    expect([bot.self().x, bot.self().y]).toEqual(path[path.length - 1]);
+  }
 });
 
 scenario('each office is reachable from its village and back', async (t) => {
@@ -86,6 +110,9 @@ scenario('each office is reachable from its village and back', async (t) => {
     ['mossford', 330, 14],
     ['nettlecombe', 730, 22],
     ['hobbs_end', 1130, 10],
+    ['crowle', 1530, 26],
+    ['thrush_hill', 1830, 18],
+    ['dunmere', 2230, 30],
   ] as const) {
     const { door, counter, postmaster } = office(village);
     const [x, y] = roadTile(at);
@@ -114,16 +141,36 @@ scenario('the lane to Nettlecombe office is 34 tiles', async (t) => {
   expect(world.tick - start).toBeLessThanOrEqual(141);
 });
 
-scenario('R2: ten tiles take 1.5 s on road, 2 s on grass, 3 s on plough and 4 s in a ford', async (t) => {
+scenario("the hill path is 70 tiles of normal ground, past Crowle's office door, and saves 10 seconds on the road", async (t) => {
+  const world = await t.startGame(game);
+  const { bot, put, road } = await botOnRoad(world, roadTile(0));
+  expect(HILL_PATH).toHaveLength(71);
+  expect([HILL_PATH[0], HILL_PATH[70]]).toEqual([roadTile(1440), roadTile(1600)]);
+  const { door } = office('crowle');
+  expect(HILL_PATH).toContainEqual([door[0], door[1] + 1]);
+  // The road and its verge are three tiles at each end.
+  for (const [x, y] of HILL_PATH.slice(2, -2)) expect(road.grid.moveCost(x, y), `(${x}, ${y})`).toBe(1);
+  await put(roadTile(1440));
+  const start = world.tick;
+  for (const n of [11, 25, 40, 55, 70]) expect(await bot.moveTo(...(HILL_PATH[n] as Point))).toEqual({ ok: true });
+  // 14 seconds against the road's 24, a little less for the road at each end, and up to a tick to start each walk.
+  expect(world.tick - start).toBeGreaterThanOrEqual(276);
+  expect(world.tick - start).toBeLessThanOrEqual(285);
+});
+
+scenario('R2: ten tiles take 1.5 s on road, 2 s on grass, 3 s on plough and marsh and 4 s in a ford', async (t) => {
   const world = await t.startGame(game);
   const { bot, put, road } = await botOnRoad(world, roadTile(0));
   const [bridgeX, bridgeY] = roadTile(560);
   const [villageX, villageY] = roadTile(730);
+  const [marshX, marshY] = roadTile(2230);
   for (const [ground, cost, from, step, seconds] of [
     ['road', 0.75, roadTile(10), [1, 0], 1.5],
     ['bridge and road', 0.75, [bridgeX, bridgeY], [1, 0], 1.5],
     ['grass', 1, [10, 28], [1, 0], 2],
     ['plough', 1.5, [villageX - 5, villageY + 10], [1, 0], 3],
+    ['marsh', 1.5, [marshX - 14, marshY - 6], [1, 0], 3],
+    ['causeway', 1, [marshX, marshY - 4], [0, -1], 2],
     ['ford', 2, [bridgeX + 2, bridgeY - 2], [0, -1], 4],
   ] as const) {
     const [x, y] = from;
@@ -137,18 +184,49 @@ scenario('R2: ten tiles take 1.5 s on road, 2 s on grass, 3 s on plough and 4 s 
   }
 });
 
-scenario('fields cut corners but never skip a loop of the road', async (t) => {
-  const world = await t.startGame(game);
-  const { road } = await botOnRoad(world, roadTile(0));
+/** What the best way over the fields saves on any stretch of a route of up to `longest` road tiles, in milliseconds. */
+function mostSaved(road: MapInstance, route: readonly Point[], first: number, last: number, longest = 300): number {
   let most = 0;
-  for (let from = 0; from < 1200; from += 20) {
-    const times = walkingTimes(road, roadTile(from));
-    // Every loop is shorter than 300 road tiles. Over a longer run the corners add up.
-    for (let to = from + 1; to <= Math.min(1200, from + 300); to++) {
-      const [x, y] = roadTile(to);
+  for (let from = first; from < last; from += 20) {
+    const times = walkingTimes(road, route[from] as Point);
+    for (let to = from + 1; to <= Math.min(last, from + longest); to++) {
+      const [x, y] = route[to] as Point;
       most = Math.max(most, (to - from) * 150 - (times[y * road.grid.width + x] as number));
     }
   }
-  // Going straight over between two stretches of road would save more than 10 seconds.
-  expect(most).toBeLessThanOrEqual(8000);
+  return most;
+}
+
+// Longer than any one loop there. Over a longer run the corners add up.
+for (const [stretch, route, first, last, longest] of [
+  ['road tiles 0 to 1,200', PATH, 0, 1200, 300],
+  ['road tiles 1,000 to 1,440', PATH, 1000, 1440, 300],
+  ['road tiles 1,600 to 2,400', PATH, 1600, 2400, 250],
+  ['the Low Road', by(BRANCHES.low_road), 700, 1200, 300],
+  ['the New Cut', by(BRANCHES.new_cut), 1800, 2260, 250],
+] as const)
+  scenario(`fields cut corners but never skip a loop of the road: ${stretch}`, async (t) => {
+    const world = await t.startGame(game);
+    const { road } = await botOnRoad(world, roadTile(0));
+    // Going straight over between two stretches of road would save more than 10 seconds.
+    expect(mostSaved(road, route, first, last, longest)).toBeLessThanOrEqual(8000);
+  });
+
+scenario('the hill path is the only way to cut off the Crowle loop', async (t) => {
+  const world = await t.startGame(game);
+  const { road } = await botOnRoad(world, roadTile(0));
+  const best = mostSaved(road, PATH, 1200, 1900);
+  expect(best).toBeGreaterThanOrEqual(10_000);
+  // With it, a stretch saves what the path does and a corner or two.
+  expect(best).toBeLessThanOrEqual(14_000);
+  world.server.modules.use('roadworks').block(road, HILL_PATH.slice(5, -5).map(([x, y]) => ({ x, y, floor: 0 })));
+  expect(mostSaved(road, PATH, 1200, 1900)).toBeLessThanOrEqual(8000);
+});
+
+scenario('no field leads from one stretch of road to another hundreds of tiles further on', async (t) => {
+  const world = await t.startGame(game);
+  const { road } = await botOnRoad(world, roadTile(0));
+  world.server.modules.use('roadworks').block(road, HILL_PATH.slice(5, -5).map(([x, y]) => ({ x, y, floor: 0 })));
+  // 600 road tiles take 90 seconds. All the corners on the way save less than 15 of them.
+  expect(mostSaved(road, PATH, 0, 2400, 600)).toBeLessThanOrEqual(15_000);
 });

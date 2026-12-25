@@ -45,7 +45,7 @@ async function put(world: TestWorld, bot: Bot, { x, y }: FloorPoint): Promise<vo
 
 /** Alice near the start of a road with nothing on it, and a log of the calls she is sent. */
 async function openRoad(world: TestWorld) {
-  const alice = await world.bot('alice');
+  const alice = await world.bot('alice', { history: 40_000 });
   await put(world, alice, { ...(path[0] as FloorPoint), y: (path[0] as FloorPoint).y + 2 });
   const road = world.instance(ROAD) as MapInstance;
   const coach = world.server.modules.use('coach');
@@ -99,11 +99,11 @@ scenario('R24: a run has a plain call every 8 seconds, a gate call 60 tiles befo
     if (beside === null || alice.self().x === beside.x) return;
     expect(world.command(`teleport alice ${beside.x} ${beside.y} 0 ${ROAD}`)).toMatchObject({ ok: true });
   });
-  expect(coach.status(road)).toMatchObject({ tile: 1200, state: 'arrived' });
-  expect(of(log, 'gate').map((c) => c.tile)).toEqual([90, 590, 1140]);
-  expect(of(log, 'village').map((c) => c.tile)).toEqual([300, 700, 1100]);
+  expect(coach.status(road)).toMatchObject({ tile: 2400, state: 'arrived' });
+  expect(of(log, 'gate').map((c) => c.tile)).toEqual([90, 590, 1140, 1640, 2260]);
+  expect(of(log, 'village').map((c) => c.tile)).toEqual([300, 700, 1100, 1500, 1800, 2200]);
   // At 300 ms a tile no other call comes within a second of a plain one, so none is left out.
-  expect(of(log, 'plain').map((c) => c.tick)).toEqual(Array.from({ length: (1200 * PACE) / EVERY }, (_, i) => i * EVERY));
+  expect(of(log, 'plain').map((c) => c.tick)).toEqual(Array.from({ length: (2400 * PACE) / EVERY }, (_, i) => i * EVERY));
   expect(of(log, 'alarm')).toEqual([]);
   expect(closest(log)).toBeGreaterThanOrEqual(SECOND);
 });

@@ -367,7 +367,7 @@ which notices it has read.
 The road is folded into long loops to fit its map. Hedges, woods and the
 river lie midway between one loop and the next, so a runner can cut a
 corner across a field but cannot skip a loop, except by a path put there
-for it (the Crowle hill path). Road tiles 0 to 1,200 are built so far.
+for it (the Crowle hill path).
 
 Until the yard is built (M2), characters start in `night-mail:test`, a small
 map with a road that bends twice, used to try modules out. It is not part

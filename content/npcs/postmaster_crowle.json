@@ -1,0 +1,9 @@
+{
+  "name": "Mr Wren",
+  "sprite": "night-mail:character",
+  "faction": "mail",
+  "attackable": false,
+  "behaviour": {
+    "fightsBack": false
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Dot and Dash Pargeter",
+  "sprite": "night-mail:character",
+  "faction": "mail",
+  "attackable": false,
+  "behaviour": {
+    "fightsBack": false
+  }
+}

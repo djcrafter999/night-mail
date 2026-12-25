@@ -45,7 +45,7 @@ scenario('R7: a second bag is refused, and a dropped bag can be picked up by som
   expect(await alice.intent('inventory:pickUp', { entity: mossford })).toEqual({ ok: true });
 });
 
-for (const name of ['bag_up', 'bag_mossford', 'bag_nettlecombe', 'bag_hobbs_end'])
+for (const name of ['bag_up', 'bag_mossford', 'bag_nettlecombe', 'bag_hobbs_end', 'bag_crowle', 'bag_thrush_hill', 'bag_dunmere'])
   scenario(`R7: a dropped ${name} is gone after 90 seconds`, async (t) => {
     const world = await t.startGame(game);
     const alice = await world.bot('alice');

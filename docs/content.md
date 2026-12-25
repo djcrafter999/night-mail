@@ -8,7 +8,7 @@ Every piece of content the game ships, with its id. Ids are
 
 | Id | Name | Size (tiles) | Floors | Contents | Milestone |
 |----|------|--------------|--------|----------|-----------|
-| `night-mail:post_road` | The Saltwick Road | 640 x 192 | 1 | The road (3 tiles wide: the coach's path in the middle and a road tile each side), 2,400 path tiles long, winding from the west edge to the east. Six villages with offices, five toll bars, two forks, three bridges, three sheep crossings, eight branch sites, fields, plough, a hill, a river, a mere. Fixed dark ambient. Built by the scaffold's map-building script from a table of road segments. M1 builds road tiles 0 to 1,200; M2 the rest | M1, M2 |
+| `night-mail:post_road` | The Saltwick Road | 640 x 192 | 1 | The road (3 tiles wide: the coach's path in the middle and a road tile each side), 2,400 path tiles long, winding from the west edge to the east. Six villages with offices, five toll bars, two forks, three bridges, three sheep crossings, eight branch sites, fields, plough, a hill, a river, a mere. Fixed dark ambient. Built by the scaffold's map-building script from a table of road segments. M1 built road tiles 0 to 1,200; M2 the rest | M1, M2 |
 | `night-mail:yard` | The Stopped Clock, Hartle Cross | 48 x 40 | 1 | Inn front, stable arch, brazier and pickets, night board, best-crews board, notice wall, yard gate (portal to the road). Fixed dusk ambient, lit windows. Music | M2 |
 
 ### Places on the road
@@ -29,7 +29,7 @@ Every piece of content the game ships, with its id. Ids are
 | 860 to 1,040 (High Road) | | Washout site at High Road tile 1,000 |
 | 1,070 | | Branch site 3 |
 | 1,100 to 1,160 | Hobb's End | Office 10 tiles north, down a lane past Biscuit's kennel. Mail post at 1,130 |
-| 1,200 | Half-Way Bar | Toll gate `night-mail:gate_half_way_bar`. End of the M1 road |
+| 1,200 | Half-Way Bar | Toll gate `night-mail:gate_half_way_bar` |
 | 1,260 | | Branch site 4 |
 | 1,350 | Lamb Lane | Sheep crossing `night-mail:crossing_lamb_lane` |
 | 1,400 | | Branch site 5 |
@@ -54,8 +54,13 @@ is its doorstep, the counter is used from the tile just inside the door,
 and the postmaster stands behind it. `office()` in the same file gives the
 three positions. The placed entities are `counter_<village>` (type
 `office_counter`), `doorstep_<village>` (a trigger; its script reads the
-village from the id) and `postmaster_<village>` (a spawner). The Low Road is not built yet; its planned route is in
-the segment table.
+village from the id) and `postmaster_<village>` (a spawner). 
+`road.path` takes the High Road and the Old Road, which is the way the coach
+goes until the swing bars (issue 42). `BRANCHES` in the same file has the Low
+Road and the New Cut, each with the road tile it leaves from. They are drawn on
+the map and runners can use them. The three bridges are `BRIDGES`, and the
+footpath over Crowle hill is `HILL_PATH`: it goes by the office door, which is
+26 tiles from road tile 1,530 and from road tile 1,440.
 
 A village's limits are marked by `sign_<village>_near` and `sign_<village>_far`
 (type `village_sign`, with the village and the road tile). `signs()` gives
@@ -70,8 +75,8 @@ verges open, so runners can go round it and the coach cannot.
 
 Branch site *n* is `branch_site_<n>` (type `branch_site`), placed on its road
 tile from `BRANCH_SITES` in the same file. A branch blocks the same three tiles
-as a gate would. Until the night cards choose, sites 1 and 3 have one. Site 4
-is past the end of the M1 road, so the map gets it when issue 17 builds on.
+as a gate would. All eight
+sites are placed. Until the night cards choose, sites 1 and 3 have a branch.
 
 ## NPCs and monsters
 

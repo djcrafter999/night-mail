@@ -14,8 +14,6 @@ const [X, Y] = PATH[SITE] as Point;
 const SECOND = 20;
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 
-const sitesSoFar = BRANCH_SITES.filter((n) => n < PATH.length);
-
 async function put(world: TestWorld, bot: Bot, [x, y]: Point): Promise<void> {
   expect(world.command(`teleport ${bot.name} ${x} ${y} 0 ${ROAD}`)).toMatchObject({ ok: true });
   await bot.waitFor(() => bot.mapId() === ROAD && bot.self().x === x && bot.self().y === y);
@@ -147,7 +145,7 @@ scenario('R14: every branch lies right across the road, and a runner can go roun
   const world = await t.startGame(game);
   const { road, roadworks } = await atBranch(world);
   const branches = roadworks.branches(road);
-  expect(branches.map((b) => b.roadTile).sort((a, b) => a - b)).toEqual(sitesSoFar);
+  expect(branches.map((b) => b.roadTile).sort((a, b) => a - b)).toEqual(BRANCH_SITES);
   for (const { roadTile, tiles } of branches) {
     const [x, y] = PATH[roadTile] as Point;
     const [px, py] = PATH[roadTile - 1] as Point;

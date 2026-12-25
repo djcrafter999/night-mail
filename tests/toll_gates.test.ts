@@ -14,6 +14,8 @@ const BARS = [
   ['hartle_bar', 'Hartle Bar', HARTLE],
   ['nettle_bar', 'Nettle Bar', 650],
   ['half_way_bar', 'Half-Way Bar', 1200],
+  ['crowle_bar', 'Crowle Bar', 1700],
+  ['quay_bar', 'Quay Bar', 2320],
 ] as const;
 const WAKE = 8 * 20;
 const OPEN = 45 * 20;
@@ -91,7 +93,7 @@ scenario('R13: a bell is rung from an adjacent tile only, and wakes only its own
   expect(gate().state).toBe('closed');
   await put(world, alice, [x, y + 1]);
   expect(await ring()).toEqual({ ok: true });
-  expect(world.server.modules.use('roadworks').gates(road).map((g) => g.state)).toEqual(['waking', 'closed', 'closed']);
+  expect(world.server.modules.use('roadworks').gates(road).map((g) => g.state)).toEqual(['waking', 'closed', 'closed', 'closed', 'closed']);
 });
 
 scenario('R13: the gate opens 8 seconds after the bell, closes after 45 more, and can be rung again', async (t) => {
@@ -182,11 +184,11 @@ scenario('R13: each copy of the road has its own gates', async (t) => {
   const { road, ring, until } = await atHartle(world);
   const copy = world.server.world.instances.create(ROAD as MapInstance['mapId'], 'crew');
   const states = (instance: MapInstance) => world.server.modules.use('roadworks').gates(instance).map((g) => g.state);
-  expect(states(copy)).toEqual(['closed', 'closed', 'closed']);
+  expect(states(copy)).toEqual(['closed', 'closed', 'closed', 'closed', 'closed']);
   expect(await ring()).toEqual({ ok: true });
   await until('open', WAKE + 5);
-  expect(states(road)).toEqual(['open', 'closed', 'closed']);
-  expect(states(copy)).toEqual(['closed', 'closed', 'closed']);
+  expect(states(road)).toEqual(['open', 'closed', 'closed', 'closed', 'closed']);
+  expect(states(copy)).toEqual(['closed', 'closed', 'closed', 'closed', 'closed']);
   const [x, y] = PATH[HARTLE] as Point;
   expect(copy.grid.blocksMove(x, y)).toBe(true);
 });

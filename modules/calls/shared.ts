@@ -1,10 +1,14 @@
 import { type EntityId, ref, z } from '@flagstone-engine/schema';
-import { defineComponent, defineEvent, defineModule, type MapInstance } from '@flagstone-engine/sim';
+import { defineComponent, defineEvent, defineIntent, defineModule, FloorPointSchema, type MapInstance } from '@flagstone-engine/sim';
 import { GateState } from '../roadworks/shared.ts';
 
 /** The module's config, given next to it in flagstone.config.ts: [calls, { ... }]. */
 export const CallsConfigSchema = z.strictObject({
   barkMs: z.int().positive().default(4000).describe('How long a bark shows, and the least time before its speaker says the same kind of line again.'),
+  callOverMs: z.int().positive().default(4000).describe("How long a call shows over the caller's head (R25)."),
+  callStripMs: z.int().positive().default(6000).describe("How long a call shows on the crew's route strips."),
+  callEveryMs: z.int().positive().default(3000).describe('The least time between two calls of one player.'),
+  callReach: z.number().positive().default(20).describe('A call is about the nearest thing within this many tiles.'),
 });
 export type CallsConfig = z.output<typeof CallsConfigSchema>;
 
@@ -23,6 +27,45 @@ export const BarkSetSchema = z.strictObject({
     .refine((voices) => new Set(voices.map((v) => v.speaker)).size === voices.length, 'A speaker is listed twice.'),
 });
 export type BarkSet = z.output<typeof BarkSetSchema>;
+
+/** One of the calls a crew shouts to each other (R25): `content/calls/<name>.json`. */
+export const CallSchema = z.strictObject({
+  key: z.int().min(1).max(9).describe('The number key that shouts it.'),
+  text: z.string().min(1).max(20).describe('What is shouted.'),
+  at: z
+    .enum(['feature_or_village', 'feature', 'here', 'caller'])
+    .describe(
+      'Where it shows on the route strip: at the nearest road feature or village, at the nearest feature, where the caller stands, or with the caller as they move. With no feature or village near, where the caller stands.',
+    ),
+});
+
+/** The player shouts a call. Refused with `not_on_road`, `too_soon` or `no_such_call`. */
+export const CallIntent = defineIntent({ name: 'calls:call', schema: z.strictObject({ call: z.string().max(100) }) });
+
+/** A player shouts a call. It is sent to everyone on their copy of the road, and `night-mail:call_shout` plays on it. */
+export const Called = defineEvent({
+  name: 'calls:called',
+  schema: z.strictObject({
+    entity: z.int(),
+    /** The caller's name. */
+    name: z.string(),
+    /** The call's ID. */
+    call: z.string(),
+    text: z.string(),
+    /** The caller's tile. */
+    at: FloorPointSchema,
+    /** What the call is about, such as "Hartle Bar". Absent if it is about nothing but the caller. */
+    place: z.string().optional(),
+    /** The road tile of that place, or the one nearest to the caller. */
+    roadTile: z.int(),
+    otherWay: z.boolean(),
+    /** Whether it moves along the strip with the caller. */
+    follows: z.boolean(),
+    overMs: z.int(),
+    stripMs: z.int(),
+  }),
+  broadcast: true,
+});
 
 /** A character says a line. It is sent to everyone on the copy of the map, or to the one player spoken to. */
 export const Barked = defineEvent({
@@ -89,9 +132,10 @@ export const callsModule = defineModule({
   version: '0.1.0',
   configSchema: CallsConfigSchema,
   dependsOn: ['coach', 'inventory', 'npc', 'roadworks', 'run'],
-  contentTypes: { bark_sets: BarkSetSchema },
+  contentTypes: { bark_sets: BarkSetSchema, calls: CallSchema },
+  intents: { CallIntent },
   components: { StripRoad, StripCrew },
-  events: { Barked },
+  events: { Barked, Called },
 });
 
 export interface Bark {

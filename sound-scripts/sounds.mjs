@@ -1,8 +1,8 @@
 /**
  * The placeholder sounds: the guard's four horn calls, the lodge bell, the
  * toll gate, a branch dragged clear, a mailbag landing, the coach's hooves, a
- * player knocked down, a dog, and the start and the two ends of a run. Issues 58 and
- * 59 make the final ones.
+ * player knocked down, a dog, the start and the two ends of a run, and a crew
+ * member's shout. Issues 58 and 59 make the final ones.
  *
  *   sh sound-scripts/build.sh    renders them and encodes content/sounds/*.ogg
  */
@@ -158,4 +158,26 @@ const wheels = (seconds, seed) => mix(lowpass(noise(seconds, seed, 'brown'), 260
     mix(b, bandpass(bark, 800, 0.7), t, gain);
   }
   out('dog_bark', b, 0.7);
+}
+{ // call_shout: a short "hoy". A buzzing voice whose two formants move from "o" to "ee", with a breath in front
+  const b = buffer(0.6);
+  const length = 0.42;
+  const peakAt = (f, centre, width) => 1 / (1 + ((f - centre) / width) ** 2);
+  let phase = 0;
+  for (let i = 0; i < length * RATE; i++) {
+    const s = i / (length * RATE);
+    const pitch = 185 + 55 * Math.sin(Math.PI * Math.min(1, s * 1.2));
+    phase += (2 * Math.PI * pitch) / RATE;
+    const turn = Math.min(1, Math.max(0, (s - 0.4) / 0.35));
+    let sum = 0;
+    for (let h = 1; h * pitch < 4000; h++) {
+      const f = h * pitch;
+      const formants = peakAt(f, 500 - 150 * turn, 90) + 0.7 * peakAt(f, 850 + 1250 * turn, 130) + 0.2 * peakAt(f, 2700, 250);
+      sum += (Math.sin(h * phase) * formants) / h ** 0.4;
+    }
+    b[Math.round(0.06 * RATE) + i] = sum * Math.min(1, s * 12) * (1 - s) ** 0.7;
+  }
+  normalize(b, 0.8);
+  mix(b, shape(bandpass(noise(0.1, 210), 1100, 1), (s) => Math.sin((Math.PI * s) / 0.1)), 0, 0.2);
+  out('call_shout', reverb(b, { wet: 0.12 }), 0.75);
 }

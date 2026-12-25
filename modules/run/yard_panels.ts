@@ -81,7 +81,7 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
       el.append(
         element(
           'div',
-          `${PAPER};width:520px;font-size:13px;line-height:1.35`,
+          `${PAPER};width:min(640px, 90vw);box-sizing:border-box;font-size:13px;line-height:1.35`,
           element('p', 'margin:0 0 6px', HELP_INTRO),
           ...HELP.map(([heading, text]) => element('p', 'margin:0 0 6px', element('strong', '', `${heading}. `), text)),
           button('Right you are', () => help.close()),

@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { fitZoom } from '@flagstone-engine/client';
 import { LightSource } from '@flagstone-engine/lighting/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import { type MapInstance, Position } from '@flagstone-engine/sim';
@@ -6,7 +7,7 @@ import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { NIGHT, office, PATH, type Point, QUAY_LAMP, tollBar } from '../map-scripts/post_road.ts';
 import { YARD_PLACES } from '../map-scripts/yard.ts';
-import type {} from '../modules/coach/shared.ts';
+import { COACH_LAMP } from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
 import { sharedRoad } from '../modules/shared/test_road.ts';
 
@@ -64,6 +65,25 @@ scenario('The road is dark, and the coach carries its lamps on the body', async 
   expect(entities.map((id) => lightSeen(alice, id))).toEqual([0, 0, 6]);
   const body = road.entities.get(entities[2] as EntityId, Position);
   expect(body?.x).toBeGreaterThan(startX);
+});
+
+scenario("the coach's lamps are sent before their light can touch the screen", async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const road = world.instance(ROAD) as MapInstance;
+  const alice = await world.bot('alice');
+  const [x, y] = PATH[55] as Point;
+  await go(world, alice, 'alice', ROAD, x, y + 2);
+  const { entities } = world.server.modules.use('coach').startOnRoad(road, 300);
+  const body = entities[2] as EntityId;
+  expect(lightSeen(alice, body)).toBe(0);
+  await alice.waitFor(() => lightSeen(alice, body) > 0, { timeoutTicks: 400, what: "the coach's lamps" });
+  // The browser draws the step it is on from the tile behind.
+  const drawnAway = x - (road.entities.get(body, Position)?.x as number) + 1;
+  const { tileSize } = world.server.world.project.config;
+  for (const [width, height] of [[960, 540], [1280, 720], [1366, 650], [1536, 730], [1600, 760], [1920, 1080]] as const) {
+    const halfScreen = width / fitZoom(width, height, tileSize) / tileSize / 2;
+    expect(drawnAway - COACH_LAMP.radius, `${width} by ${height}`).toBeGreaterThanOrEqual(halfScreen);
+  }
 });
 
 scenario("R13: a lodge's light comes on at the bell and goes off when the gate closes", async (t) => {

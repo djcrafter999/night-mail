@@ -8,7 +8,7 @@ const game = fileURLToPath(new URL('..', import.meta.url));
 
 test("only the six engine modules and the game's own are on", () => {
   const ids = (config.modules ?? []).map((entry) => (entry as [{ def: { id: string } }, unknown])[0].def.id);
-  expect(ids.sort()).toEqual(['audio', 'instances', 'inventory', 'lighting', 'npc', 'parties', 'run']);
+  expect(ids.sort()).toEqual(['audio', 'coach', 'instances', 'inventory', 'lighting', 'npc', 'parties', 'run']);
 });
 
 scenario('a new character has one bag slot and no equipment slots', async (t) => {

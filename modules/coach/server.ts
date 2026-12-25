@@ -1,0 +1,154 @@
+import type { EntityId, MapId } from '@flagstone-engine/schema';
+import { defineServer } from '@flagstone-engine/server';
+import {
+  Blocker,
+  type Direction,
+  DIRECTION_OFFSETS,
+  defineSystem,
+  type FloorPoint,
+  type MapInstance,
+  Movement,
+  Position,
+  Sprite,
+  Unsaved,
+} from '@flagstone-engine/sim';
+import { gapIn, tilesThrough } from './path.ts';
+import { CHAIN_LENGTH, type CoachApi, type CoachStatus, coachModule } from './shared.ts';
+
+interface Chain {
+  readonly entities: readonly EntityId[];
+  readonly path: readonly FloorPoint[];
+  readonly paceMs: number;
+  /** The tick the first step starts; set when it does. */
+  departed: number | undefined;
+  /** Steps started so far. */
+  steps: number;
+  state: CoachStatus['state'];
+}
+
+function facing(from: FloorPoint, to: FloorPoint): Direction {
+  for (const dir of ['north', 'east', 'south', 'west'] as const)
+    if (DIRECTION_OFFSETS[dir].x === to.x - from.x && DIRECTION_OFFSETS[dir].y === to.y - from.y) return dir;
+  return 'south';
+}
+
+export const coach = defineServer(coachModule, (ctx): CoachApi => {
+  const { config, world } = ctx;
+  const chains = new WeakMap<MapInstance, Chain>();
+
+  /**
+   * Ticks from departure until `steps` steps are done. Counted from the
+   * departure and not added up step by step, so that a pace which is not a
+   * multiple of the tick keeps its average: 280 ms gives steps of 6, 6, 5, 6
+   * and 5 ticks, 28 for five tiles, and no arrival is a full tick late.
+   */
+  const due = (chain: Chain, steps: number): number => Math.ceil((steps * chain.paceMs * world.tickRate) / 1000);
+
+  /** Index in the path of the tile the leaders stand on. */
+  const leadTile = (chain: Chain): number => {
+    const ended = chain.departed === undefined || world.tick >= chain.departed + due(chain, chain.steps);
+    return CHAIN_LENGTH - 1 + chain.steps - (ended ? 0 : 1);
+  };
+  const statusOf = (chain: Chain): CoachStatus => ({
+    entities: chain.entities,
+    tile: leadTile(chain),
+    state: chain.state,
+  });
+
+  ctx.system(
+    defineSystem({
+      id: 'coach:drive',
+      // The engine ends a step in core:movement; the next one starts in the same tick, so the chain never stands still.
+      after: ['core:movement'],
+      run: (instance) => {
+        const chain = chains.get(instance);
+        if (chain === undefined || chain.state !== 'moving') return;
+        chain.departed ??= instance.tick;
+        if (instance.tick < chain.departed + due(chain, chain.steps)) return;
+        const lead = leadTile(chain);
+        const next = chain.path[lead + 1];
+        if (next === undefined) {
+          chain.state = 'arrived';
+          return;
+        }
+        if (!instance.isFree(next.x, next.y, next.floor)) {
+          chain.state = 'stopped';
+          return;
+        }
+        const ticks = due(chain, chain.steps + 1) - due(chain, chain.steps);
+        // All three step at once. The module writes the steps itself: the engine's own step refuses a tile that
+        // another entity is still leaving, which would leave gaps in the chain, and it multiplies by the ground's cost.
+        chain.entities.forEach((id, i) => {
+          const from = chain.path[lead - i] as FloorPoint;
+          const to = chain.path[lead - i + 1] as FloorPoint;
+          instance.entities.set(id, Position, { ...from, facing: facing(from, to) });
+          instance.entities.set(id, Movement, {
+            speedMs: chain.paceMs,
+            path: [],
+            step: { from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y }, startTick: instance.tick, ticks },
+          });
+        });
+        chain.steps += 1;
+      },
+    }),
+  );
+
+  const api: CoachApi = {
+    config,
+    status: (instance) => {
+      const chain = chains.get(instance);
+      return chain && statusOf(chain);
+    },
+    start: (instance, { path, paceMs }) => {
+      if (!Number.isInteger(paceMs) || paceMs < 1000 / world.tickRate)
+        throw new Error(`A coach cannot take ${paceMs} ms a tile: use a whole number, at least one tick.`);
+      if (path.length <= CHAIN_LENGTH) throw new Error(`A coach needs a path of more than ${CHAIN_LENGTH} tiles.`);
+      const gap = gapIn(path);
+      if (gap >= 0) throw new Error(`The coach's path has a gap before its tile ${gap}.`);
+      const old = chains.get(instance)?.entities ?? [];
+      const standing = path.slice(0, CHAIN_LENGTH).reverse();
+      for (const { x, y, floor } of standing)
+        if (
+          instance.grid.blocksMove(x, y, floor) ||
+          instance.index.at(x, y, floor).some((id) => !old.includes(id) && instance.entities.get(id, Blocker)?.movement)
+        )
+          throw new Error(`The coach cannot start: (${x}, ${y}) is not free.`);
+      for (const id of old) instance.entities.destroy(id);
+      const entities = standing.map((tile, i) => {
+        const id = instance.entities.create();
+        instance.entities.set(id, Unsaved, {});
+        instance.entities.set(id, Position, { ...tile, facing: facing(tile, path[CHAIN_LENGTH - i] as FloorPoint) });
+        instance.entities.set(id, Movement, { speedMs: paceMs, path: [], step: null });
+        instance.entities.set(id, Sprite, { spriteId: config.sprites[i] as string, animation: 'idle' });
+        instance.entities.set(id, Blocker, { movement: true, sight: false });
+        return id;
+      });
+      const chain: Chain = { entities, path: [...path], paceMs, departed: undefined, steps: 0, state: 'moving' };
+      chains.set(instance, chain);
+      return statusOf(chain);
+    },
+  };
+
+  ctx.command({
+    name: 'coach:start',
+    role: 'admin',
+    usage: '<map> <paceMs> <x,y> <x,y> [x,y ...]',
+    description: 'Runs a coach along straight lines between the given corners, on the shared copy of a map.',
+    run: ([map, pace, ...corners]) => {
+      const instance = map === undefined ? undefined : world.instance(map as MapId);
+      if (instance === undefined) return { ok: false, output: `No map '${map ?? ''}' is running.` };
+      const points = corners.map((c) => c.split(',').map(Number));
+      if (points.some((p) => p.length !== 2 || !p.every(Number.isInteger)))
+        return { ok: false, output: 'Write each corner as x,y.' };
+      try {
+        const path = tilesThrough(points.map(([x, y]) => ({ x: x as number, y: y as number, floor: 0 })));
+        api.start(instance, { path, paceMs: Number(pace) });
+        return { ok: true, output: `The coach sets off along ${path.length} tiles.` };
+      } catch (error) {
+        return { ok: false, output: error instanceof Error ? error.message : String(error) };
+      }
+    },
+  });
+
+  return api;
+});

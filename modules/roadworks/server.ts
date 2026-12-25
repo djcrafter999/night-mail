@@ -1,3 +1,4 @@
+import type {} from '@flagstone-engine/lighting/shared';
 import { type EntityId, firstGids } from '@flagstone-engine/schema';
 import { defineServer, followPlaced } from '@flagstone-engine/server';
 import { defineSystem, type FloorPoint, type MapInstance, OK, Position, reject, Unsaved } from '@flagstone-engine/sim';
@@ -8,6 +9,7 @@ import {
   Branch,
   GateMoved,
   Hold,
+  LODGE_LIGHT,
   ReleaseIntent,
   type RoadFeature,
   type RoadworksApi,
@@ -29,6 +31,7 @@ function acrossRoad(instance: MapInstance, roadTile: number, floor: number): Flo
 export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
   const { config, world } = ctx;
   const coach = ctx.use('coach');
+  const lighting = ctx.use('lighting');
 
   /** A tile's ID on this map, which depends on the order of the map's tilesets. */
   const tileOn = (instance: MapInstance, ref: string): number => {
@@ -179,7 +182,10 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
   };
   const swing = (instance: MapInstance, id: EntityId, gate: Gate, open: boolean): void => {
     if (open) api.clear(instance, gate.tiles);
-    else api.block(instance, gate.tiles, config.gateTile);
+    else {
+      api.block(instance, gate.tiles, config.gateTile);
+      lighting.setLight(id, null);
+    }
     const until = open ? instance.tick + instance.ticksFor(config.gateOpenMs) : 0;
     instance.entities.set(id, TollGate, { ...gate, state: open ? 'open' : 'closed', until });
     instance.events.emit(GateMoved, { gate: id, open, at: gate.tiles[1] as FloorPoint });
@@ -228,6 +234,7 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
           if (gate.state !== 'closed') return `gate_${gate.state}`;
           const until = instance.tick + instance.ticksFor(config.gateWakeMs);
           instance.entities.set(id, TollGate, { ...gate, state: 'waking', until });
+          lighting.setLight(id, LODGE_LIGHT);
           instance.events.emit(BellRung, { gate: id, at });
           return undefined;
         },

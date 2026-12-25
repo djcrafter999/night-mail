@@ -96,7 +96,7 @@ positions, and `YARD_PEOPLE` those of the people:
 | Night board | (24, 10) and (25, 10) | scenery (issue 25) |
 | Best-crews board | (28, 10) and (29, 10) | scenery (issue 48) |
 | Notice wall | (13, 10) to (15, 10) | scenery (issue 49) |
-| Brazier | (18, 21), with open ground round it for the pickets | scenery, with no light of its own (issue 28). Ned Farthing and four pickets stand round it |
+| Brazier | (18, 21), with open ground round it for the pickets | lit. Ned Farthing and four pickets stand round it |
 | Yard gate | (42, 18) to (42, 20), portals `yard_gate_1` to `yard_gate_3` | working: each leads to the verge beside road tile 0 |
 
 ## NPCs and monsters
@@ -254,6 +254,13 @@ occasion off, and which wait for a later issue.
 | `night-mail:light_quay` | the packet boat | 7, green | M2 |
 | `night-mail:light_brazier` | the pickets' brazier in the yard | 5, red-orange, strong flicker | M2 |
 
+Where each is set: windows and the brazier are the `light` property of their
+tiles (`countryside/12`, `yard/2` and `yard/10`), so a window painted anywhere is lit. The
+offices and the quay are placed `light` entities, from `OFFICE_LIGHT` and
+`QUAY_LIGHT` in `map-scripts/post_road.ts`. The quay's hangs over the water
+where the packet boat will lie. `COACH_LAMP`, `LANTERN` and `LODGE_LIGHT` are in
+the `coach`, `run` and `roadworks` modules.
+
 ### Sounds (audio module)
 
 | Id | What | Positional, range | Milestone |
@@ -278,6 +285,10 @@ occasion off, and which wait for a later issue.
 | `night-mail:coach_stopped` | hooves halting, then one slow clock tick | everyone on the copy | M2 |
 | `night-mail:call_shout` | a short "hoy" when a crew member calls | at the caller, 40 | M3 |
 | `night-mail:yard_music` | fiddle and squeezebox loop | music of `night-mail:yard` | M5 |
+
+The yard clock strikes for the four seconds before the coach leaves, so that the
+guard's own first call comes as the fifth stroke would; `run_start` holds no
+horn note itself. The hooves sound from the leaders' tile.
 
 ## Scripts the game needs
 

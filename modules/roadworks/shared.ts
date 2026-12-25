@@ -9,6 +9,9 @@ import {
   type MapInstance,
 } from '@flagstone-engine/sim';
 
+/** `night-mail:light_lodge`: at a toll lodge while its keeper is awake, from the bell until the gate closes (R13). */
+export const LODGE_LIGHT = { radius: 3, color: '#ffa040', intensity: 1, flicker: 0 } as const;
+
 const TileRef = z.string().regex(/^[a-z0-9_-]+:[a-z0-9_-]+\/\d+$/);
 
 /** The module's config, given next to it in flagstone.config.ts: [roadworks, { ... }]. */
@@ -129,7 +132,7 @@ export const roadworksModule = defineModule({
   id: 'roadworks',
   version: '0.1.0',
   configSchema: RoadworksConfigSchema,
-  dependsOn: ['coach'],
+  dependsOn: ['coach', 'lighting'],
   components: { TollGate, Branch, Hold },
   entityTypes: { toll_gate: TollGateProps, branch_site: BranchSiteProps },
   intents: { ActionIntent, ReleaseIntent },

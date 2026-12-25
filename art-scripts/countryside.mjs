@@ -3,9 +3,9 @@
  * that the template's placeholder tileset lacks. Issue 53 replaces them.
  *
  *   node art-scripts/countryside.mjs
- *   npx flagstone art tileset data/art-out/countryside.png --name countryside --blocking 4,6-9
+ *   npx flagstone art tileset data/art-out/countryside.png --name countryside --blocking 4,6-9,12
  *
- * An import rewrites the .tileset.json: keep its moveCost and tags.
+ * An import rewrites the .tileset.json: keep its moveCost, tags and light.
  */
 import { scaleFor, tileSheet } from './lib/pixelkit.mjs';
 
@@ -18,7 +18,7 @@ const SHALLOW = ['#6fa3b0', '#a9cdd2', '#c2b58c'];
 const HEDGE = ['#23482a', '#3a6a38', '#15301c'];
 const PLANK = ['#94734a', '#ad8a5c', '#5d452b'];
 
-const sheet = tileSheet({ size: GRID, columns: 4, rows: 3 });
+const sheet = tileSheet({ size: GRID, columns: 4, rows: 4 });
 
 // 0 road
 sheet.tile((t) => t.speckle(...CHALK, 1));
@@ -102,6 +102,16 @@ sheet.tile((t) => {
     t.rect(0, y, GRID, 1, PLANK[2]);
     t.rect(0, y + 1, GRID, 1, PLANK[1]);
   }
+});
+// 12 cottage wall with a lit window, on the grey of the placeholder's wall
+sheet.tile((t) => {
+  t.rect(0, 0, GRID, GRID, '#6d6a66');
+  for (let y = 3; y < GRID; y += 4) t.rect(0, y, GRID, 1, '#4b4946');
+  t.rect(3, 3, 10, 10, PLANK[2]);
+  t.rect(4, 4, 8, 8, '#f0a53a');
+  t.rect(5, 5, 6, 5, '#ffd27a');
+  t.rect(7, 4, 2, 8, PLANK[2]);
+  t.rect(4, 7, 8, 1, PLANK[2]);
 });
 
 sheet.canvas.save('data/art-out/countryside.png', scaleFor(TILE, GRID));

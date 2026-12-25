@@ -19,7 +19,20 @@ import {
 import { putOn, queueStep } from '../shared/moves.ts';
 import { hornPoint } from './horn.ts';
 import { behindStart, gapIn, roadOf, tilesThrough } from './path.ts';
-import { CHAIN_LENGTH, COACH_LAMP, CoachAlarm, type CoachApi, type CoachStatus, CoachStopped, coachModule, HornBlown, type HornCall, type Landmark } from './shared.ts';
+import {
+  CHAIN_LENGTH,
+  COACH_LAMP,
+  CoachAlarm,
+  type CoachApi,
+  CoachArrived,
+  CoachHooves,
+  type CoachStatus,
+  CoachStopped,
+  coachModule,
+  HornBlown,
+  type HornCall,
+  type Landmark,
+} from './shared.ts';
 
 interface Chain {
   readonly entities: readonly EntityId[];
@@ -38,6 +51,8 @@ interface Chain {
   alarmed: number | undefined;
   /** The tick of the last horn call. */
   blown: number | undefined;
+  /** The tick the hooves last began to sound. */
+  hooves: number | undefined;
   /** Calls held back until the one before is a second old, each with the place it is for. */
   readonly held: Map<HornCall, string | undefined>;
   /** The road tile up to which the guard has blown for landmarks. */
@@ -120,6 +135,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
         const next = chain.path[lead + 1];
         if (next === undefined) {
           chain.state = 'arrived';
+          instance.events.emit(CoachArrived, bodyOf(chain));
           return;
         }
         if (!instance.isFree(next.x, next.y, next.floor)) {
@@ -173,9 +189,9 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
       .flatMap((list) => list(instance))
       .map(({ kind, roadTile, place }) => ({ call: kind, roadTile: kind === 'gate' ? roadTile - config.gateCallTiles : roadTile, place }));
 
-  /** Whether the guard will have another call to blow within a second from now, as far as he can see. */
-  const callIsNear = (instance: MapInstance, chain: Chain, departed: number): boolean => {
-    const soon = instance.tick + instance.ticksFor(config.hornGapMs) - 1;
+  /** Whether the guard will have a call other than the plain one to blow in less than `withinMs` from now, as far as he can see. */
+  const callIsNear = (instance: MapInstance, chain: Chain, departed: number, withinMs: number): boolean => {
+    const soon = instance.tick + instance.ticksFor(withinMs) - 1;
     const lead = leadTile(chain);
     const leadSoon = CHAIN_LENGTH - 1 + Math.floor(((soon - departed) * 1000) / (chain.paceMs * world.tickRate));
     if (callsOn(instance).some(({ roadTile }) => roadTile > lead - chain.behind && roadTile <= leadSoon - chain.behind)) return true;
@@ -218,9 +234,31 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
           chain.held.delete(held);
         } else if (
           (instance.tick - chain.departed) % instance.ticksFor(config.hornEveryMs) === 0 &&
-          !callIsNear(instance, chain, chain.departed)
+          !callIsNear(instance, chain, chain.departed, config.hornGapMs)
         )
           blow(instance, chain, 'plain');
+      },
+    }),
+  );
+
+  // The hooves are held back while a horn call plays. A sound cannot be cut short once it has begun, so they begin only
+  // when the last call is over and no call is due before they end.
+  ctx.system(
+    defineSystem({
+      id: 'coach:hooves',
+      after: ['coach:horn'],
+      run: (instance) => {
+        const chain = chains.get(instance);
+        if (chain === undefined || chain.state !== 'moving' || chain.departed === undefined) return;
+        const length = instance.ticksFor(config.hoovesEveryMs);
+        if (chain.hooves !== undefined && instance.tick < chain.hooves + length) return;
+        if (chain.held.size > 0) return;
+        if (chain.blown !== undefined && instance.tick < chain.blown + instance.ticksFor(config.hornGapMs)) return;
+        const beat = instance.ticksFor(config.hornEveryMs);
+        const plainIn = beat - ((instance.tick - chain.departed) % beat);
+        if (plainIn < length || callIsNear(instance, chain, chain.departed, config.hoovesEveryMs)) return;
+        chain.hooves = instance.tick;
+        instance.events.emit(CoachHooves, { at: chain.path[leadTile(chain)] as FloorPoint });
       },
     }),
   );
@@ -274,6 +312,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
         stoppedAt: undefined,
         alarmed: undefined,
         blown: undefined,
+        hooves: undefined,
         held: new Map(),
         passed: -1,
       };

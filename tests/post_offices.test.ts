@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Bag } from '@flagstone-engine/inventory/shared';
 import type { EntityId } from '@flagstone-engine/schema';
@@ -5,7 +6,7 @@ import { type MapInstance, Sprite } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { office, type Point } from '../map-scripts/post_road.ts';
-import { Barked } from '../modules/calls/shared.ts';
+import { type BarkSet, Barked } from '../modules/calls/shared.ts';
 import { OfficeCounter } from '../modules/run/shared.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
@@ -38,6 +39,11 @@ async function put(world: TestWorld, bot: Bot, [x, y]: Point): Promise<void> {
 const carried = (bot: Bot): string | undefined => bot.self().get(Bag)?.slots[0]?.item;
 const eventsOf = (bot: Bot, name: string): unknown[] =>
   bot.events().flatMap((e) => (e.name === name ? [e.data] : []));
+/** A postmaster's lines for an occasion, as written. */
+const linesFor = (village: Village, occasion: string): string[] => {
+  const set = JSON.parse(readFileSync(new URL('../content/bark_sets/barks_postmasters.json', import.meta.url), 'utf8')) as BarkSet;
+  return set.voices.find((v) => v.speaker === `night-mail:postmaster_${village}`)?.lines[occasion] ?? [];
+};
 /** What postmasters said to a bot. */
 const barks = (bot: Bot) =>
   bot.events().flatMap((e) => {
@@ -100,7 +106,7 @@ for (const village of VILLAGES)
       await world.advance({ ticks: 1 });
       expect(carried(bot)).toBeUndefined();
       expect(barks(bot).filter((b) => b.occasion !== 'take')).toEqual([
-        { entity: postmaster?.id, speaker: `night-mail:postmaster_${village}`, occasion: 'none_left', text: expect.stringMatching(/./) },
+        { entity: postmaster?.id, speaker: `night-mail:postmaster_${village}`, occasion: 'none_left', text: expect.toBeOneOf(linesFor(village, 'none_left')) },
       ]);
     }
   });
@@ -137,7 +143,7 @@ scenario("R12: the Mossford bag is refused on Nettlecombe's doorstep and scores 
       entity: crabb?.id,
       speaker: 'night-mail:postmaster_nettlecombe',
       occasion: 'wrong_bag',
-      text: expect.stringContaining('Mossford bag'),
+      text: expect.toBeOneOf(linesFor('nettlecombe', 'wrong_bag').map((line) => line.replace('{bag}', 'Mossford bag'))),
     },
   ]);
   expect(barks(bob)).toEqual([]);

@@ -3,7 +3,8 @@
 What the crew acts on along the road: the action key, the toll gates with
 their lodge bells (design rule R13) and fallen branches (R14), built on
 blocking and clearing tiles on one running copy of a map. Swing bars and
-bridge lamps (R17 and R18) come later. Needs the `coach` module, which gates watch.
+bridge lamps (R17 and R18) come later. Needs the `coach`
+module, which gates watch, and `lighting`.
 
 ## Rules
 
@@ -20,6 +21,8 @@ bridge lamps (R17 and R18) come later. Needs the `coach` module, which gates wat
   the coach's leaders are within 10 road tiles or the coach is on it. Once the
   body has passed, the gate closes at once and its bell is dead. Until then it
   can be rung again whenever the gate is closed.
+- **The lodge's light.** `LODGE_LIGHT` in `shared.ts` comes on at the bell, where
+  it hangs beside the keeper's window, and goes off when the gate closes.
 - A gate reads the coach's `status().tile` as a road tile, so the coach must
   walk the map's `road.path` from its first tile.
 

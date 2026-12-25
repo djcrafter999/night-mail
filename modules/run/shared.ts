@@ -45,11 +45,28 @@ export const OfficeCounterSchema = z.strictObject({
   village: z.string().describe("The village's short name, as in its bag `night-mail:bag_<village>`."),
 });
 
-/** A post office counter on a running map, and the up bags it has left. */
+/** Placed in a map as `mail_post`: the post at a village's roadside (R21). */
+export const MailPostSchema = z.strictObject({
+  village: z.string().describe("The village's short name, as in its bag `night-mail:bag_<village>`."),
+});
+
+/** `night-mail:light_mail_post`: on a mail post in use, the pale blue of an office door. */
+export const POST_LANTERN = { radius: 3, color: '#a9c8ff', intensity: 1, flicker: 0 } as const;
+
+/** A post office counter on a running map, and the up bags it has left. `shut`: the village uses its mail post for this run. */
 export const OfficeCounter = defineComponent({
   id: 'run:officeCounter',
   version: 1,
-  schema: z.strictObject({ village: z.string(), bags: z.int().min(0) }),
+  schema: z.strictObject({ village: z.string(), bags: z.int().min(0), shut: z.literal(true).optional() }),
+  sync: 'observers',
+  persist: false,
+});
+
+/** A roadside mail post on a running map: whether this run uses it, and the up bags left on it (R21). */
+export const MailPost = defineComponent({
+  id: 'run:mailPost',
+  version: 1,
+  schema: z.strictObject({ village: z.string(), inUse: z.boolean(), bags: z.int().min(0) }),
   sync: 'observers',
   persist: false,
 });
@@ -137,17 +154,27 @@ export const SecondBagRefused = defineEvent({
   broadcast: false,
 });
 
-/** A character took an up bag from an office's counter (R8). */
+/** Sent to a player whom a shut office or a mail post could not serve, and why. */
+export const OfficeNotice = defineEvent({
+  name: 'run:officeNotice',
+  schema: z.strictObject({ text: z.string() }),
+  broadcast: false,
+});
+
+/** In the two events below: it was at the roadside mail post, where no postmaster is. */
+const atPost = z.literal(true).optional();
+
+/** A character took an up bag from an office's counter (R8), or its mail post (R21). */
 export const BagTaken = defineEvent({
   name: 'run:bagTaken',
-  schema: z.strictObject({ entity: z.number(), village: z.string() }),
+  schema: z.strictObject({ entity: z.number(), village: z.string(), atPost }),
   broadcast: true,
 });
 
 /** A character brought a village its down bag (R12). */
 export const BagDelivered = defineEvent({
   name: 'run:bagDelivered',
-  schema: z.strictObject({ entity: z.number(), village: z.string(), points: z.int() }),
+  schema: z.strictObject({ entity: z.number(), village: z.string(), points: z.int(), atPost }),
   broadcast: true,
 });
 
@@ -250,12 +277,13 @@ export const runModule = defineModule({
   version: '0.1.0',
   configSchema: RunConfigSchema,
   dependsOn: ['coach', 'instances', 'inventory', 'lighting', 'parties', 'roadworks'],
-  components: { OfficeCounter, NightBoardView, Progress },
+  components: { OfficeCounter, MailPost, NightBoardView, Progress },
   contentTypes: { night_cards: NightCardSchema },
   intents: { ChooseNightIntent },
-  entityTypes: { night_board: NightBoardSchema, office_counter: OfficeCounterSchema, village_sign: VillageSignSchema },
+  entityTypes: { night_board: NightBoardSchema, office_counter: OfficeCounterSchema, mail_post: MailPostSchema, village_sign: VillageSignSchema },
   events: {
     SecondBagRefused,
+    OfficeNotice,
     BagTaken,
     BagDelivered,
     BagAboard,
@@ -324,6 +352,9 @@ export interface RunScore {
   readonly bags: number;
 }
 
+/** What came of handing in a bag. */
+export type Delivery = 'delivered' | 'wrong_village' | 'no_down_bag' | 'run_over';
+
 /** What other modules and scripts get from ctx.use('run'). */
 export interface RunApi {
   /** The night card this copy of the map was set up from when it opened. Its load follows the size of the crew (R21). */
@@ -342,12 +373,14 @@ export interface RunApi {
   nightsOpen(player: EntityId): readonly number[];
   /** The item ID of the mailbag a character carries, if any. */
   carriedBag(entity: EntityId): string | undefined;
+  /** A character steps on a village's doorstep (R12): `deliver`, unless the office is shut and its mail post serves instead (R21). */
+  stepOnDoorstep(entity: EntityId, village: string): Delivery | 'shut';
   /**
-   * A character is on a village's doorstep (R12). Its own down bag is taken
+   * A character hands a village's post a bag (R12). Its own down bag is taken
    * and scored, another village's is refused by the postmaster, and anything
    * else is let by, as is every bag once the coach has stopped or arrived (R23).
    */
-  deliver(entity: EntityId, village: string): 'delivered' | 'wrong_village' | 'no_down_bag' | 'run_over';
+  deliver(entity: EntityId, village: string): Delivery;
   /** The villages that have had their down bag on this copy of the map, in order, and what that scored. */
   deliveries(instance: MapInstance): { readonly villages: readonly string[]; readonly points: number };
   /**

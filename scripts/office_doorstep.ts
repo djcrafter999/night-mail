@@ -5,5 +5,5 @@ import type {} from '../modules/run/shared.ts';
 /** R12: a post office doorstep takes its village's down bag. The trigger's ID is `doorstep_<village>`. */
 export const officeDoorstep = defineScript<{ entity: EntityId; trigger: string }>(
   'night-mail:office_doorstep',
-  (ctx, { entity, trigger }) => ctx.use('run').deliver(entity, trigger.replace('doorstep_', '')),
+  (ctx, { entity, trigger }) => ctx.use('run').stepOnDoorstep(entity, trigger.replace('doorstep_', '')),
 );

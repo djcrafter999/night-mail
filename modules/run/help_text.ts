@@ -7,7 +7,7 @@ export const HELP: readonly (readonly [heading: string, text: string])[] = [
   ['Branches', 'Hold E beside a branch that lies across the road until it is clear. Two of you holding together are much quicker.'],
   [
     'Bags',
-    "Take a bag from a village's post office with E, one at a time, and press E beside the coach to throw it aboard. Between the village's two signs the guard hands you that village's bag for it. Run it to the post office door. Q drops a bag.",
+    "Take a bag from a village's post office with E, one at a time, and press E beside the coach to throw it aboard. Between the village's two signs the guard hands you that village's bag for it. Run it to the post office door. A small crew finds some offices shut: there, the lit post by the road does for both. Q drops a bag.",
   ],
   [
     'The horn',

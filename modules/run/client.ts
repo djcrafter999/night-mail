@@ -8,6 +8,7 @@ import {
   BagDelivered,
   BagFlung,
   BagTaken,
+  OfficeNotice,
   runModule,
   SecondBagRefused,
   ThrowRefused,
@@ -22,7 +23,8 @@ export const run = defineClient(runModule, (ctx) => {
   for (const refusal of [SecondBagRefused, ThrowRefused])
     ctx.on(refusal, (e) => floatOverhead(ctx, ctx.self(), e.text, '#ffd9a0', 2000));
 
-  ctx.on(TurnedAway, (e) => floatOverhead(ctx, ctx.self(), e.text, '#ffd9a0', 4000));
+  for (const notice of [TurnedAway, OfficeNotice])
+    ctx.on(notice, (e) => floatOverhead(ctx, ctx.self(), e.text, '#ffd9a0', 4000));
 
   ctx.on(BagTaken, (e) => floatOverhead(ctx, e.entity, '+Up bag', '#9fe870', 1200));
   ctx.on(BagDelivered, (e) => floatOverhead(ctx, e.entity, `+${e.points}`, '#9fe870', 2000));

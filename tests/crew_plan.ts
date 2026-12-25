@@ -1,4 +1,4 @@
-import { BRANCH_SITES, office, PATH, type Point, tollBar } from '../map-scripts/post_road.ts';
+import { BRANCH_SITES, mailPost, office, PATH, type Point, tollBar } from '../map-scripts/post_road.ts';
 
 /**
  * One of a crew on the road. Two run the first half: a bot in the scenario
@@ -65,6 +65,15 @@ function toOffice(village: keyof typeof OFFICES, side: -1 | 1): { road: Point; i
   return { road, inside, there: column(door[0], road[1], inside[1]), back: column(door[0], inside[1], road[1]) };
 }
 
+/** The verge tile a village's mail post is used from, the road tile across from it, and the way between them. */
+function atMailPost(village: keyof typeof OFFICES): { roadTile: number; road: Point; verge: Point } {
+  const { at, side } = OFFICES[village];
+  const [x, y] = mailPost(village);
+  // Every village's road runs east.
+  const roadTile = at + x - (PATH[at] as Point)[0];
+  return { roadTile, road: beside(roadTile, side), verge: [x, y - side] };
+}
+
 /** The tile the bell is rung from. */
 const atBell = (bar: Parameters<typeof tollBar>[0]): Point => {
   const [x, y] = tollBar(bar).bell;
@@ -99,17 +108,17 @@ export async function backRunner(r: Runner): Promise<void> {
 }
 
 /**
- * The branch at 480, Nettle Bar with an up bag fetched from Nettlecombe
- * beforehand, Nettlecombe's own bag, and Half-Way Bar.
+ * The branch at 480, Nettle Bar with an up bag fetched from Nettlecombe's
+ * mail post beforehand, Nettlecombe's own bag, and Half-Way Bar. A crew of two uses the post there (R21).
  */
 export async function frontRunner(r: Runner): Promise<void> {
-  const side = 1; // Nettlecombe's office is south of a road that runs east
-  const { there, back } = toOffice('nettlecombe', side);
+  const side = 1; // Nettlecombe's post is south of a road that runs east
+  const { roadTile, road, verge } = atMailPost('nettlecombe');
   await r.walk(along(0, 479, side));
   await r.dragBranch();
-  await r.walk([...along(481, 730, side), ...there]);
+  await r.walk([...along(481, roadTile, side), verge]);
   await r.act(); // takes the up bag
-  await r.walk([...back, ...along(647, 730, side).reverse(), atBell('nettle_bar')]);
+  await r.walk([road, ...along(647, roadTile, side).reverse(), atBell('nettle_bar')]);
 
   // The bar opens 27 road tiles after the bell, with the leaders 14 tiles off.
   await r.coachAt(609);
@@ -121,13 +130,14 @@ export async function frontRunner(r: Runner): Promise<void> {
   await r.act(); // throws the bag aboard in the gateway
   await r.moment?.('thrown');
 
-  await r.walk(along(647, 730, side));
-  await r.coachAt(730, 'body');
+  await r.walk(along(647, roadTile, side));
+  await r.coachAt(roadTile, 'body');
   await r.act(); // catches the Nettlecombe bag with empty hands
   await r.moment?.('swap');
-  await r.walk(there);
+  await r.walk([verge]);
+  await r.act(); // hangs it on the post
   await r.moment?.('delivered');
-  await r.walk([...back, ...along(730, 1198, side), atBell('half_way_bar')]);
+  await r.walk([road, ...along(roadTile, 1198, side), atBell('half_way_bar')]);
   await r.coachAt(1100);
   await r.act();
 }
@@ -142,6 +152,18 @@ async function cleanSwap(r: Runner, village: keyof typeof OFFICES): Promise<void
   await r.coachAt(at, 'body');
   await r.act();
   await r.walk(there);
+}
+
+/** The same at a village whose mail post is in use, from the road anywhere before it. */
+async function cleanSwapAtPost(r: Runner, village: keyof typeof OFFICES, from: number): Promise<void> {
+  const { roadTile, road, verge } = atMailPost(village);
+  await r.walk([...along(from, roadTile, OFFICES[village].side), verge]);
+  await r.act();
+  await r.walk([road]);
+  await r.coachAt(roadTile, 'body');
+  await r.act();
+  await r.walk([verge]);
+  await r.act();
 }
 
 /** Drags a branch at a road tile clear, on the way from one road tile to another. */
@@ -187,13 +209,12 @@ export const PERFECT_NIGHT_1: readonly ((r: Runner) => Promise<void>)[] = [
     await r.walk(along(1201, 1830, 1));
     await cleanSwap(r, 'thrush_hill');
   },
-  // Crowle, Crowle Bar and Dunmere. It is a long way back from Dunmere's office, so another rings Quay Bar.
+  // Crowle, Crowle Bar and Dunmere, where a crew of three uses the mail post (R21). Another rings Quay Bar.
   async (r) => {
     await r.walk(along(0, 1530, -1));
     await cleanSwap(r, 'crowle');
     await r.walk([...toOffice('crowle', -1).back, ...along(1530, 1698, -1), atBell('crowle_bar')]);
     await r.act();
-    await r.walk(along(1701, 2230, -1));
-    await cleanSwap(r, 'dunmere');
+    await cleanSwapAtPost(r, 'dunmere', 1701);
   },
 ];

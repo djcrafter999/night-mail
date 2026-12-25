@@ -182,6 +182,15 @@ export function signs(village: keyof typeof VILLAGES): { roadTile: number; at: P
   });
 }
 
+/** The mail post is this many tiles east of the road tile the office is across from, clear of the widest street. */
+const POST_EAST = 2;
+/** A village's roadside mail post: just off the verge, on the office's side, beside the end of its lane. */
+export function mailPost(village: keyof typeof VILLAGES): Point {
+  const { at, side } = VILLAGES[village];
+  const [x, y] = roadTile(at);
+  return [x + POST_EAST, y + side * 3];
+}
+
 /**
  * Where the villagers of each village live, as tiles east and south of the
  * road tile the office is across from. They wander 3 tiles from here, so a
@@ -628,6 +637,7 @@ export function buildPostRoad(b: MapBuilder): string {
       }),
     );
     map.place({ id: `counter_${village}`, type: 'office_counter', ...at(counter), props: { village } });
+    map.place({ id: `mail_post_${village}`, type: 'mail_post', ...at(mailPost(village)), props: { village } });
     map.place({ id: `light_office_${village}`, type: 'light', ...at(door), props: { ...OFFICE_LIGHT } });
     // The doorstep script reads the village from this ID.
     map.place({ id: `doorstep_${village}`, type: 'trigger', ...at(door), props: { onEnter: 'night-mail:office_doorstep' } });

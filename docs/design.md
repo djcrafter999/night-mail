@@ -103,7 +103,8 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
   and disappears after 90 seconds.
 - **R8 Up bags.** Each village's post office holds that village's up bags
   from the start of the run: one, or two where rule R21 says so. A player
-  takes one by using the counter from an adjacent tile.
+  takes one by using the counter from an adjacent tile. Where R21 puts a
+  village on its roadside mail post, the bag is on the post instead.
 - **R9 Throw aboard.** A player who uses an up bag while within 1 tile of
   the coach body puts it aboard, anywhere on the road. It scores 10.
 - **R10 Catch and clean swap.** Each village has limits: 60 road tiles
@@ -117,7 +118,8 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
   sign, where it lies like any dropped bag.
 - **R12 Deliver.** A player carrying X's down bag who steps on the
   doorstep of X's post office delivers it. It scores 10. Another village's
-  doorstep refuses it with a bark.
+  doorstep refuses it with a bark. Where R21 puts a village on its roadside
+  mail post, the bag is delivered by using the post, for the same 10.
 
 **The road**
 
@@ -175,6 +177,7 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
 - **R21 Crew size.** The number of characters at the start sets the
   night's load for the whole run, as the table under "Crew size" shows. It is
   counted when the coach leaves, and does not change if someone leaves.
+  Until then every office is open and no mail post is in use.
 - **R22 Leaving.** A member who logs out or leaves the copy stays on the
   crew list. If they log back in while the copy runs they are back on the
   road and count again. If no crew member is in the copy for 60 seconds,
@@ -261,7 +264,9 @@ carrying shows the crew who has what. Post office counters and doorsteps
 (R8, R12) are a placed entity and a trigger. A counter shows a bag while
 it has one and a bell when it has none. The postmaster behind it speaks up
 when the office has no bags left or the bag on the doorstep is another
-village's, to that player alone. Each copy of the road has its own bags and
+village's, to that player alone. The action key works on a roadside mail post
+like on a counter, and hangs the village's down bag there too; a shut office and a
+post have no postmaster to speak, so a line over the player says what is wrong. Each copy of the road has its own bags and
 its own count of deliveries.
 
 The `run` module also keeps the manifest of the coach: which down bags are
@@ -323,7 +328,10 @@ player it is about to bowl over.
 
 At a roadside mail post the up bag waits on a post at the road's edge and
 the down bag is delivered by hanging it on the same post, so no one leaves
-the road for that village. A crew of two therefore plays a relay along the
+the road for that village. Every village has a post, beside the end of the
+lane to its office. A post in use has a pale blue lantern and the bag on its hook;
+its office is shut for the run, with the light over the door out, a card on the
+counter and a doorstep that takes nothing. A crew of two therefore plays a relay along the
 road, with three real detours a night, and each player must cover gates
 and swaps alone. A crew of five has every office to visit twice over, the
 dog from the first night and more on the road than three runners can

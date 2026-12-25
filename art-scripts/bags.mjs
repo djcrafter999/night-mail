@@ -1,10 +1,11 @@
 // Placeholder mailbags, one 16 px frame each, saved at 2x for the game's 32 px
 // tiles. Issue 57 (M5) draws the real icons. Frames: up bag (red seal), then the
 // down bags with their village's initial, then the bell that stands on a post
-// office counter with no bags left. To rebuild:
+// office counter with no bags left, and the card on the counter of an office that
+// is shut. To rebuild:
 //   node art-scripts/bags.mjs
 //   npx flagstone art sprite data/art-out/bags.png --name bags --frame 32x32 \
-//     --anims 'idle=0;up=0;mossford=1;nettlecombe=2;hobbs_end=3;crowle=4;thrush_hill=5;dunmere=6;bell=7'
+//     --anims 'idle=0;up=0;mossford=1;nettlecombe=2;hobbs_end=3;crowle=4;thrush_hill=5;dunmere=6;bell=7;shut=8'
 import { Canvas, scaleFor } from './lib/pixelkit.mjs';
 
 const TILE = 32; // flagstone.config.ts tileSize
@@ -56,11 +57,24 @@ const BELL = [
   'kkkkkkkkkkkk',
 ];
 
+const SHUT_CARD = [
+  '.....kk.....',
+  '....k..k....',
+  'kkkkkkkkkkkk',
+  'kllllllllllk',
+  'kliillilliik',
+  'klllllllllck',
+  'kliiilliillk',
+  'kcccccccccck',
+  'kkkkkkkkkkkk',
+];
+
 const marks = [SEAL, M, N, H, C, T, D];
-const sheet = new Canvas(GRID * (marks.length + 1), GRID);
+const sheet = new Canvas(GRID * (marks.length + 2), GRID);
 marks.forEach((mark, frame) => {
   sheet.art(frame * GRID, 0, SACK, palette);
   sheet.art(frame * GRID + 5, 8, mark, palette);
 });
 sheet.art(marks.length * GRID + 2, 5, BELL, palette);
+sheet.art((marks.length + 1) * GRID + 2, 4, SHUT_CARD, palette);
 sheet.save('data/art-out/bags.png', scaleFor(TILE, GRID));

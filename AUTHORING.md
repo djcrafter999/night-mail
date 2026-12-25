@@ -275,7 +275,8 @@ scenario('a player can walk across the yard', async (t) => {
   `modules/shared/test_road.ts` has `crewOf(world, 'alice', 'bob')` (bots in
   one party), `copyOf(world, bot)`, and `sharedRoad(t.startGame(game))` for a
   test of what is on the road, where one copy for everybody is simpler. Two
-  players in a capture form a party with `tests/captures/party.ts`.
+  players in a capture form a party with `tests/captures/party.ts`, and play
+  a plan from `tests/crew_plan.ts` with `tests/captures/runners.ts`.
 - **Editor**: `world.editor('ann')` joins like the live editor:
   `edit(ops)` (the same operations as `map` commands), `undo()`,
   `others()`, `query('players')`. Use it to test that a change made while

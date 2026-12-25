@@ -7,9 +7,42 @@ import { Barked, callsModule } from './shared.ts';
 const ABOVE_NAME = 20;
 const ABOVE_TILE = 4;
 
+/** Between a bark and the window it was moved clear of. */
+const WINDOW_GAP = 4;
+
 const BARK_STYLE =
   'position:absolute;left:0;top:0;width:max-content;max-width:210px;padding:2px 7px 3px;border-radius:4px;text-align:center;' +
   'background:#f1ead6;color:#1c1a16;font-size:13px;line-height:1.25;font-weight:600;box-shadow:0 0 0 1px #1c1a16';
+
+interface Box {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/** The windows that are open, in the pixels of the layer the barks are in. */
+function openWindows(layer: HTMLElement): Box[] {
+  const from = layer.getBoundingClientRect();
+  return [...(layer.parentElement?.querySelectorAll<HTMLElement>('.tw-window:not([hidden])') ?? [])].map((window) => {
+    const { left, right, top, bottom } = window.getBoundingClientRect();
+    return { left: left - from.left, right: right - from.left, top: top - from.top, bottom: bottom - from.top };
+  });
+}
+
+/**
+ * Where the foot of a bark goes, so that it does not lie across a window that
+ * somebody is reading: just over the window. It stays over its speaker if
+ * there is no room above.
+ */
+export function clearOf(
+  windows: readonly Box[],
+  { x, foot, width, height }: { readonly x: number; readonly foot: number; readonly width: number; readonly height: number },
+): number {
+  const over = windows.filter((w) => x + width / 2 > w.left && x - width / 2 < w.right && foot > w.top && foot - height < w.bottom);
+  const y = Math.min(foot, ...over.map((w) => w.top - WINDOW_GAP));
+  return y - height < 0 ? foot : y;
+}
 
 export const calls = defineClient(callsModule, (ctx) => {
   const barks = new Barks();
@@ -44,6 +77,7 @@ export const calls = defineClient(callsModule, (ctx) => {
         bubble.remove();
         shown.delete(entity);
       }
+    const windows = now.length === 0 ? [] : openWindows(layer);
     for (const { entity, name, text } of now) {
       let bubble = shown.get(entity);
       if (bubble === undefined) {
@@ -60,7 +94,8 @@ export const calls = defineClient(callsModule, (ctx) => {
       const line = named || name === '' ? text : `${name}: ${text}`;
       if (bubble.textContent !== line) bubble.textContent = line;
       const x = ((at.x + 0.5) * tileSize - originX) * zoom;
-      const y = (at.y * tileSize - originY) * zoom - (named ? ABOVE_NAME : ABOVE_TILE);
+      const foot = (at.y * tileSize - originY) * zoom - (named ? ABOVE_NAME : ABOVE_TILE);
+      const y = clearOf(windows, { x, foot, width: bubble.offsetWidth, height: bubble.offsetHeight });
       bubble.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
     }
   };

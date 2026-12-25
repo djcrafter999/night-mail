@@ -125,7 +125,8 @@ the server's part and `yard_panels.ts` the browser's.
   the bag window (`scripts/throw_up_bag.ts`). Inside a village's limits, while
   its down bag is aboard, empty hands catch that bag, and a throw gets it in
   the same action: a clean swap, 5 points more (R10). Refused with
-  `nothing_to_catch`, or `one_bag` for a player with a down bag.
+  `nothing_to_catch` ("No bag to swap here."), or `one_bag` for a player with a
+  down bag.
 - A down bag nobody took lands on the verge by the far sign once the body is
   past it (R11).
 - A player who arrives on a map with a road (`road.path`) carries a lantern,

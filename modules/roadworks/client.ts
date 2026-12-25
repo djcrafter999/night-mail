@@ -1,10 +1,12 @@
 import { defineClient, type EffectItem } from '@flagstone-engine/client';
+import { floatOverhead } from '../shared/overhead.ts';
 import { ActionIntent, Hold, ReleaseIntent, roadworksModule } from './shared.ts';
 
 /** Why the action key did nothing, for the player who pressed it. Other codes stay silent; the keeper himself answers a second ring. */
 const REFUSED: Readonly<Record<string, string>> = {
   gate_open: 'The gate is open.',
   coach_has_passed: 'The coach has gone by.',
+  nothing_to_catch: 'No bag to swap here.',
 };
 
 /** The hold ring, in CSS pixels at zoom 1. */
@@ -38,9 +40,8 @@ export const roadworks = defineClient(roadworksModule, (ctx) => {
   const use = (): void => {
     held = true;
     void ctx.send(ActionIntent, {}).then((result) => {
-      const self = ctx.self();
       const text = result.ok ? undefined : REFUSED[result.code];
-      if (self !== null && text !== undefined) ctx.floatText(self, text, '#ffd9a0', 2000);
+      if (text !== undefined) floatOverhead(ctx, ctx.self(), text, '#ffd9a0', 2000);
     });
   };
   ctx.bind('KeyE', 'Use what is beside you (hold it to drag a branch)', use, letGo);

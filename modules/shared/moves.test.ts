@@ -5,12 +5,13 @@ import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import type {} from '../coach/shared.ts';
 import { putOn, queueStep } from './moves.ts';
+import { botOnField } from './test_field.ts';
 
 const game = fileURLToPath(new URL('../..', import.meta.url));
 
 /** A bot standing on (10, 8), open grass of the test map. */
 async function standing(world: TestWorld, name = 'alice') {
-  const bot = await world.bot(name);
+  const bot = await botOnField(world, name);
   expect(await bot.moveTo(10, 8)).toEqual({ ok: true });
   const instance = world.instance('night-mail:test') as MapInstance;
   const id = bot.self().id as EntityId;

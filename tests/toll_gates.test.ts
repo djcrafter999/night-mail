@@ -5,6 +5,7 @@ import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { PATH, type Point, tollBar } from '../map-scripts/post_road.ts';
 import { CHAIN_LENGTH } from '../modules/coach/shared.ts';
+import { botOnField } from '../modules/shared/test_field.ts';
 import type {} from '../modules/roadworks/shared.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
@@ -195,7 +196,7 @@ scenario('R13: each copy of the road has its own gates', async (t) => {
 
 scenario('the action key uses the nearest feature, and only within 1 tile', async (t) => {
   const world = await t.startGame(game);
-  const alice = await world.bot('alice');
+  const alice = await botOnField(world, 'alice');
   const used: [string, EntityId][] = [];
   const feature = (name: string, x: number, y: number, code?: string) => ({
     at: { x, y, floor: 0 },

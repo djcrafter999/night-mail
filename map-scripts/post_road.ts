@@ -25,6 +25,8 @@ const HEIGHT = 192;
 
 /** Road tile 0, the yard gate at Hartle Cross. */
 const START: Point = [4, 24];
+/** Where the crew arrives from the yard: on the verge beside road tile 0. */
+export const ARRIVAL: Point = [START[0], START[1] + 2];
 
 /** The road tile each segment ends on is in the comment. */
 const SEGMENTS: readonly Segment[] = [
@@ -508,8 +510,7 @@ export function buildPostRoad(b: MapBuilder): string {
     map.cells(cells, T[tile]);
   }
   map.props({ properties: { lighting: { ambient: NIGHT }, road: { path: PATH.map(([x, y]) => [x, y]) } } });
-  // The crew arrives on the verge beside road tile 0.
-  map.place({ id: 'arrival', type: 'spawn_point', x: START[0], y: START[1] + 2 });
+  map.place({ id: 'arrival', type: 'spawn_point', x: ARRIVAL[0], y: ARRIVAL[1] });
   for (const bar of bars) {
     const { name, at } = TOLL_BARS[bar];
     const { bell, keeper } = tollBar(bar);

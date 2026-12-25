@@ -3,8 +3,8 @@
 This folder is the game. It lists six engine modules one by one in
 `flagstone.config.ts`: inventory, NPCs, parties, instances, lighting and
 audio. `docs/engine-notes.md`, "Modules", says why each is on and why the
-others are off. It holds the road, and a small test map
-with a road that bends twice, for trying modules out.
+others are off. It holds the yard, where characters start, the road, and a
+small test map with a road that bends twice, for trying modules out.
 
 Run every command in this folder as `npx flagstone <command>`. Every
 command takes `--json` (machine-readable output) and `--help`, and exits
@@ -55,7 +55,7 @@ sound-scripts/           scripts that synthesize the sounds; `sh sound-scripts/b
 tests/*.test.ts          scenario tests
 tests/captures/*.ts      capture scripts (`npx flagstone capture <script>`)
 modules/<id>/            game-local modules (`module new`), each with a README and a test
-modules/shared/          functions that several modules use (moving a player)
+modules/shared/          functions that several modules use (moving a player; a test bot on the test map)
 data/                    database and generated files; not part of the game
 ```
 
@@ -123,7 +123,8 @@ empty, the first tileset in the map's `tilesets` list has IDs `1` to
 first ID). Two ways to make a map:
 
 - **A map script** (best for a whole map): see `map-scripts/world.ts`. It
-  builds the test map, and the road through `map-scripts/post_road.ts`.
+  builds the test map, the yard through `map-scripts/yard.ts` and the road
+  through `map-scripts/post_road.ts`.
   Change them, delete the maps it made from
   `content/maps/`, and run `npx flagstone map script map-scripts/world.ts`.
   `b.newMap(name, { width, height, tilesets, layers })` (or `b.map(name)`
@@ -142,7 +143,7 @@ npx flagstone map place cave portal 1 10 --id to_test --props '{"to":{"map":"nig
 npx flagstone map check            # unreachable areas, blocked entities, bad portal targets
 ```
 
-The maps (`post_road`, `test`, and `test_private`, the test field with a
+The maps (`yard`, `post_road`, `test`, and `test_private`, the test field with a
 copy for each party) come from `map-scripts/world.ts`: running it again
 rebuilds them and drops anything placed with map commands. Either keep
 changing the script (its tile constants are the placeholder tileset's
@@ -243,10 +244,10 @@ import { expect } from 'vitest';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 
-scenario('a player can walk the road', async (t) => {
+scenario('a player can walk across the yard', async (t) => {
   const world = await t.startGame(game);           // { seed } makes random things repeatable
   const alice = await world.bot('alice');          // logs in at the start position
-  expect(await alice.moveTo(28, 5)).toEqual({ ok: true });
+  expect(await alice.moveTo(20, 16)).toEqual({ ok: true });
 });
 ```
 

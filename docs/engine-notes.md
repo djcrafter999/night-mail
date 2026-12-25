@@ -87,8 +87,9 @@ settings are in `flagstone.config.ts`.
 
 Game config in words: tile size 32, a player's step 200 ms, view radius
 16 tiles (see the open question in `design.md`), the start position in
-`night-mail:yard`, one player sprite. Until M2 builds the yard, characters
-start in `night-mail:test`, a small map for trying modules out.
+`night-mail:yard`, one player sprite. `night-mail:test` is a small map for
+trying modules out, which no player reaches: tests take a bot there with
+`botOnField` in `modules/shared/test_field.ts`.
 
 ## Game-local modules
 

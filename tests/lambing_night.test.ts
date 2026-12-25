@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { EntityId } from '@flagstone-engine/schema';
+import { openProject } from '@flagstone-engine/server';
 import { type MapInstance, Position } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect, test } from 'vitest';

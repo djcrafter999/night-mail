@@ -8,7 +8,7 @@ import { joinParty } from './party.ts';
 const THROWS = [110, 140, 170, 200, 230, 260, 410, 440, 470, 500, 530];
 
 /**
- * A finished run earns a tin lamp: Mrs Stott speaks of it in the yard, and the
+ * A finished run earns a tin lamp: Mrs Stott speaks of it in the yard and of the night the run opened, and the
  * night board shows it. The run is staged: an admin opens the road, sends a coach
  * three times as fast as night 1's and hands a bot the bags it throws aboard. It
  * takes over 4 minutes:
@@ -53,6 +53,9 @@ export const progress = capture(async (c) => {
   await c.waitFor(async () => (await c.player.attribute('self')) === '24,11');
   await c.wait(1000);
   await c.shot('lamp-bark', { clip: 'page' });
+  // Then she speaks of the night the run opened.
+  await c.wait(4000);
+  await c.shot('opened-bark', { clip: 'page' });
   await c.player.press('KeyE');
   await c.waitFor(async () => (await c.player.panel('run:nightBoard')) !== null, { message: 'the board did not open' });
   await c.wait(800);

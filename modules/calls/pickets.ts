@@ -30,7 +30,12 @@ export function tipsFor(occasions: readonly string[], open: readonly number[]): 
  * player hears their own, and each tip once. When they have had them all, he
  * is quiet until they next come into the yard, and then begins again.
  */
-export function pickets(ctx: ServerContext<typeof callsModule>, bark: (instance: MapInstance, bark: Bark) => boolean): void {
+export function pickets(
+  ctx: ServerContext<typeof callsModule>,
+  bark: (instance: MapInstance, bark: Bark) => boolean,
+  /** How long Mrs Stott speaks to a player who has just come into the yard. */
+  welcomeMs: (player: EntityId) => number,
+): void {
   const { config, world } = ctx;
   const npc = ctx.use('npc');
   const run = ctx.use('run');
@@ -46,7 +51,7 @@ export function pickets(ctx: ServerContext<typeof callsModule>, bark: (instance:
     const told = listeners.get(player)?.told ?? new Set<string>();
     if (tipsFor(occasions(), run.nightsOpen(player)).every((tip) => told.has(tip))) told.clear();
     // Mrs Stott speaks first.
-    listeners.set(player, { told, sinceJeer: 0, next: instance.tick + instance.ticksFor(config.barkMs + 1000) });
+    listeners.set(player, { told, sinceJeer: 0, next: instance.tick + instance.ticksFor(welcomeMs(player) + 1000) });
   });
 
   ctx.system(

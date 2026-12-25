@@ -2,7 +2,7 @@ import type { EntityId } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
 import type { MapInstance } from '@flagstone-engine/sim';
 import type { NightCard } from './night_card.ts';
-import { type Lamp, Progress, type RunScore, type runModule, UNLOCK_PERCENT } from './shared.ts';
+import { type Lamp, NightOpened, Progress, type RunScore, type runModule, UNLOCK_PERCENT } from './shared.ts';
 
 /** What a character has finished, opened and earned (R20), saved on the character as `run:progress`. */
 export interface NightProgress {
@@ -47,7 +47,14 @@ export function nightProgress(ctx: ServerContext<typeof runModule>): NightProgre
       // A stopped run opens and earns nothing, and a card that is not on the board (practice) saves nothing.
       if (!result.atQuay || night === undefined) return;
       const here = ctx.players().flatMap(({ entity }) => (world.instanceOf(entity) === instance ? [entity] : []));
-      for (const player of here) instance.entities.set(player, Progress, progressAfter(of(player), { id, night }, result));
+      const onBoard = [...cards.values()].map((card) => card.night);
+      for (const player of here) {
+        const before = of(player);
+        const after = progressAfter(before, { id, night }, result);
+        instance.entities.set(player, Progress, after);
+        for (const opened of after.opened)
+          if (!before.opened.includes(opened) && onBoard.includes(opened)) instance.events.emit(NightOpened, { entity: player, night: opened });
+      }
       ctx.saveNow(here);
     },
   };

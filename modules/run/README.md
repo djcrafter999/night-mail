@@ -278,6 +278,8 @@ each village, at the ends of its limits. `roadTile` counts along the map's
 - `run:secondBagRefused` `{ text }`: sent to the player who was refused.
 - `run:officeNotice` `{ text }`: sent to a player whom a shut office or a mail post
   could not serve, and why. There is no postmaster to say it.
+- `run:nightOpened` `{ entity, night }`: for other modules only, just before `run:ended`: the
+  run opened a night that has a card to a character.
 - `run:noBagsLeft` `{ entity, village }` and `run:wrongBag`
   `{ entity, village, bag }`: a counter with no bags left, and a doorstep that
   refused another village's bag. For other modules only: the postmaster's
@@ -319,6 +321,7 @@ does not. Empty before a coach starts; a new coach has a new crew.
 each: the short name, the name on the signs, and the road tiles of its limits.
 
 `hasFinished(entity)`: whether the character has ever finished a night on the board.
+`hasFinishedNight(entity, night)`: whether it has finished that one, by its number.
 
 `nightsOpen(entity)`: the numbers of the nights on the board that the character may run. A night with no
 card yet is not among them.

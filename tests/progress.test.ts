@@ -130,7 +130,8 @@ scenario('Mrs Stott speaks of the lamp a run earned, once, and never hires a cha
   for (let i = 0; i < 2; i++) {
     await put(world, alice, YARD_START, YARD);
     await world.advance({ seconds: 5 });
-    expect(landlady(alice)).toEqual(['hiring', `lamp_${lamp}`]);
+    // The run opened night 2 as well.
+    expect(landlady(alice)).toEqual(['hiring', `lamp_${lamp}`, 'opened_2']);
     await put(world, alice, PATH[30] as Point, ROAD);
   }
 

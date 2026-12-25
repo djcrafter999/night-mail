@@ -179,6 +179,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     card,
     crew,
     hasFinished: progress.hasFinished,
+    hasFinishedNight: progress.hasFinishedNight,
     nightsOpen: (player) => [...cards.values()].flatMap((c) => (c.night !== undefined && progress.isOpen(player, c) ? [c.night] : [])),
     carriedBag,
     deliver: (entity, village) => deliver(entity, village),

@@ -22,11 +22,16 @@ horn are still to come (issues 6, 7, 11, 12 and 32).
 
 `path.ts` has `tilesThrough(corners)`, every tile along straight lines.
 
-## Command
+## Commands
 
-`coach:start <map> <paceMs> <x,y> <x,y> ...` (admin) runs a coach on the
-shared copy of a map, for looking at it:
-`coach:start night-mail:test 280 2,5 28,5 28,18 2,18`.
+For looking at things (admin):
+
+- `coach:put <player> <x,y> [slideMs]` puts a player on a tile, as when
+  bowled over; `coach:step <player> <direction>` queues one step. Both try
+  out `modules/shared/moves.ts`.
+- `coach:start <map> <paceMs> <x,y> <x,y> ...` runs a coach on the
+  shared copy of a map:
+  `coach:start night-mail:test 280 2,5 28,5 28,18 2,18`.
 
 ## How it keeps time
 

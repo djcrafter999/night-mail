@@ -224,6 +224,40 @@ tests use `night-mail:test_private`, the test map with a copy per party.
   close while the coach is on it (R13 already says so).
 - **A copy starts clean.** When a copy closes, its changes go with it.
 
+### Found: moving a player, and a queued step (issue 4, 2026-12-25)
+
+Both work, and no fallback is needed. The functions are in
+`modules/shared/moves.ts`. What the player sees was read from the real
+browser every frame, standing still and with a walking key held, on one
+machine with no network delay.
+
+| Way | What happens | What the player sees |
+|-----|--------------|----------------------|
+| `putOn(..., 0)`: set `Position`, clear `Movement` | On the new tile at once, any distance; the walk ends; the old tile is free | A jump, in one frame |
+| `putOn(..., 200)`: the same, with a step from the old tile for show | The same: the new tile counts at once | A smooth slide over 200 ms |
+| `queueStep`: a `core:step` intent from the module | One tile, on the next tick, at the player's own pace. **Lost** if the way is taken or the player presses a key | An ordinary step, or nothing |
+| `instance.requestTransfer` | To another map, on the nearest free tile, at the end of the tick | The new map |
+
+**The game uses:**
+
+- **Bowled over (R6): `putOn` with a 200 ms slide,** to the tile
+  `instance.findFreeTile` or the verge search gives. The coach needs the
+  tile that same tick, and a test drives it over one without losing time. A
+  queued step is wrong here: it holds the old tile until it ends, and a held
+  key cancels it.
+- **Shooed sheep (R15): `putOn` with a slide** as well.
+- **Sending a crew home (R23): `requestTransfer`** for each member, from
+  their copy to the yard.
+
+The browser's own step prediction does not fight either move: a held key
+carries on from the new tile. **It does fight being held in place.** When a guard
+refuses the steps of a player who holds a key down, the browser draws the
+start of each step and takes it back, so the player shakes by about 6
+pixels all the time (measured). For the 2 seconds of R6 and the 1.5 of R16,
+also set the player's `Movement.speedMs` to 10,000: the shaking was then
+under a fifth of a pixel. Give the old speed back *before* the guard lets go, or the
+first step takes 10 seconds. Issue 32 builds this.
+
 ## Engine gaps
 
 Each has a stand-in inside the game; none is a patch to the engine.
@@ -250,13 +284,25 @@ sent; all of these are still missing on v1.3.0.
 
 - **Needed for:** gates and every road feature, bowl-over, M1.
 - **Stand-in in the game:** use the public calls and test them in M1.
-- **Tried here:** tile changes work (issue 3).
+- **Tried here:** all three work (issues 3 and 4), with one limit: see
+  "Holding a player in place shakes" below.
 - **Engine's answer:** tile changes and moving an entity work, and only
   the guide is missing (2026-12-24, on v1.2.2; open issue 17). A queued
   step for a player is unconfirmed: not asked yet.
-- **Message draft:** only if M1 finds a problem: what it found about
-  queued steps for a player, and how the browser's own step prediction
-  behaved. Mention issue 17.
+- **Message draft:** none for these calls; the next entry has one.
+
+### Holding a player in place shakes
+
+- **Needed for:** bowled over (R6) and tripped by the dog (R16), M3.
+- **Stand-in in the game:** none yet. Issue 32 will slow the player to a
+  crawl while a guard refuses their steps, as "Found: moving a player"
+  describes.
+- **Engine's answer:** unconfirmed: not asked yet.
+- **Message draft:** "core: hold a player in place". A module can refuse a
+  player's steps with a guard, but the browser cannot know that, so with a
+  key held down it keeps predicting a step and taking it back. A flag on
+  the movement component that both the server and the browser's prediction
+  honour (rooted, stunned, asleep) would serve any game with such effects.
 
 ### No run, round or match module
 

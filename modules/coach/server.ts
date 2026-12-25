@@ -4,6 +4,7 @@ import {
   Blocker,
   type Direction,
   DIRECTION_OFFSETS,
+  DirectionSchema,
   defineSystem,
   type FloorPoint,
   type MapInstance,
@@ -12,6 +13,7 @@ import {
   Sprite,
   Unsaved,
 } from '@flagstone-engine/sim';
+import { putOn, queueStep } from '../shared/moves.ts';
 import { gapIn, tilesThrough } from './path.ts';
 import { CHAIN_LENGTH, type CoachApi, type CoachStatus, coachModule } from './shared.ts';
 
@@ -147,6 +149,39 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
       } catch (error) {
         return { ok: false, output: error instanceof Error ? error.message : String(error) };
       }
+    },
+  });
+
+  ctx.command({
+    name: 'coach:put',
+    role: 'admin',
+    usage: '<player> <x,y> [slideMs]',
+    description: 'Puts a player on a tile of the map they are on, as when bowled over. They jump there, or slide.',
+    run: ([player = '', at = '', slideMs = '0']) => {
+      const entity = ctx.findPlayer(player)?.entity;
+      const instance = entity === undefined ? undefined : world.instanceOf(entity);
+      if (entity === undefined || instance === undefined) return { ok: false, output: `'${player}' is not playing.` };
+      const [x = NaN, y = NaN] = at.split(',').map(Number);
+      if (!Number.isInteger(x) || !Number.isInteger(y) || !(Number(slideMs) >= 0) || !instance.isFree(x, y, 0, entity))
+        return { ok: false, output: `Cannot put ${player} on '${at}': write a free tile as x,y.` };
+      putOn(instance, entity, { x, y, floor: 0 }, Number(slideMs));
+      return { ok: true, output: `${player} is on (${x}, ${y}).` };
+    },
+  });
+
+  ctx.command({
+    name: 'coach:step',
+    role: 'admin',
+    usage: '<player> <north|east|south|west>',
+    description: 'Queues one ordinary step for a player.',
+    run: ([player = '', to]) => {
+      const entity = ctx.findPlayer(player)?.entity;
+      const instance = entity === undefined ? undefined : world.instanceOf(entity);
+      const dir = DirectionSchema.safeParse(to);
+      if (entity === undefined || instance === undefined) return { ok: false, output: `'${player}' is not playing.` };
+      if (!dir.success) return { ok: false, output: 'Name a direction, such as north.' };
+      queueStep(instance, entity, dir.data);
+      return { ok: true, output: `${player} takes a step ${dir.data} if the way is free.` };
     },
   });
 

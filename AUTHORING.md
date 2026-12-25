@@ -54,6 +54,7 @@ art-scripts/*.mjs        scripts that draw original art (each says how to run it
 tests/*.test.ts          scenario tests
 tests/captures/*.ts      capture scripts (`npx flagstone capture <script>`)
 modules/<id>/            game-local modules (`module new`), each with a README and a test
+modules/shared/          functions that several modules use (moving a player)
 data/                    database and generated files; not part of the game
 ```
 

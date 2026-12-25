@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import type { EntityId, MapId } from '@flagstone-engine/schema';
-import { type FloorPoint, type MapInstance, Position } from '@flagstone-engine/sim';
+import { type FloorPoint, type MapInstance, Movement, Position } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { PATH, type Point, sheepHome } from '../map-scripts/post_road.ts';
@@ -138,6 +138,31 @@ scenario('R4, R5: on the road itself the coach is stopped at a sheep, and the gu
   expect(coach.status(road)).toMatchObject({ state: 'stopped', tile: 29, stoppedAt: 'a sheep' });
   const shouts = alice.events().flatMap((e) => (e.name === Barked.name ? [Barked.schema.parse(e.data)] : []));
   expect(shouts.map((b) => b.occasion)).toContain('alarm_sheep');
+});
+
+scenario('R15: no sheep steps onto the path with the horses within 6 tiles, and one that is there already can leave it', async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const { road, roadworks, middle, where, coach } = await atCrossing(world, CROSSINGS[0]);
+  const path = PATH.slice(400, 480).map(([x, y]) => ({ x, y, floor: 0 }));
+  /** A sheep on one tile sets out for others with the horses on road tile `horses`; returns where it is a second later. */
+  const stepsTo = async (horses: number, from: FloorPoint, way: FloorPoint[]): Promise<FloorPoint> => {
+    roadworks.putSheep(road, 1);
+    const { entity } = roadworks.sheep(road).find((s) => s.roadTile === 440) as { entity: EntityId };
+    coach.start(road, { path, paceMs: 300 });
+    while ((coach.status(road)?.tile ?? 0) < horses - 400) {
+      putOn(road, entity, from);
+      await world.advance({ ticks: 1 });
+    }
+    road.entities.set(entity, Movement, { speedMs: 500, step: null, path: way });
+    await world.advance({ ticks: 12 });
+    return where(entity);
+  };
+  const verge = { ...middle, y: middle.y - 1 };
+  const across = [middle, { ...middle, y: middle.y + 1 }];
+  expect(await stepsTo(434, verge, across)).toMatchObject({ y: verge.y });
+  expect((await stepsTo(425, verge, across)).y).toBeGreaterThanOrEqual(middle.y);
+  // Already in the way with the horses 5 tiles off: free to go.
+  expect(await stepsTo(435, middle, [verge])).toMatchObject({ y: verge.y });
 });
 
 scenario('only a night with sheep has them, two at each crossing, and 0 takes them away', async (t) => {

@@ -31,6 +31,8 @@ module, which gates watch, `lighting`, and `npc` for the sheep.
   tiles from homes 4 tiles off the road. E beside one shoos it: it is at once on a free
   tile at least 4 tiles from the road on its home side, and players see it run there. It
   then wanders as before. A sheep on the coach's path stops the coach at "a sheep".
+  While the lead horses are within 6 tiles, a sheep one step from the path stands still,
+  so none blocks it too late to be shooed.
 - **The lodge's light.** `LODGE_LIGHT` in `shared.ts` comes on at the bell, where
   it hangs beside the keeper's window, and goes off when the gate closes.
 - A gate reads the coach's `status().tile` as a road tile, so the coach must

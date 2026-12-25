@@ -205,7 +205,8 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
 ### The coach (`coach`, game-local)
 
 Spawns the three-entity chain at road tile 0 of a new copy, and walks it
-along the stored path at the night's pace (R1, R27). Before each step it
+along the stored path at the night's pace (R1, R27). It counts from the
+moment it left, so its average pace is exact at any speed. Before each step it
 reads the next tile: a block ends the run (R4), a player is bowled over
 (R6), a bag is trampled (R6). It reads the fork's swing bar when it
 reaches a fork (R17). It keeps the manifest of bags aboard, hands down

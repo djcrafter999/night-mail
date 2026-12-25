@@ -51,7 +51,8 @@ content/
 scripts/*.ts             game logic called from content (defineScript)
 map-scripts/*.ts         scripts that build maps (run with `map script`)
 tests/*.test.ts          scenario tests
-modules/<id>/            game-local modules, if you add any (`module new`)
+tests/captures/*.ts      capture scripts (`npx flagstone capture <script>`)
+modules/<id>/            game-local modules (`coach`), each with a README and its tests
 data/                    database and generated files; not part of the game
 ```
 

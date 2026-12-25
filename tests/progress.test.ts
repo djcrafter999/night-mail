@@ -8,12 +8,12 @@ import type {} from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
 import { NightBoardView, Progress } from '../modules/run/shared.ts';
 import { copyOf, crewOf } from '../modules/shared/test_road.ts';
-import { LATER, startWithCards } from '../modules/shared/test_cards.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const YARD = 'night-mail:yard';
 const ROAD = 'night-mail:post_road';
 const NIGHT_1 = 'night-mail:night_1';
+const NIGHT_2 = 'night-mail:night_2';
 const VILLAGES = ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'];
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 
@@ -63,7 +63,7 @@ async function runNight(world: TestWorld, crew: Bot[], { bags, stopped = false }
 }
 
 scenario('R20: night 1 with 8 of 12 bags opens night 2 for every crew member there at the end, through a restart', async (t) => {
-  const world = await startWithCards(t.startGame);
+  const world = await t.startGame(game);
   const [alice, bob, carol] = (await crewOf(world, 'alice', 'bob', 'carol')) as [Bot, Bot, Bot];
   const dave = await world.bot('dave');
   // Carol is of the crew, but still in the yard when the coach comes in.
@@ -77,10 +77,10 @@ scenario('R20: night 1 with 8 of 12 bags opens night 2 for every crew member the
   const again = await world.bot('alice');
   await again.waitFor(() => again.mapId() === YARD);
   expect(saved(world, again)).toEqual(before);
-  // The board has the later night open, and she can pick it.
+  // The board has Lambing Night open, and she can pick it.
   await put(world, again, [YARD_PLACES.nightBoard[0], YARD_PLACES.nightBoard[1] + 1], YARD);
-  await again.waitFor(() => again.self().get(NightBoardView)?.open.includes(LATER) === true);
-  expect(await again.intent('run:chooseNight', { card: LATER })).toEqual({ ok: true });
+  await again.waitFor(() => again.self().get(NightBoardView)?.open.includes(NIGHT_2) === true);
+  expect(await again.intent('run:chooseNight', { card: NIGHT_2 })).toEqual({ ok: true });
   // A finished run is remembered, so she is not shown the page for new characters.
   expect(again.events().filter((e) => e.name === 'run:helpShown')).toEqual([]);
   const eve = await world.bot('eve');

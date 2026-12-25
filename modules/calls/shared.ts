@@ -5,6 +5,7 @@ import { GateState } from '../roadworks/shared.ts';
 /** The module's config, given next to it in flagstone.config.ts: [calls, { ... }]. */
 export const CallsConfigSchema = z.strictObject({
   barkMs: z.int().positive().default(4000).describe('How long a bark shows, and the least time before its speaker says the same kind of line again.'),
+  tipEveryMs: z.int().positive().default(8000).describe('The time from one line of the pickets in the yard to the next, for each player.'),
   callOverMs: z.int().positive().default(4000).describe("How long a call shows over the caller's head (R25)."),
   callStripMs: z.int().positive().default(6000).describe("How long a call shows on the crew's route strips."),
   callEveryMs: z.int().positive().default(3000).describe('The least time between two calls of one player.'),
@@ -20,7 +21,7 @@ export const BarkSetSchema = z.strictObject({
         speaker: ref('npcs', 'Who says these lines.'),
         lines: z
           .record(z.string().regex(/^[a-z0-9_]+$/), z.array(z.string().min(1).max(60)).min(2))
-          .describe('For each occasion, the lines one is picked from at random. `{bag}` stands for the name of the bag spoken of.'),
+          .describe('For each occasion, the lines one is picked from at random. `{bag}` stands for the name of the bag spoken of. `tip_<night>_<problem>` of the pickets\' leader is only for players with that night open.'),
       }),
     )
     .min(1)

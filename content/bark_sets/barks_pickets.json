@@ -1,0 +1,56 @@
+{
+  "voices": [
+    {
+      "speaker": "night-mail:picket_leader",
+      "lines": {
+        "tip_1_gates": [
+          "Ring early and he shuts it again. You never heard that here.",
+          "Eight seconds to wake a Slow. We used to count them."
+        ],
+        "tip_1_branches": [
+          "Two to a branch. Quicker, and there's someone to blame.",
+          "Keep hold of a branch. Let go and you start again."
+        ],
+        "tip_1_bags": [
+          "Drop a bag and it's gone in ninety seconds. Don't ask where.",
+          "One bag each. Be rid of yours before you want another."
+        ],
+        "tip_2_sheep": [
+          "Shoo a sheep. Never chase it. It only enjoys that.",
+          "A shooed sheep wanders back. Look twice before you go."
+        ],
+        "tip_2_dog": [
+          "Pet the dog with empty hands. With a bag, you're supper.",
+          "That dog at Hobb's End wants the bag. Send two of you."
+        ],
+        "tip_3_washout": [
+          "Read the card for the washout. Then swing the bar.",
+          "The bar at the fork is always set wrong. Always."
+        ],
+        "tip_4_lamps": [
+          "A bridge lamp burns a minute. Don't light it and stroll.",
+          "Both lamps, mind. The horses won't cross for one."
+        ],
+        "tip_5_election": [
+          "We couldn't have done that on horses. Don't repeat it.",
+          "Two bags at every office. We'd have struck sooner."
+        ]
+      }
+    },
+    {
+      "speaker": "night-mail:picket",
+      "lines": {
+        "jeer": [
+          "On a horse, that's a job. On foot, that's a penance.",
+          "A shilling! That's all we asked. One shilling.",
+          "Mind your boots, your lordships.",
+          "Eleven years we rode that road. Sitting down.",
+          "Running, is it? Where's your horse?",
+          "I'd wish you luck, but I'm on strike.",
+          "He's never been stopped. You could be the first.",
+          "Lovely warm brazier, this. Shame you've to be off."
+        ]
+      }
+    }
+  ]
+}

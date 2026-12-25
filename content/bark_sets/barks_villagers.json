@@ -1,0 +1,23 @@
+{
+  "voices": [
+    {
+      "speaker": "night-mail:villager",
+      "lines": {
+        "coach_passing": [
+          "Here she comes!",
+          "Go on, the mail!",
+          "Hats off! No, hold on to them!",
+          "Is that the time? It's always the time.",
+          "Can you see him? Nobody ever sees him."
+        ],
+        "mind_out": [
+          "Mind the road!",
+          "Behind you! BEHIND YOU!",
+          "Off the road, you daft thing!",
+          "He'll not stop! Shift!",
+          "The verge! Get on the verge!"
+        ]
+      }
+    }
+  ]
+}

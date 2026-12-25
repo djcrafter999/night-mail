@@ -8,7 +8,6 @@ import { PATH, type Point } from '../map-scripts/post_road.ts';
 import { YARD_GATE, YARD_PLACES } from '../map-scripts/yard.ts';
 import type {} from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
-import type { NightCard } from '../modules/run/night_card.ts';
 import { resultLines } from '../modules/run/result_panel.ts';
 import { NightBoardView, OfficeCounter, Progress, RunEnded } from '../modules/run/shared.ts';
 import { copyOf } from '../modules/shared/test_road.ts';
@@ -17,19 +16,16 @@ const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
 const YARD = 'night-mail:yard';
 const NIGHT_1 = 'night-mail:night_1';
-const LATER = 'night-mail:later';
+const NIGHT_2 = 'night-mail:night_2';
 const VILLAGES = ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'];
 
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 type Start = Parameters<Parameters<typeof scenario>[1]>[0]['startGame'];
 
-/** The game with a night 2 to open, which only this test has. A player alone gets `practiceCard`. */
-async function startWithLater(startGame: Start, practiceCard = 'night-mail:practice'): Promise<TestWorld> {
+/** The game, where a player alone gets `practiceCard`. */
+async function startWithPractice(startGame: Start, practiceCard = 'night-mail:practice'): Promise<TestWorld> {
   const { project, scripts } = await openProject(game);
-  const cards = project?.content.get('night_cards');
-  const night1 = cards?.get(NIGHT_1);
-  if (project === null || cards === undefined || night1 === undefined) throw new Error('The game has no night 1.');
-  cards.set(LATER, { ...night1, id: LATER, value: { ...(night1.value as NightCard), name: 'A Later Night', night: 2 } });
+  if (project === null) throw new Error('The game has problems.');
   const modules = (project.config.modules as [{ def: { id: string } }, object][]).map(([module, config]) =>
     module.def.id === 'run' ? [module, { ...config, practiceCard }] : [module, config],
   );
@@ -104,7 +100,7 @@ async function runAlone(world: TestWorld, alice: Bot): Promise<number> {
 const saved = (world: TestWorld, bot: Bot) => copyOf(world, bot).entities.get(bot.self().id as EntityId, Progress);
 
 scenario('R29: a lone coach takes 360 ms a tile all the way to the quay, and a practice run with every bag opens nothing', async (t) => {
-  const world = await startWithLater(t.startGame);
+  const world = await startWithPractice(t.startGame);
   const alice = await world.bot('alice');
   // 360 ms are 7.2 ticks of 50.
   expect(await runAlone(world, alice)).toBe(Math.ceil((PATH.length - 1) * 7.2));
@@ -125,7 +121,7 @@ scenario('R29: a lone coach takes 360 ms a tile all the way to the quay, and a p
 });
 
 scenario('R29: a practice run leaves the progress a character already has as it was', async (t) => {
-  const world = await startWithLater(t.startGame);
+  const world = await startWithPractice(t.startGame);
   const alice = await world.bot('alice');
   const before = { opened: [], best: { [NIGHT_1]: { score: 110, lamp: 'tin' as const } } };
   copyOf(world, alice).entities.set(alice.self().id as EntityId, Progress, before);
@@ -135,9 +131,9 @@ scenario('R29: a practice run leaves the progress a character already has as it 
 });
 
 scenario('the same run on a card with a night does open the next one, so the practice card is what saves nothing', async (t) => {
-  const world = await startWithLater(t.startGame, NIGHT_1);
+  const world = await startWithPractice(t.startGame, NIGHT_1);
   const alice = await world.bot('alice');
   await runAlone(world, alice);
   expect(saved(world, alice)).toMatchObject({ opened: [2], best: { [NIGHT_1]: { lamp: expect.any(String) } } });
-  expect(alice.self().get(NightBoardView)?.open).toEqual([NIGHT_1, LATER]);
+  expect(alice.self().get(NightBoardView)?.open).toEqual([NIGHT_1, NIGHT_2]);
 });

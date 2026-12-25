@@ -25,7 +25,7 @@ async function put(world: TestWorld, bot: Bot, [x, y]: Point, map: string): Prom
 }
 
 /**
- * A crew's run on night 1's road, with a quick coach: `bags` of the 12 are
+ * A crew's run on night 1's road (a player with no party may get practice), with a quick coach: `bags` of the 12 are
  * thrown aboard or delivered by the first of the crew. It reaches the quay unless
  * `stopped`, when Quay Bar stays shut.
  */
@@ -89,7 +89,7 @@ scenario('R20: night 1 with 8 of 12 bags opens night 2 for every crew member the
 
 scenario('R20: 7 of 12 bags open nothing, but the finished run keeps its score', async (t) => {
   const world = await t.startGame(game);
-  const alice = await world.bot('alice');
+  const [alice] = (await crewOf(world, 'alice', 'bob')) as [Bot];
   await runNight(world, [alice], { bags: 7 });
   const score = world.server.modules.use('run').score(copyOf(world, alice))?.score;
   expect(saved(world, alice)).toMatchObject({ opened: [], best: { [NIGHT_1]: { score } } });
@@ -97,7 +97,7 @@ scenario('R20: 7 of 12 bags open nothing, but the finished run keeps its score',
 
 scenario('R20: a stopped run saves nothing, however many bags it has', async (t) => {
   const world = await t.startGame(game);
-  const alice = await world.bot('alice');
+  const [alice] = (await crewOf(world, 'alice', 'bob')) as [Bot];
   await runNight(world, [alice], { bags: 12, stopped: true });
   expect(saved(world, alice)).toBeUndefined();
   expect(world.server.modules.use('run').hasFinished(alice.self().id as EntityId)).toBe(false);
@@ -105,7 +105,7 @@ scenario('R20: a stopped run saves nothing, however many bags it has', async (t)
 
 scenario('a perfect haul earns a lamp the board shows, and a worse run after it takes nothing away', async (t) => {
   const world = await t.startGame(game);
-  const alice = await world.bot('alice');
+  const [alice] = (await crewOf(world, 'alice', 'bob')) as [Bot];
   await runNight(world, [alice], { bags: 12 });
   const first = saved(world, alice);
   expect(first).toMatchObject({ opened: [2], best: { [NIGHT_1]: { lamp: expect.any(String) } } });
@@ -113,4 +113,30 @@ scenario('a perfect haul earns a lamp the board shows, and a worse run after it 
   await alice.waitFor(() => alice.self().get(NightBoardView)?.lamps[NIGHT_1] === first?.best[NIGHT_1]?.lamp);
   await runNight(world, [alice], { bags: 1 });
   expect(saved(world, alice)).toEqual(first);
+});
+
+scenario('Mrs Stott speaks of the lamp a run earned, once, and never hires a character who has finished one', async (t) => {
+  const world = await t.startGame(game);
+  const [alice] = (await crewOf(world, 'alice', 'bob')) as [Bot];
+  const landlady = (bot: Bot) =>
+    bot.events().flatMap((e) => {
+      const { speaker, occasion } = e.data as { speaker?: string; occasion?: string };
+      return e.name === 'calls:barked' && speaker === 'night-mail:landlady' ? [occasion] : [];
+    });
+  await alice.waitFor(() => landlady(alice).length === 1);
+  expect(landlady(alice)).toEqual(['hiring']);
+  await runNight(world, [alice], { bags: 12 });
+  const lamp = saved(world, alice)?.best[NIGHT_1]?.lamp;
+  for (let i = 0; i < 2; i++) {
+    await put(world, alice, YARD_START, YARD);
+    await world.advance({ seconds: 5 });
+    expect(landlady(alice)).toEqual(['hiring', `lamp_${lamp}`]);
+    await put(world, alice, PATH[30] as Point, ROAD);
+  }
+
+  world.restart();
+  const again = await world.bot('alice');
+  await put(world, again, YARD_START, YARD);
+  await world.advance({ seconds: 5 });
+  expect(landlady(again)).toEqual([]);
 });

@@ -8,6 +8,7 @@ import {
   FloorPointSchema,
   type MapInstance,
 } from '@flagstone-engine/sim';
+import { Sheep, type SheepApi, SheepCrossingProps, SheepShooed } from './sheep_shared.ts';
 
 /** `night-mail:light_lodge`: at a toll lodge while its keeper is awake, from the bell until the gate closes (R13). */
 export const LODGE_LIGHT = { radius: 3, color: '#ffa040', intensity: 1, flicker: 0 } as const;
@@ -179,11 +180,11 @@ export const roadworksModule = defineModule({
   id: 'roadworks',
   version: '0.1.0',
   configSchema: RoadworksConfigSchema,
-  dependsOn: ['coach', 'inventory', 'lighting'],
-  components: { TollGate, Branch, Hold },
-  entityTypes: { toll_gate: TollGateProps, branch_site: BranchSiteProps, kennel: KennelProps },
+  dependsOn: ['coach', 'inventory', 'lighting', 'npc'],
+  components: { TollGate, Branch, Hold, Sheep },
+  entityTypes: { toll_gate: TollGateProps, branch_site: BranchSiteProps, sheep_crossing: SheepCrossingProps, kennel: KennelProps },
   intents: { ActionIntent, ReleaseIntent },
-  events: { BellRung, BranchDragged, GateMoved, RungAgain, DogBarked, DogPetted },
+  events: { BellRung, BranchDragged, GateMoved, RungAgain, SheepShooed, DogBarked, DogPetted },
 });
 
 /** Something on the road that the action key works on. */
@@ -234,7 +235,7 @@ export interface DogStatus {
 }
 
 /** What other modules and scripts get from ctx.use('roadworks'). */
-export interface RoadworksApi {
+export interface RoadworksApi extends SheepApi {
   readonly config: RoadworksConfig;
   /**
    * Blocks tiles on one running copy of a map; other copies and the map itself

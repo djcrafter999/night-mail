@@ -2,9 +2,9 @@
 
 What the crew acts on along the road: the action key, the toll gates with
 their lodge bells (design rule R13), fallen branches (R14), built on
-blocking and clearing tiles on one running copy of a map, and the dogs (R16). Swing bars and
+blocking and clearing tiles on one running copy of a map, sheep (R15) and the dogs (R16). Swing bars and
 bridge lamps (R17 and R18) come later. Needs the `coach`
-module, which gates watch, and `lighting`.
+module, which gates watch, `lighting`, and `npc` for the sheep.
 
 ## Rules
 
@@ -26,6 +26,11 @@ module, which gates watch, and `lighting`.
   the coach's leaders are within 10 road tiles or the coach is on it. Once the
   body has passed, the gate closes at once and its bell is dead. Until then it
   can be rung again whenever the gate is closed.
+- **Sheep (R15).** `sheep.ts` and `sheep_shared.ts`. They are NPCs
+  (`content/npcs/sheep.json`), and the `npc` module makes them wander, up to 6
+  tiles from homes 4 tiles off the road. E beside one shoos it: it is at once on a free
+  tile at least 4 tiles from the road on its home side, and players see it run there. It
+  then wanders as before. A sheep on the coach's path stops the coach at "a sheep".
 - **The lodge's light.** `LODGE_LIGHT` in `shared.ts` comes on at the bell, where
   it hangs beside the keeper's window, and goes off when the gate closes.
 - A gate reads the coach's `status().tile` as a road tile, so the coach must
@@ -54,6 +59,12 @@ is set by the module.
 `{ "roadTile": 480 }`, placed on that road tile. Nothing lies there until
 `dropBranches` names the site. The `run` module drops those on the night card as
 a copy of the road opens.
+
+## Placed entity `sheep_crossing`
+
+`{ "name": "Lamb Lane", "roadTile": 1350 }`, placed on the field straight across
+from that road tile, at the middle of the sheep's homes: that is their home side. The
+road must be straight there for as far as they wander. Nothing is there until `putSheep`.
 
 ## Placed entity `kennel`
 
@@ -93,6 +104,12 @@ features have `biscuit`.
   `{ entity, roadTile, tiles }`, and `clearBranch(instance, entity)` clears one.
   A test that needs an open road clears them all:
   `for (const { entity } of roadworks.branches(road)) roadworks.clearBranch(road, entity)`.
+- `crossings(instance)`: the crossings that have sheep, each `{ name, roadTile }`.
+- `putSheep(instance, perCrossing)`: puts that many sheep at every crossing, in
+  place of any there; 0 takes them away. `sheep(instance)` lists them, each
+  `{ entity, roadTile }` with the road tile of its crossing, and `sheepOn(instance,
+  roadTile)` says whether one is on that tile of the coach's path. A test that needs a
+  sheep to stand still puts it back with `putOn` on every tick.
 - `letDogsOut(instance, kennels?)`: puts out those placed kennels, or every one,
   with their dogs. `dogs(instance)` lists them, each `{ entity, kennel, name, state,
   home }`; `state` is `home`, `chasing`, `sitting` or `petted`.
@@ -119,6 +136,8 @@ coach included, so check that the coach is clear first (R13).
 - `roadworks:bellRung` `{ gate, at }` and `roadworks:gateMoved`
   `{ gate, open, at }`: sent to everyone on the copy. `gate_bell` and
   `gate_creak` in `content/sounds/` play on them.
+- `roadworks:sheepShooed` `{ sheep, at }`: sent to everyone on the copy, with the tile the
+  sheep stood on. `sheep_bleat` plays there.
 
 - `roadworks:dogBarked` `{ dog, at }`: a dog sets off after someone, with
   `dog_bark`. `roadworks:dogPetted` `{ dog }`: someone petted him. Both go to
@@ -129,4 +148,5 @@ coach included, so check that the coach is clear first (R13).
 `roadworks:block <player> <x,y> ...` and `roadworks:clear <player> <x,y> ...`
 (admin) change the copy that the player is in. `roadworks:branches <player>
 <drop|clear>` drops a branch on every site of that copy, or clears them all. `roadworks:dogs
-<player>` lets the dogs out of every kennel there.
+<player>` lets the dogs out of every kennel there. `roadworks:sheep
+<player> <number>` puts that many sheep at each crossing there, 0 to 5.

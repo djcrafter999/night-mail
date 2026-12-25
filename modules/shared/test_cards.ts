@@ -21,3 +21,13 @@ export async function startWithCards(startGame: Start): Promise<TestWorld> {
   cards.set(LATER, { ...night1, id: LATER, value: { ...card, name: 'A Later Night', night: 2 } });
   return startGame(project, { scripts });
 }
+
+/** The game with its roads set up from night 1's card with a change. */
+export async function startWithCard(startGame: Start, change: Partial<NightCard>): Promise<TestWorld> {
+  const { project, scripts } = await openProject(game);
+  const cards = project?.content.get('night_cards');
+  const night1 = cards?.get(NIGHT_1);
+  if (project === null || cards === undefined || night1 === undefined) throw new Error('The game has no night 1.');
+  cards.set(NIGHT_1, { ...night1, value: { ...(night1.value as NightCard), ...change } });
+  return startGame(project, { scripts });
+}

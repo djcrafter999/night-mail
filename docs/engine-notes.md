@@ -283,7 +283,9 @@ machine with no network delay.
   tile that same tick, and a test drives it over one without losing time. A
   queued step is wrong here: it holds the old tile until it ends, and a held
   key cancels it.
-- **Shooed sheep (R15): `putOn` with a slide** as well.
+- **Shooed sheep (R15): `putOn` with a slide** as well. Built in issue 34: it does not
+  fight the npc module's wandering, which picks a new walk from the new tile, so the
+  fallback in `milestones.md` is not needed. It must land within the NPC's leash (10).
 - **Sending a crew home (R23): `requestTransfer`** for each member, from
   their copy to the yard.
 

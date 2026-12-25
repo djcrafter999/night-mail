@@ -115,6 +115,12 @@ scenario('"Mine!" is about the nearest feature or village within 20 tiles, "Clea
   await world.advance({ seconds: 4.5 });
   expect(lying()).toBe(false);
   expect(await about('clear', beside(478))).toEqual(['Branch', 480]);
+
+  // A sheep crossing, on a night that has sheep.
+  expect((await about('mine', beside(435)))[0]).not.toBe('Mossford Common');
+  world.server.modules.use('roadworks').putSheep(road, 1);
+  expect(await about('mine', beside(435))).toEqual(['Mossford Common', 440]);
+  expect(await about('clear', beside(435))).toEqual(['Mossford Common', 440]);
 });
 
 scenario('"Coach!" moves along the strip with the caller, and "Help here!" stays where it was called', async (t) => {

@@ -7,6 +7,9 @@ import { OfficeCounter } from '../run/shared.ts';
 import { forksAndBridges, nearestOnRoad, type OnLine } from './road_line.ts';
 import { CallIntent, Called, type callsModule } from './shared.ts';
 
+/** A sheep crossing is this many road tiles long to each side of its middle, about as far as the sheep wander. */
+const CROSSING_REACH = 6;
+
 /** Something a call can be about. */
 interface Place extends OnLine {
   readonly name: string;
@@ -44,13 +47,19 @@ export function crewCalls(ctx: ServerContext<typeof callsModule>): void {
   const onRoad = (instance: MapInstance, road: readonly FloorPoint[], at: FloorPoint): OnLine =>
     nearestOnRoad(road, forksAndBridges(instance.map.meta.properties).forks, at);
 
-  // Issues 34, 42 and 44 add the sheep, the swing bars and the bridge lamps.
+  // Issues 42 and 44 add the swing bars and the bridge lamps.
   const features = (instance: MapInstance, road: readonly FloorPoint[]): Place[] => [
     ...roadworks.gates(instance).map(({ entity, name, roadTile, tiles }) => {
       const bell = instance.entities.get(entity, Position);
       return { name, roadTile, otherWay: false, tiles: bell === undefined ? tiles : [...tiles, bell] };
     }),
     ...roadworks.branches(instance).map(({ roadTile, tiles }) => ({ name: 'Branch', roadTile, otherWay: false, tiles })),
+    ...roadworks.crossings(instance).map(({ name, roadTile }) => ({
+      name,
+      roadTile,
+      otherWay: false,
+      tiles: road.slice(Math.max(0, roadTile - CROSSING_REACH), roadTile + CROSSING_REACH + 1),
+    })),
     ...(dragged.get(instance) ?? []).map((at) => ({ name: 'Branch', ...onRoad(instance, road, at), tiles: [at] })),
   ];
   const villages = (instance: MapInstance, road: readonly FloorPoint[]): Place[] => {

@@ -1,0 +1,11 @@
+{
+  "name": "Sheep",
+  "sprite": "night-mail:sheep",
+  "faction": "livestock",
+  "attackable": false,
+  "speedMs": 500,
+  "behaviour": {
+    "fightsBack": false,
+    "wander": 6
+  }
+}

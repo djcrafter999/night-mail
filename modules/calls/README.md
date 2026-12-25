@@ -39,8 +39,7 @@ Written, but nothing sets them off yet:
 
 | Speaker | Occasions | Waits for |
 |---------|-----------|-----------|
-| `night-mail:guard` | `alarm_sheep` | sheep (issue 34) |
-| | `alarm_bar` | the swing bar (issue 42) |
+| `night-mail:guard` | `alarm_bar` | the swing bar (issue 42) |
 | | `quay_night_5` | night 5 (issue 50) |
 
 That a character has finished a run is saved (`ctx.use('run').hasFinished`). What Mrs
@@ -102,9 +101,9 @@ shows on the strip.
 | `here` | where the caller stood: "Wren: Help here!" | `call_help` |
 | `caller` | the caller's dot, and it moves with them | `call_bag`, `call_coach` |
 
-- A feature is a toll gate (or its bell) or a branch, also one that the crew has
-  dragged clear, because "Clear!" comes after the work. Sheep, swing bars and lamps join
-  in issues 34, 42 and 44: add them to `features` in `crew_calls.ts`. A village is its
+- A feature is a toll gate (or its bell), a sheep crossing that has sheep, or a branch, also one that the crew has
+  dragged clear, because "Clear!" comes after the work. Swing bars and lamps join
+  in issues 42 and 44: add them to `features` in `crew_calls.ts`. A village is its
   stretch of road or its post office counter.
 - The nearest is within 20 tiles (`callReach`), as the crow flies. With nothing that near,
   the call shows where the caller stands.

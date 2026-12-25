@@ -31,6 +31,9 @@ import {
 import { keepScore } from './score.ts';
 import { startAndEnd } from './start_end.ts';
 
+/** Sheep at each crossing on a night with sheep: a crew of two's, until the crew's size counts (issue 36). */
+const SHEEP_PER_CROSSING = 2;
+
 export const run = defineServer(runModule, (ctx): RunApi => {
   const { config, world } = ctx;
   const inventory = ctx.use('inventory');
@@ -119,6 +122,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     const { features, branchSites } = card(instance);
     openOffices(instance, features.includes('bags'));
     if (features.includes('branches')) roadworks.dropBranches(instance, branchSites);
+    if (features.includes('sheep')) roadworks.putSheep(instance, SHEEP_PER_CROSSING);
     if (features.includes('biscuit')) roadworks.letDogsOut(instance, [BISCUITS_KENNEL]);
     if (!features.includes('toll_gates')) for (const { entity } of roadworks.gates(instance)) roadworks.removeGate(instance, entity);
   };

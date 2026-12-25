@@ -28,6 +28,7 @@ edited during `flagstone dev` counts for copies opened after that.
 | `forks` | The open branch of each fork (R17): `hobbs` is `high_road` or `low_road`, `gallows` is `old_road` or `new_cut` |
 | `swingBars` | With `swing_bars`: the forks that have a swing bar, `hobbs`, `gallows` or both. The branch that is not open is washed out there, and the bar starts set for it. At any other fork nothing stands, and the coach takes the open branch |
 | `lampMs` | With `bridge_lamps`: how long a bridge lamp burns (R18). Left out on a night without them |
+| `rolled` | `true` on a night that is different each run: see "Rolled nights" |
 | `lanternRadius` | The radius of every player's lantern (R28) |
 
 `npx flagstone docs content` has the full schema. A copy of
@@ -40,6 +41,22 @@ A player who goes through the gate without a party gets `practiceCard`,
 of two's load, so one up bag at each office. A run is practice when its card has
 no `night`: that is what keeps it off the board and what saving progress must go
 by (issue 23). To try a night alone in `flagstone dev`, set `practiceCard` to it.
+
+### Rolled nights
+
+A card with `rolled` (Dealer's Choice, `night-mail:night_wild`) is dealt by
+`roll.ts` when a copy of the road opens, from the world's random source:
+
+- Which way is washed out at each fork. The card's `forks` counts for nothing.
+- The order of `branchSites`. The card lists all eight, and the crew's size
+  says how many are used, as on any night.
+- Three offices with two up bags, for a crew of any size, in place of the crew-size
+  table's. It is always three, so that every run has 15 bags and a best score of
+  200, and runs can be compared.
+
+It needs `branches`, `bags` and both swing bars, and not `two_bags`. The result
+shows the roll, from `roll` in `run:ended`. The card's `night` is 6, so
+finishing night 5 opens it.
 
 ### Crew size
 
@@ -228,9 +245,9 @@ each village, at the ends of its limits. `roadTile` counts along the map's
   coach leaves (`CLOCK_STRIKES_MS`). `night-mail:run_start` plays on it: four
   strokes of the yard clock, and the guard's first call follows. A coach an admin
   starts has no clock.
-- `run:ended` `{ aboard, delivered, cleanSwaps, lost, score, best, lamp?, stoppedAt? }`:
+- `run:ended` `{ aboard, delivered, cleanSwaps, lost, score, best, lamp?, stoppedAt?, roll? }`:
   once a run, to everyone on the copy. `stoppedAt` is the place, and absent if nothing
-  stopped the coach.
+  stopped the coach. `roll` `{ washedOut, branchesNear, twoBagsAt }` is there on a rolled night only.
 - `run:crewGoesHome` `{ atMs }`: sent right after `run:ended` to everyone on a crew's
   own road: when they go back to the yard, in server time.
 - `run:bagThump` `{ at }`: sent to everyone on the copy each time a mailbag is

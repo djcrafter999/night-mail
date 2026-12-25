@@ -11,7 +11,7 @@ import { nightLoad, SMALLEST_CREW } from './crew_size.ts';
 import { crewNotices } from './crew_notices.ts';
 import { nightBoard } from './night_board.ts';
 import { nightProgress } from './night_progress.ts';
-import type { NightCard } from './night_card.ts';
+import { type DealtCard, dealCard, rollOf } from './roll.ts';
 import {
   BagCaught,
   BagDelivered,
@@ -41,19 +41,32 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const progress = nightProgress(ctx);
   const chosenFor = nightBoard(ctx, progress);
   crewNotices(ctx);
-  /** The card of each copy of the map, kept as it was when the copy opened. */
-  const dealt = new WeakMap<MapInstance, { readonly id: string; readonly card: NightCard }>();
-  const deal = (instance: MapInstance): { readonly id: string; readonly card: NightCard } => {
+  /** The villages with an office on a map, in the order the road comes to them. */
+  const villagesOn = (instance: MapInstance) =>
+    ctx
+      .placed('office_counter')
+      .filter(({ mapId }) => mapId === instance.mapId)
+      .flatMap(({ props: { village } }) => {
+        const signs = ctx.placed('village_sign').filter(({ mapId, props }) => mapId === instance.mapId && props.village === village);
+        const [sign] = signs;
+        if (sign === undefined) return [];
+        return [{ village, name: sign.props.name, roadTile: signs.reduce((sum, { props }) => sum + props.roadTile, 0) / signs.length }];
+      })
+      .sort((a, b) => a.roadTile - b.roadTile);
+  /** The card of each copy of the map, kept as it was when the copy opened: rolled then, if it is one that rolls. */
+  const dealt = new WeakMap<MapInstance, { readonly id: string; readonly card: DealtCard }>();
+  const deal = (instance: MapInstance): { readonly id: string; readonly card: DealtCard } => {
     const known = dealt.get(instance);
     if (known !== undefined) return known;
     const id = chosenFor(instance) ?? config.card;
     const found = cards.get(id);
     if (found === undefined) throw new Error(`There is no night card ${id}.`);
-    const fresh = { id, card: found };
+    const villages = villagesOn(instance).map(({ village }) => village);
+    const fresh = { id, card: dealCard(found, villages, instance.rng) };
     dealt.set(instance, fresh);
     return fresh;
   };
-  const card: RunApi['card'] = (instance) => deal(instance).card;
+  const card = (instance: MapInstance): DealtCard => deal(instance).card;
   /** The villages that have had their down bag, on each copy of the map. */
   const delivered = new WeakMap<MapInstance, string[]>();
 
@@ -136,6 +149,8 @@ export const run = defineServer(runModule, (ctx): RunApi => {
 
   /** The copies whose load has been sized. Another coach on one, which only an admin can start, changes nothing. */
   const sized = new WeakSet<MapInstance>();
+  /** The road tiles where a branch lay on each copy when its coach left. */
+  const fallen = new WeakMap<MapInstance, readonly number[]>();
   /**
    * R21: adds what a bigger crew has over the smallest one, as the coach leaves, and shuts the offices whose mail post is used.
    * Nobody can have come as far as the first office or branch by then.
@@ -148,6 +163,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     // The smaller the crew, the more posts. No run changes back, so none is in use until the crew is known.
     post.usePosts(instance, load.mailPosts);
     roadworks.dropBranches(instance, load.branchSites.slice(before.branchSites.length));
+    fallen.set(instance, roadworks.branches(instance).map(({ roadTile }) => roadTile));
     if (load.sheepPerCrossing !== before.sheepPerCrossing) roadworks.putSheep(instance, load.sheepPerCrossing);
     if (load.biscuit) roadworks.letDogsOut(instance, [BISCUITS_KENNEL]);
     roadworks.setBranchHold(instance, load.dragMs);
@@ -176,7 +192,12 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const { score, settle, startAfresh } = keepScore(ctx, inventory, kept, post.upBags);
   startAndEnd(
     ctx,
-    { card, settle, ...wayHome },
+    {
+      card,
+      settle,
+      ...wayHome,
+      roll: (instance) => rollOf(card(instance), fallen.get(instance) ?? [], villagesOn(instance)),
+    },
     (instance) => {
       delivered.delete(instance);
       startAfresh(instance);

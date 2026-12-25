@@ -202,7 +202,7 @@ with the milestone in its row.
 | `night-mail:night_3` | The Fork | 280 ms | adds the swing bar at Hobb's Fork | Hobb's Fork: washout on the Low Road. Gallows Corner fixed | not used | 4 | M4 |
 | `night-mail:night_4` | No Moon | 280 ms | adds bridge lamps | Hobb's Fork: washout on the High Road (so the coach must cross the Low Road bridge). Gallows Corner fixed | 60 s | 3 | M4 |
 | `night-mail:night_5` | Election Night | 240 ms | two up bags at every office; Crumb | Hobb's Fork: washout on the High Road. Gallows Corner: washout on the Old Road | 40 s | 3 | M4 |
-| `night-mail:night_wild` | Dealer's Choice | 240 ms | everything; branch sites, double-bag offices and both washouts rolled per run | both rolled | 40 s | 3 | M4 |
+| `night-mail:night_wild` | Dealer's Choice | 240 ms | everything; branch sites, three double-bag offices (for any crew) and both washouts rolled per run | both rolled | 40 s | 3 | M4 |
 
 ### Road features (kinds of placed entity, `roadworks` and `coach` modules)
 

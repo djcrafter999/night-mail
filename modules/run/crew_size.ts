@@ -1,4 +1,4 @@
-import type { NightCard } from './night_card.ts';
+import type { DealtCard } from './roll.ts';
 
 /** A row of the table under "Crew size" in docs/design.md (R21). */
 interface CrewLoad {
@@ -43,9 +43,14 @@ export interface NightLoad {
  * The load of a night for this many characters (R21). One alone gets a crew of
  * two's. A bigger crew's load has everything a smaller one's has, but for mail posts.
  */
-export function nightLoad({ night, features, branchSites }: Pick<NightCard, 'night' | 'features' | 'branchSites'>, crewSize: number): NightLoad {
-  const { twoBagsAt, postsAt, branches, sheepPerCrossing, biscuitFrom, dragMs } =
+export function nightLoad(
+  { night, features, branchSites, twoBagsAt: rolled }: Pick<DealtCard, 'night' | 'features' | 'branchSites' | 'twoBagsAt'>,
+  crewSize: number,
+): NightLoad {
+  const { twoBagsAt: bySize, postsAt, branches, sheepPerCrossing, biscuitFrom, dragMs } =
     CREW_SIZES[Math.min(5, Math.max(SMALLEST_CREW, crewSize)) as keyof typeof CREW_SIZES];
+  // R21, but on a rolled night the roll says which offices, for every size.
+  const twoBagsAt = rolled ?? bySize;
   return {
     upBags: (village) => {
       if (!features.includes('bags')) return 0;

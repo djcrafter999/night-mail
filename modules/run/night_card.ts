@@ -5,8 +5,9 @@ import { MOST_BRANCHES } from './crew_size.ts';
  * What a night card can switch on. The issue that builds a new problem adds
  * its name here, so a card cannot ask for one the game does not have yet.
  * Biscuit is not one of them: the night's number and the crew's size let him out (R21).
+ * `two_bags` puts two up bags at every office and `crumb` lets out Dunmere's dog, both for a crew of any size.
  */
-export const NIGHT_FEATURES = ['toll_gates', 'branches', 'bags', 'sheep', 'swing_bars', 'bridge_lamps'] as const;
+export const NIGHT_FEATURES = ['toll_gates', 'branches', 'bags', 'sheep', 'swing_bars', 'bridge_lamps', 'two_bags', 'crumb'] as const;
 export type NightFeature = (typeof NIGHT_FEATURES)[number];
 
 /** The two ways at each fork, as the placed forks name them (`ways`). */

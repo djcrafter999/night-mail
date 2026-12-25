@@ -97,10 +97,10 @@ road must be straight there for as far as they wander. Nothing is there until `p
 
 ## Placed entity `kennel`
 
-`{ "name": "Biscuit" }`, the dog's name, placed where the kennel stands. His own
+`{ "name": "Biscuit" }`, the dog's name, and his `sprite` if it is not `night-mail:dog`, placed where the kennel stands. His own
 place is the tile south of it. Nothing is there until `letDogsOut` names the
 kennel. The `run` module lets out `kennel_hobbs_end` when the crew's size and the
-night call for it (R21).
+night call for it (R21), and `kennel_dunmere` on a night with `crumb`.
 
 ## Config
 

@@ -42,7 +42,7 @@ Every piece of content the game ships, with its id. Ids are
 | 1,900 | | Branch site 7 |
 | 1,950 | Gallows Corner | Fork `night-mail:fork_gallows`, swing bar. Old Road and New Cut, each 150 road tiles, rejoin at 2,100. A washout site at tile 2,050 of each |
 | 2,150 | Dun Bridge | Bridge `night-mail:bridge_dun`, two lamps |
-| 2,200 to 2,260 | Dunmere | Office 30 tiles north along a plank causeway (normal ground) with marsh either side (slow). Crumb's kennel at the causeway head. Mail post at 2,232 |
+| 2,200 to 2,260 | Dunmere | Office 30 tiles north along a plank causeway (normal ground) with marsh either side (slow). Crumb's kennel at the causeway head, where the planks leave the shore, 19 tiles from the road. Mail post at 2,232 |
 | 2,290 | | Branch site 8 |
 | 2,320 | Quay Bar | Toll gate `night-mail:gate_quay_bar` |
 | 2,400 | Saltwick Quay | Finish. The packet boat's lamp |
@@ -91,7 +91,7 @@ Branch site *n* is `branch_site_<n>` (type `branch_site`), placed on its road
 tile from `BRANCH_SITES` in the same file. A branch blocks the same three tiles
 as a gate would. All eight sites are placed, and the night card's `branchSites`
 say which have a branch, in order: on night 1, sites 1 and 3 for a crew of two, then
-7, 5 and 8 as the crew grows, and on night 2, sites 2 and 7, then 3, 8 and 6, on night 3, sites 4 and 8, then 1, 5 and 7, and on night 4, sites 2 and 6, then 8, 3 and 5. Two players can reach every
+7, 5 and 8 as the crew grows, and on night 2, sites 2 and 7, then 3, 8 and 6, on night 3, sites 4 and 8, then 1, 5 and 7, on night 4, sites 2 and 6, then 8, 3 and 5, and on night 5, sites 3 and 5, then 8, 2 and 6. Two players can reach every
 one of them from both ends.
 
 The villagers' spawners are `villager_<village>_<n>`, from `VILLAGER_HOMES` in

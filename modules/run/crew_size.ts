@@ -35,6 +35,7 @@ export interface NightLoad {
   readonly branchSites: readonly string[];
   readonly sheepPerCrossing: number;
   readonly biscuit: boolean;
+  readonly crumb: boolean;
   readonly dragMs: number;
 }
 
@@ -48,13 +49,14 @@ export function nightLoad({ night, features, branchSites }: Pick<NightCard, 'nig
   return {
     upBags: (village) => {
       if (!features.includes('bags')) return 0;
-      return twoBagsAt === 'every_office' || twoBagsAt.includes(village) ? 2 : 1;
+      return features.includes('two_bags') || twoBagsAt === 'every_office' || twoBagsAt.includes(village) ? 2 : 1;
     },
     mailPosts: features.includes('bags') ? postsAt : [],
     branchSites: features.includes('branches') ? branchSites.slice(0, branches) : [],
     sheepPerCrossing: features.includes('sheep') ? sheepPerCrossing : 0,
     // Practice has no number, and no dog.
     biscuit: night !== undefined && night >= biscuitFrom,
+    crumb: features.includes('crumb'),
     dragMs,
   };
 }

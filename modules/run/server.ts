@@ -4,7 +4,7 @@ import type { EntityId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { type MapInstance, Position } from '@flagstone-engine/sim';
 import { roadOf } from '../coach/path.ts';
-import { BISCUITS_KENNEL } from '../roadworks/shared.ts';
+import { BISCUITS_KENNEL, CRUMBS_KENNEL } from '../roadworks/shared.ts';
 import { coachBags } from './coach_bags.ts';
 import { crews } from './crew.ts';
 import { nightLoad, SMALLEST_CREW } from './crew_size.ts';
@@ -125,6 +125,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     roadworks.dropBranches(instance, load.branchSites);
     if (load.sheepPerCrossing > 0) roadworks.putSheep(instance, load.sheepPerCrossing);
     if (load.biscuit) roadworks.letDogsOut(instance, [BISCUITS_KENNEL]);
+    if (load.crumb) roadworks.letDogsOut(instance, [CRUMBS_KENNEL]);
     for (const fork of ['hobbs', 'gallows'] as const)
       roadworks.setFork(instance, `fork_${fork}`, { open: forks[fork], bar: swingBars.includes(fork) });
     if (lampMs !== undefined) roadworks.putLamps(instance, lampMs);

@@ -1,0 +1,15 @@
+{
+  "name": "Election Night",
+  "text": [
+    "Everyone has written to everyone, and all of it is urgent.",
+    "Two bags at every office, and a dog at Dunmere. Lamps burn 40 seconds. The High Road and the Old Road are out."
+  ],
+  "night": 5,
+  "paceMs": 240,
+  "features": ["toll_gates", "branches", "bags", "sheep", "swing_bars", "bridge_lamps", "two_bags", "crumb"],
+  "branchSites": ["branch_site_3", "branch_site_5", "branch_site_8", "branch_site_2", "branch_site_6"],
+  "forks": { "hobbs": "low_road", "gallows": "new_cut" },
+  "swingBars": ["hobbs", "gallows"],
+  "lampMs": 40000,
+  "lanternRadius": 3
+}

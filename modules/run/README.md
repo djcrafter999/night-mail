@@ -23,7 +23,7 @@ edited during `flagstone dev` counts for copies opened after that.
 | `text` | The two lines under it on the night board: the joke, and what is new |
 | `night` | Its place on the night board. Night 1 is open to everyone, and a later one once a run on the night before has opened it (R20). Without it, as for practice, the card is not on the board |
 | `paceMs` | The coach's time for a road tile (R1) |
-| `features` | What is on the road: `toll_gates`, `branches`, `bags`, `sheep`, `swing_bars`, `bridge_lamps`. Biscuit, the dog at Hobb's End, is not a feature: see "Crew size". What is not listed is not there, and `validate` refuses any other name. An issue that builds a new problem adds its name to `NIGHT_FEATURES` in `night_card.ts` |
+| `features` | What is on the road: `toll_gates`, `branches`, `bags`, `sheep`, `swing_bars`, `bridge_lamps`, `two_bags` (two up bags at every office, for any crew), `crumb` (the dog at Dunmere). Biscuit, the dog at Hobb's End, is not a feature: see "Crew size". What is not listed is not there, and `validate` refuses any other name. An issue that builds a new problem adds its name to `NIGHT_FEATURES` in `night_card.ts` |
 | `branchSites` | With `branches`: at least 5 placed branch sites, in the order they are used (R14). A crew of two has a branch on the first 2, a crew of five on the first 5 |
 | `forks` | The open branch of each fork (R17): `hobbs` is `high_road` or `low_road`, `gallows` is `old_road` or `new_cut` |
 | `swingBars` | With `swing_bars`: the forks that have a swing bar, `hobbs`, `gallows` or both. The branch that is not open is washed out there, and the bar starts set for it. At any other fork nothing stands, and the coach takes the open branch |

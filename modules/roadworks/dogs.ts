@@ -210,7 +210,7 @@ export function dogs(
         instance.entities.set(entity, Position, { ...home, facing: 'south' });
         // He blocks nobody's way, the coach's least of all.
         instance.entities.set(entity, Movement, { speedMs: config.dogPaceMs, path: [], step: null });
-        instance.entities.set(entity, Sprite, { spriteId: 'night-mail:dog', animation: 'idle' });
+        instance.entities.set(entity, Sprite, { spriteId: props.sprite, animation: 'idle' });
         instance.entities.set(entity, Name, { name: props.name });
         pack.push({ entity, kennel: placed.id, name: props.name, home, state: 'home', sitsUntilMs: 0, freeAtMs: 0, looksAtMs: 0 });
       }

@@ -233,6 +233,7 @@ export const RunEnded = defineEvent({
     score: z.int(),
     best: z.int().describe('The best score that night allowed.'),
     lamp: Lamp.optional().describe('The lamp the run earned. Absent if it earned none.'),
+    practice: z.literal(true).optional().describe('It was a practice run (R29), which earns no lamp.'),
     stoppedAt: z.string().optional().describe('The place that stopped the coach. Absent if nothing did.'),
   }),
   broadcast: true,

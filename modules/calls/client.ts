@@ -14,6 +14,20 @@ const BARK_STYLE =
   'position:absolute;left:0;top:0;width:max-content;max-width:210px;padding:2px 7px 3px;border-radius:4px;text-align:center;' +
   'background:#f1ead6;color:#1c1a16;font-size:13px;line-height:1.25;font-weight:600;box-shadow:0 0 0 1px #1c1a16';
 
+/**
+ * The foot of a bark in the view's pixels. It hangs over the speaker, except
+ * that the guard's goes under the coach for a player north of it: over the
+ * coach is where they stand to swap a bag.
+ */
+export function footOf(
+  { top, bottom, named }: { readonly top: number; readonly bottom: number; readonly named: boolean },
+  playerTop: number | undefined,
+  height: number,
+): number {
+  if (named) return top - ABOVE_NAME;
+  return playerTop !== undefined && playerTop < top ? bottom + ABOVE_TILE + height : top - ABOVE_TILE;
+}
+
 interface Box {
   readonly left: number;
   readonly right: number;
@@ -78,6 +92,8 @@ export const calls = defineClient(callsModule, (ctx) => {
         shown.delete(entity);
       }
     const windows = now.length === 0 ? [] : openWindows(layer);
+    const self = ctx.self();
+    const me = self === null ? undefined : ctx.where(self);
     for (const { entity, name, text } of now) {
       let bubble = shown.get(entity);
       if (bubble === undefined) {
@@ -94,8 +110,10 @@ export const calls = defineClient(callsModule, (ctx) => {
       const line = named || name === '' ? text : `${name}: ${text}`;
       if (bubble.textContent !== line) bubble.textContent = line;
       const x = ((at.x + 0.5) * tileSize - originX) * zoom;
-      const foot = (at.y * tileSize - originY) * zoom - (named ? ABOVE_NAME : ABOVE_TILE);
-      const y = clearOf(windows, { x, foot, width: bubble.offsetWidth, height: bubble.offsetHeight });
+      const topOf = (y: number): number => (y * tileSize - originY) * zoom;
+      const height = bubble.offsetHeight;
+      const foot = footOf({ top: topOf(at.y), bottom: topOf(at.y + 1), named }, me && topOf(me.y), height);
+      const y = clearOf(windows, { x, foot, width: bubble.offsetWidth, height });
       bubble.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
     }
   };

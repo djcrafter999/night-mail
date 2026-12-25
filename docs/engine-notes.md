@@ -510,8 +510,10 @@ sent; all of these are still missing on v1.3.0.
 
 - **Needed for:** a new player seeing "Night Mail" first, not "Flagstone", M6.
 - **Stand-in in the game:** none (issue 116).
-- **Engine's answer:** missing on v1.3.0, read in the source 2026-12-25: the
-  browser tab's title is fixed, and the login page repeats it. The request
+- **Engine's answer:** missing on v1.3.0, checked in the docs and the source on
+  2026-12-25: the config's `name` is called "Shown title of the game", but
+  the browser tab's title is fixed and the login page repeats it. No other
+  setting changes either. The request
   goes to flagstone-engine through the project manager.
 
 ### The crew list shows levels and health that the game does not have
@@ -519,8 +521,9 @@ sent; all of these are still missing on v1.3.0.
 - **Needed for:** a crew list that reads "Bea", not "Bea Lv 1" over an empty
   bar, M5.
 - **Stand-in in the game:** none (issue 117).
-- **Engine's answer:** missing on v1.3.0, read in the source 2026-12-25: the
-  `parties` module draws both even when `stats` is off. The request goes to
+- **Engine's answer:** missing on v1.3.0, checked in the docs and the source on
+  2026-12-25: the `parties` module draws both even when `stats` is off, and
+  none of its five settings hides them. The request goes to
   flagstone-engine through the project manager.
 
 ## Known engine problems
@@ -538,7 +541,8 @@ its issue here (label `engine`).
   hooves too. Keep it so until the fix. Issue 91.
 - **The party window keeps the keys after an invitation** (v1.3.0, found
   2026-12-25). Once a name is sent with Enter, WASD types into the name box and
-  Escape does not leave it; a click on the map does. No workaround. Issue 118.
+  Escape does not leave it; a click on the map does. The docs name no setting
+  for it. No workaround. Issue 118.
 
 The engine's changelog lists no fix after v1.3.0 (read 2026-12-25). The limits the plan must work round are under
 "Engine changes since the packet" and "Engine gaps".

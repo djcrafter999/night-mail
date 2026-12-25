@@ -102,6 +102,8 @@ export const StripRoad = defineComponent({
     villages: z.array(z.strictObject({ name: z.string(), near: z.int(), far: z.int() })),
     /** Where the two ways at a fork part and meet again. */
     forks: z.array(z.strictObject({ name: z.string(), from: z.int(), to: z.int() })),
+    /** Where the road is washed out that night (R17), and at which fork. */
+    washouts: z.array(z.strictObject({ name: z.string(), roadTile: z.int(), otherWay: z.boolean() })),
     /** `otherWay`: on the way at a fork that the coach's path does not take. */
     bridges: z.array(z.strictObject({ name: z.string(), roadTile: z.int(), otherWay: z.boolean() })),
   }),

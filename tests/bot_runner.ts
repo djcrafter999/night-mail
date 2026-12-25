@@ -2,17 +2,16 @@ import type { TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import type { Point } from '../map-scripts/post_road.ts';
 import type { Runner } from './crew_plan.ts';
+import type { ForkRunner } from './fork_plan.ts';
 import { CROSSING_REACH, type Drover } from './lambing_plan.ts';
 
-/** 300 ms a road tile, in ticks. */
-const TICKS_A_TILE = 6;
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 
 /** The data of every event with a name that a bot has seen. */
 export const eventsOf = (bot: Bot, name: string): unknown[] => bot.events().flatMap((e) => (e.name === name ? [e.data] : []));
 
-/** A bot that plays a crew plan with the action key and its feet, ahead of night 1's coach. */
-export function botRunner(world: TestWorld, bot: Bot): Runner {
+/** A bot that plays a crew plan with the action key and its feet, ahead of a coach at this pace: night 1's, unless given. */
+export function botRunner(world: TestWorld, bot: Bot, paceMs = 300): Runner {
   const act = async () => expect(await bot.intent('roadworks:action', {}), `${bot.name} at ${bot.self().x},${bot.self().y}`).toEqual({ ok: true });
   const leaves = (eventsOf(bot, 'run:coachLeaves')[0] as { atMs: number }).atMs / 50;
   const until = (tick: number) => bot.waitFor(() => world.tick >= tick, { timeoutTicks: 10_000, what: `tick ${tick}` });
@@ -26,7 +25,7 @@ export function botRunner(world: TestWorld, bot: Bot): Runner {
       await until(world.tick + 81);
       await bot.intent('roadworks:release', {});
     },
-    coachAt: (roadTile, part = 'leaders') => until(leaves + (roadTile + (part === 'body' ? 2 : 0)) * TICKS_A_TILE),
+    coachAt: (roadTile, part = 'leaders') => until(leaves + (roadTile + (part === 'body' ? 2 : 0)) * (paceMs / 50)),
   };
 }
 
@@ -34,8 +33,8 @@ export function botRunner(world: TestWorld, bot: Bot): Runner {
 const WATCH_FROM = 20;
 
 /** A bot for a night with sheep. It goes round whoever stands in its way, and minds a crossing by what it sees there. */
-export function botDrover(world: TestWorld, bot: Bot): Drover {
-  const runner = botRunner(world, bot);
+export function botDrover(world: TestWorld, bot: Bot, paceMs = 300): Drover {
+  const runner = botRunner(world, bot, paceMs);
   const leaves = (eventsOf(bot, 'run:coachLeaves')[0] as { atMs: number }).atMs / 50;
   const walk = async (tiles: readonly Point[]): Promise<void> => {
     for (const [i, [x, y]] of tiles.entries()) {
@@ -59,7 +58,7 @@ export function botDrover(world: TestWorld, bot: Bot): Drover {
     mindSheep: async (crossing, second) => {
       const { at, tile, from } = crossing;
       /** How far past the crossing's middle the coach's leaders are. */
-      const coach = () => (world.tick - leaves) / TICKS_A_TILE - at;
+      const coach = () => (world.tick - leaves) / (paceMs / 50) - at;
       await runner.coachAt(at - CROSSING_REACH - WATCH_FROM);
       let goal = '';
       while (coach() < CROSSING_REACH + 1) {
@@ -93,6 +92,18 @@ export function botDrover(world: TestWorld, bot: Bot): Drover {
           await bot.intent('core:moveTo', { x, y, floor: 0 });
         } else await world.advance({ ticks: 1 });
       }
+    },
+  };
+}
+
+/** The same for a night with a swing bar. */
+export function botForkRunner(world: TestWorld, bot: Bot, paceMs: number): ForkRunner {
+  return {
+    ...botDrover(world, bot, paceMs),
+    swingBar: async () => {
+      expect(await bot.intent('roadworks:action', {}), `${bot.name} at the swing bar`).toEqual({ ok: true });
+      await bot.waitFor(() => eventsOf(bot, 'roadworks:barSwung').length > 0, { timeoutTicks: 80, what: 'the bar to swing' });
+      await bot.intent('roadworks:release', {});
     },
   };
 }

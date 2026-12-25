@@ -104,8 +104,9 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
         const players = ctx.players().filter(({ entity, online }) => online && world.instanceOf(entity) === instance);
         const { ways, ...lie } = lieOf(instance, road);
         const bars = roadworks.gates(instance).map(({ entity, name, roadTile, state }) => ({ gate: entity, name, roadTile, state }));
-        const key = JSON.stringify([strip.coach, strip.coachOtherWay, bars]);
-        if (strip.road?.key !== key) strip.road = { key, value: { ...lie, coach: strip.coach, coachOtherWay: strip.coachOtherWay, bars } };
+        const washouts = roadworks.bars(instance).map(({ name, washout }) => ({ name, ...washout }));
+        const key = JSON.stringify([strip.coach, strip.coachOtherWay, bars, washouts]);
+        if (strip.road?.key !== key) strip.road = { key, value: { ...lie, coach: strip.coach, coachOtherWay: strip.coachOtherWay, bars, washouts } };
         const isNew = players.some(({ entity }) => sent.get(entity)?.crew === undefined);
         // A dot can wait half a second to move, but a bag shows at once.
         const carried = JSON.stringify(players.map(({ entity }) => bagOf(entity)));

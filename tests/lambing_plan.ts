@@ -46,7 +46,7 @@ type Village = keyof typeof OFFICES;
 type Bar = Parameters<typeof atBell>[0];
 
 /** Goes to a toll bar along the road and rings when the coach's leaders are due on a road tile, 27 to 176 before the gate. */
-async function ring(r: Runner, bar: Bar, from: number, gate: number, when: number, side: -1 | 1 = 1): Promise<void> {
+export async function ring(r: Runner, bar: Bar, from: number, gate: number, when: number, side: -1 | 1 = 1): Promise<void> {
   await r.walk([...along(from, gate - 2, side), atBell(bar)]);
   await r.coachAt(when);
   await r.act();

@@ -1,0 +1,9 @@
+{
+  "name": "Mr Pellow",
+  "sprite": "night-mail:coach_body",
+  "faction": "mail",
+  "attackable": false,
+  "behaviour": {
+    "fightsBack": false
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "voices": [
+    {
+      "speaker": "night-mail:landlady",
+      "lines": {
+        "hiring": [
+          "You've legs. You're hired. Mind the Slows.",
+          "Can you run? Can you shout? Then you're hired.",
+          "Finish that and get your boots on. You work for me."
+        ],
+        "lamp_tin": [
+          "Tin. It's a lamp. It lights.",
+          "A tin lamp. I've paid for worse."
+        ],
+        "lamp_brass": [
+          "Brass! I'll have that over the bar.",
+          "Brass, is it? You may sit by the fire."
+        ],
+        "lamp_gold": [
+          "Gold. Well. Drinks are still full price.",
+          "Gold! Don't tell the outriders. No, do."
+        ],
+        "stopped": [
+          "Eleven years, and it's my yard they'll blame.",
+          "Stopped! He's never been stopped. Not from my yard."
+        ]
+      }
+    }
+  ]
+}

@@ -172,6 +172,7 @@ test('the board lists the nights in order, without practice, each open or locked
     { id: 'night-mail:night_3', name: 'The Fork', text: cards.get('night-mail:night_3')?.text, open: false, chosen: false, lamp: undefined },
     { id: 'night-mail:night_4', name: 'No Moon', text: cards.get('night-mail:night_4')?.text, open: false, chosen: false, lamp: undefined },
     { id: 'night-mail:night_5', name: 'Election Night', text: cards.get('night-mail:night_5')?.text, open: false, chosen: false, lamp: undefined },
+    { id: 'night-mail:night_wild', name: "Dealer's Choice", text: cards.get('night-mail:night_wild')?.text, open: false, chosen: false, lamp: undefined },
   ]);
 });
 

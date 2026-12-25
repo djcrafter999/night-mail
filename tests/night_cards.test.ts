@@ -46,6 +46,8 @@ test('validate accepts the cards as they are and rejects what a card cannot say'
     [{ lampMs: 60_000 }, '/lampMs'],
     [{ features: ['bridge_lamps'], branchSites: [], lampMs: -1 }, '/lampMs'],
     [{ lanternRadius: 'wide' }, '/lanternRadius'],
+    // Night 1 has no swing bars to roll.
+    [{ rolled: true }, '/rolled'],
     [{ weather: 'rain' }, '/'],
   ] as const) {
     const problems = await problemsWith(change);

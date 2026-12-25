@@ -5,6 +5,7 @@ import { behindStart, roadOf } from '../coach/path.ts';
 import { CHAIN_LENGTH } from '../coach/shared.ts';
 import { putOn } from '../shared/moves.ts';
 import type { Crew } from './crew.ts';
+import type { rollOf } from './roll.ts';
 import type { keepScore } from './score.ts';
 import {
   CLOCK_STRIKES_MS,
@@ -25,7 +26,10 @@ const ASIDE_MS = 200;
 /** The start of a run, 30 seconds after the first player arrives (R3), its result (R19), and the way home (R23). */
 export function startAndEnd(
   ctx: ServerContext<typeof runModule>,
-  run: Pick<RunApi, 'card'> & Pick<Crew, 'sentHome' | 'sendHome' | 'canGoHome'> & Pick<ReturnType<typeof keepScore>, 'settle'>,
+  run: Pick<RunApi, 'card'> & {
+    /** What a rolled night rolled on a copy of the road, for the result. */
+    readonly roll: (instance: MapInstance) => ReturnType<typeof rollOf>;
+  } & Pick<Crew, 'sentHome' | 'sendHome' | 'canGoHome'> & Pick<ReturnType<typeof keepScore>, 'settle'>,
   /** Called when a copy of the road gets a coach, before anything is scored with it. */
   onNewCoach: (instance: MapInstance) => void,
   /** Called once when a run is over, just before everyone is told. */
@@ -112,9 +116,11 @@ export function startAndEnd(
         if (result === undefined) return;
         onEnd(instance, result);
         const { atQuay: _, bags: __, ...counts } = result;
+        const roll = run.roll(instance);
         instance.events.emit(RunEnded, {
           ...counts,
           ...(status.stoppedAt !== undefined && { stoppedAt: status.stoppedAt }),
+          ...(roll !== undefined && { roll }),
           // R29: only a night on the board has lamps.
           ...(run.card(instance).night === undefined && { practice: true as const, lamp: undefined }),
         });

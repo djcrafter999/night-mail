@@ -102,8 +102,10 @@ export function botForkRunner(world: TestWorld, bot: Bot, paceMs: number): ForkR
   return {
     ...botDrover(world, bot, paceMs),
     swingBar: async () => {
+      const swung = () => eventsOf(bot, 'roadworks:barSwung').length;
+      const before = swung();
       expect(await bot.intent('roadworks:action', {}), `${bot.name} at the swing bar`).toEqual({ ok: true });
-      await bot.waitFor(() => eventsOf(bot, 'roadworks:barSwung').length > 0, { timeoutTicks: 80, what: 'the bar to swing' });
+      await bot.waitFor(() => swung() > before, { timeoutTicks: 80, what: 'the bar to swing' });
       await bot.intent('roadworks:release', {});
     },
   };

@@ -1,0 +1,16 @@
+{
+  "name": "Dealer's Choice",
+  "text": [
+    "The road is shuffled and you are dealt what is left of it.",
+    "Each run has its own washouts, branches and offices with two bags. Everything else is out too. Lamps burn 40 seconds."
+  ],
+  "night": 6,
+  "paceMs": 240,
+  "features": ["toll_gates", "branches", "bags", "sheep", "swing_bars", "bridge_lamps", "crumb"],
+  "branchSites": ["branch_site_1", "branch_site_2", "branch_site_3", "branch_site_4", "branch_site_5", "branch_site_6", "branch_site_7", "branch_site_8"],
+  "forks": { "hobbs": "high_road", "gallows": "old_road" },
+  "swingBars": ["hobbs", "gallows"],
+  "rolled": true,
+  "lampMs": 40000,
+  "lanternRadius": 3
+}

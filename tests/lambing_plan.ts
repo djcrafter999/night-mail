@@ -57,7 +57,7 @@ export async function ring(r: Runner, bar: Bar, from: number, gate: number, when
  * them aboard one after the other. The first throw brings the village's bag, which
  * that runner delivers. Ends on the doorstep, or on the road for the other.
  */
-async function shareOffice(r: Runner, village: Village, part: 'delivers' | 'throws'): Promise<void> {
+export async function shareOffice(r: Runner, village: Village, part: 'delivers' | 'throws'): Promise<void> {
   const { at, side } = OFFICES[village];
   const { inside, there, back } = toOffice(village, side);
   const first = part === 'delivers';

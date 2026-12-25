@@ -5,7 +5,6 @@ import { behindStart, roadOf } from '../coach/path.ts';
 import { CHAIN_LENGTH } from '../coach/shared.ts';
 import { putOn } from '../shared/moves.ts';
 import {
-  BAG_POINTS,
   CLOCK_STRIKES_MS,
   ClockStrikes,
   CoachLeaves,
@@ -18,13 +17,13 @@ import {
 /** How long a player who stands where the coach appears takes to slide aside. */
 const ASIDE_MS = 200;
 
-/** The start of a run, 30 seconds after the first player arrives (R3), and its result (R19, R23), in their first form. */
+/** The start of a run, 30 seconds after the first player arrives (R3), and its result (R19, R23). */
 export function startAndEnd(
   ctx: ServerContext<typeof runModule>,
-  run: Pick<RunApi, 'card' | 'coachBags' | 'deliveries'>,
+  run: Pick<RunApi, 'card' | 'score'>,
   /** Whether a player who arrives is being sent back to the yard. */
   sentHome: (player: EntityId) => boolean,
-  /** Called when a copy of the road gets a coach, before anything is caught from it. */
+  /** Called when a copy of the road gets a coach, before anything is scored with it. */
   onNewCoach: (instance: MapInstance) => void,
 ): void {
   const { world } = ctx;
@@ -85,7 +84,7 @@ export function startAndEnd(
   ctx.system(
     defineSystem({
       id: 'run:result',
-      after: ['coach:drive', 'run:fling'],
+      after: ['coach:drive', 'run:fling', 'run:lost'],
       run: (instance) => {
         const status = coach.status(instance);
         const body = status?.entities[CHAIN_LENGTH - 1];
@@ -98,12 +97,11 @@ export function startAndEnd(
         }
         if (current.ended || status.state === 'moving') return;
         current.ended = true;
-        const aboard = run.coachBags(instance)?.thrown ?? 0;
-        const delivered = run.deliveries(instance).villages.length;
+        const result = run.score(instance);
+        if (result === undefined) return;
+        const { atQuay: _, ...counts } = result;
         instance.events.emit(RunEnded, {
-          aboard,
-          delivered,
-          score: (aboard + delivered) * BAG_POINTS,
+          ...counts,
           ...(status.stoppedAt !== undefined && { stoppedAt: status.stoppedAt }),
         });
       },

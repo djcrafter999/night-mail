@@ -17,8 +17,9 @@ export const DELIVERY_POINTS = 10;
 export const ABOARD_POINTS = 10;
 export const CLEAN_SWAP_POINTS = 5;
 
-/** What each bag aboard or delivered counts in the result (R19, first form; clean swaps and the rest are issue 21). */
-export const BAG_POINTS = 10;
+/** What the coach reaching the quay scores, and what each bag trampled or left to disappear costs (R19). */
+export const QUAY_POINTS = 20;
+export const LOST_POINTS = 5;
 
 /** The time from the first player's arrival on the road to the coach leaving (R3). */
 export const HEAD_START_MS = 30_000;
@@ -146,13 +147,16 @@ export const ClockStrikes = defineEvent({
   broadcast: true,
 });
 
-/** The coach has stopped or come to the end of the road, and this is the result (R19, first form). */
+/** The coach has stopped or come to the end of the road, and this is the result (R19). */
 export const RunEnded = defineEvent({
   name: 'run:ended',
   schema: z.strictObject({
     aboard: z.int().describe('Up bags thrown aboard.'),
     delivered: z.int().describe('Down bags delivered.'),
+    cleanSwaps: z.int().describe('Throws that got the down bag of the village in the same action.'),
+    lost: z.int().describe('Bags trampled or left to disappear.'),
     score: z.int(),
+    best: z.int().describe('The best score that night allowed.'),
     stoppedAt: z.string().optional().describe('The place that stopped the coach. Absent if nothing did.'),
   }),
   broadcast: true,
@@ -187,6 +191,8 @@ export const runModule = defineModule({
 export interface CoachBags {
   /** The villages whose down bag is still aboard. */
   readonly waiting: readonly string[];
+  /** The down bags it left with. */
+  readonly loaded: number;
   /** Up bags thrown aboard, and how many of those throws were clean swaps. */
   readonly thrown: number;
   readonly cleanSwaps: number;
@@ -199,6 +205,20 @@ export interface CrewMember {
   /** The character's ID, as in `PlayerControlled`: it stays the same through a logout, unlike the entity. */
   readonly character: string;
   readonly name: string;
+}
+
+/** The score of a run and what it is made of (R19). */
+export interface RunScore {
+  /** Up bags aboard, down bags delivered, clean swaps, and bags trampled or left to disappear. */
+  readonly aboard: number;
+  readonly delivered: number;
+  readonly cleanSwaps: number;
+  readonly lost: number;
+  /** Whether the coach has reached the end of the road. */
+  readonly atQuay: boolean;
+  readonly score: number;
+  /** The best score the bags on that copy of the road allow. */
+  readonly best: number;
 }
 
 /** What other modules and scripts get from ctx.use('run'). */
@@ -229,6 +249,8 @@ export interface RunApi {
   throwAboard(entity: EntityId): boolean;
   /** The bags of the coach on this copy of the map. Undefined before a coach has started; a new coach starts afresh. */
   coachBags(instance: MapInstance): CoachBags | undefined;
+  /** The score so far on this copy of the map (R19). Undefined before a coach has started; a new coach starts afresh. */
+  score(instance: MapInstance): RunScore | undefined;
 }
 
 declare module '@flagstone-engine/sim' {

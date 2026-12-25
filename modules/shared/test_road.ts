@@ -24,7 +24,7 @@ export async function sharedRoad(start: Promise<TestWorld>): Promise<TestWorld> 
 export async function crewOf(world: TestWorld, ...names: string[]): Promise<Bot[]> {
   const bots: Bot[] = [];
   // Long enough to keep every event of a run.
-  for (const name of names) bots.push(await world.bot(name, { history: 20_000 }));
+  for (const name of names) bots.push(await world.bot(name, { history: 40_000 }));
   const parties = world.server.modules.use('parties');
   const [leader, ...others] = bots.map((bot) => bot.self().id as EntityId);
   for (const member of others) {

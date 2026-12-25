@@ -23,6 +23,8 @@ interface Cargo {
   readonly body: EntityId;
   /** Villages whose down bag is still aboard. */
   readonly waiting: Set<string>;
+  /** The down bags it left with. */
+  readonly loaded: number;
   thrown: number;
   cleanSwaps: number;
 }
@@ -99,7 +101,7 @@ export function coachBags(
     let cargo = cargoes.get(instance);
     if (cargo?.body !== body.id) {
       const villages = card(instance).features.includes('bags') ? limitsOn(instance).map((l) => l.village) : [];
-      cargo = { body: body.id, waiting: new Set(villages), thrown: 0, cleanSwaps: 0 };
+      cargo = { body: body.id, waiting: new Set(villages), loaded: villages.length, thrown: 0, cleanSwaps: 0 };
       cargoes.set(instance, cargo);
     }
     return cargo;
@@ -180,8 +182,8 @@ export function coachBags(
     coachBags: (instance): CoachBags | undefined => {
       const body = bodyOf(instance);
       if (body === undefined) return undefined;
-      const { waiting, thrown, cleanSwaps } = cargoOf(instance, body);
-      return { waiting: [...waiting], thrown, cleanSwaps, points: thrown * ABOARD_POINTS + cleanSwaps * CLEAN_SWAP_POINTS };
+      const { waiting, loaded, thrown, cleanSwaps } = cargoOf(instance, body);
+      return { waiting: [...waiting], loaded, thrown, cleanSwaps, points: thrown * ABOARD_POINTS + cleanSwaps * CLEAN_SWAP_POINTS };
     },
   };
 }

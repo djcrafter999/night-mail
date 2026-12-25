@@ -1,9 +1,10 @@
 import { BRANCH_SITES, office, PATH, type Point, tollBar } from '../map-scripts/post_road.ts';
 
 /**
- * One of the two who run the first half of the road: a bot in the scenario
+ * One of a crew on the road. Two run the first half: a bot in the scenario
  * test (`first_half.test.ts`), the browser's player in the capture
- * (`captures/first-half.ts`). Both play the same plan, below.
+ * (`captures/first-half.ts`). Both play the same plan, below. Three bots run
+ * the whole of it (`perfect_run.test.ts`).
  */
 export interface Runner {
   /** Walks through these tiles in turn, and stands on the last. */
@@ -45,10 +46,20 @@ function column(x: number, from: number, to: number): Point[] {
   return [...tiles, [x, to]];
 }
 
+/** The road tile across from each office, and the side of the road it is on. */
+const OFFICES = {
+  mossford: { at: 330, side: -1 },
+  nettlecombe: { at: 730, side: 1 },
+  hobbs_end: { at: 1130, side: -1 },
+  crowle: { at: 1530, side: -1 },
+  thrush_hill: { at: 1830, side: 1 },
+  dunmere: { at: 2230, side: -1 },
+} as const;
+
 /** From the road at a village's office to the tile inside its door, and the way back. */
-function toOffice(village: 'mossford' | 'nettlecombe' | 'hobbs_end', side: -1 | 1): { road: Point; inside: Point; there: Point[]; back: Point[] } {
+function toOffice(village: keyof typeof OFFICES, side: -1 | 1): { road: Point; inside: Point; there: Point[]; back: Point[] } {
   const { door, counter } = office(village);
-  const roadTile = { mossford: 330, nettlecombe: 730, hobbs_end: 1130 }[village];
+  const { at: roadTile } = OFFICES[village];
   const road = beside(roadTile, side);
   const inside: Point = [door[0], (door[1] + counter[1]) / 2];
   return { road, inside, there: column(door[0], road[1], inside[1]), back: column(door[0], inside[1], road[1]) };
@@ -120,3 +131,68 @@ export async function frontRunner(r: Runner): Promise<void> {
   await r.coachAt(1100);
   await r.act();
 }
+
+/** From the road at an office: takes the up bag, swaps it for the village's bag as the coach goes by, and delivers that. */
+async function cleanSwap(r: Runner, village: keyof typeof OFFICES): Promise<void> {
+  const { at, side } = OFFICES[village];
+  const { there, back } = toOffice(village, side);
+  await r.walk(there);
+  await r.act();
+  await r.walk(back);
+  await r.coachAt(at, 'body');
+  await r.act();
+  await r.walk(there);
+}
+
+/** Drags a branch at a road tile clear, on the way from one road tile to another. */
+async function pastBranch(r: Runner, from: number, branch: number, to: number, side: -1 | 1): Promise<void> {
+  await r.walk(along(from, branch - 1, side));
+  await r.dragBranch();
+  await r.walk(along(branch + 1, to, side));
+}
+
+/**
+ * The perfect night 1 for a crew of three: every gate and branch, and a clean
+ * swap and a delivery in every village. Each runner does two villages.
+ */
+export const PERFECT_NIGHT_1: readonly ((r: Runner) => Promise<void>)[] = [
+  // Hartle Bar, Mossford, the branch at 1,070, Hobb's End and Quay Bar.
+  async (r) => {
+    await r.walk([...along(0, 148), atBell('hartle_bar')]);
+    await r.coachAt(0);
+    await r.act();
+    await r.walk(along(151, 330, -1));
+    await cleanSwap(r, 'mossford');
+    await r.walk(toOffice('mossford', -1).back);
+    await pastBranch(r, 330, 1070, 1130, -1);
+    await cleanSwap(r, 'hobbs_end');
+    // On the far side of the road from whoever waits at Crowle, Thrush Hill and Dunmere.
+    const ahead = [...along(1130, 1720, 1), ...along(1720, 2000, -1), ...along(2000, 2318, 1)];
+    await r.walk([...toOffice('hobbs_end', -1).back, ...ahead, atBell('quay_bar')]);
+    await r.coachAt(2280);
+    await r.act();
+  },
+  // The branch at 480, Nettle Bar, Nettlecombe, Half-Way Bar and Thrush Hill.
+  async (r) => {
+    await pastBranch(r, 0, 480, 648, 1);
+    await r.walk([atBell('nettle_bar')]);
+    await r.coachAt(609);
+    await r.act();
+    await r.walk(along(651, 730, 1));
+    await cleanSwap(r, 'nettlecombe');
+    await r.walk([...toOffice('nettlecombe', 1).back, ...along(730, 1198, 1), atBell('half_way_bar')]);
+    await r.coachAt(1100);
+    await r.act();
+    await r.walk(along(1201, 1830, 1));
+    await cleanSwap(r, 'thrush_hill');
+  },
+  // Crowle, Crowle Bar and Dunmere. It is a long way back from Dunmere's office, so another rings Quay Bar.
+  async (r) => {
+    await r.walk(along(0, 1530, -1));
+    await cleanSwap(r, 'crowle');
+    await r.walk([...toOffice('crowle', -1).back, ...along(1530, 1698, -1), atBell('crowle_bar')]);
+    await r.act();
+    await r.walk(along(1701, 2230, -1));
+    await cleanSwap(r, 'dunmere');
+  },
+];

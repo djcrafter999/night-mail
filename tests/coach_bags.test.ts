@@ -83,6 +83,7 @@ scenario('R9: an up bag goes aboard outside any village, from within 1 tile of t
   expect(eventsOf(alice, 'run:bagCaught')).toEqual([]);
   expect(run.coachBags(road)).toEqual({
     waiting: ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'],
+    loaded: 6,
     thrown: 1,
     cleanSwaps: 0,
     points: 10,
@@ -154,7 +155,7 @@ scenario("R10: an empty-handed player catches the Mossford bag inside Mossford's
   expect(carried(carol)).toBe('night-mail:bag_nettlecombe');
   expect(eventsOf(carol, 'run:secondBagRefused')).toEqual([{ text: "You've only two arms." }]);
   expect(eventsOf(alice, 'run:bagCaught')).toEqual([{ entity: alice.self().id, village: 'mossford', cleanSwap: false }]);
-  expect(run.coachBags(road)).toEqual({ waiting: ['nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'], thrown: 0, cleanSwaps: 0, points: 0 });
+  expect(run.coachBags(road)).toEqual({ waiting: ['nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'], loaded: 6, thrown: 0, cleanSwaps: 0, points: 0 });
 
   await bodyAt(303);
   expect(await act(bob)).toEqual({ ok: false, code: 'nothing_to_catch' });
@@ -183,7 +184,7 @@ scenario('R10, R12: throwing an up bag in Mossford gives its bag in the same act
   expect(await act(bob)).toEqual({ ok: true });
   await world.advance({ ticks: 1 });
   expect(carried(bob)).toBeUndefined();
-  expect(run.coachBags(road)).toEqual({ waiting: ['nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'], thrown: 2, cleanSwaps: 1, points: 25 });
+  expect(run.coachBags(road)).toEqual({ waiting: ['nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'], loaded: 6, thrown: 2, cleanSwaps: 1, points: 25 });
 
   expect(await alice.moveTo(x, y - 14)).toEqual({ ok: true });
   expect(run.deliveries(road)).toEqual({ villages: ['mossford'], points: 10 });

@@ -3,8 +3,8 @@ import { Position, Sprite } from '@flagstone-engine/sim';
 import { joinParty } from './party.ts';
 
 /**
- * One bag goes aboard, and then the coach is stopped at Hartle Bar and the
- * result shows for 20 seconds. Then a coach that nothing stops:
+ * One bag goes aboard, the coach is stopped at Hartle Bar, the result shows
+ * for 20 seconds and both players are back in the yard:
  *   npx flagstone capture tests/captures/run-result.ts
  */
 export const runResult = capture(async (c) => {
@@ -23,22 +23,20 @@ export const runResult = capture(async (c) => {
   await c.player.press('KeyE');
   await c.wait(500);
   await c.admin(`teleport ${me} 115 63 0 night-mail:post_road`);
-  // The leaders come to the gate, on road tile 149, 120 tiles further on.
-  await c.wait(23_500);
-  c.record({ fps: 12 });
-  await c.waitFor(async () => (await c.player.panel('run:result')) !== null, { timeoutMs: 20_000, message: 'no result showed' });
+  const shows = async () => (await c.player.panel('run:result')) !== null;
+  await c.waitFor(shows, { timeoutMs: 45_000, message: 'no result showed' });
   await c.wait(1500);
   await c.shot('run-result-stopped');
-  await c.stop('run-result');
   const text = (await c.player.panel('run:result')) ?? '';
-  c.expect(text.includes('stopped at Hartle Bar') && text.includes('10 of 170'), `the result reads: ${text}`);
-  await c.waitFor(async () => (await c.player.panel('run:result')) === null, { timeoutMs: 21_000, message: 'the result stayed' });
-
-  // A coach on a short road that comes to its end, as at the quay.
-  await c.admin('coach:start night-mail:post_road 200 8,24 45,24');
-  await c.waitFor(async () => (await c.player.panel('run:result')) !== null, { timeoutMs: 20_000, message: 'no second result showed' });
-  await c.wait(500);
-  await c.shot('run-result-quay');
-  const quay = (await c.player.panel('run:result')) ?? '';
-  c.expect(quay.includes('reached the quay') && quay.includes('20 of 170'), `the result reads: ${quay}`);
+  c.expect(
+    text.includes('stopped at Hartle Bar') && text.includes('10 of 170') && text.includes('Back to the yard in'),
+    `the result reads: ${text}`,
+  );
+  // The last seconds of the result, and the way home.
+  await c.wait(14_000);
+  c.record({ fps: 12 });
+  await c.waitFor(async () => !(await shows()) && mate.mapId() === 'night-mail:yard', { timeoutMs: 21_000, message: 'nobody went home' });
+  await c.wait(1500);
+  await c.shot('run-result-yard');
+  await c.stop('run-result');
 });

@@ -3,7 +3,7 @@
 The run. So far it holds the one-bag rule, the post office counters,
 deliveries, the bags thrown and caught at the coach, lanterns (R7 to R12 and
 R28 in `docs/design.md`), the night cards, the start (R3), the score and the
-result (R19). Crews and the way home come with later issues (20, 22 and 23).
+result (R19). Saved progress comes with issue 23.
 
 ```ts
 import { run } from '#run';
@@ -65,7 +65,15 @@ the server's part and `yard_panels.ts` the browser's.
   starting tiles slide to the verge. A coach an admin started is left alone.
 - When the coach stops or comes to the end of the road, everyone on the copy
   sees the result for 20 seconds: where it stopped, what counted, and the score
-  beside the best that night allowed. Nobody is sent home yet (issue 22).
+  beside the best that night allowed, and the lamp. Scoring ends there (R23): the
+  score does not change after it, and a doorstep takes no more bags (`run_over`).
+- When the 20 seconds are over, everyone on a crew's own road is moved to the start
+  position in the yard, without the mailbag they carried, and the copy closes.
+  The `instances` module keeps the copy until all of them are out, and `run`
+  asks again on every tick until then. A new coach started by an admin in that
+  time calls it off. The map's shared copy, which only tests use, stays open.
+- A run that reached the quay earns a lamp: tin at 60 percent of the best score,
+  brass at 80 and gold at 95 (`lampOf` in `score.ts`).
 - The score (R19) is 10 for each bag aboard or delivered, 5 for each clean swap,
   20 if the coach reached the quay, and 5 off for each bag lost, never below
   zero. A mailbag is lost when it goes from the ground and nobody picked it up:
@@ -157,9 +165,11 @@ each village, at the ends of its limits. `roadTile` counts along the map's
   coach leaves (`CLOCK_STRIKES_MS`). `night-mail:run_start` plays on it: four
   strokes of the yard clock, and the guard's first call follows. A coach an admin
   starts has no clock.
-- `run:ended` `{ aboard, delivered, cleanSwaps, lost, score, best, stoppedAt? }`:
+- `run:ended` `{ aboard, delivered, cleanSwaps, lost, score, best, lamp?, stoppedAt? }`:
   once a run, to everyone on the copy. `stoppedAt` is the place, and absent if nothing
   stopped the coach.
+- `run:crewGoesHome` `{ atMs }`: sent right after `run:ended` to everyone on a crew's
+  own road: when they go back to the yard, in server time.
 - `run:bagThump` `{ at }`: sent to everyone on the copy each time a mailbag is
   thrown, caught, dropped, delivered or flung, once for a clean swap. The sound
   `bag_thump` plays on it.
@@ -186,7 +196,7 @@ copy of the map, and the points for them. A new coach starts afresh.
 beside them.
 
 `score(instance)`: the score so far, its parts, whether the coach has reached
-the quay, and the best score. Undefined before a coach starts; a new coach
+the quay, the best score and the lamp. Final once `run:ended` is sent. Undefined before a coach starts; a new coach
 starts afresh.
 
 `coachBags(instance)`: the villages whose down bag is still aboard, how many

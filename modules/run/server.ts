@@ -34,6 +34,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const { config, world } = ctx;
   const inventory = ctx.use('inventory');
   const roadworks = ctx.use('roadworks');
+  const coach = ctx.use('coach');
   const lighting = ctx.use('lighting');
   const cards = ctx.content('night_cards');
   const chosenFor = nightBoard(ctx);
@@ -139,7 +140,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     })),
   );
 
-  const { crew, sentHome } = crews(ctx, { carriedBag });
+  const { crew, ...wayHome } = crews(ctx, { carriedBag });
   const kept: Omit<RunApi, 'score'> = {
     ...coachBags(ctx, inventory, { card, carriedBag }, refuseSecondBag),
     card,
@@ -149,6 +150,8 @@ export const run = defineServer(runModule, (ctx): RunApi => {
       const instance = world.instanceOf(entity);
       const bag = carriedBag(entity);
       if (instance === undefined || bag === undefined || bag === UP_BAG) return 'no_down_bag';
+      // R23: scoring is over, so the office takes nothing more.
+      if ((coach.status(instance)?.state ?? 'moving') !== 'moving') return 'run_over';
       if (bag !== `night-mail:bag_${village}`) {
         instance.events.emit(WrongBag, { entity, village, bag });
         return 'wrong_village';
@@ -163,8 +166,8 @@ export const run = defineServer(runModule, (ctx): RunApi => {
       return { villages, points: villages.length * DELIVERY_POINTS };
     },
   };
-  const { score, startAfresh } = keepScore(ctx, inventory, kept, (instance) => upBags.get(instance) ?? 0);
-  startAndEnd(ctx, { card, score }, sentHome, (instance) => {
+  const { score, settle, startAfresh } = keepScore(ctx, inventory, kept, (instance) => upBags.get(instance) ?? 0);
+  startAndEnd(ctx, { card, settle, ...wayHome }, (instance) => {
     delivered.delete(instance);
     startAfresh(instance);
   });

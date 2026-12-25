@@ -61,6 +61,12 @@ function button(label: string, onClick: () => void): HTMLButtonElement {
   return el;
 }
 
+/** The line at the top of the board: who picks, or what a player alone gets (R29). */
+export function boardIntro({ leader, alone }: Pick<z.output<typeof NightBoardView.schema>, 'leader' | 'alone'>): string {
+  if (alone) return 'On your own, the yard gate takes you on a practice run. For a night on this board, press P and make a crew.';
+  return leader === null ? 'Pick the night, then go out by the yard gate.' : `${leader} leads the crew and picks the night.`;
+}
+
 /** The night board (R3), the page "How the mail runs", and lines about the crew. */
 export function yardPanels(ctx: ClientContext<typeof runModule>): void {
   /** The left tile of the board that is being read. */
@@ -85,11 +91,11 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
     },
   });
 
-  const row = ({ id, name, text, open, chosen, lamp }: BoardRow, leads: boolean): HTMLElement => {
+  const row = ({ id, name, text, open, chosen, lamp }: BoardRow, leads: boolean, alone: boolean): HTMLElement => {
     const mark = !open
       ? element('span', 'font-weight:600', 'Locked')
       : chosen
-        ? element('span', 'font-weight:700;color:#8a1f11', "Tonight's run")
+        ? element('span', 'font-weight:700;color:#8a1f11', alone ? 'Your pick' : "Tonight's run")
         : leads
           ? button('Pick', () => {
               refused = '';
@@ -141,10 +147,9 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
         const key = JSON.stringify([view, refused]);
         if (view === undefined || key === drawn) return;
         drawn = key;
-        const who = view.leader === null ? 'Pick the night, then go out by the yard gate.' : `${view.leader} leads the crew and picks the night.`;
         list.replaceChildren(
-          element('p', 'margin:0 0 6px', who),
-          ...boardRows(ctx.content('night_cards'), view).map((r) => row(r, view.leader === null)),
+          element('p', 'margin:0 0 6px', boardIntro(view)),
+          ...boardRows(ctx.content('night_cards'), view).map((r) => row(r, view.leader === null, view.alone)),
           ...(refused === '' ? [] : [element('p', 'margin:0 0 6px;color:#ff9a8a', refused)]),
           helpButton,
         );

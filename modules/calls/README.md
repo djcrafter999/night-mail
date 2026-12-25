@@ -28,25 +28,22 @@ sets it off, in `server.ts` or through `bark()`.
 | | `swap`, `fling` | a clean swap; a bag nobody caught | the same |
 | | `alarm_gate`, `alarm_branch` | the alarm, for a closed gate or a branch | the same |
 | | `alarm_bridge` | the alarm, for a bridge with a lamp out | the same |
-| | `alarm_bar` | the coach is 12 road tiles or fewer from a fork whose bar would send it to the washout. There is no horn alarm for that: the block is far beyond | the same |
-| | `quay` | the coach comes to the end of the road | the same |
+| | `alarm_bar` | the coach is 12 road tiles or fewer from a fork whose bar would send it to the washout. There is no horn alarm for that yet: the block is far beyond | the same |
+| | `alarm_washout` | the alarm, for the washout | the same |
+| | `quay`, `quay_night_5` | the coach comes to the end of the road; the second in place of the first on night 5 | the same |
 | `night-mail:toll_keeper` | `bell`, `second_ring`, `open`, `close` | the bell of his gate, a ring while he is on his way, his gate moving | everyone who can see him |
 | `night-mail:postmaster_<village>` | `take`, `none_left` | the counter | the player served |
 | | `delivery`, `wrong_bag` | the doorstep. A roadside mail post has no postmaster and no lines | the player served |
 | `night-mail:postmaster_hobbs_end` | `take_dog`, `delivery_dog`, `none_left_dog` | in place of the lines without `_dog`, on a road with Biscuit on it | the player served |
+| | `delivery_late` | in place of `delivery` and `delivery_dog`, for a player who has finished night 5 | the player served |
 | `night-mail:landlady` | `hiring` | a player comes into the yard and has never finished a run | that player |
 | | `stopped` | the player comes into the yard after their coach was stopped, once a run | that player |
 | | `lamp_tin`, `lamp_brass`, `lamp_gold` | the player comes into the yard after a run that earned that lamp, once a run | that player |
+| | `opened_<night>` | the player comes into the yard after a run that opened that night, once; 4 seconds after the line about the lamp, if there is one | that player |
 | `night-mail:picket_leader` | `tip_<night>_<problem>` | the player is in sight of the brazier in the yard and has that night open | that player |
 | `night-mail:picket` | `jeer` | the same, after every second tip, from the picket nearest the player | that player |
 | `night-mail:villager` | `coach_passing` | the coach's leaders come within 10 tiles of them, once a coach | everyone on that copy of the road |
 | | `mind_out` | a player stands on the coach's path with the leaders 8 road tiles away or nearer; the villager nearest the player, within 12 tiles, says it | that player |
-
-Written, but nothing sets them off yet:
-
-| Speaker | Occasions | Waits for |
-|---------|-----------|-----------|
-| `night-mail:guard` | `quay_night_5` | night 5 (issue 50) |
 
 That a character has finished a run is saved (`ctx.use('run').hasFinished`). What Mrs
 Stott has to say of the last run is not: a player who logs out first does not hear it.
@@ -57,7 +54,7 @@ Stott has to say of the last run is not: a player who logs out first does not he
   while the last one shows. So an alarm every 2 seconds is a shout every 4.
 - The newest line over a speaker takes the place of the one before.
 - Ned Farthing's tips (`pickets.ts`) are for each player on their own: the newest night's first, one for each
-  problem, each once. The first comes 5 seconds after they come into the yard, when Mrs Stott has had her say. When they
+  problem, each once. The first comes 5 seconds after they come into the yard, when Mrs Stott has had her say, or 9 if she also has a new night to speak of. When they
   have heard them all he is quiet until their next visit. To add a tip, add an occasion `tip_<night>_<problem>`:
   nobody without that night open sees it, nor does anybody until the night has a card. What he has told is
   forgotten when a player logs out. Jeers are for everyone, so they name no problem.

@@ -61,6 +61,10 @@
           "Put it down there. Not where he can reach.",
           "Thank you. You needn't wait."
         ],
+        "delivery_late": [
+          "Tell him it came.",
+          "It came. You might tell him so."
+        ],
         "wrong_bag": [
           "That is the {bag}. It isn't for me.",
           "No. That's the {bag}. They'll be missing it."

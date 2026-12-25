@@ -5,7 +5,7 @@ import { defineServer } from '@flagstone-engine/server';
 import { defineSystem, type MapInstance, Position } from '@flagstone-engine/sim';
 import { CHAIN_LENGTH, CoachAlarm, HornBlown } from '../coach/shared.ts';
 import { BellRung, BISCUITS_KENNEL, GateMoved, RungAgain } from '../roadworks/shared.ts';
-import { BagAboard, BagDelivered, BagFlung, BagTaken, NoBagsLeft, type Lamp, RunEnded, WrongBag } from '../run/shared.ts';
+import { BagAboard, BagDelivered, BagFlung, BagTaken, type Lamp, NightOpened, NoBagsLeft, RunEnded, WrongBag } from '../run/shared.ts';
 import { crewCalls } from './crew_calls.ts';
 import { pickets } from './pickets.ts';
 import { type Bark, Barked, type CallsApi, callsModule } from './shared.ts';
@@ -15,6 +15,8 @@ import { villagers } from './villagers.ts';
 const GUARD = 'night-mail:guard';
 const KEEPER = 'night-mail:toll_keeper';
 const LANDLADY = 'night-mail:landlady';
+/** Night 5, after which the guard and the Widow Yeo have something else to say. */
+const ELECTION_NIGHT = 5;
 
 export const calls = defineServer(callsModule, (ctx): CallsApi => {
   const { config, world } = ctx;
@@ -68,6 +70,7 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
     const [ahead] = coach.way(instance, blockedTile, blockedTile + 1);
     if (roadworks.gates(instance).some((gate) => gate.roadTile === blockedTile)) guard(instance, 'alarm_gate');
     else if (roadworks.branches(instance).some((branch) => branch.roadTile === blockedTile)) guard(instance, 'alarm_branch');
+    else if (roadworks.bars(instance).some(({ otherWay, washout }) => washout.roadTile === blockedTile && washout.otherWay === otherWay)) guard(instance, 'alarm_washout');
     else if (roadworks.sheepOn(instance, blockedTile)) guard(instance, 'alarm_sheep');
     else if (roadworks.bridges(instance).some(({ at }) => at.x === ahead?.x && at.y === ahead.y)) guard(instance, 'alarm_bridge');
   });
@@ -112,7 +115,9 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
     const speaker = `night-mail:postmaster_${village}`;
     // The Widow Yeo has other lines for the nights Biscuit is out.
     const dogIsOut = village === 'hobbs_end' && roadworks.dogs(instance).some(({ kennel }) => kennel === BISCUITS_KENNEL);
-    const occasion = dogIsOut && what !== 'wrong_bag' ? `${what}_dog` : what;
+    // And one for a player who has read, in the notice for night 5, whose letter came late.
+    const isLate = village === 'hobbs_end' && what === 'delivery' && run.hasFinishedNight(player as EntityId, ELECTION_NIGHT);
+    const occasion = isLate ? 'delivery_late' : dogIsOut && what !== 'wrong_bag' ? `${what}_dog` : what;
     const over = npc.list(instance).find((id) => npc.npcOf(id) === speaker);
     if (over !== undefined) bark(instance, { over, speaker, occasion, to: player as EntityId, ...(bag !== undefined && { bag }) });
   };
@@ -129,27 +134,49 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
   );
 
   // Mrs Stott, to whoever comes into her yard: about the run they are back from, once, or to hire them until they have
-  // finished one. What she has to say of a run is forgotten when they log out.
+  // finished one. Then about the night that run opened, which is news once. What she has to say of a run is forgotten when they log out.
   const lastRun = new Map<EntityId, 'stopped' | 'finished' | 'told' | `lamp_${Lamp}`>();
   ctx.on(RunEnded, (instance, { stoppedAt, lamp }) => {
-    if (stoppedAt === undefined) guard(instance, 'quay');
+    if (stoppedAt === undefined) guard(instance, run.card(instance).night === ELECTION_NIGHT ? 'quay_night_5' : 'quay');
     // Only a night on the board has lamps: practice has none.
     const last = lamp !== undefined && run.card(instance).night !== undefined ? (`lamp_${lamp}` as const) : stoppedAt === undefined ? 'finished' : 'stopped';
     for (const { entity } of ctx.players()) if (world.instanceOf(entity) === instance) lastRun.set(entity, last);
   });
+  const opened = new Map<EntityId, { readonly night: number; due?: number }>();
+  ctx.on(NightOpened, (_instance, { entity, night }) => void opened.set(entity as EntityId, { night }));
   ctx.onPlayerLeave((_instance, player) => {
     lastRun.delete(player);
+    opened.delete(player);
   });
   ctx.onPlayerArrive((instance, player) => {
     const over = npc.list(instance).find((id) => npc.npcOf(id) === LANDLADY);
     const last = lastRun.get(player);
+    const news = opened.get(player);
+    // After her line about the lamp, if she has one.
+    if (over !== undefined && news !== undefined) news.due = instance.tick + (last?.startsWith('lamp_') ? instance.ticksFor(config.barkMs) : 0);
     if (over === undefined || last === 'finished' || last === 'told') return;
     if (last === undefined && run.hasFinished(player)) return;
     bark(instance, { over, speaker: LANDLADY, occasion: last ?? 'hiring', to: player });
     if (last !== undefined) lastRun.set(player, 'told');
   });
 
-  pickets(ctx, bark);
+  ctx.system(
+    defineSystem({
+      id: 'calls:nightOpened',
+      every: world.ticksFor(250),
+      run: (instance) => {
+        for (const [player, { night, due }] of opened) {
+          if (due === undefined || instance.tick < due || world.instanceOf(player) !== instance) continue;
+          const over = npc.list(instance).find((id) => npc.npcOf(id) === LANDLADY);
+          if (over === undefined) continue;
+          opened.delete(player);
+          bark(instance, { over, speaker: LANDLADY, occasion: `opened_${night}`, to: player });
+        }
+      },
+    }),
+  );
+
+  pickets(ctx, bark, (player) => (opened.has(player) ? 2 : 1) * config.barkMs);
   villagers(ctx, bark);
   routeStrip(ctx);
   crewCalls(ctx);

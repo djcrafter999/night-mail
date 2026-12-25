@@ -53,6 +53,10 @@
           "The bar, the BAR!",
           "Swing it! The other way!"
         ],
+        "alarm_washout": [
+          "The road's gone! It's GONE!",
+          "Washout! There's no road! Hold on!"
+        ],
         "alarm_bridge": [
           "The bridge is dark!",
           "Lamps! They'll not cross in the dark!"

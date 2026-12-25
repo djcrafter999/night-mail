@@ -237,11 +237,11 @@ with the milestone in its row.
 
 | Id | Speaker | Occasions | Lines to write | Milestone |
 |----|---------|-----------|----------------|-----------|
-| `night-mail:barks_guard` | Mr Pellow | village call (6 names), clean swap, fling, alarm (gate, branch, sheep, swing bar, dark bridge; issue 50 adds the washout), quay, night 5 quay | 30 | M2 |
-| `night-mail:barks_landlady` | Mrs Stott | hiring, each lamp, stopped run; issue 50 adds each night opened | 11 so far | M2 |
-| `night-mail:barks_pickets` | Farthing and pickets | Farthing: one tip per problem, opened night by night, with those of nights 4 and 5 waiting for their cards. Pickets: jeers | 24 | M3 |
+| `night-mail:barks_guard` | Mr Pellow | village call (6 names), clean swap, fling, alarm (gate, branch, sheep, swing bar, washout, dark bridge), quay, night 5 quay | 34 | M2 |
+| `night-mail:barks_landlady` | Mrs Stott | hiring, each lamp, stopped run, each night opened | 21 | M2 |
+| `night-mail:barks_pickets` | Farthing and pickets | Farthing: one tip per problem, opened night by night. Pickets: jeers | 32 | M3 |
 | `night-mail:barks_toll_keeper` | The Slows | bell, opening, second ring, closing | 10 | M2 |
-| `night-mail:barks_postmasters` | The six postmasters | take a bag, delivery, wrong bag, no bags left, each in voice; the Widow Yeo has lines of her own for nights with the dog; issue 50 adds her late line | 54 so far | M2 |
+| `night-mail:barks_postmasters` | The six postmasters | take a bag, delivery, wrong bag, no bags left, each in voice; the Widow Yeo has lines of her own for nights with the dog, and for a delivery once night 5 is finished | 56 | M2 |
 | `night-mail:barks_villagers` | Villagers | coach passing, player about to be bowled over | 10 | M3 |
 
 The sets are `content/bark_sets/`. `modules/calls/README.md` says what sets each

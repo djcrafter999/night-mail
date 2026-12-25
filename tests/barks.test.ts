@@ -59,25 +59,26 @@ test('every occasion in story.md for the four sets has at least two lines', () =
   const expected: Record<string, readonly string[]> = {
     guard: [
       ...['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'].map((v) => `village_${v}`),
-      ...['swap', 'fling', 'alarm_gate', 'alarm_sheep', 'alarm_branch', 'alarm_bar', 'quay', 'quay_night_5'],
+      ...['swap', 'fling', 'alarm_gate', 'alarm_sheep', 'alarm_branch', 'alarm_bar', 'alarm_washout', 'alarm_bridge', 'quay', 'quay_night_5'],
     ],
     toll_keeper: ['bell', 'second_ring', 'open', 'close'],
-    landlady: ['hiring', 'lamp_tin', 'lamp_brass', 'lamp_gold', 'stopped'],
+    landlady: ['hiring', 'lamp_tin', 'lamp_brass', 'lamp_gold', 'stopped', ...[2, 3, 4, 5, 6].map((night) => `opened_${night}`)],
+    picket_leader: ['tip_3_washout', 'tip_4_lamps', 'tip_4_washout', 'tip_5_election', 'tip_5_gallows', 'tip_5_lamps', 'tip_5_crumb'],
     postmaster_mossford: ['take', 'delivery', 'wrong_bag', 'none_left'],
     postmaster_nettlecombe: ['take', 'delivery', 'wrong_bag', 'none_left'],
-    postmaster_hobbs_end: ['take', 'delivery', 'wrong_bag', 'none_left', 'take_dog', 'delivery_dog', 'none_left_dog'],
+    postmaster_hobbs_end: ['take', 'delivery', 'wrong_bag', 'none_left', 'take_dog', 'delivery_dog', 'none_left_dog', 'delivery_late'],
     postmaster_crowle: ['take', 'delivery', 'wrong_bag', 'none_left'],
     postmaster_thrush_hill: ['take', 'delivery', 'wrong_bag', 'none_left'],
     postmaster_dunmere: ['take', 'delivery', 'wrong_bag', 'none_left'],
   };
   for (const [speaker, wanted] of Object.entries(expected))
     for (const occasion of wanted) {
-      const lines = linesOf(speaker.startsWith('postmaster') ? 'postmasters' : speaker, speaker, occasion);
+      const lines = linesOf(speaker.startsWith('postmaster') ? 'postmasters' : speaker === 'picket_leader' ? 'pickets' : speaker, speaker, occasion);
       expect(new Set(lines).size, `${speaker}, ${occasion}`).toBeGreaterThanOrEqual(2);
       if (occasion === 'wrong_bag') for (const line of lines) expect(line).toContain('{bag}');
       if (occasion.startsWith('village_')) for (const line of lines) expect(line.toLowerCase()).toContain(occasion.slice(8).replace('_', ' ').replace('hobbs', "hobb's"));
       // The Widow Yeo never speaks of the coach before night 5 is finished.
-      if (speaker === 'postmaster_hobbs_end') for (const line of lines) expect(line).not.toMatch(/coach|Thrale/i);
+      if (speaker === 'postmaster_hobbs_end' && occasion !== 'delivery_late') for (const line of lines) expect(line).not.toMatch(/coach|Thrale/i);
     }
 });
 

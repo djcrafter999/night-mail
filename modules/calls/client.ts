@@ -1,9 +1,11 @@
 import { defineClient, type EffectFrame } from '@flagstone-engine/client';
 import { Name } from '@flagstone-engine/sim';
 import { roadOf } from '../coach/path.ts';
-import { Barks } from './barks.ts';
-import { Barked, callsModule, StripCrew, StripRoad } from './shared.ts';
-import { type RouteStrip, StripPanel } from './strip_view.ts';
+import { floatOverhead } from '../shared/overhead.ts';
+import { Barks, type Said, stripText } from './barks.ts';
+import { BAG_ICON, type Carrier, CarrierIcons } from './carrier_icons.ts';
+import { Barked, Called, CallIntent, callsModule, StripCrew, StripRoad } from './shared.ts';
+import { type RouteStrip, STRIP_BOTTOM, type StripCall, StripPanel } from './strip_view.ts';
 
 /** From the top of the speaker's tile to the foot of the bark, in CSS pixels: room for the name the engine draws there. */
 const ABOVE_NAME = 20;
@@ -29,6 +31,9 @@ export function footOf(
   if (named) return top - ABOVE_NAME;
   return playerTop !== undefined && playerTop < top ? bottom + ABOVE_TILE + height : top - ABOVE_TILE;
 }
+
+/** A call is on black, so that it is not taken for something a character says. */
+const SHOUT_STYLE = `${BARK_STYLE};background:#1c1a16;color:#ffe9a8;font-size:15px;font-weight:700;box-shadow:0 0 0 1px #ffe9a8`;
 
 interface Box {
   readonly left: number;
@@ -64,6 +69,10 @@ export function clearOf(
 export interface CallsClientApi {
   /** What the player's route strip shows now. Undefined on a map without a road. */
   strip(): RouteStrip | undefined;
+  /** The crew members in sight who carry a bag: each has its icon over their head. */
+  carriers(): readonly Carrier[];
+  /** The lines that show over somebody's head now. */
+  said(): readonly Said[];
 }
 
 declare module '@flagstone-engine/client' {
@@ -75,7 +84,23 @@ declare module '@flagstone-engine/client' {
 export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
   const barks = new Barks();
   ctx.on(Barked, (e) => barks.say(e, ctx.clock()));
-  ctx.onMapEnter(() => barks.clear());
+  /** The calls on the strip, the newest of each caller. */
+  const calls = new Barks<StripCall & Said>();
+  ctx.on(Called, (e) => {
+    const { entity, name, text, roadTile, otherWay, follows } = e;
+    barks.say({ entity, name, text, ms: e.overMs, shout: true }, ctx.clock());
+    calls.say({ entity, name, text: stripText(e), roadTile, otherWay, follows, ms: e.stripMs }, ctx.clock());
+  });
+  ctx.onMapEnter(() => {
+    barks.clear();
+    calls.clear();
+  });
+  for (const [id, { key, text }] of ctx.content('calls'))
+    ctx.bind(`Digit${key}`, `Shout "${text}" to your crew`, () => {
+      void ctx.send(CallIntent, { call: id }).then((result) => {
+        if (!result.ok && result.code === 'too_soon') floatOverhead(ctx, ctx.self(), 'Catch your breath.', '#ffd9a0', 1500);
+      });
+    });
 
   let layer: HTMLElement | undefined;
   const shown = new Map<number, HTMLElement>();
@@ -92,27 +117,36 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
       return () => {
         over.remove();
         shown.clear();
+        icons.clear();
         layer = undefined;
       };
     },
   });
 
+  const icons = new CarrierIcons((bag) => ctx.icon('night-mail:bags', bag, BAG_ICON));
+  const carriers = (): Carrier[] =>
+    (strip()?.crew ?? []).flatMap(({ entity, bag }) => (bag === null || ctx.where(entity) === undefined ? [] : [{ entity, bag }]));
+
   /** Puts each bark over its speaker, wherever they are drawn this frame. */
-  const place = (layer: HTMLElement, { tileSize, zoom, originX, originY, floor }: EffectFrame): void => {
+  const place = (layer: HTMLElement, frame: EffectFrame): void => {
+    const { tileSize, zoom, originX, originY, floor } = frame;
+    const carrying = carriers();
+    icons.place(layer, carrying, (entity) => ctx.where(entity), frame, (top) => top - ABOVE_NAME);
     const now = barks.showing(ctx.clock());
     for (const [entity, bubble] of shown)
       if (!now.some((bark) => bark.entity === entity)) {
         bubble.remove();
         shown.delete(entity);
       }
+    const onRoad = roadOf(ctx.map()?.properties) !== undefined;
     const windows = now.length === 0 ? [] : openWindows(layer);
     const self = ctx.self();
     const me = self === null ? undefined : ctx.where(self);
-    for (const { entity, name, text } of now) {
+    for (const { entity, name, text, shout } of now) {
       let bubble = shown.get(entity);
       if (bubble === undefined) {
         bubble = document.createElement('div');
-        bubble.style.cssText = BARK_STYLE;
+        bubble.style.cssText = shout ? SHOUT_STYLE : BARK_STYLE;
         shown.set(entity, bubble);
         layer.append(bubble);
       }
@@ -126,8 +160,12 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
       const x = ((at.x + 0.5) * tileSize - originX) * zoom;
       const topOf = (y: number): number => (y * tileSize - originY) * zoom;
       const height = bubble.offsetHeight;
-      const foot = footOf({ top: topOf(at.y), bottom: topOf(at.y + 1), named }, me && topOf(me.y), height);
-      const y = clearOf(windows, { x, foot, width: bubble.offsetWidth, height });
+      // Over the bag, for someone who carries one.
+      const bag = carrying.some((c) => c.entity === entity) ? BAG_ICON : 0;
+      const foot = footOf({ top: topOf(at.y) - bag, bottom: topOf(at.y + 1), named }, me && topOf(me.y), height);
+      // Not over the route strip, for a speaker near the top of the view. One who is out of view keeps their line there.
+      const under = onRoad && topOf(at.y + 1) > 0 ? Math.max(foot, STRIP_BOTTOM + height) : foot;
+      const y = clearOf(windows, { x, foot: under, width: bubble.offsetWidth, height });
       bubble.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
     }
   };
@@ -147,7 +185,12 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
     const road = me?.get(StripRoad);
     // The components stay on a player who goes back to the yard.
     if (road === undefined || roadOf(ctx.map()?.properties) === undefined) return undefined;
-    return { ...road, crew: (me?.get(StripCrew)?.dots ?? []).map((dot) => ({ ...dot, self: dot.entity === self })) };
+    const crew = (me?.get(StripCrew)?.dots ?? []).map((dot) => ({ ...dot, self: dot.entity === self }));
+    const showing = calls.showing(ctx.clock()).map(({ entity, text, follows, ...call }): StripCall => {
+      const { roadTile, otherWay } = (follows ? crew.find((c) => c.entity === entity) : undefined) ?? call;
+      return { entity, text, follows, roadTile, otherWay };
+    });
+    return { ...road, crew, calls: showing };
   };
   ctx.panel({
     id: 'calls:strip',
@@ -161,5 +204,5 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
     },
   });
 
-  return { strip };
+  return { strip, carriers, said: () => barks.showing(ctx.clock()) };
 });

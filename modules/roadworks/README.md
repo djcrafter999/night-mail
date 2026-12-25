@@ -104,6 +104,7 @@ features have `biscuit`.
   `{ entity, roadTile, tiles }`, and `clearBranch(instance, entity)` clears one.
   A test that needs an open road clears them all:
   `for (const { entity } of roadworks.branches(road)) roadworks.clearBranch(road, entity)`.
+- `crossings(instance)`: the crossings that have sheep, each `{ name, roadTile }`.
 - `putSheep(instance, perCrossing)`: puts that many sheep at every crossing, in
   place of any there; 0 takes them away. `sheep(instance)` lists them, each
   `{ entity, roadTile }` with the road tile of its crossing, and `sheepOn(instance,

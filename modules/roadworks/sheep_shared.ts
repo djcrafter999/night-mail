@@ -37,6 +37,8 @@ export interface SheepApi {
   putSheep(instance: MapInstance, perCrossing: number): void;
   /** The sheep on a copy, each with the road tile of its crossing. */
   sheep(instance: MapInstance): { readonly entity: EntityId; readonly roadTile: number }[];
+  /** The crossings of a copy that have sheep: the name and the road tile of each. */
+  crossings(instance: MapInstance): { readonly name: string; readonly roadTile: number }[];
   /** Whether a sheep stands on a road tile of the coach's path, or is stepping onto it. */
   sheepOn(instance: MapInstance, roadTile: number): boolean;
 }

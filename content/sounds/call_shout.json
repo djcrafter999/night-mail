@@ -1,0 +1,1 @@
+{ "file": "call_shout.ogg", "range": 40, "pitchSpread": 0.12, "on": [{ "event": "calls:called", "at": "at" }] }

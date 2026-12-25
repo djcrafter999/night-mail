@@ -33,6 +33,10 @@ export function sheepAt(
         const sheep = instance.entities.get(entity, Sheep);
         return sheep === undefined ? [] : [{ entity, roadTile: sheep.roadTile }];
       }),
+    crossings: (instance) => {
+      const used = new Set(api.sheep(instance).map(({ roadTile }) => roadTile));
+      return ctx.placed('sheep_crossing').flatMap(({ mapId, props }) => (mapId === instance.mapId && used.has(props.roadTile) ? [{ ...props }] : []));
+    },
     sheepOn: (instance, roadTile) => {
       const tile = roadOf(instance.map.meta.properties)?.[roadTile];
       return tile !== undefined && instance.index.at(tile.x, tile.y, tile.floor).some((id) => instance.entities.has(id, Sheep));

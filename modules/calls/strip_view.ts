@@ -4,9 +4,21 @@ import type { StripCrew, StripRoad } from './shared.ts';
 type Road = z.output<typeof StripRoad.schema>;
 type Dot = z.output<typeof StripCrew.schema>['dots'][number];
 
+/** A call on the strip (R25), for 6 seconds. */
+export interface StripCall {
+  /** The caller. */
+  readonly entity: number;
+  readonly text: string;
+  readonly roadTile: number;
+  readonly otherWay: boolean;
+  /** Whether it is wherever the caller is. */
+  readonly follows: boolean;
+}
+
 /** What a player's route strip shows. */
 export interface RouteStrip extends Road {
   readonly crew: readonly (Dot & { readonly self: boolean })[];
+  readonly calls: readonly StripCall[];
 }
 
 /** A colour for each seat, told apart on the pale strip. Crews are 5 at most. */
@@ -14,6 +26,8 @@ export const SEAT_COLORS = ['#1f5fbf', '#b3361f', '#1d7a4a', '#7a3a9c', '#8a5a00
 
 /** Between the middles of two dots that would lie on each other, in pixels. */
 const DOT_GAP = 11;
+/** The same when one of the crew has a bag on their dot. */
+const DOT_GAP_WITH_BAGS = 18;
 const DOT = 15;
 
 const INK = '#1c1a16';
@@ -24,10 +38,14 @@ const OPEN = '#1d7a4a';
 
 /** The strip's rows, from its top, in pixels: village names, the line and the other way at a fork, bar names. */
 const HEIGHT = 50;
+/** Where the strip ends, from the top of the view, with a little room under it. */
+export const STRIP_BOTTOM = 60;
 const LINE_Y = 25;
 const OTHER_WAY_Y = 34;
 /** From the ends of the strip to the ends of the road. */
 const MARGIN = 14;
+/** The calls hang under the strip, in rows of this height. The first is clear of the docks at the top. */
+const CALL_ROW = 20;
 
 /**
  * Spreads dots that would lie on each other along the strip, each `gap` from
@@ -51,6 +69,17 @@ export function spread(at: readonly number[], gap: number): number[] {
   const out = [...at];
   for (const { members, middle } of groups) members.forEach((m, n) => (out[m] = middle + (n - (members.length - 1) / 2) * gap));
   return out;
+}
+
+/** A row for each label, 0 the highest, so that no two in a row overlap. Those given first get the higher rows. */
+export function rowsOf(labels: readonly { readonly left: number; readonly width: number }[], gap: number): number[] {
+  const rows: { left: number; width: number }[][] = [];
+  return labels.map((label) => {
+    const free = rows.findIndex((row) => row.every((l) => label.left >= l.left + l.width + gap || l.left >= label.left + label.width + gap));
+    const row = free < 0 ? rows.length : free;
+    (rows[row] ??= []).push(label);
+    return row;
+  });
 }
 
 function piece(css: string, text = ''): HTMLElement {
@@ -116,6 +145,18 @@ function drawCoach(at: number, x: (roadTile: number) => number): HTMLElement {
   return lamp;
 }
 
+/** A little sack on the shoulder of a dot: with the initial of its village, or the red seal of an up bag. */
+function drawBag(bag: string): HTMLElement {
+  const sack = piece(
+    'left:7px;top:6px;width:13px;height:13px;box-sizing:border-box;border-radius:3px 3px 5px 5px;background:#e6c98f;' +
+      `border:1px solid ${INK};color:${INK};text-align:center;font-size:10px;line-height:11px;font-weight:800`,
+    bag === 'up' ? '' : (bag[0]?.toUpperCase() ?? '?'),
+  );
+  if (bag === 'up') sack.append(piece('left:3px;top:3px;width:5px;height:5px;border-radius:50%;background:#c8322b'));
+  sack.dataset['bag'] = bag;
+  return sack;
+}
+
 function drawDot({ name, seat, self }: RouteStrip['crew'][number]): HTMLElement {
   const dot = piece(
     `width:${DOT}px;height:${DOT}px;box-sizing:border-box;border-radius:50%;background:${SEAT_COLORS[seat % SEAT_COLORS.length]};color:#fff;` +
@@ -132,6 +173,8 @@ export class StripPanel {
   readonly element = document.createElement('div');
   private readonly still = piece('inset:0');
   private readonly dots = new Map<number, HTMLElement>();
+  private readonly bags = new Map<number, { readonly bag: string; readonly sack: HTMLElement }>();
+  private readonly calls = piece('inset:0');
   private drawn = '';
 
   constructor() {
@@ -139,14 +182,14 @@ export class StripPanel {
     this.element.hidden = true;
     this.element.style.cssText =
       `position:absolute;left:8px;right:8px;top:6px;height:${HEIGHT}px;background:${PAPER};color:${INK};border-radius:3px;` +
-      `box-shadow:0 0 0 1px ${INK};overflow:hidden;pointer-events:none`;
+      `box-shadow:0 0 0 1px ${INK};pointer-events:none`;
     // ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/124. A panel can only be docked in a corner or in
     // the middle, and no wider than 45% of the view. So the strip is put beside the docks, and those at the top are
     // moved down clear of it. Remove when a module can ask for a panel along an edge.
     const style = document.createElement('style');
     style.textContent = `.night-mail-strip[hidden]{display:none}
-      .tw-panels:has(>.night-mail-strip:not([hidden])) :is(.tw-dock-top-left,.tw-dock-top-right){top:${HEIGHT + 14}px}`;
-    this.element.append(style, this.still);
+      .tw-panels:has(>.night-mail-strip:not([hidden])) :is(.tw-dock-top-left,.tw-dock-top-right){top:${HEIGHT + 14 + CALL_ROW}px}`;
+    this.element.append(style, this.still, this.calls);
   }
 
   /** Shows a strip, or hides it without one. */
@@ -154,7 +197,7 @@ export class StripPanel {
     this.element.hidden = strip === undefined;
     if (strip === undefined) return;
     const width = this.element.clientWidth;
-    const { crew, ...road } = strip;
+    const { crew, calls, ...road } = strip;
     const x = (roadTile: number): number => Math.round(MARGIN + (roadTile / road.length) * (width - 2 * MARGIN));
     const key = JSON.stringify([width, strip]);
     if (key === this.drawn) return;
@@ -165,8 +208,9 @@ export class StripPanel {
       if (!crew.some((c) => c.entity === entity)) {
         dot.remove();
         this.dots.delete(entity);
+        this.bags.delete(entity);
       }
-    const lefts = spread(crew.map((c) => x(c.roadTile)), DOT_GAP);
+    const lefts = spread(crew.map((c) => x(c.roadTile)), crew.some((c) => c.bag !== null) ? DOT_GAP_WITH_BAGS : DOT_GAP);
     crew.forEach((member, i) => {
       let dot = this.dots.get(member.entity);
       if (dot === undefined) {
@@ -174,10 +218,50 @@ export class StripPanel {
         this.dots.set(member.entity, dot);
         this.element.append(dot);
       }
+      const carried = this.bags.get(member.entity);
+      if ((carried?.bag ?? null) !== member.bag) {
+        carried?.sack.remove();
+        this.bags.delete(member.entity);
+        if (member.bag !== null) {
+          const sack = drawBag(member.bag);
+          dot.append(sack);
+          this.bags.set(member.entity, { bag: member.bag, sack });
+        }
+      }
       dot.style.left = `${Math.round((lefts[i] as number) - DOT / 2)}px`;
       dot.style.top = `${(member.otherWay ? OTHER_WAY_Y : LINE_Y) - Math.floor(DOT / 2)}px`;
       // The player is in front of the rest.
       dot.style.zIndex = member.self ? '2' : '1';
+    });
+    this.drawCalls(calls, crew, x, width);
+  }
+
+  /** Each call in its caller's colour, on a stem from its place on the line. */
+  private drawCalls(calls: RouteStrip['calls'], crew: RouteStrip['crew'], x: (roadTile: number) => number, width: number): void {
+    this.calls.replaceChildren();
+    const labels = calls.map(({ entity, text }) => {
+      const seat = crew.find((c) => c.entity === entity)?.seat ?? 0;
+      const el = piece(
+        `background:${SEAT_COLORS[seat % SEAT_COLORS.length]};color:#fff;font-size:12px;line-height:16px;font-weight:700;padding:0 7px;border-radius:3px;` +
+          `white-space:nowrap;box-shadow:0 0 0 1px ${PAPER}`,
+        text,
+      );
+      el.dataset['call'] = text;
+      this.calls.append(el);
+      return el;
+    });
+    const places = calls.map(({ roadTile }, i) => {
+      const own = (labels[i] as HTMLElement).offsetWidth;
+      return { left: Math.max(0, Math.min(width - own, x(roadTile) - own / 2)), width: own };
+    });
+    const rows = rowsOf(places, 4);
+    labels.forEach((el, i) => {
+      const { roadTile, otherWay } = calls[i] as StripCall;
+      const top = HEIGHT + 5 + (rows[i] as number) * CALL_ROW;
+      const from = otherWay ? OTHER_WAY_Y : LINE_Y;
+      el.style.left = `${(places[i] as { left: number }).left}px`;
+      el.style.top = `${top}px`;
+      this.calls.prepend(piece(`left:${x(roadTile) - 1}px;width:2px;top:${from}px;height:${top - from}px;background:${el.style.background}`));
     });
   }
 }

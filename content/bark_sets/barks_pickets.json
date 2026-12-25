@@ -31,9 +31,25 @@
           "A bridge lamp burns a minute. Don't light it and stroll.",
           "Both lamps, mind. The horses won't cross for one."
         ],
+        "tip_4_washout": [
+          "On No Moon the hole's in the High Road. Send him low.",
+          "No Moon takes the Low Road, so there's a third bridge."
+        ],
         "tip_5_election": [
           "We couldn't have done that on horses. Don't repeat it.",
           "Two bags at every office. We'd have struck sooner."
+        ],
+        "tip_5_gallows": [
+          "Election Night has two bars. Mind the one at Gallows Corner.",
+          "At Gallows Corner, Election Night goes by the New Cut."
+        ],
+        "tip_5_lamps": [
+          "Election Night's oil is thin. Forty seconds, and it's out.",
+          "Election Night: count forty from the match. Then it's dark."
+        ],
+        "tip_5_crumb": [
+          "Crumb minds the planks at Dunmere. Bring no bag past alone.",
+          "At Dunmere there's Crumb. Empty hands, and be civil."
         ]
       }
     },

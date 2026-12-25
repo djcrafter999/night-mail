@@ -23,6 +23,26 @@
         "stopped": [
           "Eleven years, and it's my yard they'll blame.",
           "Stopped! He's never been stopped. Not from my yard."
+        ],
+        "opened_2": [
+          "Lambing Night's yours next. Take a stick. And patience.",
+          "You may have Lambing Night. Mind where you step."
+        ],
+        "opened_3": [
+          "The Fork's on the board. Two roads, and one's a hole.",
+          "You've earned The Fork. Go the way that's still there."
+        ],
+        "opened_4": [
+          "No Moon next. Don't come to me for candles.",
+          "No Moon's yours. If you can't see the bridge, stop."
+        ],
+        "opened_5": [
+          "Election Night. Every fool in the county has written.",
+          "Election Night's on the board. Eat something first."
+        ],
+        "opened_6": [
+          "Dealer's Choice. Even I don't know what's out there.",
+          "That was the five. It's Dealer's Choice from here."
         ]
       }
     }

@@ -1,5 +1,6 @@
 import { type EntityId, ref, z } from '@flagstone-engine/schema';
-import { defineEvent, defineModule, type MapInstance } from '@flagstone-engine/sim';
+import { defineComponent, defineEvent, defineModule, type MapInstance } from '@flagstone-engine/sim';
+import { GateState } from '../roadworks/shared.ts';
 
 /** The module's config, given next to it in flagstone.config.ts: [calls, { ... }]. */
 export const CallsConfigSchema = z.strictObject({
@@ -39,12 +40,57 @@ export const Barked = defineEvent({
   broadcast: true,
 });
 
+/**
+ * The road on a player's route strip, all places as road tiles. The server keeps it up to date while they are on a
+ * map with a road, and it stays on them, out of date, on other maps.
+ */
+export const StripRoad = defineComponent({
+  id: 'calls:stripRoad',
+  version: 1,
+  schema: z.strictObject({
+    /** The last road tile. */
+    length: z.int().positive(),
+    /** Where the leaders were when the guard last blew a call (R24). Null before his first. */
+    coach: z.int().nullable(),
+    bars: z.array(z.strictObject({ gate: z.int(), name: z.string(), roadTile: z.int(), state: GateState })),
+    villages: z.array(z.strictObject({ name: z.string(), near: z.int(), far: z.int() })),
+    /** Where the two ways at a fork part and meet again. */
+    forks: z.array(z.strictObject({ name: z.string(), from: z.int(), to: z.int() })),
+    /** `otherWay`: on the way at a fork that the coach's path does not take. */
+    bridges: z.array(z.strictObject({ name: z.string(), roadTile: z.int(), otherWay: z.boolean() })),
+  }),
+  sync: 'owner',
+  persist: false,
+});
+
+/** The crew on a player's route strip: whoever of them is on that copy of the road now, the player too. */
+export const StripCrew = defineComponent({
+  id: 'calls:stripCrew',
+  version: 1,
+  schema: z.strictObject({
+    dots: z.array(
+      z.strictObject({
+        entity: z.int(),
+        name: z.string(),
+        /** 0 for the first who came to that copy, and so on: it gives them their colour. */
+        seat: z.int().nonnegative(),
+        /** The road tile nearest to them, wherever they are. */
+        roadTile: z.int(),
+        otherWay: z.boolean(),
+      }),
+    ),
+  }),
+  sync: 'owner',
+  persist: false,
+});
+
 export const callsModule = defineModule({
   id: 'calls',
   version: '0.1.0',
   configSchema: CallsConfigSchema,
   dependsOn: ['coach', 'inventory', 'npc', 'roadworks', 'run'],
   contentTypes: { bark_sets: BarkSetSchema },
+  components: { StripRoad, StripCrew },
   events: { Barked },
 });
 

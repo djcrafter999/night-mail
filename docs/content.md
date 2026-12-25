@@ -57,7 +57,8 @@ three positions. The placed entities are `counter_<village>` (type
 village from the id) and `postmaster_<village>` (a spawner). 
 `road.path` takes the High Road and the Old Road, which is the way the coach
 goes until the swing bars (issue 42). `BRANCHES` in the same file has the Low
-Road and the New Cut, each with the road tile it leaves from. They are drawn on
+Road and the New Cut, each with the road tile it leaves from. The map's properties have
+them as `forks`, beside its `bridges`. They are drawn on
 the map and runners can use them. The three bridges are `BRIDGES`, and the
 footpath over Crowle hill is `HILL_PATH`: it goes by the office door, which is
 26 tiles from road tile 1,530 and from road tile 1,440.

@@ -1,5 +1,5 @@
 import { type EntityId, z } from '@flagstone-engine/schema';
-import { defineModule, type FloorPoint, type MapInstance } from '@flagstone-engine/sim';
+import { defineEvent, defineModule, type FloorPoint, FloorPointSchema, type MapInstance } from '@flagstone-engine/sim';
 
 /** The module's config, given next to it in flagstone.config.ts: [coach, { ... }]. */
 export const CoachConfigSchema = z.strictObject({
@@ -7,23 +7,31 @@ export const CoachConfigSchema = z.strictObject({
     .tuple([z.string(), z.string(), z.string()])
     .default(['night-mail:coach_leaders', 'night-mail:coach_wheelers', 'night-mail:coach_body'])
     .describe('Sprites of the leaders, the wheelers and the body, front to back.'),
+  alarmTiles: z.int().positive().default(12).describe('The guard sounds the alarm for a block this many tiles ahead of the leaders, or nearer.'),
+  alarmEveryMs: z.int().positive().default(2000).describe('Time between two alarm calls.'),
 });
 export type CoachConfig = z.output<typeof CoachConfigSchema>;
+
+/** The guard sees a block ahead and blows the alarm call (R5). `at` is the body's tile, where he sits. */
+export const CoachAlarm = defineEvent({
+  name: 'coach:alarm',
+  schema: z.strictObject({ body: z.int(), at: FloorPointSchema, blockedTile: z.int() }),
+  broadcast: true,
+});
+
+/** A block stopped the coach, for good (R4). `tile` is the leaders' tile, `place` the name of what they stopped at. */
+export const CoachStopped = defineEvent({
+  name: 'coach:stopped',
+  schema: z.strictObject({ body: z.int(), at: FloorPointSchema, tile: z.int(), place: z.string() }),
+  broadcast: true,
+});
 
 export const coachModule = defineModule({
   id: 'coach',
   version: '0.1.0',
   configSchema: CoachConfigSchema,
-  dependsOn: ['lighting'],
+  events: { CoachAlarm, CoachStopped },
 });
-
-/**
- * `night-mail:light_coach_lamp`: the coach's two lamps, warm yellow.
- *
- * ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/86. An entity carries only one light, so this one
- * stands for both lamps. Remove when the engine can give an entity two.
- */
-export const COACH_LAMP = { radius: 6, color: '#ffc864', intensity: 1, flicker: 0.12 } as const;
 
 /** How many entities make the coach: leaders, wheelers, body (R27). */
 export const CHAIN_LENGTH = 3;
@@ -48,6 +56,8 @@ export interface CoachStatus {
   readonly tile: number;
   /** `stopped`: the tile ahead of the leaders was not free. `arrived`: the leaders are on the last tile. */
   readonly state: 'moving' | 'stopped' | 'arrived';
+  /** Once stopped: the name of the place whose block stopped it (R4). */
+  readonly stoppedAt?: string;
 }
 
 /** What other modules and scripts get from ctx.use('coach'). */
@@ -67,6 +77,12 @@ export interface CoachApi {
   startOnRoad(instance: MapInstance, paceMs: number): CoachStatus;
   /** The coach on a running map, if there is one. */
   status(instance: MapInstance): CoachStatus | undefined;
+  /**
+   * Names places on the road: `nameOf` gives the name of what can block a
+   * road tile, or undefined if it knows none. The first name given is the one
+   * the coach is stopped at. Call it during setup.
+   */
+  places(nameOf: (instance: MapInstance, roadTile: number) => string | undefined): void;
 }
 
 declare module '@flagstone-engine/sim' {

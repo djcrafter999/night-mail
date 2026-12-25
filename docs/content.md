@@ -247,7 +247,7 @@ None.
 | Script / module | Trigger | Does | Rule |
 |-----------------|---------|------|------|
 | `coach` module: chain mover | every tick of a live run | Steps the three chain entities along the copy's path at the card's pace; picks the branch at a fork from the bar | R1, R17, R27 |
-| `coach` module: look-ahead | before each step, and each second | Stops the run on a block; sounds the alarm for a block within 12 tiles | R4, R5 |
+| `coach` module: look-ahead | before each step, and every tick | Stops the run on a block, with the name of the place; sounds the alarm every 2 seconds for a block within 12 tiles | R4, R5 |
 | `coach` module: bowl-over | a player or a ground bag on the next tile | Moves and holds the player, drops their bag, or tramples the bag | R6 |
 | `coach` module: manifest | action key or up-bag use beside the body; body passing a far sign | Throw aboard, catch, clean swap, fling | R9, R10, R11 |
 | `coach` module: horn | timer and road positions | Plays the four calls at the coach, to that crew only, and tells `calls` to move the strip marker | R24 |
@@ -261,5 +261,5 @@ None.
 | `run` module: score and end | bag events; coach stopped or at the quay | Keeps the score, shows the result, saves unlocks and best nights, writes the board, moves the crew to the yard, closes the copy | R19, R20, R23, R26 |
 | `run` module: crew list and room | logouts, logins, an empty copy, the yard gate | Keeps the crew list from the start, abandons an empty run after 60 seconds, refuses the gate when 100 copies run | R22, R30 |
 | `calls` module | keys 1 to 5; bark events | Shows calls and barks; draws the route strip and the carrier's bag icon | R25 |
-| Lantern rule (in `run`) | a player arrives on any map | Lights the player's lantern on a map with a road and puts it out on any other; the card's radius comes with the cards (M2) | R28 |
+| Lantern script (in `run`) | a player arrives on or leaves the road | Sets or removes the player's light at the card's radius | R28 |
 | Ground table (map-building script) | building the map | Gives road tiles a cost of 0.75, plough and marsh 1.5, fords 2.0 | R2 |

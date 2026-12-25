@@ -1,17 +1,14 @@
 import { Bag, PickUpIntent } from '@flagstone-engine/inventory/shared';
-import type {} from '@flagstone-engine/lighting/shared';
 import type {} from '@flagstone-engine/npc/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { type FloorPoint, type MapInstance, Position, Sprite, Unsaved } from '@flagstone-engine/sim';
-import { roadOf } from '../coach/path.ts';
 import type {} from '../roadworks/shared.ts';
 import {
   BagDelivered,
   BagTaken,
   BRANCH_SITES_USED,
   DELIVERY_POINTS,
-  LANTERN,
   MAILBAG_TAG,
   OfficeCounter,
   PostmasterSays,
@@ -26,7 +23,6 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const inventory = ctx.use('inventory');
   const roadworks = ctx.use('roadworks');
   const npc = ctx.use('npc');
-  const lighting = ctx.use('lighting');
   /** The villages that have had their down bag, on each copy of the map. */
   const delivered = new WeakMap<MapInstance, string[]>();
 
@@ -50,11 +46,6 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     if (intent !== PickUpIntent.name || carriedBag(entity) === undefined) return undefined;
     refuseSecondBag(entity);
     return 'one_bag';
-  });
-
-  // R28: a lantern for whoever comes onto a map with a road, and none on any other map.
-  ctx.onPlayerArrive((instance, entity) => {
-    lighting.setLight(entity, roadOf(instance.map.meta.properties) === undefined ? null : LANTERN);
   });
 
   /** Sets how many bags a counter has left. A bag lies on it while there are any, and then only the bell. */

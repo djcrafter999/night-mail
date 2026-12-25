@@ -14,9 +14,6 @@
     }
   ],
   "properties": {
-    "lighting": {
-      "ambient": "#141c38"
-    },
     "road": {
       "path": [
         [4, 24],

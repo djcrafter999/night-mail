@@ -3,6 +3,7 @@ import { type EntityId, firstGids } from '@flagstone-engine/schema';
 import { defineServer, followPlaced } from '@flagstone-engine/server';
 import { defineSystem, type FloorPoint, type MapInstance, OK, Position, reject, Unsaved } from '@flagstone-engine/sim';
 import { CHAIN_LENGTH } from '../coach/shared.ts';
+import { bridges } from './bridges.ts';
 import { dogs } from './dogs.ts';
 import { forks } from './forks.ts';
 import {
@@ -65,6 +66,7 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
   const api: RoadworksApi = {
     ...sheepAt(ctx, features),
     ...forks(ctx, features, block, clear),
+    ...bridges(ctx, features),
     features,
     config,
     ...dogs(ctx, features),

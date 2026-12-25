@@ -51,6 +51,10 @@ A fork is `fork_<name>` (type `fork`), placed at the post of its swing bar, in t
 two ways (`barPost()` in `map-scripts/post_road.ts`). The bar lies across a way two tiles beyond the fork, and a washout
 covers three road tiles from its site on.
 
+A bridge is `bridge_<name>` (type `bridge`), placed on the first of its tiles that the coach comes to. On a night with
+lamps one stands in the verge north of the road just before the bridge and one south of the road just after
+(`bridgeLamps()` in the same file), so there is light at both ends of the deck.
+
 A sheep crossing is `crossing_<name>` (type `sheep_crossing`), placed in the
 field at the middle of its sheep's homes, 4 tiles off the road: north of it at Mossford Common and
 Lamb Lane, west of it at Crowle Down. `CROSSINGS` in `map-scripts/post_road.ts` has them,
@@ -233,7 +237,7 @@ with the milestone in its row.
 
 | Id | Speaker | Occasions | Lines to write | Milestone |
 |----|---------|-----------|----------------|-----------|
-| `night-mail:barks_guard` | Mr Pellow | village call (6 names), clean swap, fling, alarm (gate, branch, sheep, swing bar; issue 50 adds the washout and the dark bridge), quay, night 5 quay | 30 | M2 |
+| `night-mail:barks_guard` | Mr Pellow | village call (6 names), clean swap, fling, alarm (gate, branch, sheep, swing bar, dark bridge; issue 50 adds the washout), quay, night 5 quay | 30 | M2 |
 | `night-mail:barks_landlady` | Mrs Stott | hiring, each lamp, stopped run; issue 50 adds each night opened | 11 so far | M2 |
 | `night-mail:barks_pickets` | Farthing and pickets | Farthing: one tip per problem, opened night by night, with those of nights 3 to 5 waiting for their cards. Pickets: jeers | 24 | M3 |
 | `night-mail:barks_toll_keeper` | The Slows | bell, opening, second ring, closing | 10 | M2 |
@@ -273,7 +277,7 @@ Where each is set: windows and the brazier are the `light` property of their
 tiles (`countryside/12`, `yard/2` and `yard/10`), so a window painted anywhere is lit. The
 offices and the quay are placed `light` entities, from `OFFICE_LIGHT` and
 `QUAY_LIGHT` in `map-scripts/post_road.ts`. The quay's hangs over the water
-where the packet boat will lie. `COACH_LAMP`, `LANTERN`, `POST_LANTERN` and `LODGE_LIGHT` are in
+where the packet boat will lie. `COACH_LAMP`, `LANTERN`, `POST_LANTERN`, `LODGE_LIGHT` and `BRIDGE_LAMP` are in
 the `coach`, `run` and `roadworks` modules.
 
 ### Sounds (audio module)

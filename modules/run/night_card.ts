@@ -6,7 +6,7 @@ import { MOST_BRANCHES } from './crew_size.ts';
  * its name here, so a card cannot ask for one the game does not have yet.
  * Biscuit is not one of them: the night's number and the crew's size let him out (R21).
  */
-export const NIGHT_FEATURES = ['toll_gates', 'branches', 'bags', 'sheep', 'swing_bars'] as const;
+export const NIGHT_FEATURES = ['toll_gates', 'branches', 'bags', 'sheep', 'swing_bars', 'bridge_lamps'] as const;
 export type NightFeature = (typeof NIGHT_FEATURES)[number];
 
 /** The two ways at each fork, as the placed forks name them (`ways`). */
@@ -50,7 +50,7 @@ export const NightCardSchema = z
       .int()
       .positive()
       .optional()
-      .describe('How long a bridge lamp burns (R18). Leave it out on a night without bridge lamps. Nothing uses it until issue 44.'),
+      .describe('With bridge_lamps: how long a bridge lamp burns (R18). Leave it out on a night without them.'),
     lanternRadius: z.int().positive().describe("The radius of each player's lantern, in tiles (R28)."),
   })
   .refine((card) => (card.features.includes('branches') ? card.branchSites.length >= MOST_BRANCHES : card.branchSites.length === 0), {
@@ -60,5 +60,9 @@ export const NightCardSchema = z
   .refine((card) => card.features.includes('swing_bars') === card.swingBars.length > 0, {
     path: ['swingBars'],
     message: 'List a fork or both if the features include swing_bars, and none if they do not.',
+  })
+  .refine((card) => card.features.includes('bridge_lamps') === (card.lampMs !== undefined), {
+    path: ['lampMs'],
+    message: 'Say how long a lamp burns if the features include bridge_lamps, and leave it out if they do not.',
   });
 export type NightCard = z.output<typeof NightCardSchema>;

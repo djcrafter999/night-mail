@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import type { MapInstance } from '@flagstone-engine/sim';
-import { Position } from '@flagstone-engine/sim';
+import { Blocker, Position } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { botOnField } from '../shared/test_field.ts';
@@ -87,13 +87,15 @@ scenario('coach: a player cannot step onto a tile of the chain, and sees it move
 scenario('coach: it stops short of a tile that is taken', async (t) => {
   const world = await t.startGame(game);
   const { coach, instance } = setUp(world);
-  const alice = await botOnField(world, 'alice');
-  expect(await alice.moveTo(12, 5)).toEqual({ ok: true });
+  // Not a player: they are bowled over (R6).
+  const sheep = instance.entities.create();
+  instance.entities.set(sheep, Position, { x: 12, y: 5, floor: 0, facing: 'south' });
+  instance.entities.set(sheep, Blocker, { movement: true, sight: false });
   const { entities } = coach.start(instance, { path: ROAD, paceMs: 280 });
   await world.advance({ seconds: 5 });
   expect(coach.status(instance)).toMatchObject({ tile: 9, state: 'stopped' });
   expect(tilesOf(instance, entities)).toEqual([9, 8, 7]);
-  expect(alice.self().get(Position)).toMatchObject({ x: 12, y: 5 });
+  expect(instance.entities.get(sheep, Position)).toMatchObject({ x: 12, y: 5 });
 });
 
 scenario('coach: a path it cannot walk is refused', async (t) => {

@@ -1,0 +1,1 @@
+{ "file": "bowled.ogg", "range": 16, "pitchSpread": 0.08, "on": [{ "event": "coach:knockedDown", "at": "at" }] }

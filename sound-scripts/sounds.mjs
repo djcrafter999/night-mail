@@ -1,11 +1,12 @@
 /**
  * The placeholder sounds: the guard's four horn calls, the lodge bell, the
- * toll gate, a mailbag landing, the coach's hooves, and the start and the two
- * ends of a run. Issues 58 and 59 make the final ones.
+ * toll gate, a mailbag landing, the coach's hooves, a player knocked
+ * down, and the start and the two ends of a run. Issues 58 and 59 make the
+ * final ones.
  *
  *   sh sound-scripts/build.sh    renders them and encodes content/sounds/*.ogg
  */
-import { BELL, buffer, bandpass, highpass, hz, lowpass, mix, noise, normalize, partials, reverb, rng, seamless, shape, voice, wav } from './lib/synth.mjs';
+import { BELL, RATE, buffer, bandpass, highpass, hz, lowpass, mix, noise, normalize, partials, reverb, rng, seamless, shape, voice, wav } from './lib/synth.mjs';
 
 const out = (id, buf, peak) => wav(`data/audio-out/${id}.wav`, normalize(buf, peak));
 
@@ -112,4 +113,20 @@ const wheels = (seconds, seed) => mix(lowpass(noise(seconds, seed, 'brown'), 260
   mix(b, shape(bandpass(noise(0.1, 440), 1900, 5), (s) => Math.exp(-s * 70)), 2.6, 3);
   partials(b, 2.6, 330, [[1, 0.5, 0.06], [2.7, 0.3, 0.03]], { attack: 0.001 });
   out('coach_stopped', reverb(b, { wet: 0.22 }), 0.75);
+}
+{ // bowled: a body hits the grass, and a short yelp that jumps up and falls away
+  const b = buffer(0.75);
+  mix(b, shape(lowpass(noise(0.4, 501), 300), (s) => Math.exp(-s * 24)), 0, 1.5);
+  partials(b, 0, 85, [[1, 0.6, 0.08]]);
+  const yelp = buffer(0.32);
+  let phase = 0;
+  for (let i = 0; i < yelp.length; i++) {
+    const s = i / RATE;
+    const f = s < 0.07 ? 420 + (s / 0.07) * 330 : 750 - ((s - 0.07) / 0.25) * 370;
+    phase += (2 * Math.PI * f) / RATE;
+    for (const [n, a] of [[1, 1], [2, 0.6], [3, 0.35], [4, 0.15]]) yelp[i] += Math.sin(phase * n) * a;
+  }
+  shape(yelp, (s) => Math.min(1, s / 0.015) * Math.max(0, 1 - s / 0.32) ** 1.3);
+  mix(b, bandpass(yelp, 1000, 0.8), 0.09, 0.4);
+  out('bowled', b, 0.7);
 }

@@ -1,0 +1,13 @@
+{
+  "name": "Lambing Night",
+  "text": [
+    "The ewes are out, and not one of them owns a watch.",
+    "Sheep at three crossings, and for a crew of three or more, the dog."
+  ],
+  "night": 2,
+  "paceMs": 300,
+  "features": ["toll_gates", "branches", "bags", "sheep"],
+  "branchSites": ["branch_site_2", "branch_site_7", "branch_site_3", "branch_site_8", "branch_site_6"],
+  "forks": { "hobbs": "high_road", "gallows": "old_road" },
+  "lanternRadius": 4
+}

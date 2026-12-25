@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { EntityId } from '@flagstone-engine/schema';
 import type { MapInstance } from '@flagstone-engine/sim';
@@ -16,8 +17,7 @@ const SECOND = 20;
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 type Start = Parameters<typeof startWithCard>[0];
 
-/** Night 2 until its own card is there (issue 38): night 1 with sheep, one place on. */
-const NIGHT_2: Partial<NightCard> = { night: 2, features: ['toll_gates', 'branches', 'bags', 'sheep'] };
+const NIGHT_2 = JSON.parse(readFileSync(new URL('../content/night_cards/night_2.json', import.meta.url), 'utf8')) as NightCard;
 
 async function put(world: TestWorld, bot: Bot, [x, y]: Point): Promise<void> {
   expect(world.command(`teleport ${bot.name} ${x} ${y} 0 ${ROAD}`)).toMatchObject({ ok: true });
@@ -62,19 +62,19 @@ const flock = (n: number) => ({ 440: n, 1350: n, 1760: n });
 
 /** The table, a row for each size: bags, branches, sheep, Biscuit on night 2, one player's drag, and what the bags come to. */
 const TABLE = [
-  { size: 2, bags: offices(1), branches: [480, 1070], sheep: flock(2), dogs: [], dragMs: 3000, total: 12, best: 170 },
-  { size: 3, bags: offices(1), branches: [480, 1070, 1900], sheep: flock(3), dogs: ['Biscuit'], dragMs: 4000, total: 12, best: 170 },
+  { size: 2, bags: offices(1), branches: [620, 1900], sheep: flock(2), dogs: [], dragMs: 3000, total: 12, best: 170 },
+  { size: 3, bags: offices(1), branches: [620, 1070, 1900], sheep: flock(3), dogs: ['Biscuit'], dragMs: 4000, total: 12, best: 170 },
   {
     size: 4,
     bags: offices(1, ['mossford', 'thrush_hill']),
-    branches: [480, 1070, 1400, 1900],
+    branches: [620, 1070, 1900, 2290],
     sheep: flock(4),
     dogs: ['Biscuit'],
     dragMs: 4000,
     total: 14,
     best: 190,
   },
-  { size: 5, bags: offices(2), branches: [480, 1070, 1400, 1900, 2290], sheep: flock(5), dogs: ['Biscuit'], dragMs: 4000, total: 18, best: 230 },
+  { size: 5, bags: offices(2), branches: [620, 1070, 1650, 1900, 2290], sheep: flock(5), dogs: ['Biscuit'], dragMs: 4000, total: 18, best: 230 },
 ] as const;
 
 for (const { size, bags, branches, sheep, dogs, dragMs, total, best } of TABLE)
@@ -86,9 +86,9 @@ for (const { size, bags, branches, sheep, dogs, dragMs, total, best } of TABLE)
     expect(world.server.modules.use('run').score(road)).toMatchObject({ bags: total, best });
 
     const [alice] = bots as [Bot];
-    const lies = () => world.server.modules.use('roadworks').branches(road).some((b) => b.roadTile === 480);
-    const [x, y] = PATH[480] as Point;
-    await put(world, alice, [x, y - 2]);
+    const lies = () => world.server.modules.use('roadworks').branches(road).some((b) => b.roadTile === 620);
+    const [x, y] = PATH[620] as Point;
+    await put(world, alice, [x - 2, y]);
     expect(await alice.intent('roadworks:action', {})).toEqual({ ok: true });
     await world.advance({ ticks: (dragMs / 1000) * SECOND - 1 });
     expect(lies()).toBe(true);
@@ -108,7 +108,7 @@ scenario('R21: Biscuit is out from night 3 for a crew of 2, night 2 for 3 or 4, 
 
 scenario('R21: the size counts as the coach leaves, and stays when someone logs out', async (t) => {
   const { world, bots, road, coachLeaves } = await onRoad(t.startGame, NIGHT_2, 5);
-  expect(loadOn(world, road)).toMatchObject({ bags: offices(1), branches: [480, 1070], sheep: flock(2), dogs: [] });
+  expect(loadOn(world, road)).toMatchObject({ bags: offices(1), branches: [620, 1900], sheep: flock(2), dogs: [] });
   const logOut = async (bot: Bot) => {
     const id = bot.self().id as EntityId;
     bot.close();

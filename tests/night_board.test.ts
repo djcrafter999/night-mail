@@ -6,13 +6,14 @@ import { expect, test } from 'vitest';
 import { YARD_GATE, YARD_PLACES } from '../map-scripts/yard.ts';
 import type { NightCard } from '../modules/run/night_card.ts';
 import { NightBoardView } from '../modules/run/shared.ts';
-import { FROST, LATER, startWithCards } from '../modules/shared/test_cards.ts';
+import { FROST, startWithCards } from '../modules/shared/test_cards.ts';
 import { boardIntro, boardRows } from '../modules/run/yard_panels.ts';
 import { copyOf } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
 const NIGHT_1 = 'night-mail:night_1';
+const NIGHT_2 = 'night-mail:night_2';
 const [BOARD_X, BOARD_Y] = YARD_PLACES.nightBoard;
 
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
@@ -60,7 +61,7 @@ scenario('R3: a night that is locked, unknown or not on the board cannot be pick
   const alice = await world.bot('alice');
   expect(await pick(alice, FROST)).toEqual({ ok: false, code: 'not_at_board' });
   await alice.moveTo(BOARD_X, BOARD_Y + 1);
-  expect(await pick(alice, LATER)).toEqual({ ok: false, code: 'night_locked' });
+  expect(await pick(alice, NIGHT_2)).toEqual({ ok: false, code: 'night_locked' });
   expect(await pick(alice, 'night-mail:practice')).toEqual({ ok: false, code: 'no_such_night' });
   expect(await pick(alice, 'night-mail:nothing')).toEqual({ ok: false, code: 'no_such_night' });
   // Alone she would get the practice run.
@@ -162,11 +163,12 @@ test('the board lists the nights in order, without practice, each open or locked
   const { project } = await openProject(game);
   const cards = new Map([...(project?.content.get('night_cards') ?? [])].map(([id, { value }]) => [id, value as NightCard]));
   const night1 = cards.get(NIGHT_1) as NightCard;
-  const all = new Map([[LATER, { ...night1, name: 'A Later Night', night: 2 }], ...cards]);
-  const rows = boardRows(all, { chosen: NIGHT_1, leader: null, alone: false, open: [NIGHT_1], lamps: { [NIGHT_1]: 'brass' } });
+  const night2 = cards.get(NIGHT_2) as NightCard;
+  // By the night's number, whatever the order of the files.
+  const rows = boardRows(new Map([...cards].reverse()), { chosen: NIGHT_1, leader: null, alone: false, open: [NIGHT_1], lamps: { [NIGHT_1]: 'brass' } });
   expect(rows).toEqual([
     { id: NIGHT_1, name: 'A Fine Night', text: night1.text, open: true, chosen: true, lamp: 'brass' },
-    { id: LATER, name: 'A Later Night', text: night1.text, open: false, chosen: false, lamp: undefined },
+    { id: NIGHT_2, name: 'Lambing Night', text: night2.text, open: false, chosen: false, lamp: undefined },
   ]);
 });
 

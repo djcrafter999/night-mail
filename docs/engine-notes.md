@@ -122,6 +122,10 @@ start in `night-mail:test`, a small map for trying modules out.
   engine also sends it to every client that enters the map.
 - **Guards.** One refuses a pick-up that would give a second bag. One
   refuses a player's steps while bowled over or tripped.
+  Both use a module's simple guard (`ctx.guard`), which sees only the
+  action's name. The world-level guard (`ctx.world.intents.guard`) also
+  sees the action's details. A world-level guard checks the shape of a
+  player's data before using it and never throws.
 - **Saved data.** A component on the character holds nights opened, best
   score and lamp per night, and notices read. The board is in the `run`
   module's key-value store.
@@ -322,7 +326,8 @@ sent; all of these are still missing on v1.3.0.
 
 - **Needed for:** forming a crew by name in the yard with chat off, M2.
 - **Stand-in in the game:** the `run` module checks party invitations
-  with the world-level intent guard, which is given the name typed, and
+  with the world-level intent guard, which is given the name typed (see
+  "Guards" under "Hooks and scripts" for how to write one), and
   sends the player a short on-screen notice when nobody by that name is
   online or they are already in a crew. Prove it in M2.
 - **Engine's answer:** unconfirmed: not asked yet. Read in the v1.3.0

@@ -23,10 +23,10 @@ export const calls = defineClient(callsModule, (ctx) => {
     title: 'What people say',
     hud: true,
     mount(el) {
-      // Over the whole view, behind the other panels, and never in the way of a click.
+      // Over the whole view and in front of any window, for Mrs Stott hires a new player behind the page that opens for them. Never in the way of a click.
       const over = document.createElement('div');
-      over.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none';
-      (el.closest('.tw-panels') ?? el).prepend(over);
+      over.style.cssText = 'position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none';
+      (el.closest('.tw-panels') ?? el).append(over);
       layer = over;
       return () => {
         over.remove();

@@ -12,9 +12,11 @@ import {
   ThrowRefused,
   TurnedAway,
 } from './shared.ts';
+import { yardPanels } from './yard_panels.ts';
 
 export const run = defineClient(runModule, (ctx) => {
   startAndResult(ctx);
+  yardPanels(ctx);
 
   for (const refusal of [SecondBagRefused, ThrowRefused])
     ctx.on(refusal, (e) => {

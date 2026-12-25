@@ -1,5 +1,10 @@
 {
   "name": "A Fine Night",
+  "text": [
+    "Dry road, bright stars, no excuse.",
+    "Five toll bars, fallen branches, and bags to swap at six villages."
+  ],
+  "night": 1,
   "paceMs": 300,
   "features": ["toll_gates", "branches", "bags"],
   "branchSites": ["branch_site_1", "branch_site_3"],

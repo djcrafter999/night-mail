@@ -12,17 +12,13 @@ export const barks = capture(async (c) => {
   const me = c.player.name;
   // A second player who sees where the coach is: writing a GIF holds the server up, so a clock would not do.
   const mate = await c.bot('mate');
+  await c.wait(500);
+  await c.shot('issue-27-hiring', { clip: 'page' });
   await joinParty(c, mate);
   const goTo = async ([x, y]: Point, map = 'post_road'): Promise<void> => {
     await c.admin(`teleport ${me} ${x} ${y} 0 night-mail:${map}`);
     await c.wait(800);
   };
-  // Another map and back: she speaks to whoever arrives in the yard.
-  await goTo([5, 8], 'test');
-  await c.wait(4000);
-  await goTo([23, 13], 'yard');
-  await c.shot('issue-27-hiring');
-
   const [x, y] = tollBar('hartle_bar').bell;
   await goTo([x - 1, y]);
   await c.player.press('KeyE');
@@ -40,6 +36,7 @@ export const barks = capture(async (c) => {
   // Beside road tile 306, just inside Mossford's near sign.
   await goTo([44, 121]);
   await c.admin(`teleport mate 45 117 0 night-mail:post_road`);
+  await c.waitFor(() => mate.mapId() === 'night-mail:post_road'); // or the coach leaves without them
   await c.admin(`roadworks:clear ${me} 111,66 112,66 113,66`); // Hartle Bar's gate
   await c.admin(`coach:road ${me} 200`);
   await c.waitFor(

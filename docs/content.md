@@ -91,7 +91,7 @@ Branch site *n* is `branch_site_<n>` (type `branch_site`), placed on its road
 tile from `BRANCH_SITES` in the same file. A branch blocks the same three tiles
 as a gate would. All eight sites are placed, and the night card's `branchSites`
 say which have a branch, in order: on night 1, sites 1 and 3 for a crew of two, then
-7, 5 and 8 as the crew grows, and on night 2, sites 2 and 7, then 3, 8 and 6. Two players can reach every
+7, 5 and 8 as the crew grows, and on night 2, sites 2 and 7, then 3, 8 and 6, and on night 3, sites 4 and 8, then 1, 5 and 7. Two players can reach every
 one of them from both ends.
 
 The villagers' spawners are `villager_<village>_<n>`, from `VILLAGER_HOMES` in
@@ -239,7 +239,7 @@ with the milestone in its row.
 |----|---------|-----------|----------------|-----------|
 | `night-mail:barks_guard` | Mr Pellow | village call (6 names), clean swap, fling, alarm (gate, branch, sheep, swing bar, dark bridge; issue 50 adds the washout), quay, night 5 quay | 30 | M2 |
 | `night-mail:barks_landlady` | Mrs Stott | hiring, each lamp, stopped run; issue 50 adds each night opened | 11 so far | M2 |
-| `night-mail:barks_pickets` | Farthing and pickets | Farthing: one tip per problem, opened night by night, with those of nights 3 to 5 waiting for their cards. Pickets: jeers | 24 | M3 |
+| `night-mail:barks_pickets` | Farthing and pickets | Farthing: one tip per problem, opened night by night, with those of nights 4 and 5 waiting for their cards. Pickets: jeers | 24 | M3 |
 | `night-mail:barks_toll_keeper` | The Slows | bell, opening, second ring, closing | 10 | M2 |
 | `night-mail:barks_postmasters` | The six postmasters | take a bag, delivery, wrong bag, no bags left, each in voice; the Widow Yeo has lines of her own for nights with the dog; issue 50 adds her late line | 54 so far | M2 |
 | `night-mail:barks_villagers` | Villagers | coach passing, player about to be bowled over | 10 | M3 |

@@ -225,7 +225,7 @@ with the milestone in its row.
 | `night-mail:barks_landlady` | Mrs Stott | hiring, each lamp, stopped run; issue 50 adds each night opened | 11 so far | M2 |
 | `night-mail:barks_pickets` | Farthing and pickets | one tip per problem, opened night by night; jeers | about 24 | M3 |
 | `night-mail:barks_toll_keeper` | The Slows | bell, opening, second ring, closing | 10 | M2 |
-| `night-mail:barks_postmasters` | The six postmasters | take a bag, delivery, wrong bag, no bags left, each in voice; issue 50 adds the Widow Yeo's late line | 48 so far | M2 |
+| `night-mail:barks_postmasters` | The six postmasters | take a bag, delivery, wrong bag, no bags left, each in voice; the Widow Yeo has lines of her own for nights with the dog; issue 50 adds her late line | 54 so far | M2 |
 | `night-mail:barks_villagers` | Villagers | coach passing, player about to be bowled over | about 10 | M3 |
 
 The sets are `content/bark_sets/`. `modules/calls/README.md` says what sets each

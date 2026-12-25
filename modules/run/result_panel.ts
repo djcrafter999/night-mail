@@ -22,6 +22,7 @@ export function resultLines({
   score,
   best,
   lamp,
+  practice,
   stoppedAt,
 }: z.output<typeof RunEnded.schema>): [label: string, value: string][] {
   return [
@@ -31,7 +32,7 @@ export function resultLines({
     ['Clean swaps', `${cleanSwaps} × ${CLEAN_SWAP_POINTS}`],
     ['Bags lost', `${lost} × −${LOST_POINTS}`],
     ['Score', `${score} of ${best}`],
-    ['Lamp', lamp ?? 'none'],
+    ['Lamp', practice ? 'none in practice' : (lamp ?? 'none')],
   ];
 }
 

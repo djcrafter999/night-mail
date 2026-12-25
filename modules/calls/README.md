@@ -10,7 +10,8 @@ import { calls } from '#calls';
 modules: [[calls, {}]] // needs coach, inventory, npc, roadworks and run
 ```
 
-`barkMs` (default 4000) is how long a line shows.
+`barkMs` (default 4000) is how long a line shows. A line that would lie across an
+open window moves up to just above it, if there is room.
 
 ## Bark sets
 
@@ -40,6 +41,7 @@ Written, but nothing sets them off yet:
 | `night-mail:guard` | `alarm_sheep` | sheep (issue 34) |
 | | `alarm_bar` | the swing bar (issue 42) |
 | | `quay_night_5` | night 5 (issue 50) |
+| `night-mail:postmaster_hobbs_end` | `take_dog`, `delivery_dog`, `none_left_dog` | Biscuit (issue 35): in place of the lines without `_dog` on a night he is on the road |
 
 That a character has finished a run is saved (`ctx.use('run').hasFinished`). What Mrs
 Stott has to say of the last run is not: a player who logs out first does not hear it.
@@ -49,7 +51,8 @@ Stott has to say of the last run is not: a player who logs out first does not he
 - A speaker does not say a line for the same occasion, to the same listener,
   while the last one shows. So an alarm every 2 seconds is a shout every 4.
 - The newest line over a speaker takes the place of the one before.
-- The guard's lines show over the coach's body and move with it. He has no name on
+- The guard's lines show by the coach's body and move with it: under it for a player
+  north of the coach, who would be behind the line, and over it for everyone else. He has no name on
   the map, so his lines begin with it: "Mr Pellow: Mossford! ...". His name comes from
   `content/npcs/guard.json`, which is never spawned.
 

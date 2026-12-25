@@ -1,6 +1,6 @@
 /**
  * The placeholder sounds: the guard's four horn calls, the lodge bell, the
- * toll gate, a mailbag landing, the coach's hooves, and the start and the two
+ * toll gate, a branch dragged clear, a mailbag landing, the coach's hooves, and the start and the two
  * ends of a run. Issues 58 and 59 make the final ones.
  *
  *   sh sound-scripts/build.sh    renders them and encodes content/sounds/*.ogg
@@ -43,6 +43,19 @@ horn('horn_alarm', [0, 1, 2, 3, 4, 5, 6].map((i) => [i * 0.135, 0.055]));
     mix(b, shape(bandpass(noise(length, Math.round(freq)), freq * 4, 6), (s) => Math.sin((Math.PI * s) / length) * (0.5 + 0.5 * Math.sin(2 * Math.PI * (24 + 20 * s) * s)) ** 3), t, 2.2);
   mix(b, shape(lowpass(noise(0.4, 61), 320), (s) => Math.exp(-s * 28)), 1.0, 2.2);
   out('gate_creak', b, 0.65);
+}
+{ // branch_drag: a leafy branch scraped over chalk in two heaves, twigs snapping
+  const b = buffer(1.3);
+  const twig = rng(260);
+  for (const [t, length, gain] of [[0, 0.5, 1], [0.48, 0.7, 0.8]]) {
+    const heave = (s) => Math.sin((Math.PI * s) / length) ** 0.7;
+    // The wood catching on the stones, slower as the heave runs out.
+    mix(b, shape(bandpass(noise(length, 261 + Math.round(t * 10)), 520, 1.4), (s) => heave(s) * (0.35 + 0.65 * Math.abs(Math.sin(2 * Math.PI * (17 - 6 * s) * s)))), t, 1.5 * gain);
+    mix(b, shape(highpass(noise(length, 271 + Math.round(t * 10)), 2600), heave), t, 0.12 * gain);
+  }
+  for (let i = 0; i < 9; i++)
+    mix(b, shape(bandpass(noise(0.03, 280 + i), 1500 + (twig() + 1) * 500, 3), (s) => Math.exp(-s * 160)), 0.05 + (twig() + 1) * 0.5, 0.8);
+  out('branch_drag', b, 0.65);
 }
 { // bag_thump: a heavy canvas bag landing
   const b = buffer(0.6);

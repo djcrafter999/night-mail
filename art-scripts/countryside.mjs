@@ -90,5 +90,18 @@ sheet.tile((t) => {
     t.set(x + 3, y + 2, HEDGE[2]);
   }
 });
+// 10 marsh: wet grass with pools
+sheet.tile((t) => {
+  t.speckle('#4d6b4a', '#6c8a5a', '#35503c', 6, 0.2);
+  for (const [x, y] of [[1, 3], [9, 6], [4, 11]]) t.rect(x, y, 5, 2, SHALLOW[0]);
+});
+// 11 plank causeway: planks across a path that runs north to south
+sheet.tile((t) => {
+  t.rect(0, 0, GRID, GRID, PLANK[0]);
+  for (let y = 0; y < GRID; y += 4) {
+    t.rect(0, y, GRID, 1, PLANK[2]);
+    t.rect(0, y + 1, GRID, 1, PLANK[1]);
+  }
+});
 
 sheet.canvas.save('data/art-out/countryside.png', scaleFor(TILE, GRID));

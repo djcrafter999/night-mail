@@ -20,7 +20,7 @@ export interface Runner {
 
 /** Tiles from one waypoint to the next: near enough to be in view and clicked. */
 const HOP = 5;
-const GATES = [150, 650, 1200];
+const GATES = [150, 650, 1200, 1700, 2320];
 
 /** The road tile's neighbour on one side of the coach's path, where a runner is not in its way. */
 export function beside(n: number, side: -1 | 1 = 1): Point {
@@ -46,7 +46,7 @@ function column(x: number, from: number, to: number): Point[] {
 }
 
 /** From the road at a village's office to the tile inside its door, and the way back. */
-function toOffice(village: Parameters<typeof office>[0], side: -1 | 1): { road: Point; inside: Point; there: Point[]; back: Point[] } {
+function toOffice(village: 'mossford' | 'nettlecombe' | 'hobbs_end', side: -1 | 1): { road: Point; inside: Point; there: Point[]; back: Point[] } {
   const { door, counter } = office(village);
   const roadTile = { mossford: 330, nettlecombe: 730, hobbs_end: 1130 }[village];
   const road = beside(roadTile, side);

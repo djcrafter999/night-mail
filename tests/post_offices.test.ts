@@ -9,7 +9,7 @@ import { OfficeCounter } from '../modules/run/shared.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
-const VILLAGES = ['mossford', 'nettlecombe', 'hobbs_end'] as const;
+const VILLAGES = ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'] as const;
 type Village = (typeof VILLAGES)[number];
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 
@@ -17,6 +17,9 @@ const NAMES: Record<Village, string> = {
   mossford: 'Miss Agnew',
   nettlecombe: 'Old Josiah Crabb',
   hobbs_end: 'The Widow Yeo',
+  crowle: 'Mr Wren',
+  thrush_hill: 'Dot and Dash Pargeter',
+  dunmere: 'Captain Loveday',
 };
 
 /** The tiles of an office a customer uses: outside the door, the doorstep, and just inside at the counter. */
@@ -139,17 +142,17 @@ scenario("R12: the Mossford bag is refused on Nettlecombe's doorstep and scores 
   expect(run.deliveries(road)).toEqual({ villages: ['mossford'], points: 10 });
 });
 
-scenario("R12: Nettlecombe and Hobb's End take their own bags", async (t) => {
+scenario("R12: every other village takes its own bag", async (t) => {
   const world = await t.startGame(game);
   const { run, road, give } = setUp(world);
   const alice = await world.bot('alice');
-  for (const village of ['nettlecombe', 'hobbs_end'] as const) {
+  for (const village of VILLAGES.slice(1)) {
     await put(world, alice, tiles(village).outside);
     give(alice, `night-mail:bag_${village}`);
     expect(await alice.moveTo(...tiles(village).doorstep)).toEqual({ ok: true });
     expect(carried(alice)).toBeUndefined();
   }
-  expect(run.deliveries(road)).toEqual({ villages: ['nettlecombe', 'hobbs_end'], points: 20 });
+  expect(run.deliveries(road)).toEqual({ villages: VILLAGES.slice(1), points: 50 });
 });
 
 scenario('R8: each copy of the road has its own bags and its own score', async (t) => {
@@ -161,7 +164,7 @@ scenario('R8: each copy of the road has its own bags and its own score', async (
   const alice = await world.bot('alice');
   await put(world, alice, tiles('mossford').inside);
   expect(await alice.intent('roadworks:action', {})).toEqual({ ok: true });
-  expect(bags(road)).toEqual([0, 1, 1]);
-  expect(bags(copy)).toEqual([1, 1, 1]);
+  expect(bags(road)).toEqual([0, 1, 1, 1, 1, 1]);
+  expect(bags(copy)).toEqual([1, 1, 1, 1, 1, 1]);
   expect(run.deliveries(copy)).toEqual({ villages: [], points: 0 });
 });

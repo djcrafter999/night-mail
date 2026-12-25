@@ -149,7 +149,7 @@ scenario('R19: the end message counts 10 for each bag aboard or delivered, when 
   expect(await bob.moveTo(door[0], door[1])).toEqual({ ok: true });
 
   await toTheEnd();
-  expect(coach.status(road)).toMatchObject({ tile: 1200, state: 'arrived' });
+  expect(coach.status(road)).toMatchObject({ tile: 2400, state: 'arrived' });
   expect(eventsOf(alice, 'run:ended')).toEqual([{ aboard: 2, delivered: 1, score: 30 }]);
 });
 

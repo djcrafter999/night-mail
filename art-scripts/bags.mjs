@@ -4,7 +4,7 @@
 // office counter with no bags left. To rebuild:
 //   node art-scripts/bags.mjs
 //   npx flagstone art sprite data/art-out/bags.png --name bags --frame 32x32 \
-//     --anims 'idle=0;up=0;mossford=1;nettlecombe=2;hobbs_end=3;bell=4'
+//     --anims 'idle=0;up=0;mossford=1;nettlecombe=2;hobbs_end=3;crowle=4;thrush_hill=5;dunmere=6;bell=7'
 import { Canvas, scaleFor } from './lib/pixelkit.mjs';
 
 const TILE = 32; // flagstone.config.ts tileSize
@@ -42,6 +42,9 @@ const SACK = [
 const SEAL = ['.rrr.', 'rwrrr', 'rrrrr', 'rrrrr', '.rrr.'];
 const M = ['i...i', 'ii.ii', 'i.i.i', 'i...i', 'i...i'];
 const N = ['i...i', 'ii..i', 'i.i.i', 'i..ii', 'i...i'];
+const C = ['.iiii', 'i....', 'i....', 'i....', '.iiii'];
+const T = ['iiiii', '..i..', '..i..', '..i..', '..i..'];
+const D = ['iiii.', 'i...i', 'i...i', 'i...i', 'iiii.'];
 const H = ['i...i', 'i...i', 'iiiii', 'i...i', 'i...i'];
 
 const BELL = [
@@ -53,7 +56,7 @@ const BELL = [
   'kkkkkkkkkkkk',
 ];
 
-const marks = [SEAL, M, N, H];
+const marks = [SEAL, M, N, H, C, T, D];
 const sheet = new Canvas(GRID * (marks.length + 1), GRID);
 marks.forEach((mark, frame) => {
   sheet.art(frame * GRID, 0, SACK, palette);

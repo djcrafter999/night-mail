@@ -53,16 +53,17 @@ scenario('two bots run from road tile 0 to Half-Way Bar ahead of the coach, with
     run: world.server.modules.use('run'),
     roadworks: world.server.modules.use('roadworks'),
   };
-  expect(roadworks.gates(road).map((g) => g.state)).toEqual(['closed', 'closed', 'closed']);
+  expect(roadworks.gates(road).map((g) => g.state)).toEqual(['closed', 'closed', 'closed', 'closed', 'closed']);
   expect(roadworks.branches(road).map((b) => b.roadTile)).toEqual([480, 1070]);
 
   await Promise.all([frontRunner(runner(world, alice)), backRunner(runner(world, bob))]);
   while (coach.status(road)?.state === 'moving') await world.advance({ ticks: 1 });
   await world.advance({ ticks: 1 });
 
-  expect(coach.status(road)).toMatchObject({ tile: 1200, state: 'arrived' });
+  // Through all three gates and on, until the first one nobody rang.
+  expect(coach.status(road)).toMatchObject({ tile: 1699, state: 'stopped', stoppedAt: 'Crowle Bar' });
   expect(roadworks.branches(road)).toEqual([]);
-  expect(run.coachBags(road)).toEqual({ waiting: [], thrown: 3, cleanSwaps: 2, points: 40 });
+  expect(run.coachBags(road)).toEqual({ waiting: ['thrush_hill', 'dunmere'], thrown: 3, cleanSwaps: 2, points: 40 });
   expect(run.deliveries(road)).toEqual({ villages: ['mossford', 'nettlecombe', 'hobbs_end'], points: 30 });
-  for (const bot of [alice, bob]) expect(eventsOf(bot, 'run:ended')).toEqual([{ aboard: 3, delivered: 3, score: 60 }]);
+  for (const bot of [alice, bob]) expect(eventsOf(bot, 'run:ended')).toEqual([{ aboard: 3, delivered: 3, score: 60, stoppedAt: 'Crowle Bar' }]);
 }, 60_000);

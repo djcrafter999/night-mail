@@ -1,16 +1,34 @@
 import { defineClient } from '@flagstone-engine/client';
 import { Bag, DropIntent } from '@flagstone-engine/inventory/shared';
-import { BagDelivered, BagTaken, PostmasterSays, runModule, SecondBagRefused } from './shared.ts';
+import {
+  BagAboard,
+  BagCaught,
+  BagDelivered,
+  BagFlung,
+  BagTaken,
+  PostmasterSays,
+  runModule,
+  SecondBagRefused,
+  ThrowRefused,
+} from './shared.ts';
 
 export const run = defineClient(runModule, (ctx) => {
-  ctx.on(SecondBagRefused, (e) => {
-    const self = ctx.self();
-    if (self !== null) ctx.floatText(self, e.text, '#ffd9a0', 2000);
-  });
+  for (const refusal of [SecondBagRefused, ThrowRefused])
+    ctx.on(refusal, (e) => {
+      const self = ctx.self();
+      if (self !== null) ctx.floatText(self, e.text, '#ffd9a0', 2000);
+    });
 
   ctx.on(PostmasterSays, (e) => ctx.floatText(e.entity, e.text, '#ffffff', 2500));
   ctx.on(BagTaken, (e) => ctx.floatText(e.entity, '+Up bag', '#9fe870', 1200));
   ctx.on(BagDelivered, (e) => ctx.floatText(e.entity, `+${e.points}`, '#9fe870', 2000));
+
+  ctx.on(BagAboard, (e) => ctx.floatText(e.entity, e.cleanSwap ? `Clean swap! +${e.points}` : `+${e.points}`, '#9fe870', 2000));
+  // In a clean swap the line above says it.
+  ctx.on(BagCaught, (e) => {
+    if (!e.cleanSwap) ctx.floatText(e.entity, 'Caught!', '#9fe870', 1500);
+  });
+  ctx.on(BagFlung, (e) => ctx.floatText(e.at, 'Thump!', '#ffe38a', 2000));
 
   // R7: Q drops the bag on the player's tile.
   ctx.bind('KeyQ', 'Drop the bag', () => {

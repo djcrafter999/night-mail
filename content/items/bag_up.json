@@ -3,5 +3,7 @@
   "description": "Outgoing mail. Throw it aboard the coach.",
   "sprite": "night-mail:bags",
   "animation": "up",
-  "tags": ["mailbag"]
+  "tags": ["mailbag"],
+  "onUse": "night-mail:throw_up_bag",
+  "consume": false
 }

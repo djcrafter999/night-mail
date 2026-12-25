@@ -1,6 +1,7 @@
 import { capture } from '@flagstone-engine/cli';
 import { Position, Sprite } from '@flagstone-engine/sim';
 import { type Point, tollBar } from '../../map-scripts/post_road.ts';
+import { joinParty } from './party.ts';
 
 /**
  * Mrs Stott hiring, Mr Slow at the bell, Miss Agnew at her counter, and the
@@ -11,6 +12,7 @@ export const barks = capture(async (c) => {
   const me = c.player.name;
   // A second player who sees where the coach is: writing a GIF holds the server up, so a clock would not do.
   const mate = await c.bot('mate');
+  await joinParty(c, mate);
   const goTo = async ([x, y]: Point, map = 'post_road'): Promise<void> => {
     await c.admin(`teleport ${me} ${x} ${y} 0 night-mail:${map}`);
     await c.wait(800);

@@ -8,6 +8,7 @@ import { PATH, type Point, tollBar } from '../map-scripts/post_road.ts';
 import { YARD_START } from '../map-scripts/yard.ts';
 import { Barks } from '../modules/calls/barks.ts';
 import { type BarkSet, Barked } from '../modules/calls/shared.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -80,7 +81,7 @@ test('every occasion in story.md for the four sets has at least two lines', () =
 });
 
 scenario('the guard shouts "Mossford" from the coach on the village call, once', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, road, coach, leadersAt } = await openRoad(world, 300);
   coach.startOnRoad(road, 100);
   await leadersAt(299);
@@ -94,7 +95,7 @@ scenario('the guard shouts "Mossford" from the coach on the village call, once',
 });
 
 scenario('the guard praises a clean swap, scorns a flung bag and says so at the quay', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, road, coach, leadersAt } = await openRoad(world, 330);
   const id = alice.self().id as EntityId;
   expect(world.server.modules.use('inventory').give(id, 'night-mail:bag_up')).toBe(0);
@@ -117,7 +118,7 @@ scenario('the guard shouts what blocks the road, no more than once in 4 seconds'
     ['gate', 'alarm_gate'],
     ['branch', 'alarm_branch'],
   ] as const) {
-    const world = await t.startGame(game);
+    const world = await sharedRoad(t.startGame(game));
     const alice = await world.bot('alice', { history: 20_000 });
     const [x, y] = PATH[what === 'gate' ? 150 : 480] as Point;
     await put(world, alice, [x + 2, y + 2]);
@@ -135,7 +136,7 @@ scenario('the guard shouts what blocks the road, no more than once in 4 seconds'
 }, 60_000);
 
 scenario('a keeper answers the bell, a second ring, the opening and the closing, from his own lodge', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const alice = await world.bot('alice', { history: 20_000 });
   for (const bar of ['hartle_bar', 'nettle_bar'] as const) {
     const before = said(alice, 'toll_keeper').length;
@@ -162,7 +163,7 @@ scenario('a keeper answers the bell, a second ring, the opening and the closing,
 });
 
 scenario('a postmaster has a line for the player who takes a bag and the one who delivers, and nobody else sees it', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const [alice, bob] = [await world.bot('alice'), await world.bot('bob')];
   const road = world.instance(ROAD) as MapInstance;
   await put(world, alice, [68, 107]);
@@ -183,7 +184,7 @@ scenario('a postmaster has a line for the player who takes a bag and the one who
 });
 
 scenario('Mrs Stott hires a new player, and blames a crew whose coach was stopped, once', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const alice = await world.bot('alice', { history: 20_000 });
   await world.advance({ ticks: 1 });
   expect(said(alice, 'landlady')).toMatchObject([{ entity: alice.find('Mrs Stott')?.id, occasion: 'hiring' }]);

@@ -48,6 +48,7 @@ export default defineGame({
       },
     ],
     [parties, { maxSize: 5 }],
+    // Each crew has its own road. An empty one closes after 60 seconds (R22), and there is room for 100 (R30).
     [instances, { emptyLifetimeMs: 60_000, maxInstances: 100 }],
     [lighting, { defaultMap: 'none' }],
     [audio, { maxVoices: 16, musicVolume: 0.5, effectsVolume: 1 }],

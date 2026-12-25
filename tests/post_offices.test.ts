@@ -8,6 +8,7 @@ import { expect } from 'vitest';
 import { office, type Point } from '../map-scripts/post_road.ts';
 import { type BarkSet, Barked } from '../modules/calls/shared.ts';
 import { OfficeCounter } from '../modules/run/shared.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -67,7 +68,7 @@ function setUp(world: TestWorld) {
 
 for (const village of VILLAGES)
   scenario(`R8: ${village} office gives its one up bag, then has none left`, async (t) => {
-    const world = await t.startGame(game);
+    const world = await sharedRoad(t.startGame(game));
     const { empty } = setUp(world);
     const alice = await world.bot('alice');
     const bob = await world.bot('bob');
@@ -112,7 +113,7 @@ for (const village of VILLAGES)
   });
 
 scenario('R7, R8: a counter refuses a player who already carries a bag, and keeps its own', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { give } = setUp(world);
   const alice = await world.bot('alice');
   await put(world, alice, tiles('mossford').inside);
@@ -125,7 +126,7 @@ scenario('R7, R8: a counter refuses a player who already carries a bag, and keep
 });
 
 scenario("R12: the Mossford bag is refused on Nettlecombe's doorstep and scores 10 on Mossford's", async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { run, road, give } = setUp(world);
   const alice = await world.bot('alice');
   const bob = await world.bot('bob');
@@ -163,7 +164,7 @@ scenario("R12: the Mossford bag is refused on Nettlecombe's doorstep and scores 
 });
 
 scenario("R12: every other village takes its own bag", async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { run, road, give } = setUp(world);
   const alice = await world.bot('alice');
   for (const village of VILLAGES.slice(1)) {
@@ -176,7 +177,7 @@ scenario("R12: every other village takes its own bag", async (t) => {
 });
 
 scenario('R8: each copy of the road has its own bags and its own score', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { run, road } = setUp(world);
   const copy = world.server.world.instances.create(ROAD as MapInstance['mapId'], 'crew');
   const bags = (instance: MapInstance) =>

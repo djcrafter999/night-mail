@@ -5,6 +5,7 @@ import { expect } from 'vitest';
 import { PATH, type Point } from '../map-scripts/post_road.ts';
 import type {} from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
@@ -29,7 +30,7 @@ function openRoad(world: TestWorld) {
 
 for (const paceMs of [300, 280, 240])
   scenario(`R1, R27: at ${paceMs} ms a tile the coach runs from road tile 0 to 2,400 together and to time`, async (t) => {
-    const world = await t.startGame(game);
+    const world = await sharedRoad(t.startGame(game));
     const { road, coach } = openRoad(world);
     const { entities, tile } = coach.startOnRoad(road, paceMs);
     expect(tile).toBe(0);
@@ -63,7 +64,7 @@ for (const paceMs of [300, 280, 240])
   });
 
 scenario('R27: a player beside the road cannot step onto a tile of the coach, and can once it is by', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach } = openRoad(world);
   const alice = await world.bot('alice');
   // Beside a bend, at road tile 60, where the coach turns south.
@@ -89,7 +90,7 @@ scenario('R27: a player beside the road cannot step onto a tile of the coach, an
 });
 
 scenario('R1: only the copy of the map a player is in gets the coach, and only a map with a road has one', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { road, coach } = openRoad(world);
   await world.bot('alice');
   expect(world.command('coach:road alice')).toMatchObject({ ok: false, output: expect.stringContaining('no road.path') });

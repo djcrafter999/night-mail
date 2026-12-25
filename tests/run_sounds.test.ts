@@ -10,6 +10,7 @@ import { PATH, type Point } from '../map-scripts/post_road.ts';
 import type {} from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
 import { CLOCK_STRIKES_MS } from '../modules/run/shared.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 
@@ -42,7 +43,7 @@ async function openRoad(world: TestWorld, at: number) {
 
 scenario('the hooves are held back while a horn call plays, and sound at the leaders the rest of the time', async (t) => {
   for (const paceMs of [300, 240]) {
-    const world = await t.startGame(game);
+    const world = await sharedRoad(t.startGame(game));
     const { alice, road, coach, roadworks } = await openRoad(world, 200);
     // On the way are the gate call for Hartle Bar, at tile 90, the village call for Mossford, at 300, and at last a block.
     const [bx, by] = roadTile(400);
@@ -70,7 +71,7 @@ scenario('the hooves are held back while a horn call plays, and sound at the lea
 });
 
 scenario('R3, R4: the clock strikes before the coach leaves, and halting hooves are heard once when it is stopped', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, road, coach, roadworks } = await openRoad(world, 20);
   const [bx, by] = roadTile(40);
   roadworks.block(road, [{ x: bx, y: by, floor: 0 }]);
@@ -90,7 +91,7 @@ scenario('R3, R4: the clock strikes before the coach leaves, and halting hooves 
 });
 
 scenario('a coach that reaches the end of its road is cheered once', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const { alice, road, coach } = await openRoad(world, 20);
   const path: FloorPoint[] = PATH.slice(0, 30).map(([x, y]) => ({ x, y, floor: 0 }));
   coach.start(road, { path, paceMs: 300 });

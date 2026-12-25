@@ -8,6 +8,7 @@ import { NIGHT, office, PATH, type Point, QUAY_LAMP, tollBar } from '../map-scri
 import { YARD_PLACES } from '../map-scripts/yard.ts';
 import type {} from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
+import { sharedRoad } from '../modules/shared/test_road.ts';
 
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 
@@ -29,7 +30,7 @@ const lightSeen = (bot: Bot, id: number): number => {
 };
 
 scenario('R28: each player on the road carries a light of radius 4, and a player elsewhere none', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const alice = await world.bot('alice');
   const bob = await world.bot('bob');
   const carol = await world.bot('carol');
@@ -53,7 +54,7 @@ scenario('R28: each player on the road carries a light of radius 4, and a player
 });
 
 scenario('The road is dark, and the coach carries its lamps on the body', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const road = world.instance(ROAD) as MapInstance;
   expect(road.map.meta.properties['lighting']).toEqual({ ambient: NIGHT });
   const alice = await world.bot('alice');
@@ -66,7 +67,7 @@ scenario('The road is dark, and the coach carries its lamps on the body', async 
 });
 
 scenario("R13: a lodge's light comes on at the bell and goes off when the gate closes", async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const alice = await world.bot('alice');
   const road = world.instance(ROAD) as MapInstance;
   const roadworks = world.server.modules.use('roadworks');
@@ -98,7 +99,7 @@ scenario("R13: a lodge's light comes on at the bell and goes off when the gate c
 });
 
 scenario('every office door has a pale blue light, and the quay a green one', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const road = world.instance(ROAD) as MapInstance;
   const lightAt = ([x, y]: Point) =>
     road.index.at(x, y, 0).flatMap((id) => {
@@ -111,7 +112,7 @@ scenario('every office door has a pale blue light, and the quay a green one', as
 });
 
 scenario('windows in the villages and the yard are lit, and so is the brazier', async (t) => {
-  const world = await t.startGame(game);
+  const world = await sharedRoad(t.startGame(game));
   const alice = await world.bot('alice');
   /** The radius of the light each lit tile near the bot gives, by the tile's name. */
   const tileLight = (x: number, y: number): unknown => {

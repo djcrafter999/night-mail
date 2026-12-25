@@ -8,7 +8,7 @@ result (R19). Crews and the way home come with later issues (20, 22 and 23).
 ```ts
 import { run } from '#run';
 
-modules: [[run, {}]] // needs coach, inventory, lighting and roadworks
+modules: [[run, {}]] // needs coach, instances, inventory, lighting and roadworks
 ```
 
 ## Night cards
@@ -51,10 +51,24 @@ alone (issue 24) will choose instead.
   delivered, a clean swap in every village and the quay. It counts the bags the
   copy opened with, which the night card sets now and the crew's size will too
   (issue 36): 170 for 12 bags, 230 for 18.
-- A copy of the road starts one run by itself. Until each crew has its own
-  copy (issue 20), restart `flagstone dev` to play again, or use
-  `coach:road <player>`, which starts a new run without putting back gates,
-  bags or branches.
+- Each party has its own copy of the road, and a player without a party has one
+  alone (`instancePolicy` in the map, the engine's `instances` module). A copy
+  starts one run by itself. `coach:road <player>` starts another without putting
+  back gates, bags or branches.
+- The crew is whoever is on the copy when the coach leaves (R3), and stays the
+  same whoever logs out (R22). If nobody is there then, no coach leaves, and the
+  next to arrive starts a new count.
+- A member who logs back in while the copy runs is back on the road. If the run
+  ended while they were away, they are sent its result.
+- A copy that has been empty for 60 seconds is closed, and its run has no score.
+  That is `emptyLifetimeMs` of the `instances` module in `flagstone.config.ts`. A
+  character who logs in after that, or after a server restart, is put back in the
+  yard, without the mailbag they carried.
+- A party member who goes through the gate after the coach has left is not in the
+  crew and is sent back to the yard.
+- With 100 copies running (`maxInstances`), the yard gate refuses a new crew (R30)
+  and puts whoever tries a step back.
+  Members of a crew that has a copy still get in.
 - A character who carries a mailbag (an item tagged `mailbag`) is refused
   a second: `inventory:pickUp` is rejected with `one_bag`, and "You've only
   two arms." floats over them, for them alone.
@@ -107,6 +121,8 @@ each village, at the ends of its limits. `roadTile` counts along the map's
 - `run:bagAboard` `{ entity, cleanSwap, points }`, `run:bagCaught`
   `{ entity, village, cleanSwap }` and `run:bagFlung` `{ village, at }`: the
   same, at the coach. A clean swap sends both of the first two.
+- `run:turnedAway` `{ text }`: sent to a player in the yard whom the road had no
+  place for, and why.
 - `run:coachLeaves` `{ atMs }`: sent to a player who arrives before the coach
   has left: when it will, in server time (`ctx.clock()` in the browser).
 - `run:clockStrikes` `{ at }`: sent to everyone on the copy 4 seconds before the
@@ -125,6 +141,10 @@ each village, at the ends of its limits. `roadTile` counts along the map's
 ## API (`ctx.use('run')`)
 
 `card(instance)`: the night card that copy of the map was set up from.
+
+`crew(instance)`: the run's crew list, `{ character, name }` for each. `character`
+is the ID in the engine's `PlayerControlled`, which outlives a logout; the entity
+does not. Empty before a coach starts; a new coach has a new crew.
 
 `carriedBag(entity)`: the item ID of the mailbag a character carries, or
 `undefined`.

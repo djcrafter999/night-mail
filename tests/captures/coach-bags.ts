@@ -1,5 +1,6 @@
 import { capture } from '@flagstone-engine/cli';
 import { Position, Sprite } from '@flagstone-engine/sim';
+import { joinParty } from './party.ts';
 
 /**
  * An up bag thrown aboard on the open road, then a clean swap in Mossford,
@@ -10,6 +11,7 @@ export const coachBags = capture(async (c) => {
   const me = c.player.name;
   // A second player beside the first, who sees where the coach is: writing a GIF holds the server up, so a clock would not do.
   const mate = await c.bot('mate');
+  await joinParty(c, mate);
   const go = async (x: number, y: number) => {
     await c.admin(`teleport ${me} ${x} ${y} 0 night-mail:post_road`);
     await c.admin(`teleport mate ${x + 1} ${y - 4} 0 night-mail:post_road`);

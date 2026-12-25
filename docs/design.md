@@ -413,7 +413,8 @@ from the kit-rpg preset: it lists its six modules one by one.
   by name. If playtests in M6 show strangers cannot find a crew, turning
   chat on for the yard is the first thing to propose, and it needs
   Jacob's yes because it makes seven modules.
-- Is a view radius of 16 tiles enough for the lamps to "come round the
-  bend", or should the game set 20? Decide from M1's capture.
+- Decided from M1's capture: a view radius of 16 tiles is too small for the
+  lamps to "come round the bend", and so is 20 on a laptop's screen. The
+  game sets 30 (see `engine-notes.md`, "View radius").
 - If a queued step for a player glides well (see `engine-notes.md`),
   should being bowled over become a two-tile shove? Not needed for launch.

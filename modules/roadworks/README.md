@@ -21,6 +21,7 @@ module, which gates watch, `lighting`, and `npc` for the sheep.
   both counts, not the share already done: help after 2 of 4 seconds clears a branch
   0.75 seconds later. When the helper leaves, the rest goes at the slow speed
   again. Meanwhile the rings are blue instead of gold and all show the fullest count.
+  A bridge lamp goes no faster for two. Its one ring shows the fullest count too, in gold.
 - **Toll gates (R13).** Closed at the start of every copy. The bell wakes the
   keeper: the gate opens 8 seconds later and closes after another 45, unless
   the coach's leaders are within 10 road tiles or the coach is on it. Once the

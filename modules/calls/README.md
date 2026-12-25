@@ -12,7 +12,7 @@ modules: [[calls, {}]] // needs coach, inventory, npc, roadworks and run
 
 `tipEveryMs` (default 8000) is the time from one line of the pickets to the next.
 `barkMs` (default 4000) is how long a line shows. A line that would lie across an
-open window moves up to just above it, if there is room.
+open window moves up to just above it, if there is room, or else to just beside it.
 
 ## Bark sets
 

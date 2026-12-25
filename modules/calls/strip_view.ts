@@ -33,8 +33,9 @@ const DOT = 15;
 const INK = '#1c1a16';
 const PAPER = '#f1ead6';
 const CLOSED = '#b3261e';
-const WAKING = '#c77700';
-const OPEN = '#1d7a4a';
+// The names of the bars are written in these too, so each has a contrast of at least 4.5 to 1 on the paper.
+const WAKING = '#955200';
+const OPEN = '#1a7044';
 
 /** The strip's rows, from its top, in pixels: village names, the line and the other way at a fork, bar names. */
 const HEIGHT = 50;
@@ -44,6 +45,8 @@ const LINE_Y = 25;
 const OTHER_WAY_Y = 34;
 /** From the ends of the strip to the ends of the road. */
 const MARGIN = 14;
+/** From this width there is room for the names at 12 px. On a narrower strip they are 10 px, or they would run into each other. */
+const WIDE = 750;
 /** The calls hang under the strip, in rows of this height. The first is clear of the docks at the top. */
 const CALL_ROW = 20;
 
@@ -89,11 +92,11 @@ function piece(css: string, text = ''): HTMLElement {
   return el;
 }
 /** A label whose middle is at `x`. */
-const label = (x: number, top: number, text: string, css = ''): HTMLElement =>
-  piece(`left:${x}px;top:${top}px;transform:translateX(-50%);white-space:nowrap;font-size:10px;line-height:12px;font-weight:600;${css}`, text);
+const label = (x: number, top: number, text: string, size: number, css = ''): HTMLElement =>
+  piece(`left:${x}px;top:${top}px;transform:translateX(-50%);white-space:nowrap;font-size:${size}px;line-height:12px;font-weight:600;${css}`, text);
 
 /** The marks that lie still: the line, villages, forks, bridges, washouts and toll bars. `x` turns a road tile into pixels. */
-function drawRoad({ length, bars, villages, forks, bridges, washouts }: Road, x: (roadTile: number) => number): HTMLElement[] {
+function drawRoad({ length, bars, villages, forks, bridges, washouts }: Road, x: (roadTile: number) => number, nameSize: number): HTMLElement[] {
   const line = `background:${INK};height:3px`;
   return [
     piece(`left:${x(0)}px;width:${x(length) - x(0)}px;top:${LINE_Y - 1}px;${line}`),
@@ -129,7 +132,7 @@ function drawRoad({ length, bars, villages, forks, bridges, washouts }: Road, x:
     ...villages.flatMap(({ name, near, far }) => {
       const limits = piece(`left:${x(near)}px;width:${Math.max(4, x(far) - x(near))}px;top:${LINE_Y - 4}px;height:9px;background:${INK};border-radius:2px`);
       limits.dataset['village'] = name;
-      return [limits, label((x(near) + x(far)) / 2, 4, name)];
+      return [limits, label((x(near) + x(far)) / 2, 3, name, nameSize)];
     }),
     ...bars.flatMap(({ name, roadTile, state }) => {
       // A closed bar lies right across the line. An open one leaves its two posts.
@@ -140,7 +143,7 @@ function drawRoad({ length, bars, villages, forks, bridges, washouts }: Road, x:
       } else bar.style.background = state === 'waking' ? `repeating-linear-gradient(${color} 0 3px,${PAPER} 3px 5px)` : color;
       bar.dataset['bar'] = name;
       bar.dataset['state'] = state;
-      return [bar, label(x(roadTile), 37, name, `color:${color}`)];
+      return [bar, label(x(roadTile), 37, name, nameSize, `color:${color}`)];
     }),
   ];
 }
@@ -213,7 +216,7 @@ export class StripPanel {
     const key = JSON.stringify([width, strip]);
     if (key === this.drawn) return;
     this.drawn = key;
-    this.still.replaceChildren(...drawRoad(road, x), ...(road.coach === null ? [] : [drawCoach(road.coach, road.coachOtherWay, x)]));
+    this.still.replaceChildren(...drawRoad(road, x, width < WIDE ? 10 : 12), ...(road.coach === null ? [] : [drawCoach(road.coach, road.coachOtherWay, x)]));
 
     for (const [entity, dot] of this.dots)
       if (!crew.some((c) => c.entity === entity)) {

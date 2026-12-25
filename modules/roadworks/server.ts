@@ -190,6 +190,9 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
             instance.entities.set(player, Hold, { now: hold });
           }
           if (nowMs() < hold.startMs + hold.ms) continue;
+          // Everyone who held it is done, or a bar swung by one would be swung back by the next.
+          if (hold.entity !== null)
+            for (const other of instance.entities.with(Hold)) if (holding(other)?.entity === hold.entity) endHold(instance, other);
           endHold(instance, player);
           feature.use(player);
         }

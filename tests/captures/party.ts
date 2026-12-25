@@ -1,4 +1,5 @@
 import type { CaptureContext } from '@flagstone-engine/cli';
+import { PartyFrame } from '@flagstone-engine/parties/shared';
 
 type Bot = Awaited<ReturnType<CaptureContext['bot']>>;
 
@@ -9,5 +10,5 @@ export async function joinParty(c: CaptureContext, bot: Bot): Promise<void> {
   await c.waitFor(async () => (await c.player.panel('parties:invites')) !== null, { message: 'no invitation showed' });
   await c.player.press('Tab');
   await c.player.press('Enter');
-  await c.waitFor(() => bot.events().some((e) => e.name === 'parties:joined'), { message: 'the player did not join' });
+  await c.waitFor(() => bot.self().get(PartyFrame) != null, { message: 'the player did not join' });
 }

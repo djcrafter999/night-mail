@@ -114,6 +114,10 @@ each village, at the ends of its limits. `roadTile` counts along the map's
   place for, and why.
 - `run:coachLeaves` `{ atMs }`: sent to a player who arrives before the coach
   has left: when it will, in server time (`ctx.clock()` in the browser).
+- `run:clockStrikes` `{ at }`: sent to everyone on the copy 4 seconds before the
+  coach leaves (`CLOCK_STRIKES_MS`). `night-mail:run_start` plays on it: four
+  strokes of the yard clock, and the guard's first call follows. A coach an admin
+  starts has no clock.
 - `run:ended` `{ aboard, delivered, score, stoppedAt? }`: once a run, to
   everyone on the copy. `stoppedAt` is the place, and absent if nothing
   stopped the coach.

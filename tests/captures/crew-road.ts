@@ -23,5 +23,5 @@ export const crewRoad = capture(async (c) => {
   const out = ((await c.player.panel('run:start')) ?? '') !== '';
   await c.shot(out ? 'crew-road-arrived' : 'road-full');
   await c.stop(out ? 'crew-road' : 'road-full');
-  if (out) c.expect(stranger.entities().every((e) => e.id === stranger.self().id || e.name !== 'mate'), 'the stranger has the road alone');
+  if (out) c.expect(stranger.find('mate') === undefined && mate.find('stranger') === undefined, 'the stranger has the road alone');
 });

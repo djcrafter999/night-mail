@@ -4,8 +4,10 @@ import type { EntityId } from '@flagstone-engine/schema';
 import { type MapInstance, Position } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
-import { NIGHT, PATH, type Point } from '../map-scripts/post_road.ts';
+import { NIGHT, office, PATH, type Point, QUAY_LAMP, tollBar } from '../map-scripts/post_road.ts';
+import { YARD_PLACES } from '../map-scripts/yard.ts';
 import type {} from '../modules/coach/shared.ts';
+import type {} from '../modules/roadworks/shared.ts';
 import { sharedRoad } from '../modules/shared/test_road.ts';
 
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
@@ -62,4 +64,73 @@ scenario('The road is dark, and the coach carries its lamps on the body', async 
   expect(entities.map((id) => lightSeen(alice, id))).toEqual([0, 0, 6]);
   const body = road.entities.get(entities[2] as EntityId, Position);
   expect(body?.x).toBeGreaterThan(startX);
+});
+
+scenario("R13: a lodge's light comes on at the bell and goes off when the gate closes", async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const alice = await world.bot('alice');
+  const road = world.instance(ROAD) as MapInstance;
+  const roadworks = world.server.modules.use('roadworks');
+  const gate = () => roadworks.gates(road).find((g) => g.name === 'Hartle Bar');
+  const id = gate()?.entity as EntityId;
+  // The run's coach would close the gate for good: it is stopped far down the road.
+  const [stopX, stopY] = PATH[50] as Point;
+  roadworks.block(road, [{ x: stopX, y: stopY, floor: 0 }]);
+  const [x, y] = tollBar('hartle_bar').bell;
+  await go(world, alice, 'alice', ROAD, x - 1, y);
+  expect(lightSeen(alice, id)).toBe(0);
+  // Twice, because the bell can be rung again.
+  for (let round = 0; round < 2; round++) {
+    expect(await alice.intent('roadworks:action', {})).toEqual({ ok: true });
+    await world.advance({ ticks: 1 });
+    expect([gate()?.state, lightSeen(alice, id)]).toEqual(['waking', 3]);
+    const lit = new Set<string | undefined>();
+    while (gate()?.state !== 'closed') {
+      await world.advance({ ticks: 1 });
+      if (lightSeen(alice, id) === 3) lit.add(gate()?.state);
+    }
+    expect(lit).toEqual(new Set(['waking', 'open']));
+    await world.advance({ ticks: 1 });
+    expect(lightSeen(alice, id)).toBe(0);
+  }
+  // No other lodge woke up.
+  for (const { entity, name } of roadworks.gates(road))
+    if (name !== 'Hartle Bar') expect(road.entities.get(entity, LightSource), name).toBeUndefined();
+});
+
+scenario('every office door has a pale blue light, and the quay a green one', async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const road = world.instance(ROAD) as MapInstance;
+  const lightAt = ([x, y]: Point) =>
+    road.index.at(x, y, 0).flatMap((id) => {
+      const light = road.entities.get(id, LightSource);
+      return light === undefined ? [] : [[light.radius, light.color]];
+    });
+  for (const village of ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'] as const)
+    expect(lightAt(office(village).door), village).toEqual([[4, '#a9c8ff']]);
+  expect(lightAt(QUAY_LAMP)).toEqual([[7, '#5cff8c']]);
+});
+
+scenario('windows in the villages and the yard are lit, and so is the brazier', async (t) => {
+  const world = await sharedRoad(t.startGame(game));
+  const alice = await world.bot('alice');
+  /** The radius of the light each lit tile near the bot gives, by the tile's name. */
+  const tileLight = (x: number, y: number): unknown => {
+    const { map } = world.instance(alice.mapId() as MapInstance['mapId']) as MapInstance;
+    const gid = alice.mirror.tileAt(x, y);
+    let first = 1;
+    for (const id of map.meta.tilesets) {
+      const set = world.server.world.project.tilesets.get(id);
+      if (set !== undefined && gid < first + set.count) return set.tiles[String(gid - first)]?.properties?.['light'];
+      first += set?.count ?? 0;
+    }
+    return undefined;
+  };
+  const [bx, by] = YARD_PLACES.brazier;
+  expect(tileLight(bx, by)).toMatchObject({ radius: 5 });
+  expect(tileLight(18, 10)).toMatchObject({ radius: 2 });
+  // The first cottage east of Mossford's street: windows at its second and fourth tiles.
+  const [mx, my] = PATH[330] as Point;
+  await go(world, alice, 'alice', ROAD, mx + 7, my - 3);
+  expect([7, 8, 9, 10, 11].map((dx) => tileLight(mx + dx, my - 5) !== undefined)).toEqual([false, true, false, true, false]);
 });

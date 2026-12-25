@@ -4,7 +4,16 @@ import { defineSystem, type MapInstance, PlayerControlled } from '@flagstone-eng
 import { behindStart, roadOf } from '../coach/path.ts';
 import { CHAIN_LENGTH } from '../coach/shared.ts';
 import { putOn } from '../shared/moves.ts';
-import { BAG_POINTS, CoachLeaves, HEAD_START_MS, type RunApi, RunEnded, type runModule } from './shared.ts';
+import {
+  BAG_POINTS,
+  CLOCK_STRIKES_MS,
+  ClockStrikes,
+  CoachLeaves,
+  HEAD_START_MS,
+  type RunApi,
+  RunEnded,
+  type runModule,
+} from './shared.ts';
 
 /** How long a player who stands where the coach appears takes to slide aside. */
 const ASIDE_MS = 200;
@@ -54,8 +63,14 @@ export function startAndEnd(
       after: ['core:movement'],
       before: ['coach:drive'],
       run: (instance) => {
+        const tick = leaves.get(instance);
         // A coach an admin has already sent off is this copy's coach.
-        if (instance.tick !== leaves.get(instance) || coach.status(instance) !== undefined) return;
+        if (tick === undefined || coach.status(instance) !== undefined) return;
+        if (instance.tick === tick - instance.ticksFor(CLOCK_STRIKES_MS)) {
+          const [start] = roadOf(instance.map.meta.properties) ?? [];
+          if (start !== undefined) instance.events.emit(ClockStrikes, { at: start });
+        }
+        if (instance.tick !== tick) return;
         if (!world.instances.hasPlayers(instance)) {
           // Everyone left during the count: there is no crew, and the next to arrive starts a new count.
           leaves.delete(instance);

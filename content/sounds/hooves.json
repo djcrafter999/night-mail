@@ -1,0 +1,1 @@
+{ "file": "hooves.ogg", "range": 24, "volume": 0.7, "on": [{ "event": "coach:hooves", "at": "at" }] }

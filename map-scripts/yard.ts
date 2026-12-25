@@ -41,6 +41,16 @@ export const YARD_PLACES = {
   brazier: [18, 21],
 } as const satisfies Record<string, Point>;
 
+/**
+ * Who stands where. The pickets wander 1 tile, which leaves the inn door, the
+ * boards and the south side of the brazier clear.
+ */
+export const YARD_PEOPLE = {
+  landlady: [[21, FRONT + 1]],
+  picket_leader: [[17, 20]],
+  picket: [[15, 22], [18, 18], [21, 20], [20, 24]],
+} as const satisfies Record<string, readonly Point[]>;
+
 const T = {
   grass: 'placeholder/0',
   tree: 'placeholder/6',
@@ -125,5 +135,15 @@ export function buildYard(b: MapBuilder): string {
       props: { to: { map: 'night-mail:post_road', x: ARRIVAL[0], y: ARRIVAL[1] } },
     }),
   );
+  for (const [npc, homes] of Object.entries(YARD_PEOPLE))
+    homes.forEach(([x, y], i) =>
+      map.place({
+        id: homes.length === 1 ? npc : `${npc}_${i + 1}`,
+        type: 'npc_spawner',
+        x,
+        y,
+        props: { npc: `night-mail:${npc}` },
+      }),
+    );
   return 'Built the yard of The Stopped Clock.';
 }

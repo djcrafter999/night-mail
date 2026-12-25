@@ -178,6 +178,28 @@ export function signs(village: keyof typeof VILLAGES): { roadTile: number; at: P
   });
 }
 
+/**
+ * Where the villagers of each village live, as tiles east and south of the
+ * road tile the office is across from. They wander 3 tiles from here, so a
+ * home is 5 or more from the coach's path (they come to the verge, never onto
+ * the road) and more than 3 from a lane, a street or an office door, where one
+ * standing still would shut a runner out.
+ */
+const VILLAGER_HOMES: Record<keyof typeof VILLAGES, readonly Point[]> = {
+  mossford: [[-14, -6], [13, -6], [-17, 5], [12, 5]],
+  nettlecombe: [[-4, -6], [12, -6], [22, 9]],
+  hobbs_end: [[-15, -6], [6, -6], [0, 6]],
+  crowle: [[-14, -6], [14, -6], [-17, 6], [11, 6]],
+  thrush_hill: [[-4, -6], [-7, 10], [7, 12]],
+  dunmere: [[-4, 6], [12, 6]],
+};
+
+/** The homes of a village's villagers, on the map. */
+export function villagers(village: keyof typeof VILLAGES): Point[] {
+  const [x, y] = roadTile(VILLAGES[village].at);
+  return VILLAGER_HOMES[village].map(([dx, dy]) => [x + dx, y + dy]);
+}
+
 /** The toll bars, by the road tile their gate lies across. */
 const TOLL_BARS = {
   hartle_bar: { name: 'Hartle Bar', at: 150 },
@@ -224,6 +246,13 @@ export const HILL_PATH: readonly Point[] = walk(roadTile(1440), [
   ['east', 59],
 ]);
 
+/** `night-mail:light_office`, at each office door: the one pale blue light on the road, so a runner in a field can aim for it. */
+export const OFFICE_LIGHT = { radius: 4, color: '#a9c8ff', intensity: 1 } as const;
+/** `night-mail:light_quay`, the packet boat's lamp. */
+export const QUAY_LIGHT = { radius: 7, color: '#5cff8c', intensity: 1 } as const;
+/** Where the packet boat's lamp hangs: over the water, just off the end of the road. */
+export const QUAY_LAMP: Point = [roadTile(2400)[0] + 6, roadTile(2400)[1]];
+
 /** Fields reach this far from the road. Past that is woodland. */
 const FIELD_DEPTH = 24;
 /**
@@ -253,9 +282,10 @@ const T = {
   bell: 'countryside/8',
   marsh: 'countryside/10',
   planks: 'countryside/11',
+  window: 'countryside/12',
 } as const;
 type Tile = keyof typeof T;
-const BLOCKING: ReadonlySet<Tile> = new Set(['wall', 'water', 'tree', 'roof', 'hedge', 'counter', 'bell']);
+const BLOCKING: ReadonlySet<Tile> = new Set(['wall', 'water', 'tree', 'roof', 'hedge', 'counter', 'bell', 'window']);
 
 /** Repeatable noise in [0, 1) for a cell, so the map is the same on every run. */
 function noise(x: number, y: number, seed: number): number {
@@ -385,10 +415,11 @@ function drawOffice(land: Land, village: keyof typeof VILLAGES): void {
   land.set(x, y, 'door');
 }
 
-/** A cottage, 5 by 4, that nobody goes into. */
+/** A cottage, 5 by 4, that nobody goes into. Its two windows are lit: the tile itself gives the light. */
 function drawCottage(land: Land, x: number, y: number): void {
   land.rect(x, y, 5, 3, 'roof');
   land.rect(x, y + 3, 5, 1, 'wall');
+  for (const dx of [1, 3]) land.set(x + dx, y + 3, 'window');
 }
 
 function drawVillages(land: Land): void {
@@ -539,6 +570,7 @@ export function buildPostRoad(b: MapBuilder): string {
       }),
     );
     map.place({ id: `counter_${village}`, type: 'office_counter', ...at(counter), props: { village } });
+    map.place({ id: `light_office_${village}`, type: 'light', ...at(door), props: { ...OFFICE_LIGHT } });
     // The doorstep script reads the village from this ID.
     map.place({ id: `doorstep_${village}`, type: 'trigger', ...at(door), props: { onEnter: 'night-mail:office_doorstep' } });
     map.place({
@@ -547,6 +579,15 @@ export function buildPostRoad(b: MapBuilder): string {
       ...at(postmaster),
       props: { npc: `night-mail:postmaster_${village}` },
     });
+    villagers(village).forEach((home, i) =>
+      map.place({
+        id: `villager_${village}_${i + 1}`,
+        type: 'npc_spawner',
+        ...at(home),
+        props: { npc: 'night-mail:villager' },
+      }),
+    );
   }
+  map.place({ id: 'light_quay', type: 'light', x: QUAY_LAMP[0], y: QUAY_LAMP[1], props: { ...QUAY_LIGHT } });
   return `Built the post road (road tiles 0 to ${PATH.length - 1}).`;
 }

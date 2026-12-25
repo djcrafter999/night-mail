@@ -124,7 +124,9 @@ trying modules out, which no player reaches: tests take a bot there with
   engine also sends it to every client that enters the map.
 - **Lights.** Lights are not content with IDs, so their settings are
   constants in the module that lights them:
-  `COACH_LAMP` in `coach`, `LANTERN` in `run`. A light is not saved with the
+  `COACH_LAMP` in `coach`, `LANTERN` in `run`, `LODGE_LIGHT` in `roadworks`.
+  Lights that never change are tile properties or placed `light` entities; see
+  `content.md`, "Lights". A light is not saved with the
   character: `run` sets it each time a player arrives on a map.
 - **Guards.** One refuses a pick-up that would give a second bag. One
   refuses a player's steps while bowled over or tripped.
@@ -359,9 +361,19 @@ sent; all of these are still missing on v1.3.0.
 ### No sound loop that follows an entity
 
 - **Needed for:** the coach's hooves and wheels, M2.
-- **Stand-in in the game:** a two-second positional sound replayed at
-  the coach's position.
-- **Engine's answer:** unconfirmed: not asked yet.
+- **Stand-in in the game:** a two-second positional sound replayed at the
+  leaders' tile: `CoachHooves` in `modules/coach/shared.ts`, marked
+  `ENGINE-GAP`. Remove it when a positional loop can follow an entity (issue
+  98).
+- **What it costs:** the sound stays where it began, so by its end the coach is
+  up to 7 tiles on. A sound cannot be cut short either, so the hooves
+  begin only if no horn call is due within their two seconds: they are silent
+  for a second before each plain call as well as during it. The one call they
+  can run under is an alarm nobody could foresee, for a block that appears close
+  ahead while they play.
+- **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25 in the source:
+  the browser's `loop(name, id)` takes no place, and the server has no loop
+  call. The request goes to flagstone-engine through the project manager.
 - **Message draft:** "audio: a positional loop attached to an
   entity". The browser API has named loops, but they are not positional
   and the server cannot start one on an entity. A loop that follows an
@@ -472,8 +484,8 @@ its issue here (label `engine`).
   found 2026-12-25). Whatever the sound's range, a player more than 16 tiles
   from the entity hears it as if it were beside them. It happens with
   `audio.play(id, entity)` and with a sound cued with `"at": "entity"`. The
-  game has no stand-in and needs none yet: all its sounds play at tiles. Keep
-  it so until the fix, above all for the hooves (issue 28). Issue 91.
+  game has no stand-in and needs none: all its sounds play at tiles, the
+  hooves too. Keep it so until the fix. Issue 91.
 
 The engine's changelog lists no fix after v1.3.0 (read 2026-12-25). The limits the plan must work round are under
 "Engine changes since the packet" and "Engine gaps".

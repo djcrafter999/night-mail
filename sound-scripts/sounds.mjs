@@ -1,11 +1,11 @@
 /**
- * The placeholder sounds of milestone 1: the guard's four horn calls, the
- * lodge bell, the toll gate and a mailbag landing. Issues 58 and 59 make the
- * final ones.
+ * The placeholder sounds: the guard's four horn calls, the lodge bell, the
+ * toll gate, a mailbag landing, the coach's hooves, and the start and the two
+ * ends of a run. Issues 58 and 59 make the final ones.
  *
  *   sh sound-scripts/build.sh    renders them and encodes content/sounds/*.ogg
  */
-import { BELL, buffer, bandpass, highpass, hz, lowpass, mix, noise, normalize, partials, reverb, shape, voice, wav } from './lib/synth.mjs';
+import { BELL, buffer, bandpass, highpass, hz, lowpass, mix, noise, normalize, partials, reverb, rng, seamless, shape, voice, wav } from './lib/synth.mjs';
 
 const out = (id, buf, peak) => wav(`data/audio-out/${id}.wav`, normalize(buf, peak));
 
@@ -50,4 +50,66 @@ horn('horn_alarm', [0, 1, 2, 3, 4, 5, 6].map((i) => [i * 0.135, 0.055]));
   mix(b, shape(bandpass(noise(0.25, 72), 900, 0.8), (s) => Math.exp(-s * 45)), 0.01, 0.25);
   partials(b, 0, 72, [[1, 0.5, 0.07]]);
   out('bag_thump', b, 0.7);
+}
+
+/** One hoof on a chalk road: a dull knock with a click on top. No two are quite alike. */
+const hoof = (b, t, gain, seed) => {
+  const r = rng(seed);
+  partials(b, t, 150 + r() * 18, [[1, 0.6, 0.03], [2.3, 0.3, 0.016]], { gain, attack: 0.002 });
+  mix(b, shape(bandpass(noise(0.08, seed + 1), 850 + r() * 150, 1.6), (s) => Math.exp(-s * 55)), t, gain * 1.1);
+};
+/** A pair of horses trotting: two beats close together, four times a second. */
+const trot = (b, from, beats, every, gain, seed) => {
+  for (let i = 0; i < beats; i++) {
+    hoof(b, from + i * every, gain * (i % 2 ? 0.8 : 1), seed + i * 4);
+    hoof(b, from + i * every + 0.055, gain * 0.55, seed + i * 4 + 2);
+  }
+};
+/** Iron tyres on chalk. */
+const wheels = (seconds, seed) => mix(lowpass(noise(seconds, seed, 'brown'), 260), bandpass(noise(seconds, seed + 1), 520, 0.7), 0, 0.08);
+
+{ // hooves: exactly two seconds and eight beats, so that one follows on from the last
+  const b = seamless(wheels(3, 81), 1);
+  shape(b, () => 0.3);
+  trot(b, 0.02, 8, 0.25, 0.8, 90);
+  out('hooves', b, 0.7);
+}
+{ // run_start: the yard clock strikes four, a second apart; the guard's first call comes on the fifth second
+  const b = buffer(5.5);
+  const clock = BELL.map(([ratio, amp, decay, detune]) => [ratio, amp, decay * 0.45, detune]);
+  for (const t of [0, 1, 2, 3]) {
+    partials(b, t, hz('F4'), clock, { gain: 0.4, attack: 0.003 });
+    mix(b, shape(lowpass(noise(0.06, 140 + t), 900), (s) => Math.exp(-s * 60)), t, 0.4);
+  }
+  shape(b, (s) => (s < 4 ? 1 : Math.exp(-(s - 4) * 3)));
+  out('run_start', reverb(b, { wet: 0.2 }), 0.75);
+}
+{ // run_finish: the packet's bell, rung in two pairs, and a cheer from the quay
+  const b = buffer(4.6);
+  const ship = BELL.map(([ratio, amp, decay, detune]) => [ratio, amp, decay * 0.3, detune]);
+  for (const t of [0, 0.28, 1, 1.28]) partials(b, t, hz('D5'), ship, { gain: 0.32, attack: 0.002 });
+  const cheer = buffer(3.6);
+  const r = rng(160);
+  for (let i = 0; i < 150; i++) {
+    const t = (r() + 1) * 1.35;
+    const length = 0.35 + (r() + 1) * 0.2;
+    const f = 420 + (r() + 1) * 230; // an open "ay"
+    const shout = shape(noise(length, 170 + i), (s) => Math.sin((Math.PI * s) / length));
+    mix(cheer, bandpass(Float32Array.from(shout), f, 5), t, 0.5);
+    mix(cheer, bandpass(shout, f * 2.6, 5), t, 0.3);
+  }
+  shape(cheer, (s) => Math.min(1, s / 0.5) * Math.exp(-Math.max(0, s - 1.4) * 1.3));
+  mix(b, cheer, 0.5, 0.5);
+  out('run_finish', reverb(b, { wet: 0.25 }), 0.8);
+}
+{ // coach_stopped: the hooves slow and halt, a breath of nothing, then one slow tick of a clock
+  const b = buffer(3.6);
+  [0, 0.27, 0.58, 0.95, 1.4].forEach((t, i) => {
+    hoof(b, t, 0.8 - i * 0.12, 400 + i * 4);
+    hoof(b, t + 0.07, 0.4 - i * 0.06, 402 + i * 4);
+  });
+  mix(b, shape(wheels(1.5, 430), (s) => Math.max(0, 1 - s / 1.5) ** 2), 0, 0.5);
+  mix(b, shape(bandpass(noise(0.1, 440), 1900, 5), (s) => Math.exp(-s * 70)), 2.6, 3);
+  partials(b, 2.6, 330, [[1, 0.5, 0.06], [2.7, 0.3, 0.03]], { attack: 0.001 });
+  out('coach_stopped', reverb(b, { wet: 0.22 }), 0.75);
 }

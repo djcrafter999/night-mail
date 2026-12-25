@@ -21,6 +21,9 @@ export const BAG_POINTS = 10;
 /** The time from the first player's arrival on the road to the coach leaving (R3). */
 export const HEAD_START_MS = 30_000;
 
+/** How long before the coach leaves the yard clock begins to strike: four strokes, a second apart, and then the horn. */
+export const CLOCK_STRIKES_MS = 4000;
+
 /** How long the result shows (R23). */
 export const RESULT_MS = 20_000;
 
@@ -136,6 +139,13 @@ export const CoachLeaves = defineEvent({
   broadcast: false,
 });
 
+/** The yard clock begins to strike (`night-mail:run_start`): the coach leaves in `CLOCK_STRIKES_MS`. `at` is road tile 0. */
+export const ClockStrikes = defineEvent({
+  name: 'run:clockStrikes',
+  schema: z.strictObject({ at: FloorPointSchema }),
+  broadcast: true,
+});
+
 /** The coach has stopped or come to the end of the road, and this is the result (R19, first form). */
 export const RunEnded = defineEvent({
   name: 'run:ended',
@@ -166,6 +176,7 @@ export const runModule = defineModule({
     ThrowRefused,
     PostmasterSays,
     CoachLeaves,
+    ClockStrikes,
     RunEnded,
   },
 });

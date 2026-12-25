@@ -51,6 +51,15 @@ horn('horn_alarm', [0, 1, 2, 3, 4, 5, 6].map((i) => [i * 0.135, 0.055]));
   partials(b, 0, 72, [[1, 0.5, 0.07]]);
   out('bag_thump', b, 0.7);
 }
+{ // sheep_bleat: one put-out "meh", a rough voice with a quick wobble
+  const b = buffer(0.95);
+  const wobble = (s) => 0.55 + 0.45 * Math.sin(2 * Math.PI * 8.5 * s);
+  const throat = buffer(0.75);
+  voice(throat, 0, 0.7, 330, { harmonics: [[1, 0.5], [2, 0.8], [3, 1], [4, 0.7], [5, 0.5], [6, 0.35], [7, 0.2], [8, 0.12]], gain: 0.3, attack: 0.05, release: 0.2 });
+  mix(throat, bandpass(noise(0.7, 75), 1300, 2), 0, 0.25);
+  mix(b, shape(throat, (s) => wobble(s) * Math.min(1, s / 0.04)), 0.02, 1);
+  out('sheep_bleat', lowpass(b, 3200), 0.7);
+}
 
 /** One hoof on a chalk road: a dull knock with a click on top. No two are quite alike. */
 const hoof = (b, t, gain, seed) => {

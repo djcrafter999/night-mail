@@ -6,6 +6,13 @@
 //   node art-scripts/bags.mjs
 //   npx flagstone art sprite data/art-out/bags.png --name bags --frame 32x32 \
 //     --anims 'idle=0;up=0;mossford=1;nettlecombe=2;hobbs_end=3;crowle=4;thrush_hill=5;dunmere=6;bell=7;shut=8'
+//
+// A bag on the ground is a sprite of its own, half the size and beside the feet of
+// whoever stands on its tile, so that neither hides the other. The frame starts at
+// the middle of the tile and hangs 8 px below it (the anchor), so that the name over the
+// bag clears the face of whoever stands there. The bag is 5 px further right:
+//   npx flagstone art sprite data/art-out/bag_lying.png --name bag_lying --frame 24x16 --anchor 0,0.5 \
+//     --anims 'idle=0;up=0;mossford=1;nettlecombe=2;hobbs_end=3;crowle=4;thrush_hill=5;dunmere=6'
 import { Canvas, scaleFor } from './lib/pixelkit.mjs';
 
 const TILE = 32; // flagstone.config.ts tileSize
@@ -78,3 +85,11 @@ marks.forEach((mark, frame) => {
 sheet.art(marks.length * GRID + 2, 5, BELL, palette);
 sheet.art((marks.length + 1) * GRID + 2, 4, SHUT_CARD, palette);
 sheet.save('data/art-out/bags.png', scaleFor(TILE, GRID));
+
+const LYING = { width: 24, x: 5 };
+const lying = new Canvas(LYING.width * marks.length, GRID);
+marks.forEach((mark, frame) => {
+  lying.art(frame * LYING.width + LYING.x, 0, SACK, palette);
+  lying.art(frame * LYING.width + LYING.x + 5, 8, mark, palette);
+});
+lying.save('data/art-out/bag_lying.png', 1);

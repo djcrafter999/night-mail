@@ -1,8 +1,10 @@
 import type { ClientContext, PanelHandle } from '@flagstone-engine/client';
 import type { z } from '@flagstone-engine/schema';
+import type { FloorPoint } from '@flagstone-engine/sim';
 import { HELP, HELP_INTRO } from './help_text.ts';
 import type { NightCard } from './night_card.ts';
-import { ChooseNightIntent, CrewNotice, HelpShown, type Lamp, NIGHT_BOARD_TILES, NightBoardOpened, NightBoardView, type runModule } from './shared.ts';
+import { button, element, PAPER } from './paper.ts';
+import { ChooseNightIntent, CrewNotice, HelpShown, isBeside, type Lamp, NIGHT_BOARD_TILES, NightBoardOpened, NightBoardView, type runModule } from './shared.ts';
 
 /** Why a night could not be picked. */
 const REFUSED: Readonly<Record<string, string>> = {
@@ -40,26 +42,6 @@ export function boardRows(cards: ReadonlyMap<string, NightCard>, view: z.output<
 }
 
 const LAMP_COLORS: Readonly<Record<Lamp, string>> = { tin: '#7d858c', brass: '#a8741a', gold: '#d99a00' };
-const PAPER = 'background:#f1ead6;color:#1c1a16;border-radius:3px;padding:6px 10px';
-const BUTTON = 'background:#1c1a16;color:#f1ead6;border:0;border-radius:3px;padding:3px 10px;font:inherit;font-weight:600;cursor:pointer';
-
-function element<K extends keyof HTMLElementTagNameMap>(tag: K, css: string, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  el.style.cssText = css;
-  el.append(...children);
-  return el;
-}
-
-function button(label: string, onClick: () => void): HTMLButtonElement {
-  const el = element('button', BUTTON, label);
-  el.type = 'button';
-  el.addEventListener('click', () => {
-    // Or the next Space or Enter would press it again.
-    el.blur();
-    onClick();
-  });
-  return el;
-}
 
 /** The line at the top of the board: who picks, or what a player alone gets (R29). */
 export function boardIntro({ leader, alone }: Pick<z.output<typeof NightBoardView.schema>, 'leader' | 'alone'>): string {
@@ -70,7 +52,7 @@ export function boardIntro({ leader, alone }: Pick<z.output<typeof NightBoardVie
 /** The night board (R3), the page "How the mail runs", and lines about the crew. */
 export function yardPanels(ctx: ClientContext<typeof runModule>): void {
   /** The left tile of the board that is being read. */
-  let boardAt: { readonly x: number; readonly y: number } | undefined;
+  let boardAt: FloorPoint | undefined;
   let refused = '';
 
   const help: PanelHandle = ctx.panel({
@@ -135,10 +117,8 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
         if (boardAt === undefined) return;
         const self = ctx.self();
         const me = self === null ? undefined : ctx.entity(self);
-        const at = me?.position;
         // Someone who walks off has done reading.
-        const near = at && Math.abs(at.y - boardAt.y) <= 1 && at.x >= boardAt.x - 1 && at.x <= boardAt.x + NIGHT_BOARD_TILES;
-        if (!near) {
+        if (!isBeside(me?.position, boardAt, NIGHT_BOARD_TILES)) {
           boardAt = undefined;
           board.close();
           return;

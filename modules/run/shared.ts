@@ -1,7 +1,7 @@
 import type {} from '@flagstone-engine/instances/shared';
 import type {} from '@flagstone-engine/inventory/shared';
 import { type EntityId, ref, z } from '@flagstone-engine/schema';
-import { defineComponent, defineEvent, defineIntent, defineModule, FloorPointSchema, type MapInstance } from '@flagstone-engine/sim';
+import { defineComponent, defineEvent, defineIntent, defineModule, type FloorPoint, FloorPointSchema, type MapInstance } from '@flagstone-engine/sim';
 import { type NightCard, NightCardSchema } from './night_card.ts';
 
 /** The tag in `content/items/` that makes an item a mailbag. */
@@ -84,6 +84,15 @@ export type RunConfig = z.output<typeof RunConfigSchema>;
 export const NightBoardSchema = z.strictObject({});
 export const NIGHT_BOARD_TILES = 2;
 
+/** Placed in a map as `crews_board`: the left tile of the best-crews board, which is `CREWS_BOARD_TILES` wide (R26). */
+export const CrewsBoardSchema = z.strictObject({});
+export const CREWS_BOARD_TILES = 2;
+
+/** Whether somebody stands beside a thing on a wall that is `tiles` wide, whose left tile is `left`. */
+export function isBeside(at: FloorPoint | undefined, left: FloorPoint, tiles: number): boolean {
+  return at !== undefined && at.floor === left.floor && Math.abs(at.y - left.y) <= 1 && at.x >= left.x - 1 && at.x <= left.x + tiles;
+}
+
 export const Lamp = z.enum(['tin', 'brass', 'gold']);
 export type Lamp = z.output<typeof Lamp>;
 
@@ -134,6 +143,20 @@ export const ChooseNightIntent = defineIntent({ name: 'run:chooseNight', schema:
 export const NightBoardOpened = defineEvent({
   name: 'run:nightBoardOpened',
   schema: z.strictObject({ at: FloorPointSchema }),
+  broadcast: false,
+});
+
+/** The two classes of crew on the best-crews board (R26): 2 or 3 at the start of the run, and 4 or 5. */
+export const CrewClass = z.enum(['small', 'large']);
+export type CrewClass = z.output<typeof CrewClass>;
+
+/** A run on the best-crews board, as players see it. `horn`: everyone in the crew holds a gold lamp on each of nights 1 to 5. */
+const BoardRun = z.strictObject({ score: z.int(), crew: z.array(z.string()), horn: z.boolean() });
+
+/** Sent to a player who used the best-crews board, whose left tile is `at`: for each card on the night board, its best runs in order. */
+export const CrewsBoardOpened = defineEvent({
+  name: 'run:crewsBoardOpened',
+  schema: z.strictObject({ at: FloorPointSchema, nights: z.record(z.string(), z.record(CrewClass, z.array(BoardRun))) }),
   broadcast: false,
 });
 
@@ -280,7 +303,13 @@ export const runModule = defineModule({
   components: { OfficeCounter, MailPost, NightBoardView, Progress },
   contentTypes: { night_cards: NightCardSchema },
   intents: { ChooseNightIntent },
-  entityTypes: { night_board: NightBoardSchema, office_counter: OfficeCounterSchema, mail_post: MailPostSchema, village_sign: VillageSignSchema },
+  entityTypes: {
+    night_board: NightBoardSchema,
+    crews_board: CrewsBoardSchema,
+    office_counter: OfficeCounterSchema,
+    mail_post: MailPostSchema,
+    village_sign: VillageSignSchema,
+  },
   events: {
     SecondBagRefused,
     OfficeNotice,
@@ -299,6 +328,7 @@ export const runModule = defineModule({
     RunEnded,
     CrewGoesHome,
     NightBoardOpened,
+    CrewsBoardOpened,
     HelpShown,
     CrewNotice,
   },

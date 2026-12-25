@@ -3,8 +3,8 @@
 This folder is the game. It lists six engine modules one by one in
 `flagstone.config.ts`: inventory, NPCs, parties, instances, lighting and
 audio. `docs/engine-notes.md`, "Modules", says why each is on and why the
-others are off. So far it holds a small test map with a road that bends
-twice, for trying modules out before the real road exists.
+others are off. It holds the first half of the road, and a small test map
+with a road that bends twice, for trying modules out.
 
 Run every command in this folder as `npx flagstone <command>`. Every
 command takes `--json` (machine-readable output) and `--help`, and exits
@@ -121,7 +121,8 @@ empty, the first tileset in the map's `tilesets` list has IDs `1` to
 first ID). Two ways to make a map:
 
 - **A map script** (best for a whole map): see `map-scripts/world.ts`. It
-  builds the test map. Change it, delete the map it made from
+  builds the test map, and the road through `map-scripts/post_road.ts`.
+  Change them, delete the maps it made from
   `content/maps/`, and run `npx flagstone map script map-scripts/world.ts`.
   `b.newMap(name, { width, height, tilesets, layers })` (or `b.map(name)`
   for an existing one) gives a map editor with `set(x, y, tile)`,
@@ -139,8 +140,8 @@ npx flagstone map place cave portal 1 10 --id to_test --props '{"to":{"map":"nig
 npx flagstone map check            # unreachable areas, blocked entities, bad portal targets
 ```
 
-The test map comes from `map-scripts/world.ts`: running it again
-rebuilds it and drops anything placed with map commands. Either keep
+Both maps come from `map-scripts/world.ts`: running it again
+rebuilds them and drops anything placed with map commands. Either keep
 changing the script (its tile constants are the placeholder tileset's
 global IDs), or stop running it once you edit with commands.
 

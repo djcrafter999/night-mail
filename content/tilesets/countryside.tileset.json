@@ -1,0 +1,31 @@
+{
+  "image": "countryside.png",
+  "columns": 4,
+  "count": 7,
+  "tiles": {
+    "0": {
+      "moveCost": 0.75,
+      "tags": ["road"]
+    },
+    "1": {
+      "tags": ["verge"]
+    },
+    "2": {
+      "moveCost": 1.5
+    },
+    "3": {
+      "moveCost": 2
+    },
+    "4": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "5": {
+      "moveCost": 0.75,
+      "tags": ["road"]
+    },
+    "6": {
+      "blocksMove": true
+    }
+  }
+}

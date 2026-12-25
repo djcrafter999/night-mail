@@ -112,7 +112,14 @@ start in `night-mail:test`, a small map for trying modules out.
   unlit bridges are blocking tiles set and cleared on the crew's copy.
   The road map does not save tiles, so every copy starts clean.
 - **Tile properties.** The time multiplier: 0.75 on road tiles, 1.5 on
-  plough and marsh, 2.0 on fords.
+  plough and marsh, 2.0 on fords, set in
+  `content/tilesets/countryside.tileset.json`. A cell takes the highest
+  multiplier of all its layers, and a tile that sets none counts as 1. So
+  a walkable tile laid over the road (an open gate, say) needs 0.75 too,
+  or it slows the road to grass.
+- **Map properties.** The coach's path is `road.path` in the road map's
+  properties. The server reads it as `instance.map.meta.properties`; the
+  engine also sends it to every client that enters the map.
 - **Guards.** One refuses a pick-up that would give a second bag. One
   refuses a player's steps while bowled over or tripped.
 - **Saved data.** A component on the character holds nights opened, best

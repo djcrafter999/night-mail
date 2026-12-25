@@ -20,10 +20,10 @@ Every piece of content the game ships, with its id. Ids are
 | 300 to 360 | Mossford | Limits signs. Office 14 tiles north by a street. Roadside mail post at 330 |
 | 440 | Mossford Common | Sheep crossing `night-mail:crossing_common` |
 | 480 | | Branch site 1 |
-| 560 | Mossford Water | Bridge `night-mail:bridge_mossford`, 6 tiles long, two lamps |
+| 560 | Mossford Water | Bridge `night-mail:bridge_mossford`, 6 tiles long, two lamps. A ford 12 tiles wide against its north side |
 | 620 | | Branch site 2 |
 | 650 | Nettle Bar | Toll gate `night-mail:gate_nettle_bar` |
-| 700 to 760 | Nettlecombe | Office 22 tiles south across plough (slow), or 34 tiles round by the lane. Mail post at 730 |
+| 700 to 760 | Nettlecombe | Office 22 tiles south across plough (slow), or 34 tiles by the lane, which leaves the road at 742. Mail post at 730 |
 | 860 | Hobb's Fork | Fork `night-mail:fork_hobbs`, swing bar, the scratched milestone. High Road and Low Road, each 180 road tiles, rejoin at 1,040 |
 | 860 to 1,040 (Low Road) | | Bridge `night-mail:bridge_low_road` at Low Road tile 960; washout site at Low Road tile 1,000 |
 | 860 to 1,040 (High Road) | | Washout site at High Road tile 1,000 |
@@ -46,6 +46,14 @@ Every piece of content the game ships, with its id. Ids are
 | 2,290 | | Branch site 8 |
 | 2,320 | Quay Bar | Toll gate `night-mail:gate_quay_bar` |
 | 2,400 | Saltwick Quay | Finish. The packet boat's lamp |
+
+Where these are on the map comes from the segment table in
+`map-scripts/post_road.ts`. Scripts find road tile *n* as `road.path[n]`,
+an `[x, y]`, in the map's properties. An office is a room 7 by 5: the door
+is its doorstep, the counter is used from the tile just inside the door,
+and the postmaster stands behind it. `office()` in the same file gives the
+three positions. The Low Road is not built yet; its planned route is in
+the segment table.
 
 ## NPCs and monsters
 

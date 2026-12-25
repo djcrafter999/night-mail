@@ -4,9 +4,21 @@ import type { StripCrew, StripRoad } from './shared.ts';
 type Road = z.output<typeof StripRoad.schema>;
 type Dot = z.output<typeof StripCrew.schema>['dots'][number];
 
+/** A call on the strip (R25), for 6 seconds. */
+export interface StripCall {
+  /** The caller. */
+  readonly entity: number;
+  readonly text: string;
+  readonly roadTile: number;
+  readonly otherWay: boolean;
+  /** Whether it is wherever the caller is. */
+  readonly follows: boolean;
+}
+
 /** What a player's route strip shows. */
 export interface RouteStrip extends Road {
   readonly crew: readonly (Dot & { readonly self: boolean })[];
+  readonly calls: readonly StripCall[];
 }
 
 /** A colour for each seat, told apart on the pale strip. Crews are 5 at most. */
@@ -24,10 +36,14 @@ const OPEN = '#1d7a4a';
 
 /** The strip's rows, from its top, in pixels: village names, the line and the other way at a fork, bar names. */
 const HEIGHT = 50;
+/** Where the strip ends, from the top of the view, with a little room under it. */
+export const STRIP_BOTTOM = 60;
 const LINE_Y = 25;
 const OTHER_WAY_Y = 34;
 /** From the ends of the strip to the ends of the road. */
 const MARGIN = 14;
+/** The calls hang under the strip, in rows of this height. The first is clear of the docks at the top. */
+const CALL_ROW = 20;
 
 /**
  * Spreads dots that would lie on each other along the strip, each `gap` from
@@ -51,6 +67,17 @@ export function spread(at: readonly number[], gap: number): number[] {
   const out = [...at];
   for (const { members, middle } of groups) members.forEach((m, n) => (out[m] = middle + (n - (members.length - 1) / 2) * gap));
   return out;
+}
+
+/** A row for each label, 0 the highest, so that no two in a row overlap. Those given first get the higher rows. */
+export function rowsOf(labels: readonly { readonly left: number; readonly width: number }[], gap: number): number[] {
+  const rows: { left: number; width: number }[][] = [];
+  return labels.map((label) => {
+    const free = rows.findIndex((row) => row.every((l) => label.left >= l.left + l.width + gap || l.left >= label.left + label.width + gap));
+    const row = free < 0 ? rows.length : free;
+    (rows[row] ??= []).push(label);
+    return row;
+  });
 }
 
 function piece(css: string, text = ''): HTMLElement {
@@ -132,6 +159,7 @@ export class StripPanel {
   readonly element = document.createElement('div');
   private readonly still = piece('inset:0');
   private readonly dots = new Map<number, HTMLElement>();
+  private readonly calls = piece('inset:0');
   private drawn = '';
 
   constructor() {
@@ -139,14 +167,14 @@ export class StripPanel {
     this.element.hidden = true;
     this.element.style.cssText =
       `position:absolute;left:8px;right:8px;top:6px;height:${HEIGHT}px;background:${PAPER};color:${INK};border-radius:3px;` +
-      `box-shadow:0 0 0 1px ${INK};overflow:hidden;pointer-events:none`;
+      `box-shadow:0 0 0 1px ${INK};pointer-events:none`;
     // ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/124. A panel can only be docked in a corner or in
     // the middle, and no wider than 45% of the view. So the strip is put beside the docks, and those at the top are
     // moved down clear of it. Remove when a module can ask for a panel along an edge.
     const style = document.createElement('style');
     style.textContent = `.night-mail-strip[hidden]{display:none}
-      .tw-panels:has(>.night-mail-strip:not([hidden])) :is(.tw-dock-top-left,.tw-dock-top-right){top:${HEIGHT + 14}px}`;
-    this.element.append(style, this.still);
+      .tw-panels:has(>.night-mail-strip:not([hidden])) :is(.tw-dock-top-left,.tw-dock-top-right){top:${HEIGHT + 14 + CALL_ROW}px}`;
+    this.element.append(style, this.still, this.calls);
   }
 
   /** Shows a strip, or hides it without one. */
@@ -154,7 +182,7 @@ export class StripPanel {
     this.element.hidden = strip === undefined;
     if (strip === undefined) return;
     const width = this.element.clientWidth;
-    const { crew, ...road } = strip;
+    const { crew, calls, ...road } = strip;
     const x = (roadTile: number): number => Math.round(MARGIN + (roadTile / road.length) * (width - 2 * MARGIN));
     const key = JSON.stringify([width, strip]);
     if (key === this.drawn) return;
@@ -178,6 +206,36 @@ export class StripPanel {
       dot.style.top = `${(member.otherWay ? OTHER_WAY_Y : LINE_Y) - Math.floor(DOT / 2)}px`;
       // The player is in front of the rest.
       dot.style.zIndex = member.self ? '2' : '1';
+    });
+    this.drawCalls(calls, crew, x, width);
+  }
+
+  /** Each call in its caller's colour, on a stem from its place on the line. */
+  private drawCalls(calls: RouteStrip['calls'], crew: RouteStrip['crew'], x: (roadTile: number) => number, width: number): void {
+    this.calls.replaceChildren();
+    const labels = calls.map(({ entity, text }) => {
+      const seat = crew.find((c) => c.entity === entity)?.seat ?? 0;
+      const el = piece(
+        `background:${SEAT_COLORS[seat % SEAT_COLORS.length]};color:#fff;font-size:12px;line-height:16px;font-weight:700;padding:0 7px;border-radius:3px;` +
+          `white-space:nowrap;box-shadow:0 0 0 1px ${PAPER}`,
+        text,
+      );
+      el.dataset['call'] = text;
+      this.calls.append(el);
+      return el;
+    });
+    const places = calls.map(({ roadTile }, i) => {
+      const own = (labels[i] as HTMLElement).offsetWidth;
+      return { left: Math.max(0, Math.min(width - own, x(roadTile) - own / 2)), width: own };
+    });
+    const rows = rowsOf(places, 4);
+    labels.forEach((el, i) => {
+      const { roadTile, otherWay } = calls[i] as StripCall;
+      const top = HEIGHT + 5 + (rows[i] as number) * CALL_ROW;
+      const from = otherWay ? OTHER_WAY_Y : LINE_Y;
+      el.style.left = `${(places[i] as { left: number }).left}px`;
+      el.style.top = `${top}px`;
+      this.calls.prepend(piece(`left:${x(roadTile) - 1}px;width:2px;top:${from}px;height:${top - from}px;background:${el.style.background}`));
     });
   }
 }

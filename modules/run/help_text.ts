@@ -15,6 +15,10 @@ export const HELP: readonly (readonly [heading: string, text: string])[] = [
   ],
   ['Your crew', "Press P, type a friend's name and press Invite. A crew is two to five. The leader picks the night with E at the blue board by the inn door."],
   [
+    'Shouts',
+    'On the road, 1 is "Mine!", 2 "Help here!", 3 "Clear!", 4 "Bag\'s coming!" and 5 "Coach!". The strip along the top shows them, with the whole road, your crew, and the coach where it last blew its horn.',
+  ],
+  [
     'Off you go',
     'Take the pale road east, out by the yard gate. The coach is 30 seconds behind you. Go out alone and you get a practice run: a slower coach, and nothing kept.',
   ],

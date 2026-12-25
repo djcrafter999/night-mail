@@ -235,6 +235,8 @@ occasion off, and which wait for a later issue.
 
 ### Calls (`calls` module)
 
+The files are `content/calls/`.
+
 | Id | Key | Text | Attaches to |
 |----|-----|------|-------------|
 | `night-mail:call_mine` | 1 | "Mine!" | nearest feature or village within 20 tiles |

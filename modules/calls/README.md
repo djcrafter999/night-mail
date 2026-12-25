@@ -2,7 +2,7 @@
 
 What people on the road and in the yard say, and what a crew sees of itself: the
 barks, short lines over a character's head (`docs/story.md`, "Dialogue beats"),
-and the route strip. The five calls join it later (issue 31).
+the route strip and the five calls.
 
 ```ts
 import { calls } from '#calls';
@@ -82,14 +82,43 @@ as a line, road tile 0 at the left.
   properties `forks` and `bridges`, which `map-scripts/post_road.ts` writes;
   the gates and villages from `roadworks` and `run`.
 
-In the browser, `ctx.use('calls').strip()` is what the strip shows now.
+In the browser, `ctx.use('calls').strip()` is what the strip shows now, and `said()` the
+lines over people's heads.
 `browserOf` in `modules/shared/test_client.ts` runs the game's browser code for a bot,
 so that a test can read it.
 
-## Event
+## The five calls (R25)
+
+`content/calls/<name>.json`: the number `key`, the `text`, and `at`, where the call
+shows on the strip.
+
+| `at` | The call shows at | Calls |
+|------|-------------------|-------|
+| `feature_or_village` | the nearest road feature or village: "Hartle Bar: Wren" | `call_mine` |
+| `feature` | the nearest road feature, with a tick: "✓ Hartle Bar: Wren" | `call_clear` |
+| `here` | where the caller stood: "Wren: Help here!" | `call_help` |
+| `caller` | the caller's dot, and it moves with them | `call_bag`, `call_coach` |
+
+- A feature is a toll gate (or its bell) or a branch, also one that the crew has
+  dragged clear, because "Clear!" comes after the work. Sheep, swing bars and lamps join
+  in issues 34, 42 and 44: add them to `features` in `crew_calls.ts`. A village is its
+  stretch of road or its post office counter.
+- The nearest is within 20 tiles (`callReach`), as the crow flies. With nothing that near,
+  the call shows where the caller stands.
+- It shows over the caller for 4 seconds (`callOverMs`), on black, and on the strip of
+  everyone on that copy of the road for 6 (`callStripMs`). A caller's new call takes the
+  place of the one before.
+- A player can call again after 3 seconds (`callEveryMs`). `calls:call` `{ call }` is
+  refused with `too_soon`, `not_on_road` (there are no calls in the yard) or `no_such_call`.
+- `night-mail:call_shout` plays at the caller, on `calls:called`.
+
+## Events
 
 `calls:barked` `{ entity, speaker, name, occasion, text, ms }`: `entity` is what the
 line shows over, `speaker` the NPC ID.
+
+`calls:called` `{ entity, name, call, text, at, place?, roadTile, otherWay, follows, overMs, stripMs }`:
+a player's call, sent to everyone on the copy. `place` is the name of what it is about.
 
 ## API (`ctx.use('calls')`)
 

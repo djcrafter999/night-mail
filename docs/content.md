@@ -91,7 +91,7 @@ Branch site *n* is `branch_site_<n>` (type `branch_site`), placed on its road
 tile from `BRANCH_SITES` in the same file. A branch blocks the same three tiles
 as a gate would. All eight sites are placed, and the night card's `branchSites`
 say which have a branch, in order: on night 1, sites 1 and 3 for a crew of two, then
-7, 5 and 8 as the crew grows, and on night 2, sites 2 and 7, then 3, 8 and 6, and on night 3, sites 4 and 8, then 1, 5 and 7. Two players can reach every
+7, 5 and 8 as the crew grows, and on night 2, sites 2 and 7, then 3, 8 and 6, on night 3, sites 4 and 8, then 1, 5 and 7, and on night 4, sites 2 and 6, then 8, 3 and 5. Two players can reach every
 one of them from both ends.
 
 The villagers' spawners are `villager_<village>_<n>`, from `VILLAGER_HOMES` in

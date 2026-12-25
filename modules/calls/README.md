@@ -47,7 +47,7 @@ Written, but nothing sets them off yet:
 | Speaker | Occasions | Waits for |
 |---------|-----------|-----------|
 | `night-mail:guard` | `quay_night_5` | night 5 (issue 50) |
-| `night-mail:picket_leader` | `tip_4_lamps`, `tip_5_election` | the cards of nights 4 and 5: nothing more to do than add them |
+| `night-mail:picket_leader` | `tip_5_election` | the card of night 5: nothing more to do than add it |
 
 That a character has finished a run is saved (`ctx.use('run').hasFinished`). What Mrs
 Stott has to say of the last run is not: a player who logs out first does not hear it.

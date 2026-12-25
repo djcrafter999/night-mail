@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { openProject } from '@flagstone-engine/server';
 import type { EntityId } from '@flagstone-engine/schema';
-import type { MapInstance } from '@flagstone-engine/sim';
+import { type MapInstance, Sprite } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { PATH, type Point } from '../map-scripts/post_road.ts';
@@ -78,6 +78,22 @@ scenario('R3: two parties entering together get two copies of the road, each wit
   await coachLeaves(second);
   await world.advance({ ticks: 1 });
   expect([names(first), names(second)]).toEqual([['alice', 'bob'], ['carol', 'dave']]);
+
+  // All four stand by the same start, and each sees only their own crew and the one coach that is theirs.
+  const seen = (bot: Bot, spriteId: string) => bot.entities().filter((e) => e.get(Sprite)?.spriteId === spriteId).map((e) => e.id);
+  const crews = [[alice, bob], [carol, dave]] as const;
+  const coaches = crews.map(([one, other]) => {
+    const bodies = seen(one, 'night-mail:coach_body');
+    expect(bodies).toHaveLength(1);
+    expect(seen(other, 'night-mail:coach_body')).toEqual(bodies);
+    return bodies[0];
+  });
+  expect(coaches[0]).not.toBe(coaches[1]);
+  for (const [crew, others] of [crews, [crews[1], crews[0]]] as const)
+    for (const bot of crew) {
+      for (const mate of crew) expect(bot.find(mate.name)).toBeDefined();
+      for (const stranger of others) expect(bot.find(stranger.name)).toBeUndefined();
+    }
 
   // One crew's gate stays shut and the other's does not: one coach stops, and only its crew hears of it.
   clearGate(second);

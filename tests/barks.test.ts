@@ -7,6 +7,7 @@ import { expect, test } from 'vitest';
 import { PATH, type Point, tollBar } from '../map-scripts/post_road.ts';
 import { YARD_START } from '../map-scripts/yard.ts';
 import { Barks } from '../modules/calls/barks.ts';
+import { clearOf, footOf } from '../modules/calls/client.ts';
 import { type BarkSet, Barked } from '../modules/calls/shared.ts';
 import { sharedRoad } from '../modules/shared/test_road.ts';
 
@@ -64,7 +65,7 @@ test('every occasion in story.md for the four sets has at least two lines', () =
     landlady: ['hiring', 'lamp_tin', 'lamp_brass', 'lamp_gold', 'stopped'],
     postmaster_mossford: ['take', 'delivery', 'wrong_bag', 'none_left'],
     postmaster_nettlecombe: ['take', 'delivery', 'wrong_bag', 'none_left'],
-    postmaster_hobbs_end: ['take', 'delivery', 'wrong_bag', 'none_left'],
+    postmaster_hobbs_end: ['take', 'delivery', 'wrong_bag', 'none_left', 'take_dog', 'delivery_dog', 'none_left_dog'],
     postmaster_crowle: ['take', 'delivery', 'wrong_bag', 'none_left'],
     postmaster_thrush_hill: ['take', 'delivery', 'wrong_bag', 'none_left'],
     postmaster_dunmere: ['take', 'delivery', 'wrong_bag', 'none_left'],
@@ -78,6 +79,20 @@ test('every occasion in story.md for the four sets has at least two lines', () =
       // The Widow Yeo never speaks of the coach before night 5 is finished.
       if (speaker === 'postmaster_hobbs_end') for (const line of lines) expect(line).not.toMatch(/coach|Thrale/i);
     }
+});
+
+test('the Widow Yeo speaks of the dog only in the lines for nights he is on the road', () => {
+  for (const occasion of ['take', 'delivery', 'wrong_bag', 'none_left'])
+    for (const line of linesOf('postmasters', 'postmaster_hobbs_end', occasion)) expect(line).not.toMatch(/\b(dog|he|him|his)\b/i);
+});
+
+test("the guard's line goes under the coach for a player north of it, and over it for the rest", () => {
+  const body = { top: 320, bottom: 352, named: false };
+  // North of the coach: the line starts below it.
+  expect(footOf(body, 288, 20)).toBe(376);
+  for (const player of [320, 352, undefined]) expect(footOf(body, player, 20)).toBe(316);
+  // Everyone else speaks from over their name.
+  expect(footOf({ ...body, named: true }, 288, 20)).toBe(300);
 });
 
 scenario('the guard shouts "Mossford" from the coach on the village call, once', async (t) => {
@@ -221,4 +236,15 @@ test('a bark shows for 4 seconds, and a new one takes the place of its speaker\'
   expect(texts(4999)).toEqual(['three', 'two']);
   expect(texts(5000)).toEqual(['three']);
   expect(texts(7999)).toEqual([]);
+});
+
+test('a bark moves up clear of a window that is being read, if there is room', () => {
+  const page = { left: 220, right: 740, top: 60, bottom: 480 };
+  const bark = { x: 256, foot: 74, width: 210, height: 38 };
+  expect(clearOf([page], bark)).toBe(56);
+  // Beside the window, or with no window open, it stays over its speaker.
+  expect(clearOf([page], { ...bark, x: 100 })).toBe(74);
+  expect(clearOf([], bark)).toBe(74);
+  // No room above.
+  expect(clearOf([{ ...page, top: 30 }], bark)).toBe(74);
 });

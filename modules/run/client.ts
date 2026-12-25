@@ -1,5 +1,6 @@
 import { defineClient } from '@flagstone-engine/client';
 import { Bag, DropIntent } from '@flagstone-engine/inventory/shared';
+import { floatOverhead } from '../shared/overhead.ts';
 import { startAndResult } from './result_panel.ts';
 import {
   BagAboard,
@@ -19,23 +20,17 @@ export const run = defineClient(runModule, (ctx) => {
   yardPanels(ctx);
 
   for (const refusal of [SecondBagRefused, ThrowRefused])
-    ctx.on(refusal, (e) => {
-      const self = ctx.self();
-      if (self !== null) ctx.floatText(self, e.text, '#ffd9a0', 2000);
-    });
+    ctx.on(refusal, (e) => floatOverhead(ctx, ctx.self(), e.text, '#ffd9a0', 2000));
 
-  ctx.on(TurnedAway, (e) => {
-    const self = ctx.self();
-    if (self !== null) ctx.floatText(self, e.text, '#ffd9a0', 4000);
-  });
+  ctx.on(TurnedAway, (e) => floatOverhead(ctx, ctx.self(), e.text, '#ffd9a0', 4000));
 
-  ctx.on(BagTaken, (e) => ctx.floatText(e.entity, '+Up bag', '#9fe870', 1200));
-  ctx.on(BagDelivered, (e) => ctx.floatText(e.entity, `+${e.points}`, '#9fe870', 2000));
+  ctx.on(BagTaken, (e) => floatOverhead(ctx, e.entity, '+Up bag', '#9fe870', 1200));
+  ctx.on(BagDelivered, (e) => floatOverhead(ctx, e.entity, `+${e.points}`, '#9fe870', 2000));
 
-  ctx.on(BagAboard, (e) => ctx.floatText(e.entity, e.cleanSwap ? `Clean swap! +${e.points}` : `+${e.points}`, '#9fe870', 2000));
+  ctx.on(BagAboard, (e) => floatOverhead(ctx, e.entity, e.cleanSwap ? `Clean swap! +${e.points}` : `+${e.points}`, '#9fe870', 2000));
   // In a clean swap the line above says it.
   ctx.on(BagCaught, (e) => {
-    if (!e.cleanSwap) ctx.floatText(e.entity, 'Caught!', '#9fe870', 1500);
+    if (!e.cleanSwap) floatOverhead(ctx, e.entity, 'Caught!', '#9fe870', 1500);
   });
   ctx.on(BagFlung, (e) => ctx.floatText(e.at, 'Thump!', '#ffe38a', 2000));
 

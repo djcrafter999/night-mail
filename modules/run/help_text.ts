@@ -7,11 +7,15 @@ export const HELP: readonly (readonly [heading: string, text: string])[] = [
   ['Branches', 'Hold E beside a branch that lies across the road until it is clear.'],
   [
     'Bags',
-    "Take a bag from a village's post office with E, one at a time, and press E beside the coach to throw it aboard. Between the village's two signs the guard hands you that village's bag for it. Run it to the post office door.",
+    "Take a bag from a village's post office with E, one at a time, and press E beside the coach to throw it aboard. Between the village's two signs the guard hands you that village's bag for it. Run it to the post office door. Q drops a bag.",
   ],
   [
     'The horn',
     'One long note: the coach is where it sounds. Long, short, long: a toll bar is close ahead of it. Two short, one long: it is coming into a village. Fast short notes: something is in the road!',
   ],
-  ['Your crew', "Press P, type a friend's name and press Invite. A crew is two to five. The leader picks the night at the board, and then you all go out by the yard gate. Go out alone and you get a practice run: a slower coach, and nothing kept."],
+  ['Your crew', "Press P, type a friend's name and press Invite. A crew is two to five. The leader picks the night with E at the blue board by the inn door."],
+  [
+    'Off you go',
+    'Take the pale road east, out by the yard gate. The coach is 30 seconds behind you. Go out alone and you get a practice run: a slower coach, and nothing kept.',
+  ],
 ];

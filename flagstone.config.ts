@@ -24,7 +24,8 @@ export default defineGame({
         ownershipMs: 0,
         decayMs: 90_000,
         pickupRange: 1,
-        // Stand-in: the bag window cannot hide the currency, so it has no name (engine-notes.md, "Engine gaps").
+        // ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/73. The bag window always shows the currency,
+        // so it has no name. Remove when the engine can switch the currency off.
         currency: { name: '' },
         groundSprite: 'night-mail:items',
       },

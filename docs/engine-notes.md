@@ -265,8 +265,9 @@ sent; all of these are still missing on v1.3.0.
 - **Stand-in in the game:** the currency has an empty name in
   `flagstone.config.ts`, so the window shows a bare "0" and not "0 gold".
   Remove it when the engine can switch the currency off (issue 73).
-- **Engine's answer:** unconfirmed: not asked yet. Read in the v1.3.0
-  source of the inventory module.
+- **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25: `validate`
+  refuses `currency: false`, and no other setting hides the amount. The
+  request goes to flagstone-engine through the project manager.
 - **Message draft:** "inventory: a way to have no currency". A setting
   such as `currency: false` that hides the counter in the bag window would
   serve any game without money.

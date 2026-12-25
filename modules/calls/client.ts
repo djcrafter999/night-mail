@@ -3,6 +3,7 @@ import { Name } from '@flagstone-engine/sim';
 import { roadOf } from '../coach/path.ts';
 import { floatOverhead } from '../shared/overhead.ts';
 import { Barks, type Said, stripText } from './barks.ts';
+import { BAG_ICON, type Carrier, CarrierIcons } from './carrier_icons.ts';
 import { Barked, Called, CallIntent, callsModule, StripCrew, StripRoad } from './shared.ts';
 import { type RouteStrip, STRIP_BOTTOM, type StripCall, StripPanel } from './strip_view.ts';
 
@@ -68,6 +69,8 @@ export function clearOf(
 export interface CallsClientApi {
   /** What the player's route strip shows now. Undefined on a map without a road. */
   strip(): RouteStrip | undefined;
+  /** The crew members in sight who carry a bag: each has its icon over their head. */
+  carriers(): readonly Carrier[];
   /** The lines that show over somebody's head now. */
   said(): readonly Said[];
 }
@@ -114,13 +117,21 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
       return () => {
         over.remove();
         shown.clear();
+        icons.clear();
         layer = undefined;
       };
     },
   });
 
+  const icons = new CarrierIcons((bag) => ctx.icon('night-mail:bags', bag, BAG_ICON));
+  const carriers = (): Carrier[] =>
+    (strip()?.crew ?? []).flatMap(({ entity, bag }) => (bag === null || ctx.where(entity) === undefined ? [] : [{ entity, bag }]));
+
   /** Puts each bark over its speaker, wherever they are drawn this frame. */
-  const place = (layer: HTMLElement, { tileSize, zoom, originX, originY, floor }: EffectFrame): void => {
+  const place = (layer: HTMLElement, frame: EffectFrame): void => {
+    const { tileSize, zoom, originX, originY, floor } = frame;
+    const carrying = carriers();
+    icons.place(layer, carrying, (entity) => ctx.where(entity), frame, (top) => top - ABOVE_NAME);
     const now = barks.showing(ctx.clock());
     for (const [entity, bubble] of shown)
       if (!now.some((bark) => bark.entity === entity)) {
@@ -149,7 +160,9 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
       const x = ((at.x + 0.5) * tileSize - originX) * zoom;
       const topOf = (y: number): number => (y * tileSize - originY) * zoom;
       const height = bubble.offsetHeight;
-      const foot = footOf({ top: topOf(at.y), bottom: topOf(at.y + 1), named }, me && topOf(me.y), height);
+      // Over the bag, for someone who carries one.
+      const bag = carrying.some((c) => c.entity === entity) ? BAG_ICON : 0;
+      const foot = footOf({ top: topOf(at.y) - bag, bottom: topOf(at.y + 1), named }, me && topOf(me.y), height);
       // Not over the route strip, for a speaker near the top of the view. One who is out of view keeps their line there.
       const under = onRoad && topOf(at.y + 1) > 0 ? Math.max(foot, STRIP_BOTTOM + height) : foot;
       const y = clearOf(windows, { x, foot: under, width: bubble.offsetWidth, height });
@@ -191,5 +204,5 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
     },
   });
 
-  return { strip, said: () => barks.showing(ctx.clock()) };
+  return { strip, carriers, said: () => barks.showing(ctx.clock()) };
 });

@@ -26,6 +26,8 @@ export const SEAT_COLORS = ['#1f5fbf', '#b3361f', '#1d7a4a', '#7a3a9c', '#8a5a00
 
 /** Between the middles of two dots that would lie on each other, in pixels. */
 const DOT_GAP = 11;
+/** The same when one of the crew has a bag on their dot. */
+const DOT_GAP_WITH_BAGS = 18;
 const DOT = 15;
 
 const INK = '#1c1a16';
@@ -143,6 +145,18 @@ function drawCoach(at: number, x: (roadTile: number) => number): HTMLElement {
   return lamp;
 }
 
+/** A little sack on the shoulder of a dot: with the initial of its village, or the red seal of an up bag. */
+function drawBag(bag: string): HTMLElement {
+  const sack = piece(
+    'left:7px;top:6px;width:13px;height:13px;box-sizing:border-box;border-radius:3px 3px 5px 5px;background:#e6c98f;' +
+      `border:1px solid ${INK};color:${INK};text-align:center;font-size:10px;line-height:11px;font-weight:800`,
+    bag === 'up' ? '' : (bag[0]?.toUpperCase() ?? '?'),
+  );
+  if (bag === 'up') sack.append(piece('left:3px;top:3px;width:5px;height:5px;border-radius:50%;background:#c8322b'));
+  sack.dataset['bag'] = bag;
+  return sack;
+}
+
 function drawDot({ name, seat, self }: RouteStrip['crew'][number]): HTMLElement {
   const dot = piece(
     `width:${DOT}px;height:${DOT}px;box-sizing:border-box;border-radius:50%;background:${SEAT_COLORS[seat % SEAT_COLORS.length]};color:#fff;` +
@@ -159,6 +173,7 @@ export class StripPanel {
   readonly element = document.createElement('div');
   private readonly still = piece('inset:0');
   private readonly dots = new Map<number, HTMLElement>();
+  private readonly bags = new Map<number, { readonly bag: string; readonly sack: HTMLElement }>();
   private readonly calls = piece('inset:0');
   private drawn = '';
 
@@ -193,14 +208,25 @@ export class StripPanel {
       if (!crew.some((c) => c.entity === entity)) {
         dot.remove();
         this.dots.delete(entity);
+        this.bags.delete(entity);
       }
-    const lefts = spread(crew.map((c) => x(c.roadTile)), DOT_GAP);
+    const lefts = spread(crew.map((c) => x(c.roadTile)), crew.some((c) => c.bag !== null) ? DOT_GAP_WITH_BAGS : DOT_GAP);
     crew.forEach((member, i) => {
       let dot = this.dots.get(member.entity);
       if (dot === undefined) {
         dot = drawDot(member);
         this.dots.set(member.entity, dot);
         this.element.append(dot);
+      }
+      const carried = this.bags.get(member.entity);
+      if ((carried?.bag ?? null) !== member.bag) {
+        carried?.sack.remove();
+        this.bags.delete(member.entity);
+        if (member.bag !== null) {
+          const sack = drawBag(member.bag);
+          dot.append(sack);
+          this.bags.set(member.entity, { bag: member.bag, sack });
+        }
       }
       dot.style.left = `${Math.round((lefts[i] as number) - DOT / 2)}px`;
       dot.style.top = `${(member.otherWay ? OTHER_WAY_Y : LINE_Y) - Math.floor(DOT / 2)}px`;

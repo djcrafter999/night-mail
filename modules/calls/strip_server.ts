@@ -9,6 +9,9 @@ import { type callsModule, StripCrew, StripRoad } from './shared.ts';
 /** How often the crew's dots move. In that time a runner covers less than two pixels of the strip. */
 const CREW_EVERY_MS = 500;
 
+/** What every mailbag's item ID begins with. */
+const BAG_ID = 'night-mail:bag_';
+
 type Road = z.output<typeof StripRoad.schema>;
 type Dots = z.output<typeof StripCrew.schema>;
 
@@ -18,6 +21,8 @@ interface Strip {
   coach: number | null;
   /** The characters who have come to this copy, in that order: it gives each a colour that stays theirs. */
   readonly seats: string[];
+  /** What each of the crew carried when the dots were last made. */
+  carried: string;
   /** The components as they are now, and what they were made from: the same object until something changes. */
   road: { readonly key: string; readonly value: Road } | undefined;
   crew: { readonly key: string; readonly value: Dots } | undefined;
@@ -39,7 +44,7 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
   const stripOf = (instance: MapInstance): Strip => {
     let strip = strips.get(instance);
     if (strip === undefined) {
-      strip = { coach: null, seats: [], road: undefined, crew: undefined };
+      strip = { coach: null, seats: [], carried: '', road: undefined, crew: undefined };
       strips.set(instance, strip);
     }
     return strip;
@@ -67,6 +72,8 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
     return lie;
   };
 
+  const bagOf = (entity: EntityId): string | null => run.carriedBag(entity)?.slice(BAG_ID.length) ?? null;
+
   const crewNow = (
     instance: MapInstance,
     players: readonly { readonly entity: EntityId; readonly name: string }[],
@@ -79,7 +86,7 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
       const character = instance.entities.get(entity, PlayerControlled)?.characterId;
       if (at === undefined || character === undefined) return [];
       if (!seats.includes(character)) seats.push(character);
-      return [{ entity, name, seat: seats.indexOf(character), ...nearestOnRoad(road, forks, at) }];
+      return [{ entity, name, seat: seats.indexOf(character), ...nearestOnRoad(road, forks, at), bag: bagOf(entity) }];
     }),
   });
 
@@ -98,8 +105,11 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
         const key = JSON.stringify([strip.coach, bars]);
         if (strip.road?.key !== key) strip.road = { key, value: { ...lie, coach: strip.coach, bars } };
         const isNew = players.some(({ entity }) => sent.get(entity)?.crew === undefined);
-        if (isNew || instance.tick % instance.ticksFor(CREW_EVERY_MS) === 0)
+        // A dot can wait half a second to move, but a bag shows at once.
+        const carried = JSON.stringify(players.map(({ entity }) => bagOf(entity)));
+        if (isNew || carried !== strip.carried || instance.tick % instance.ticksFor(CREW_EVERY_MS) === 0)
           {
+          strip.carried = carried;
           const value = crewNow(instance, players, strip, road, ways);
           const key = JSON.stringify(value);
           if (strip.crew?.key !== key) strip.crew = { key, value };

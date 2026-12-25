@@ -3,8 +3,8 @@
 The run. So far it holds the one-bag rule, the post office counters,
 deliveries, the bags thrown and caught at the coach, lanterns (R7 to R12 and
 R28 in `docs/design.md`), and a first form of the start and the result (R3 and
-R19). Night cards, the full score and the way home come with later issues
-(19 to 23).
+R19), and the night cards. The full score and the way home come with later
+issues (20 to 23).
 
 ```ts
 import { run } from '#run';
@@ -12,10 +12,31 @@ import { run } from '#run';
 modules: [[run, {}]] // needs coach, inventory, lighting, npc and roadworks
 ```
 
+## Night cards
+
+`content/night_cards/<name>.json` describes a night. A copy of the road is set
+up from its card when it opens, and keeps that card until it closes: a card
+edited during `flagstone dev` counts for copies opened after that.
+
+| Field | Meaning |
+|-------|---------|
+| `name` | The night's name, as players read it |
+| `paceMs` | The coach's time for a road tile (R1) |
+| `features` | What is on the road: `toll_gates`, `branches`, `bags`. What is not listed is not there, and `validate` refuses any other name. An issue that builds a new problem adds its name to `NIGHT_FEATURES` in `night_card.ts` |
+| `branchSites` | With `branches`: the placed branch sites that have one (R14). The crew's size will choose how many (issue 36) |
+| `forks` | The open branch of each fork: `hobbs` and `gallows`. Only `high_road` and `old_road` for now, which the coach's path takes (issue 42) |
+| `lampMs` | How long a bridge lamp burns (R18); left out on a night without them. Not used yet (issue 44) |
+| `lanternRadius` | The radius of every player's lantern (R28) |
+
+`npx flagstone docs content` has the full schema. Which card a road gets is the
+module's config, `[run, { card: 'night-mail:night_1' }]` by default. Set it to
+`night-mail:practice` to try that one. The night board (issue 25) and a player
+alone (issue 24) will choose instead.
+
 ## Rules
 
 - The coach leaves road tile 0 exactly 30 seconds after the first player
-  arrives on a copy of the road, at the pace of `NIGHT_1` (R3). Everyone who
+  arrives on a copy of the road, at the pace on the night card (R3). Everyone who
   arrives before that sees the count. Players standing on the coach's three
   starting tiles slide to the verge. A coach an admin started is left alone.
 - When the coach stops or comes to the end of the road, everyone on the copy
@@ -45,10 +66,10 @@ modules: [[run, {}]] // needs coach, inventory, lighting, npc and roadworks
 - A down bag nobody took lands on the verge by the far sign once the body is
   past it (R11).
 - A player who arrives on a map with a road (`road.path`) carries a lantern,
-  a light of radius 4 (`LANTERN` in `shared.ts`). It goes out when they
-  arrive on any other map. The night cards will set the radius (R28).
-- Every copy of the road opens with a branch on sites 1 and 3 (R14). The
-  night card and the crew's size will choose them (issues 19 and 36).
+  a light (`LANTERN` in `shared.ts`) with the radius on the night card (R28).
+  It goes out when they arrive on any other map.
+- Every copy of the road opens with a branch on each of its night card's
+  `branchSites` (R14): sites 1 and 3 on night 1.
 
 ## Placed entity `office_counter`
 
@@ -88,6 +109,8 @@ each village, at the ends of its limits. `roadTile` counts along the map's
   from the coach.
 
 ## API (`ctx.use('run')`)
+
+`card(instance)`: the night card that copy of the map was set up from.
 
 `carriedBag(entity)`: the item ID of the mailbag a character carries, or
 `undefined`.

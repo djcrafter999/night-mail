@@ -1,0 +1,7 @@
+{
+  "name": "Practice Run",
+  "paceMs": 360,
+  "features": ["toll_gates", "bags"],
+  "forks": { "hobbs": "high_road", "gallows": "old_road" },
+  "lanternRadius": 4
+}

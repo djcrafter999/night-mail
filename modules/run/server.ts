@@ -7,13 +7,13 @@ import { type FloorPoint, type MapInstance, Position, Sprite, Unsaved } from '@f
 import { roadOf } from '../coach/path.ts';
 import type {} from '../roadworks/shared.ts';
 import { coachBags } from './coach_bags.ts';
+import type { NightCard } from './night_card.ts';
 import {
   BagCaught,
   BagDelivered,
   BagFlung,
   BagTaken,
   BagThump,
-  BRANCH_SITES_USED,
   DELIVERY_POINTS,
   LANTERN,
   MAILBAG_TAG,
@@ -27,11 +27,20 @@ import {
 import { startAndEnd } from './start_end.ts';
 
 export const run = defineServer(runModule, (ctx): RunApi => {
-  const { world } = ctx;
+  const { config, world } = ctx;
   const inventory = ctx.use('inventory');
   const roadworks = ctx.use('roadworks');
   const npc = ctx.use('npc');
   const lighting = ctx.use('lighting');
+  const cards = ctx.content('night_cards');
+  /** The card of each copy of the map, kept as it was when the copy opened. */
+  const dealt = new WeakMap<MapInstance, NightCard>();
+  const card: RunApi['card'] = (instance) => {
+    const found = dealt.get(instance) ?? cards.get(config.card);
+    if (found === undefined) throw new Error(`There is no night card ${config.card}.`);
+    dealt.set(instance, found);
+    return found;
+  };
   /** The villages that have had their down bag, on each copy of the map. */
   const delivered = new WeakMap<MapInstance, string[]>();
 
@@ -72,7 +81,8 @@ export const run = defineServer(runModule, (ctx): RunApi => {
 
   // R28: a lantern for whoever comes onto a map with a road, and none on any other map.
   ctx.onPlayerArrive((instance, entity) => {
-    lighting.setLight(entity, roadOf(instance.map.meta.properties) === undefined ? null : LANTERN);
+    const onRoad = roadOf(instance.map.meta.properties) !== undefined;
+    lighting.setLight(entity, onRoad ? { ...LANTERN, radius: card(instance).lanternRadius } : null);
   });
 
   /** Sets how many bags a counter has left. A bag lies on it while there are any, and then only the bell. */
@@ -82,18 +92,21 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   };
 
   // R8: every copy of a map has its own counters, full when it opens.
-  const openOffices = (instance: MapInstance): void => {
+  const openOffices = (instance: MapInstance, withBags: boolean): void => {
     for (const { mapId, entity, props } of ctx.placed('office_counter')) {
       if (mapId !== instance.mapId) continue;
       const counter = instance.entities.create();
       instance.entities.set(counter, Unsaved, {});
       instance.entities.set(counter, Position, { x: entity.x, y: entity.y, floor: entity.floor, facing: 'south' });
-      stock(instance, counter, props.village, props.bags);
+      stock(instance, counter, props.village, withBags ? props.bags : 0);
     }
   };
+  /** Sets a copy of the map up from its night card. The toll gates are already there, closed. */
   const setOut = (instance: MapInstance): void => {
-    openOffices(instance);
-    roadworks.dropBranches(instance, BRANCH_SITES_USED);
+    const { features, branchSites } = card(instance);
+    openOffices(instance, features.includes('bags'));
+    if (features.includes('branches')) roadworks.dropBranches(instance, branchSites);
+    if (!features.includes('toll_gates')) for (const { entity } of roadworks.gates(instance)) roadworks.removeGate(instance, entity);
   };
   for (const instance of world.instances.list()) setOut(instance);
   ctx.onInstanceCreated(setOut);
@@ -122,7 +135,8 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   );
 
   const api: RunApi = {
-    ...coachBags(ctx, inventory, carriedBag, refuseSecondBag),
+    ...coachBags(ctx, inventory, { card, carriedBag }, refuseSecondBag),
+    card,
     carriedBag,
     deliver: (entity, village) => {
       const instance = world.instanceOf(entity);

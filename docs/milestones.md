@@ -100,11 +100,11 @@ and the five calls. Rules R6, R14 (shared hold), R15, R16, R21, R24
 
 **Done when.**
 
-- [ ] Scenario tests cover R6, R15, R16 and the shared hold of R14.
-- [ ] A scenario test starts night 2 with 2, 3, 4 and 5 bots and counts
+- [x] Scenario tests cover R6, R15, R16 and the shared hold of R14.
+- [x] A scenario test starts night 2 with 2, 3, 4 and 5 bots and counts
   the bags, branches, sheep and mail posts against the crew-size table.
 - [x] Bot crews of two and of five both finish night 2.
-- [ ] A capture shows the route strip with a call on it, a sheep bolting
+- [x] A capture shows the route strip with a call on it, a sheep bolting
   and a player bowled over.
 
 **Playtest.** Four tabs. Play night 2 without speaking, using only the

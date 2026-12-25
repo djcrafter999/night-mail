@@ -47,6 +47,10 @@ Every piece of content the game ships, with its id. Ids are
 | 2,320 | Quay Bar | Toll gate `night-mail:gate_quay_bar` |
 | 2,400 | Saltwick Quay | Finish. The packet boat's lamp |
 
+A fork is `fork_<name>` (type `fork`), placed at the post of its swing bar, in the corner between the
+two ways (`barPost()` in `map-scripts/post_road.ts`). The bar lies across a way two tiles beyond the fork, and a washout
+covers three road tiles from its site on.
+
 A sheep crossing is `crossing_<name>` (type `sheep_crossing`), placed in the
 field at the middle of its sheep's homes, 4 tiles off the road: north of it at Mossford Common and
 Lamb Lane, west of it at Crowle Down. `CROSSINGS` in `map-scripts/post_road.ts` has them,
@@ -61,7 +65,7 @@ three positions. The placed entities are `counter_<village>` (type
 `office_counter`), `doorstep_<village>` (a trigger; its script reads the
 village from the id) and `postmaster_<village>` (a spawner). 
 `road.path` takes the High Road and the Old Road, which is the way the coach
-goes until the swing bars (issue 42). `BRANCHES` in the same file has the Low
+goes unless the night card or the swing bar sends it the other way. `BRANCHES` in the same file has the Low
 Road and the New Cut, each with the road tile it leaves from. The map's properties have
 them as `forks`, beside its `bridges`. They are drawn on
 the map and runners can use them. The three bridges are `BRIDGES`, and the
@@ -83,7 +87,7 @@ Branch site *n* is `branch_site_<n>` (type `branch_site`), placed on its road
 tile from `BRANCH_SITES` in the same file. A branch blocks the same three tiles
 as a gate would. All eight sites are placed, and the night card's `branchSites`
 say which have a branch, in order: on night 1, sites 1 and 3 for a crew of two, then
-7, 5 and 8 as the crew grows, and on night 2, sites 2 and 7, then 3, 8 and 6. Two players can reach every
+7, 5 and 8 as the crew grows, and on night 2, sites 2 and 7, then 3, 8 and 6, and on night 3, sites 4 and 8, then 1, 5 and 7. Two players can reach every
 one of them from both ends.
 
 The villagers' spawners are `villager_<village>_<n>`, from `VILLAGER_HOMES` in
@@ -233,7 +237,7 @@ These are `content/notices/`. The sixth comes with Dealer's Choice (issue 47).
 |----|---------|-----------|----------------|-----------|
 | `night-mail:barks_guard` | Mr Pellow | village call (6 names), clean swap, fling, alarm (gate, branch, sheep, swing bar; issue 50 adds the washout and the dark bridge), quay, night 5 quay | 30 | M2 |
 | `night-mail:barks_landlady` | Mrs Stott | hiring, each lamp, stopped run; issue 50 adds each night opened | 11 so far | M2 |
-| `night-mail:barks_pickets` | Farthing and pickets | Farthing: one tip per problem, opened night by night, with those of nights 3 to 5 waiting for their cards. Pickets: jeers | 24 | M3 |
+| `night-mail:barks_pickets` | Farthing and pickets | Farthing: one tip per problem, opened night by night, with those of nights 4 and 5 waiting for their cards. Pickets: jeers | 24 | M3 |
 | `night-mail:barks_toll_keeper` | The Slows | bell, opening, second ring, closing | 10 | M2 |
 | `night-mail:barks_postmasters` | The six postmasters | take a bag, delivery, wrong bag, no bags left, each in voice; the Widow Yeo has lines of her own for nights with the dog; issue 50 adds her late line | 54 so far | M2 |
 | `night-mail:barks_villagers` | Villagers | coach passing, player about to be bowled over | 10 | M3 |

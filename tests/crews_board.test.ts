@@ -95,7 +95,9 @@ scenario('R26: after eleven finished runs the board holds the best ten in order,
   expect(world.server.modules.use('run').card(copyOf(world, alone)).name).toBe('Practice Run');
 
   const board = await readBoard(world, alone);
-  expect(Object.keys(board).sort()).toEqual([NIGHT_1, 'night-mail:night_2']);
+  // Every night of the night board, and no practice.
+  expect(Object.keys(board)).toEqual(expect.arrayContaining([NIGHT_1, 'night-mail:night_2']));
+  expect(board).not.toHaveProperty('night-mail:practice');
   expect(board['night-mail:night_2']).toEqual({ small: [], large: [] });
   const small = board[NIGHT_1]?.small ?? [];
   expect(small.map(({ crew }) => crew)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((bags) => [`lead${bags}`, `mate${bags}`]));

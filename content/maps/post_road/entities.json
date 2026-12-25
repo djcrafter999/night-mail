@@ -18,6 +18,8 @@
   {"id":"branch_site_6","type":"branch_site","x":439,"y":69,"props":{"roadTile":1650}},
   {"id":"branch_site_7","type":"branch_site","x":567,"y":91,"props":{"roadTile":1900}},
   {"id":"branch_site_8","type":"branch_site","x":619,"y":161,"props":{"roadTile":2290}},
+  {"id":"fork_hobbs","type":"fork","x":284,"y":88,"props":{"name":"Hobb's Fork","roadTile":860,"ways":["high_road","low_road"],"washoutTile":1000}},
+  {"id":"fork_gallows","type":"fork","x":527,"y":105,"props":{"name":"Gallows Corner","roadTile":1950,"ways":["old_road","new_cut"],"washoutTile":2050}},
   {"id":"crossing_common","type":"sheep_crossing","x":68,"y":147,"props":{"name":"Mossford Common","roadTile":440}},
   {"id":"crossing_lamb_lane","type":"sheep_crossing","x":340,"y":13,"props":{"name":"Lamb Lane","roadTile":1350}},
   {"id":"crossing_down","type":"sheep_crossing","x":478,"y":35,"props":{"name":"Crowle Down","roadTile":1760}},

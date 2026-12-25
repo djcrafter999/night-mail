@@ -36,7 +36,14 @@ starts it, 30 seconds after the first player arrives.
   `behind` gives two tiles for the body and the wheelers to start on.
 - `status(instance)`: the three entities, the path index of the leaders'
   tile (on the road: the road tile), and `moving`, `stopped` or `arrived`.
+  `otherWay` says that it is on the way at a fork that `road.path` does not take; road tiles count the same on both.
   Once stopped, `stoppedAt` is the name of the place.
+- `forks(otherWay)`: settles the forks (R17). The coach goes by `road.path` unless
+  `otherWay(instance, roadTile)` says true for the fork at that road tile, and then by the
+  path of that fork in the map's `forks` property, which is as long. It is asked on every tick until
+  the leaders are on the fork's tile, and never after. `roadworks` answers. Call it during setup.
+- `way(instance, from, to)`: the tiles of the coach's path between two road tiles, the last not
+  included, by the ways it has taken or would take now. Use this, not `road.path`, for what lies ahead of the coach.
 - `places(nameOf)`: names what can block a road tile. `nameOf(instance,
   roadTile)` returns a name or undefined; the first one given wins, and a tile
   nobody names is "road tile 100". `roadworks` names the toll bars and
@@ -52,7 +59,7 @@ starts it, 30 seconds after the first player arrives.
   "Knocked down".
 
 `path.ts` has `tilesThrough(corners)`, every tile along straight lines, and
-`roadOf(properties)`, the road of a map.
+`roadOf(properties)`, the road of a map, and `forksOf(properties)`, the other way at each of its forks.
 
 `COACH_LAMP` in `shared.ts` is the light on the body, and moves with it. It stands
 for both lamps until the engine can give an entity two lights (issue 86).

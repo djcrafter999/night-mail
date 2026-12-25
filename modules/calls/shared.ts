@@ -96,10 +96,14 @@ export const StripRoad = defineComponent({
     length: z.int().positive(),
     /** Where the leaders were when the guard last blew a call (R24). Null before his first. */
     coach: z.int().nullable(),
+    /** Whether that was on the other way at a fork. */
+    coachOtherWay: z.boolean(),
     bars: z.array(z.strictObject({ gate: z.int(), name: z.string(), roadTile: z.int(), state: GateState })),
     villages: z.array(z.strictObject({ name: z.string(), near: z.int(), far: z.int() })),
     /** Where the two ways at a fork part and meet again. */
     forks: z.array(z.strictObject({ name: z.string(), from: z.int(), to: z.int() })),
+    /** Where the road is washed out that night (R17), and at which fork. */
+    washouts: z.array(z.strictObject({ name: z.string(), roadTile: z.int(), otherWay: z.boolean() })),
     /** `otherWay`: on the way at a fork that the coach's path does not take. */
     bridges: z.array(z.strictObject({ name: z.string(), roadTile: z.int(), otherWay: z.boolean() })),
   }),

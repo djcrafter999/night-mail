@@ -104,6 +104,7 @@ scenario('the strip has the villages, forks and bridges, and is there on the roa
       { name: 'Thrush Hill', near: 1800, far: 1860 },
       { name: 'Dunmere', near: 2200, far: 2260 },
     ],
+    washouts: [],
     forks: [
       { name: "Hobb's Fork", from: 860, to: 1040 },
       { name: 'Gallows Corner', from: 1950, to: 2100 },

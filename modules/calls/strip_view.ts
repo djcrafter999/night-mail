@@ -92,8 +92,8 @@ function piece(css: string, text = ''): HTMLElement {
 const label = (x: number, top: number, text: string, css = ''): HTMLElement =>
   piece(`left:${x}px;top:${top}px;transform:translateX(-50%);white-space:nowrap;font-size:10px;line-height:12px;font-weight:600;${css}`, text);
 
-/** The marks that lie still: the line, villages, forks, bridges and toll bars. `x` turns a road tile into pixels. */
-function drawRoad({ length, bars, villages, forks, bridges }: Road, x: (roadTile: number) => number): HTMLElement[] {
+/** The marks that lie still: the line, villages, forks, bridges, washouts and toll bars. `x` turns a road tile into pixels. */
+function drawRoad({ length, bars, villages, forks, bridges, washouts }: Road, x: (roadTile: number) => number): HTMLElement[] {
   const line = `background:${INK};height:3px`;
   return [
     piece(`left:${x(0)}px;width:${x(length) - x(0)}px;top:${LINE_Y - 1}px;${line}`),
@@ -116,6 +116,16 @@ function drawRoad({ length, bars, villages, forks, bridges }: Road, x: (roadTile
       bridge.dataset['bridge'] = name;
       return bridge;
     }),
+    ...washouts.map(({ name, roadTile, otherWay }) => {
+      // The line is broken, with a red cross in the gap.
+      const washout = piece(
+        `left:${x(roadTile) - 7}px;width:15px;top:${(otherWay ? OTHER_WAY_Y - 1 : LINE_Y) - 7}px;height:15px;background:` +
+          `linear-gradient(45deg,transparent 43%,${CLOSED} 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,${CLOSED} 43% 57%,transparent 57%),` +
+          `linear-gradient(${PAPER},${PAPER}) center/100% 5px no-repeat`,
+      );
+      washout.dataset['washout'] = name;
+      return washout;
+    }),
     ...villages.flatMap(({ name, near, far }) => {
       const limits = piece(`left:${x(near)}px;width:${Math.max(4, x(far) - x(near))}px;top:${LINE_Y - 4}px;height:9px;background:${INK};border-radius:2px`);
       limits.dataset['village'] = name;
@@ -136,12 +146,13 @@ function drawRoad({ length, bars, villages, forks, bridges }: Road, x: (roadTile
 }
 
 /** The coach's lamp, where it was at the last horn call. */
-function drawCoach(at: number, x: (roadTile: number) => number): HTMLElement {
+function drawCoach(at: number, otherWay: boolean, x: (roadTile: number) => number): HTMLElement {
   const lamp = piece(
-    `left:${x(at) - 8}px;top:${LINE_Y - 8}px;width:17px;height:17px;box-sizing:border-box;border-radius:50%;border:3px solid ${INK};` +
+    `left:${x(at) - 8}px;top:${(otherWay ? OTHER_WAY_Y : LINE_Y) - 8}px;width:17px;height:17px;box-sizing:border-box;border-radius:50%;border:3px solid ${INK};` +
       'background:radial-gradient(#fffbe0 20%,#ffc21a 75%);box-shadow:0 0 7px 4px rgba(255,176,0,.75)',
   );
   lamp.dataset['coach'] = `${at}`;
+  if (otherWay) lamp.dataset['otherWay'] = 'true';
   return lamp;
 }
 
@@ -202,7 +213,7 @@ export class StripPanel {
     const key = JSON.stringify([width, strip]);
     if (key === this.drawn) return;
     this.drawn = key;
-    this.still.replaceChildren(...drawRoad(road, x), ...(road.coach === null ? [] : [drawCoach(road.coach, x)]));
+    this.still.replaceChildren(...drawRoad(road, x), ...(road.coach === null ? [] : [drawCoach(road.coach, road.coachOtherWay, x)]));
 
     for (const [entity, dot] of this.dots)
       if (!crew.some((c) => c.entity === entity)) {

@@ -12,6 +12,7 @@ export const CoachConfigSchema = z.strictObject({
   hornEveryMs: z.int().positive().default(8000).describe('Time between two plain horn calls, the first as the coach leaves.'),
   hornGapMs: z.int().positive().default(1000).describe('Least time from the start of one horn call to the start of the next.'),
   hornRange: z.number().positive().default(160).describe('Tiles from the coach within which a crew member hears the horn.'),
+  hoovesEveryMs: z.int().positive().default(2000).describe('Length of the hooves sound, which plays again as soon as it ends.'),
   gateCallTiles: z.int().nonnegative().default(60).describe('The gate call sounds this many road tiles before a toll gate.'),
 });
 export type CoachConfig = z.output<typeof CoachConfigSchema>;
@@ -30,12 +31,32 @@ export const CoachStopped = defineEvent({
   broadcast: true,
 });
 
+/**
+ * Two seconds of hooves and wheels begin (`night-mail:hooves`). `at` is the leaders' tile.
+ *
+ * ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/98. No sound loop can follow an entity, so a
+ * short sound is replayed where the coach is by then. Remove when a positional loop can run on the leaders and be held
+ * back during a horn call.
+ */
+export const CoachHooves = defineEvent({
+  name: 'coach:hooves',
+  schema: z.strictObject({ at: FloorPointSchema }),
+  broadcast: true,
+});
+
+/** The leaders have come to the end of the path. `at` is the body's tile. */
+export const CoachArrived = defineEvent({
+  name: 'coach:arrived',
+  schema: z.strictObject({ body: z.int(), at: FloorPointSchema }),
+  broadcast: true,
+});
+
 export const coachModule = defineModule({
   id: 'coach',
   version: '0.1.0',
   configSchema: CoachConfigSchema,
   dependsOn: ['audio', 'lighting'],
-  events: { CoachAlarm, CoachStopped },
+  events: { CoachAlarm, CoachArrived, CoachHooves, CoachStopped },
 });
 
 /**

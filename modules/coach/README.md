@@ -20,6 +20,7 @@ starts it, 30 seconds after the first player arrives.
 | `hornEveryMs` | 8000 | Time between two plain horn calls |
 | `hornGapMs` | 1000 | Least time from the start of one horn call to the start of the next |
 | `hornRange` | 160 | Tiles from the body within which a player hears the horn |
+| `hoovesEveryMs` | 2000 | Length of the hooves sound, which plays again as soon as it ends |
 | `gateCallTiles` | 60 | How far before a toll gate the gate call sounds |
 
 ## API (`ctx.use('coach')`)
@@ -73,16 +74,29 @@ moves it nearer to each listener, because of the engine's limits (issue 90).
 Anything that must show where the coach is, such as the route strip, has to
 send that itself.
 
+## The hooves
+
+`night-mail:hooves` is two seconds of hooves and wheels, heard within 24 tiles.
+It plays on `coach:hooves`, again and again while the coach moves, at the tile
+the leaders are on. It is held back for horn calls: it begins only when the last
+call is a second old and no call the guard can foresee is due before it
+would end. Between two plain calls that leaves six seconds of hooves in eight. It is
+a stand-in for a loop that follows the coach (issue 98).
+
 ## Events
 
-Both are sent to everyone on the copy. `body` is the coach's body and `at` the
+All are sent to everyone on the copy. `body` is the coach's body and `at` the
 tile it is on, where the guard sits.
 
 - `coach:alarm` `{ body, at, blockedTile }`: one alarm call. The first comes as
   soon as a block is in range, the next every 2 seconds until the road is
   clear or the coach stops. The horn's alarm call sounds with it.
+- `coach:hooves` `{ at }`: the hooves begin to sound, at the leaders' tile. Not a
+  steady signal of where the coach is: it is left out around horn calls.
+- `coach:arrived` `{ body, at }`: once, when the leaders are at the end of the
+  path. `night-mail:run_finish` plays on it, for everyone on the copy.
 - `coach:stopped` `{ body, at, tile, place }`: once, when a block stops the
-  coach. `tile` is the leaders' road tile. The `run` module then shows the result.
+  coach. `tile` is the leaders' road tile. `night-mail:coach_stopped` plays on it. The `run` module then shows the result.
 
 ## Commands
 

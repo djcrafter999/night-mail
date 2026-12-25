@@ -14,7 +14,14 @@ export const coachModule = defineModule({
   id: 'coach',
   version: '0.1.0',
   configSchema: CoachConfigSchema,
+  dependsOn: ['lighting'],
 });
+
+/**
+ * `night-mail:light_coach_lamp`: the coach's two lamps, warm yellow. An entity
+ * carries one light, so this is the glow of both.
+ */
+export const COACH_LAMP = { radius: 6, color: '#ffc864', intensity: 1, flicker: 0.12 } as const;
 
 /** How many entities make the coach: leaders, wheelers, body (R27). */
 export const CHAIN_LENGTH = 3;

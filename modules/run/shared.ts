@@ -11,6 +11,9 @@ export const UP_BAG = 'night-mail:bag_up';
 /** What one delivered down bag scores (R12). */
 export const DELIVERY_POINTS = 10;
 
+/** `night-mail:light_lantern`: what every player on the road carries (R28), pale yellow. */
+export const LANTERN = { radius: 4, color: '#ffeeb0', intensity: 0.9, flicker: 0 } as const;
+
 /** Placed in a map as `office_counter`. */
 export const OfficeCounterSchema = z.strictObject({
   village: z.string().describe("The village's short name, as in its bag `night-mail:bag_<village>`."),
@@ -62,7 +65,7 @@ export const runModule = defineModule({
   id: 'run',
   version: '0.1.0',
   configSchema: RunConfigSchema,
-  dependsOn: ['inventory', 'npc', 'roadworks'],
+  dependsOn: ['coach', 'inventory', 'lighting', 'npc', 'roadworks'],
   components: { OfficeCounter },
   entityTypes: { office_counter: OfficeCounterSchema },
   events: { SecondBagRefused, BagTaken, BagDelivered, PostmasterSays },

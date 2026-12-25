@@ -77,7 +77,7 @@ settings are in `flagstone.config.ts`.
 | npc | yes | Factions `mail`, `trust`, `pickets`, `villagers`, `livestock`, none hostile to anyone. Think time 500 ms. Every type not attackable | Keepers, postmasters, villagers, pickets and sheep. Each copy of the road gets its own from the spawners |
 | parties | yes | Largest party 5. The share and loot settings do nothing here | The crew, and the key to its copy of the road |
 | instances | yes | Empty copies kept 60 seconds. At most 100 copies of a map | One copy of the road per crew |
-| lighting | yes | Maps without a setting are bright. `night-mail:post_road` has a fixed dark blue ambient; `night-mail:yard` a fixed dusk ambient. The day length is not used | It is always night: lamps, lanterns and windows are the only light |
+| lighting | yes | Maps without a setting are bright. `night-mail:post_road` has a fixed dark blue ambient (`NIGHT` in `map-scripts/post_road.ts`); `night-mail:yard` a fixed dusk ambient. The day length is not used | It is always night: lamps, lanterns and windows are the only light |
 | audio | yes | 16 voices (the default). Music quieter than effects | The horn is the clock |
 | stats, combat, skills | no | | Nothing fights or levels |
 | flags, quests, dialogue, shops | no | | Progress is saved by the `run` module; speech is barks |
@@ -121,6 +121,11 @@ start in `night-mail:test`, a small map for trying modules out.
 - **Map properties.** The coach's path is `road.path` in the road map's
   properties. The server reads it as `instance.map.meta.properties`; the
   engine also sends it to every client that enters the map.
+- **Lights.** The lighting module gives an entity one light, and lights are
+  not content with IDs. So the coach's two lamps are one light on the body,
+  and the settings are constants in the module that lights them:
+  `COACH_LAMP` in `coach`, `LANTERN` in `run`. A light is not saved with the
+  character: `run` sets it each time a player arrives on a map.
 - **Guards.** One refuses a pick-up that would give a second bag. One
   refuses a player's steps while bowled over or tripped.
   Both use a module's simple guard (`ctx.guard`), which sees only the

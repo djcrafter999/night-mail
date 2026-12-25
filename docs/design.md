@@ -212,7 +212,7 @@ reads the next tile: a block ends the run (R4), a player is bowled over
 (R6), a bag is trampled (R6). It reads the fork's swing bar when it
 reaches a fork (R17). It keeps the manifest of bags aboard, hands down
 bags and takes up bags (R9, R10), and flings unclaimed bags (R11). It
-carries the coach lamps (two lights on the body) and plays the hoof and
+carries the coach lamps (on the body, one light for the pair) and plays the hoof and
 wheel sounds. The unseen coachman is part of the body's sprite: a hat and
 a whip, never a face.
 

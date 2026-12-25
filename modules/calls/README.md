@@ -10,7 +10,8 @@ import { calls } from '#calls';
 modules: [[calls, {}]] // needs coach, inventory, npc, roadworks and run
 ```
 
-`barkMs` (default 4000) is how long a line shows.
+`barkMs` (default 4000) is how long a line shows. A line that would lie across an
+open window moves up to just above it, if there is room.
 
 ## Bark sets
 

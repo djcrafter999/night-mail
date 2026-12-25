@@ -57,6 +57,12 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
         const { name, roadTile, tiles, state } = gateOf(instance, entity);
         return { entity, name, roadTile, tiles, state };
       }),
+    removeGate: (instance, id) => {
+      const gate = instance.entities.get(id, TollGate);
+      if (gate === undefined) return;
+      api.clear(instance, gate.tiles);
+      instance.entities.destroy(id);
+    },
     branches: (instance) =>
       instance.entities.with(Branch).flatMap((entity) => {
         const branch = instance.entities.get(entity, Branch);

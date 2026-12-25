@@ -46,6 +46,7 @@ content/
   maps/<name>/map.json                  size, floors, layers, tilesets
   maps/<name>/entities.json             placed things: spawn points, portals, triggers, NPC spawners
   maps/<name>/chunks/                   the tiles (written by the map tools)
+  night_cards/                          the nights: pace and problems (modules/run/README.md)
   items/ npcs/ loot_tables/             module content (one object per file, or an array with "id"s)
   sounds/                               sound effects and music
 scripts/*.ts             game logic called from content (defineScript)

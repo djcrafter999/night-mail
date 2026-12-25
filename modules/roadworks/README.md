@@ -36,8 +36,8 @@ is set by the module.
 ## Placed entity `branch_site`
 
 `{ "roadTile": 480 }`, placed on that road tile. Nothing lies there until
-`dropBranches` names the site. The `run` module drops two on every copy of the
-road as it opens.
+`dropBranches` names the site. The `run` module drops those on the night card as
+a copy of the road opens.
 
 ## Config
 
@@ -59,6 +59,8 @@ road as it opens.
 - `clear(instance, tiles)`: gives them back what the map has there.
 - `gates(instance)`: the toll gates of that copy, each with its name, road
   tile, blocked tiles and state (`closed`, `waking` or `open`).
+  `removeGate(instance, entity)` takes one away with its bell and leaves the
+  road open, for a night card without toll gates.
 - `dropBranches(instance, sites?)`: drops a branch on each of those placed
   sites (`['branch_site_1']`), or on every one. `branches(instance)` lists them, each
   `{ entity, roadTile, tiles }`, and `clearBranch(instance, entity)` clears one.

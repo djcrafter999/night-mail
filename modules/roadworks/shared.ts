@@ -172,6 +172,8 @@ export interface RoadworksApi {
   clear(instance: MapInstance, tiles: readonly FloorPoint[]): void;
   /** The toll gates on a running copy of a map. */
   gates(instance: MapInstance): GateStatus[];
+  /** Takes a toll gate away for good, with its bell, and leaves the road open: for a night without gates. */
+  removeGate(instance: MapInstance, gate: EntityId): void;
   /** The branches lying on a running copy of a map. */
   branches(instance: MapInstance): BranchStatus[];
   /** Drops a branch on each of these branch sites (IDs of placed `branch_site`s) that has none; without a list, on every site. */

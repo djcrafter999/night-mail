@@ -3,13 +3,14 @@ import type { MapInstance } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { office, PATH, type Point } from '../map-scripts/post_road.ts';
+import type {} from '../modules/roadworks/shared.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 const ROAD = 'night-mail:post_road';
 
 const roadTile = (n: number): Point => PATH[n] as Point;
 
-/** A bot standing on the road map at `at`, and the map. */
+/** A bot standing on the road map at `at`, and the map, with every toll gate out of the way. */
 async function botOnRoad(world: TestWorld, at: Point) {
   const bot = await world.bot('alice');
   const put = async ([x, y]: Point): Promise<void> => {
@@ -17,7 +18,10 @@ async function botOnRoad(world: TestWorld, at: Point) {
     await bot.waitFor(() => bot.mapId() === ROAD && bot.self().x === x && bot.self().y === y);
   };
   await put(at);
-  return { bot, put, road: world.instance(ROAD) as MapInstance };
+  const road = world.instance(ROAD) as MapInstance;
+  const roadworks = world.server.modules.use('roadworks');
+  for (const { tiles } of roadworks.gates(road)) roadworks.clear(road, tiles);
+  return { bot, put, road };
 }
 
 /** The least time to walk from `from` to every tile, in milliseconds at 200 ms a normal tile. */

@@ -1,30 +1,155 @@
-import { firstGids } from '@flagstone-engine/schema';
-import { defineServer } from '@flagstone-engine/server';
-import type { MapInstance } from '@flagstone-engine/sim';
-import { type RoadworksApi, roadworksModule } from './shared.ts';
+import { type EntityId, firstGids } from '@flagstone-engine/schema';
+import { defineServer, followPlaced } from '@flagstone-engine/server';
+import { defineSystem, type FloorPoint, type MapInstance, OK, Position, reject, Unsaved } from '@flagstone-engine/sim';
+import { CHAIN_LENGTH } from '../coach/shared.ts';
+import {
+  ActionIntent,
+  BellRung,
+  GateMoved,
+  type RoadFeature,
+  type RoadworksApi,
+  roadworksModule,
+  TollGate,
+} from './shared.ts';
+
+/** The road three tiles wide at a road tile, the coach's path in the middle. Undefined if the map has no such tile. */
+function acrossRoad(instance: MapInstance, roadTile: number, floor: number): FloorPoint[] | undefined {
+  const road = instance.map.meta.properties['road'] as { path?: [number, number][] } | undefined;
+  const before = road?.path?.[roadTile - 1];
+  const at = road?.path?.[roadTile];
+  if (before === undefined || at === undefined) return undefined;
+  const [dx, dy] = [at[1] - before[1], at[0] - before[0]].map(Math.abs) as [number, number];
+  return [-1, 0, 1].map((i) => ({ x: at[0] + i * dx, y: at[1] + i * dy, floor }));
+}
 
 export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
   const { config, world } = ctx;
+  const coach = ctx.use('coach');
 
-  /** The blocking tile's ID on this map, which depends on the order of the map's tilesets. */
-  const blockTileOn = (instance: MapInstance): number => {
-    const [tileset, index] = config.blockTile.split('/') as [string, string];
+  /** A tile's ID on this map, which depends on the order of the map's tilesets. */
+  const tileOn = (instance: MapInstance, ref: string): number => {
+    const [tileset, index] = ref.split('/') as [string, string];
     const { tilesets } = instance.map.meta;
     const first = firstGids(world.project, tilesets)[tilesets.findIndex((t) => t === tileset)];
     if (first === undefined) throw new Error(`Map ${instance.mapId} does not use the tileset ${tileset}.`);
     return first + Number(index);
   };
 
+  const lists: ((instance: MapInstance) => readonly RoadFeature[])[] = [];
+
   const api: RoadworksApi = {
     config,
-    block: (instance, tiles) => {
-      const tile = blockTileOn(instance);
+    block: (instance, tiles, ref = config.blockTile) => {
+      const tile = tileOn(instance, ref);
       for (const { x, y, floor } of tiles) instance.setTile(x, y, floor, config.layer, tile);
     },
     clear: (instance, tiles) => {
       for (const { x, y, floor } of tiles) instance.clearTile(x, y, floor, config.layer);
     },
+    gates: (instance) =>
+      instance.entities.with(TollGate).map((entity) => {
+        const { name, roadTile, tiles, state } = gateOf(instance, entity);
+        return { entity, name, roadTile, tiles, state };
+      }),
+    features: (list) => {
+      lists.push(list);
+    },
   };
+
+  // The action key: the nearest feature within 1 tile, the first one listed if two are as near.
+  ctx.intent(ActionIntent, (instance, player) => {
+    const me = instance.entities.get(player, Position);
+    if (me === undefined) return reject('nothing_here');
+    const away = ({ at }: RoadFeature): number => Math.abs(at.x - me.x) + Math.abs(at.y - me.y);
+    const [nearest] = lists
+      .flatMap((list) => list(instance))
+      .filter(({ at }) => at.floor === me.floor && Math.abs(at.x - me.x) <= 1 && Math.abs(at.y - me.y) <= 1)
+      .sort((a, b) => away(a) - away(b));
+    if (nearest === undefined) return reject('nothing_here');
+    const refused = nearest.use(player);
+    return refused === undefined ? OK : reject(refused);
+  });
+
+  // Toll gates (R13). Each is an entity at its bell, on every copy of the map.
+  type Gate = ReturnType<typeof gateOf>;
+  const gateOf = (instance: MapInstance, id: EntityId) => {
+    const gate = instance.entities.get(id, TollGate);
+    if (gate === undefined) throw new Error(`Entity ${id} is not a toll gate.`);
+    return gate;
+  };
+  const bodyHasPassed = (instance: MapInstance, gate: Gate): boolean => {
+    const leaders = coach.status(instance)?.tile;
+    return leaders !== undefined && leaders - (CHAIN_LENGTH - 1) > gate.roadTile;
+  };
+  /** The coach is close in front of the gate or on it. */
+  const coachIsNear = (instance: MapInstance, gate: Gate): boolean => {
+    const leaders = coach.status(instance)?.tile;
+    return leaders !== undefined && leaders >= gate.roadTile - config.gateHoldTiles && !bodyHasPassed(instance, gate);
+  };
+  const swing = (instance: MapInstance, id: EntityId, gate: Gate, open: boolean): void => {
+    if (open) api.clear(instance, gate.tiles);
+    else api.block(instance, gate.tiles, config.gateTile);
+    const until = open ? instance.tick + instance.ticksFor(config.gateOpenMs) : 0;
+    instance.entities.set(id, TollGate, { ...gate, state: open ? 'open' : 'closed', until });
+    instance.events.emit(GateMoved, { gate: id, open, at: gate.tiles[1] as FloorPoint });
+  };
+
+  // An edited or removed gate leaves the road open; followPlaced then puts the new one up. This listener must be added first.
+  ctx.onPlacedChanged('toll_gate', ({ mapId, removed, updated }) => {
+    for (const { entity, props } of [...removed, ...updated.map((u) => u.before)])
+      for (const instance of world.instances.list())
+        if (instance.mapId === mapId) api.clear(instance, acrossRoad(instance, props.roadTile, entity.floor) ?? []);
+  });
+  followPlaced(ctx, 'toll_gate', (instance, { entity: { id: placedId, x, y, floor }, props }) => {
+    const tiles = acrossRoad(instance, props.roadTile, floor);
+    if (tiles === undefined) {
+      ctx.log(`${instance.mapId} has no road tile ${props.roadTile}, so ${placedId} is left out.`);
+      return null;
+    }
+    const id = instance.entities.create();
+    instance.entities.set(id, Unsaved, {});
+    instance.entities.set(id, Position, { x, y, floor, facing: 'south' });
+    instance.entities.set(id, TollGate, { ...props, tiles, state: 'closed', until: 0 });
+    api.block(instance, tiles, config.gateTile);
+    return id;
+  });
+
+  api.features((instance) =>
+    instance.entities.with(TollGate, Position).map((id) => {
+      const { x, y, floor } = instance.entities.get(id, Position) as FloorPoint;
+      const at = { x, y, floor };
+      return {
+        at,
+        use: () => {
+          const gate = gateOf(instance, id);
+          if (bodyHasPassed(instance, gate)) return 'coach_has_passed';
+          if (gate.state !== 'closed') return `gate_${gate.state}`;
+          const until = instance.tick + instance.ticksFor(config.gateWakeMs);
+          instance.entities.set(id, TollGate, { ...gate, state: 'waking', until });
+          instance.events.emit(BellRung, { gate: id, at });
+          return undefined;
+        },
+      };
+    }),
+  );
+
+  ctx.system(
+    defineSystem({
+      id: 'roadworks:gates',
+      // After the coach's step, so that a gate sees where the coach is now.
+      after: ['coach:drive'],
+      run: (instance) => {
+        for (const id of instance.entities.with(TollGate)) {
+          const gate = gateOf(instance, id);
+          if (gate.state === 'closed') continue;
+          const due = instance.tick >= gate.until;
+          if (bodyHasPassed(instance, gate)) swing(instance, id, gate, false);
+          else if (gate.state === 'waking' && due) swing(instance, id, gate, true);
+          else if (gate.state === 'open' && due && !coachIsNear(instance, gate)) swing(instance, id, gate, false);
+        }
+      },
+    }),
+  );
 
   for (const [name, what] of [
     ['block', 'Blocks tiles on the copy of the map a player is in.'],

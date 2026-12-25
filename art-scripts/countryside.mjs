@@ -3,7 +3,7 @@
  * that the template's placeholder tileset lacks. Issue 53 replaces them.
  *
  *   node art-scripts/countryside.mjs
- *   npx flagstone art tileset data/art-out/countryside.png --name countryside --blocking 4,6
+ *   npx flagstone art tileset data/art-out/countryside.png --name countryside --blocking 4,6-8
  *
  * An import rewrites the .tileset.json: keep its moveCost and tags.
  */
@@ -18,7 +18,7 @@ const SHALLOW = ['#6fa3b0', '#a9cdd2', '#c2b58c'];
 const HEDGE = ['#23482a', '#3a6a38', '#15301c'];
 const PLANK = ['#94734a', '#ad8a5c', '#5d452b'];
 
-const sheet = tileSheet({ size: GRID, columns: 4, rows: 2 });
+const sheet = tileSheet({ size: GRID, columns: 4, rows: 3 });
 
 // 0 road
 sheet.tile((t) => t.speckle(...CHALK, 1));
@@ -56,6 +56,26 @@ sheet.tile((t) => {
   t.rect(0, 1, GRID, 9, PLANK[0]);
   t.rect(0, 1, GRID, 1, PLANK[1]);
   t.rect(5, 3, 6, 4, CHALK[1]);
+});
+// 7 closed toll gate: white bars across a road that runs north to south
+sheet.tile((t) => {
+  t.speckle(...CHALK, 1);
+  t.rect(0, 12, GRID, 2, CHALK[2]);
+  for (const y of [4, 9]) {
+    t.rect(0, y, GRID, 2, '#f7f4ea');
+    t.rect(0, y + 2, GRID, 1, '#5a5348');
+  }
+  t.rect(7, 2, 2, 11, '#c0392b');
+});
+// 8 lodge wall with its bell
+sheet.tile((t) => {
+  t.rect(0, 0, GRID, GRID, '#6d6a66');
+  for (let y = 3; y < GRID; y += 4) t.rect(0, y, GRID, 1, '#4b4946');
+  t.rect(4, 2, 8, 1, PLANK[2]);
+  t.rect(7, 3, 2, 2, PLANK[2]);
+  t.rect(6, 5, 4, 4, '#e0b23c');
+  t.rect(5, 9, 6, 2, '#f3d06a');
+  t.rect(7, 11, 2, 2, '#8a6414');
 });
 
 sheet.canvas.save('data/art-out/countryside.png', scaleFor(TILE, GRID));

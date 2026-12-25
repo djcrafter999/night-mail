@@ -1,0 +1,1 @@
+{ "file": "swing_bar.ogg", "range": 20, "pitchSpread": 0.05, "on": [{ "event": "roadworks:barSwung", "at": "at" }] }

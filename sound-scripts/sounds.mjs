@@ -45,6 +45,18 @@ horn('horn_alarm', [0, 1, 2, 3, 4, 5, 6].map((i) => [i * 0.135, 0.055]));
   mix(b, shape(lowpass(noise(0.4, 61), 320), (s) => Math.exp(-s * 28)), 1.0, 2.2);
   out('gate_creak', b, 0.65);
 }
+{ // swing_bar: a heavy pole on a dry iron pin, a long groan as it comes round, then it drops into its cradle
+  const b = buffer(1.7);
+  const swing = 1.05;
+  const turning = (s) => Math.sin((Math.PI * Math.min(s, swing)) / swing) ** 0.8;
+  mix(b, shape(bandpass(noise(swing, 291), 310, 7), (s) => turning(s) * (0.4 + 0.6 * Math.abs(Math.sin(2 * Math.PI * (9 + 5 * s) * s)))), 0, 3);
+  mix(b, shape(bandpass(noise(swing, 292), 760, 9), (s) => turning(s) * Math.abs(Math.sin(2 * Math.PI * (9 + 5 * s) * s)) ** 4), 0, 1.4);
+  for (const [t, gain] of [[1.05, 1], [1.2, 0.35]]) {
+    mix(b, shape(lowpass(noise(0.4, 293), 260), (s) => Math.exp(-s * 24)), t, 2.4 * gain);
+    partials(b, t, 98, [[1, 0.6, 0.09], [2.7, 0.25, 0.05]], { gain, attack: 0.002 });
+  }
+  out('swing_bar', b, 0.7);
+}
 { // branch_drag: a leafy branch scraped over chalk in two heaves, twigs snapping
   const b = buffer(1.3);
   const twig = rng(260);

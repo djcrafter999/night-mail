@@ -7,7 +7,7 @@ and the result come with later issues.
 ```ts
 import { run } from '#run';
 
-modules: [[run, {}]] // needs inventory and npc
+modules: [[run, {}]] // needs inventory, npc and roadworks
 ```
 
 ## Rules
@@ -17,8 +17,9 @@ modules: [[run, {}]] // needs inventory and npc
   two arms." floats over them, for them alone.
 - Q drops the bag on the player's tile. The inventory module removes it
   from the ground after 90 seconds (`decayMs` in `flagstone.config.ts`).
-- E takes an up bag from a counter within 1 tile, while it has one. Away
-  from a counter the key does nothing here.
+- The action key (E, the `roadworks` module's) takes an up bag from a
+  counter within 1 tile, while it has one. It is refused with `one_bag` or
+  `none_left`.
 - A doorstep takes its own village's down bag, for 10 points. Another
   village's is refused. An up bag is let by.
 
@@ -31,10 +32,6 @@ one. The postmaster who speaks is `night-mail:postmaster_<village>`.
 
 A doorstep is an engine `trigger` named `doorstep_<village>` that runs
 `night-mail:office_doorstep` (`scripts/office_doorstep.ts`).
-
-## Intent
-
-`run:takeBag` `{}`: refused with `no_counter`, `one_bag` or `none_left`.
 
 ## Events
 

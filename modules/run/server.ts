@@ -2,11 +2,11 @@ import { Bag, PickUpIntent } from '@flagstone-engine/inventory/shared';
 import type {} from '@flagstone-engine/npc/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
-import { type MapInstance, OK, Position, reject, Sprite, Unsaved } from '@flagstone-engine/sim';
+import { type FloorPoint, type MapInstance, Position, Sprite, Unsaved } from '@flagstone-engine/sim';
+import type {} from '../roadworks/shared.ts';
 import {
   BagDelivered,
   BagTaken,
-  COUNTER_RANGE,
   DELIVERY_POINTS,
   MAILBAG_TAG,
   OfficeCounter,
@@ -14,7 +14,6 @@ import {
   type RunApi,
   runModule,
   SecondBagRefused,
-  TakeBagIntent,
   UP_BAG,
 } from './shared.ts';
 
@@ -66,28 +65,28 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   for (const instance of world.instances.list()) openOffices(instance);
   ctx.onInstanceCreated(openOffices);
 
-  ctx.intent(TakeBagIntent, (instance, entity) => {
-    const me = instance.entities.get(entity, Position);
-    const counter = instance.entities.with(OfficeCounter).find((id) => {
-      const at = instance.entities.get(id, Position);
-      if (me === undefined || at === undefined || at.floor !== me.floor) return false;
-      return Math.max(Math.abs(at.x - me.x), Math.abs(at.y - me.y)) <= COUNTER_RANGE;
-    });
-    const office = counter === undefined ? undefined : instance.entities.get(counter, OfficeCounter);
-    if (counter === undefined || office === undefined) return reject('no_counter');
+  const takeBag = (instance: MapInstance, entity: EntityId, counter: EntityId): string | undefined => {
+    const { village, bags } = instance.entities.get(counter, OfficeCounter) ?? { village: '', bags: 0 };
     if (carriedBag(entity) !== undefined) {
       refuseSecondBag(entity);
-      return reject('one_bag');
+      return 'one_bag';
     }
-    if (office.bags === 0) {
-      postmasterSays(instance, office.village, entity, 'No more bags here.');
-      return reject('none_left');
+    if (bags === 0) {
+      postmasterSays(instance, village, entity, 'No more bags here.');
+      return 'none_left';
     }
-    if (inventory.give(entity, UP_BAG) > 0) return reject('bag_full');
-    stock(instance, counter, office.village, office.bags - 1);
-    instance.events.emit(BagTaken, { entity, village: office.village });
-    return OK;
-  });
+    if (inventory.give(entity, UP_BAG) > 0) return 'bag_full';
+    stock(instance, counter, village, bags - 1);
+    instance.events.emit(BagTaken, { entity, village });
+    return undefined;
+  };
+  // The action key takes a bag from the counter beside the player.
+  ctx.use('roadworks').features((instance) =>
+    instance.entities.with(OfficeCounter, Position).map((counter) => ({
+      at: instance.entities.get(counter, Position) as FloorPoint,
+      use: (entity) => takeBag(instance, entity, counter),
+    })),
+  );
 
   return {
     carriedBag,

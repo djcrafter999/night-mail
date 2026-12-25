@@ -27,6 +27,7 @@ sets it off, in `server.ts` or through `bark()`.
 | `night-mail:guard` | `village_<village>` | the horn's village call | everyone on that copy of the road who can see the coach |
 | | `swap`, `fling` | a clean swap; a bag nobody caught | the same |
 | | `alarm_gate`, `alarm_branch` | the alarm, for a closed gate or a branch | the same |
+| | `alarm_bridge` | the alarm, for a bridge with a lamp out | the same |
 | | `alarm_bar` | the coach is 12 road tiles or fewer from a fork whose bar would send it to the washout. There is no horn alarm for that: the block is far beyond | the same |
 | | `quay` | the coach comes to the end of the road | the same |
 | `night-mail:toll_keeper` | `bell`, `second_ring`, `open`, `close` | the bell of his gate, a ring while he is on his way, his gate moving | everyone who can see him |
@@ -46,7 +47,6 @@ Written, but nothing sets them off yet:
 | Speaker | Occasions | Waits for |
 |---------|-----------|-----------|
 | `night-mail:guard` | `quay_night_5` | night 5 (issue 50) |
-| `night-mail:picket_leader` | `tip_4_lamps`, `tip_5_election` | the cards of nights 4 and 5: nothing more to do than add them |
 
 That a character has finished a run is saved (`ctx.use('run').hasFinished`). What Mrs
 Stott has to say of the last run is not: a player who logs out first does not hear it.
@@ -115,8 +115,8 @@ shows on the strip.
 | `caller` | the caller's dot, and it moves with them | `call_bag`, `call_coach` |
 
 - A feature is a toll gate (or its bell), a sheep crossing that has sheep, a swing bar (named as its fork), or a branch, also one that the crew has
-  dragged clear, because "Clear!" comes after the work. Bridge lamps join
-  in issue 44: add them to `features` in `crew_calls.ts`. A village is its
+  dragged clear, because "Clear!" comes after the work. A bridge
+  counts from its lamps, on nights that have them. A village is its
   stretch of road or its post office counter.
 - The nearest is within 20 tiles (`callReach`), as the crow flies. With nothing that near,
   the call shows where the caller stands.

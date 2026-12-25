@@ -8,9 +8,9 @@ export interface ForkRunner extends Drover {
   swingBar(): Promise<void>;
 }
 
-const HOBBS_FORK = 860;
+export const HOBBS_FORK = 860;
 /** The corner of the road at Hobb's Fork next to the post of its bar, clear of the bar whichever way it lies. */
-const AT_BAR: Point = [(PATH[HOBBS_FORK]?.[0] as number) - 1, (PATH[HOBBS_FORK]?.[1] as number) + 1];
+export const AT_BAR: Point = [(PATH[HOBBS_FORK]?.[0] as number) - 1, (PATH[HOBBS_FORK]?.[1] as number) + 1];
 
 /**
  * The Fork (night 3) for a crew of two: every gate, branch and crossing, the swing bar,

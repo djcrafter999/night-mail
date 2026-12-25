@@ -42,7 +42,7 @@ Every piece of content the game ships, with its id. Ids are
 | 1,900 | | Branch site 7 |
 | 1,950 | Gallows Corner | Fork `night-mail:fork_gallows`, swing bar. Old Road and New Cut, each 150 road tiles, rejoin at 2,100. A washout site at tile 2,050 of each |
 | 2,150 | Dun Bridge | Bridge `night-mail:bridge_dun`, two lamps |
-| 2,200 to 2,260 | Dunmere | Office 30 tiles north along a plank causeway (normal ground) with marsh either side (slow). Crumb's kennel at the causeway head. Mail post at 2,232 |
+| 2,200 to 2,260 | Dunmere | Office 30 tiles north along a plank causeway (normal ground) with marsh either side (slow). Crumb's kennel at the causeway head, where the planks leave the shore, 19 tiles from the road. Mail post at 2,232 |
 | 2,290 | | Branch site 8 |
 | 2,320 | Quay Bar | Toll gate `night-mail:gate_quay_bar` |
 | 2,400 | Saltwick Quay | Finish. The packet boat's lamp |
@@ -50,6 +50,10 @@ Every piece of content the game ships, with its id. Ids are
 A fork is `fork_<name>` (type `fork`), placed at the post of its swing bar, in the corner between the
 two ways (`barPost()` in `map-scripts/post_road.ts`). The bar lies across a way two tiles beyond the fork, and a washout
 covers three road tiles from its site on.
+
+A bridge is `bridge_<name>` (type `bridge`), placed on the first of its tiles that the coach comes to. On a night with
+lamps one stands in the verge north of the road just before the bridge and one south of the road just after
+(`bridgeLamps()` in the same file), so there is light at both ends of the deck.
 
 A sheep crossing is `crossing_<name>` (type `sheep_crossing`), placed in the
 field at the middle of its sheep's homes, 4 tiles off the road: north of it at Mossford Common and
@@ -87,7 +91,7 @@ Branch site *n* is `branch_site_<n>` (type `branch_site`), placed on its road
 tile from `BRANCH_SITES` in the same file. A branch blocks the same three tiles
 as a gate would. All eight sites are placed, and the night card's `branchSites`
 say which have a branch, in order: on night 1, sites 1 and 3 for a crew of two, then
-7, 5 and 8 as the crew grows, and on night 2, sites 2 and 7, then 3, 8 and 6, and on night 3, sites 4 and 8, then 1, 5 and 7. Two players can reach every
+7, 5 and 8 as the crew grows, and on night 2, sites 2 and 7, then 3, 8 and 6, on night 3, sites 4 and 8, then 1, 5 and 7, on night 4, sites 2 and 6, then 8, 3 and 5, and on night 5, sites 3 and 5, then 8, 2 and 6. Two players can reach every
 one of them from both ends.
 
 The villagers' spawners are `villager_<village>_<n>`, from `VILLAGER_HOMES` in
@@ -198,7 +202,7 @@ with the milestone in its row.
 | `night-mail:night_3` | The Fork | 280 ms | adds the swing bar at Hobb's Fork | Hobb's Fork: washout on the Low Road. Gallows Corner fixed | not used | 4 | M4 |
 | `night-mail:night_4` | No Moon | 280 ms | adds bridge lamps | Hobb's Fork: washout on the High Road (so the coach must cross the Low Road bridge). Gallows Corner fixed | 60 s | 3 | M4 |
 | `night-mail:night_5` | Election Night | 240 ms | two up bags at every office; Crumb | Hobb's Fork: washout on the High Road. Gallows Corner: washout on the Old Road | 40 s | 3 | M4 |
-| `night-mail:night_wild` | Dealer's Choice | 240 ms | everything; branch sites, double-bag offices and both washouts rolled per run | both rolled | 40 s | 3 | M4 |
+| `night-mail:night_wild` | Dealer's Choice | 240 ms | everything; branch sites, three double-bag offices (for any crew) and both washouts rolled per run | both rolled | 40 s | 3 | M4 |
 
 ### Road features (kinds of placed entity, `roadworks` and `coach` modules)
 
@@ -233,7 +237,7 @@ with the milestone in its row.
 
 | Id | Speaker | Occasions | Lines to write | Milestone |
 |----|---------|-----------|----------------|-----------|
-| `night-mail:barks_guard` | Mr Pellow | village call (6 names), clean swap, fling, alarm (gate, branch, sheep, swing bar; issue 50 adds the washout and the dark bridge), quay, night 5 quay | 30 | M2 |
+| `night-mail:barks_guard` | Mr Pellow | village call (6 names), clean swap, fling, alarm (gate, branch, sheep, swing bar, dark bridge; issue 50 adds the washout), quay, night 5 quay | 30 | M2 |
 | `night-mail:barks_landlady` | Mrs Stott | hiring, each lamp, stopped run; issue 50 adds each night opened | 11 so far | M2 |
 | `night-mail:barks_pickets` | Farthing and pickets | Farthing: one tip per problem, opened night by night, with those of nights 4 and 5 waiting for their cards. Pickets: jeers | 24 | M3 |
 | `night-mail:barks_toll_keeper` | The Slows | bell, opening, second ring, closing | 10 | M2 |
@@ -273,7 +277,7 @@ Where each is set: windows and the brazier are the `light` property of their
 tiles (`countryside/12`, `yard/2` and `yard/10`), so a window painted anywhere is lit. The
 offices and the quay are placed `light` entities, from `OFFICE_LIGHT` and
 `QUAY_LIGHT` in `map-scripts/post_road.ts`. The quay's hangs over the water
-where the packet boat will lie. `COACH_LAMP`, `LANTERN`, `POST_LANTERN` and `LODGE_LIGHT` are in
+where the packet boat will lie. `COACH_LAMP`, `LANTERN`, `POST_LANTERN`, `LODGE_LIGHT` and `BRIDGE_LAMP` are in
 the `coach`, `run` and `roadworks` modules.
 
 ### Sounds (audio module)

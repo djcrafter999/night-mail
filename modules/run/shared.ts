@@ -284,6 +284,14 @@ export const RunEnded = defineEvent({
     lamp: Lamp.optional().describe('The lamp the run earned. Absent if it earned none.'),
     practice: z.literal(true).optional().describe('It was a practice run (R29), which earns no lamp.'),
     stoppedAt: z.string().optional().describe('The place that stopped the coach. Absent if nothing did.'),
+    roll: z
+      .strictObject({
+        washedOut: z.array(z.string()).describe("The washed out way at Hobb's Fork and at Gallows Corner, by its name on the night card."),
+        branchesNear: z.array(z.string()).describe('For each branch that fell, along the road: the name of the nearest village.'),
+        twoBagsAt: z.array(z.string()).describe('The names of the villages whose office had two up bags.'),
+      })
+      .optional()
+      .describe('What the run rolled. Absent on a night that is always the same.'),
   }),
   broadcast: true,
 });

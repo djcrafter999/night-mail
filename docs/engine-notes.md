@@ -120,7 +120,7 @@ on a moving entity needs a larger view radius too.
 | Id | What it does | Depends on | Milestone |
 |----|--------------|------------|-----------|
 | `coach` | The three-entity coach, its path and pace, look-ahead and stopping, bowling players over, the horn | inventory, audio, lighting | M1 |
-| `roadworks` | The action key and hold ring; toll gates, branches, swing bars, bridge lamps as run-time tile changes; sheep shooing; the dogs | `coach`; later npc, audio, lighting | M1 |
+| `roadworks` | The action key and hold ring; toll gates, branches, swing bars as run-time tile changes; bridge lamps; sheep shooing; the dogs | `coach`; later npc, audio, lighting | M1 |
 | `run` | Post office counters and deliveries, the bags thrown, caught and flung at the coach, night cards, crew list and size table, start count, score, result, saves on the character, the board in the module's store, sending the crew home | parties, instances, inventory, `coach`, `roadworks` | M1 (simple), M2 |
 | `calls` | The five calls, barks, the route strip, the bag icon over a carrier | `coach`, `roadworks`, `run`, inventory, npc; later parties | M2 (barks), M3 |
 
@@ -133,8 +133,9 @@ on a moving entity needs a larger view radius too.
   the game spawns with the core position, movement and sprite components
   and steps itself (the chain: `modules/coach`). They are not NPCs, so
   nothing leashes them.
-- **Run-time tile changes.** Gates, branches, swing bars, washouts and
-  unlit bridges are blocking tiles set and cleared on the crew's copy.
+- **Run-time tile changes.** Gates, branches, swing bars and washouts
+  are blocking tiles set and cleared on the crew's copy. An unlit bridge is
+  not: runners cross it, and only the coach is refused (`coach.balks`).
   The road map does not save tiles, so every copy starts clean. See
   `modules/roadworks`.
 - **Tile properties.** The time multiplier: 0.75 on road tiles, 1.5 on
@@ -208,7 +209,7 @@ undocumented. Each has an issue at the top of M1 and a fallback.
 | Call | Used for | If it does not work as hoped |
 |------|----------|------------------------------|
 | Spawning and stepping an entity from a module, with the engine's pathfinder | The coach chain, the dogs | One entity for the whole coach. Dogs become stationary and bark, tripping anyone who passes within 1 tile |
-| Setting and clearing tiles on a running copy (open issue 17) | Gates, branches, bars, washouts, bridges | A placed entity that blocks, spawned and removed by the module |
+| Setting and clearing tiles on a running copy (open issue 17) | Gates, branches, bars, washouts | A placed entity that blocks, spawned and removed by the module |
 | Moving an entity to a tile from a module (open issue 17), and queueing a step for it | Bowled-over players, shooed sheep, sending the crew home | Being bowled over only holds the player in place. Shooed sheep are removed and spawn again at home |
 
 ### Found: a module can walk the chain (issue 2, 2026-12-25)

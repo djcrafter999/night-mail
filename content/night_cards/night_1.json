@@ -1,0 +1,8 @@
+{
+  "name": "A Fine Night",
+  "paceMs": 300,
+  "features": ["toll_gates", "branches", "bags"],
+  "branchSites": ["branch_site_1", "branch_site_3"],
+  "forks": { "hobbs": "high_road", "gallows": "old_road" },
+  "lanternRadius": 4
+}

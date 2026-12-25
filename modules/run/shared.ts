@@ -1,6 +1,7 @@
 import type {} from '@flagstone-engine/inventory/shared';
-import { type EntityId, z } from '@flagstone-engine/schema';
+import { type EntityId, ref, z } from '@flagstone-engine/schema';
 import { defineComponent, defineEvent, defineModule, FloorPointSchema, type MapInstance } from '@flagstone-engine/sim';
+import { type NightCard, NightCardSchema } from './night_card.ts';
 
 /** The tag in `content/items/` that makes an item a mailbag. */
 export const MAILBAG_TAG = 'mailbag';
@@ -24,12 +25,6 @@ export const HEAD_START_MS = 30_000;
 /** How long the result shows (R23). */
 export const RESULT_MS = 20_000;
 
-/**
- * `night-mail:night_1`, A Fine Night, on the first three villages. Night cards
- * become content, with everything else they set, in issue 19.
- */
-export const NIGHT_1 = { paceMs: 300 } as const;
-
 /** Placed in a map as `village_sign`, one at each end of a village's limits (R10, R11). */
 export const VillageSignSchema = z.strictObject({
   village: z.string().describe("The village's short name, as in its bag `night-mail:bag_<village>`."),
@@ -37,15 +32,8 @@ export const VillageSignSchema = z.strictObject({
   roadTile: z.int().nonnegative().describe('The road tile the sign stands across from.'),
 });
 
-/** `night-mail:light_lantern`: what every player on the road carries (R28), pale yellow. */
-export const LANTERN = { radius: 4, color: '#ffeeb0', intensity: 0.9, flicker: 0 } as const;
-
-/**
- * The branch sites that have a branch when a copy of the road opens (R14): one
- * before Nettlecombe and one before Hobb's End. The night card and the crew's
- * size choose them later (issues 19 and 36).
- */
-export const BRANCH_SITES_USED = ['branch_site_1', 'branch_site_3'];
+/** `night-mail:light_lantern`: what every player on the road carries (R28), pale yellow. Its radius is on the night card. */
+export const LANTERN = { color: '#ffeeb0', intensity: 0.9, flicker: 0 } as const;
 
 /** Placed in a map as `office_counter`. */
 export const OfficeCounterSchema = z.strictObject({
@@ -63,7 +51,11 @@ export const OfficeCounter = defineComponent({
 });
 
 /** The module's config, given next to it in flagstone.config.ts: [run, { ... }]. */
-export const RunConfigSchema = z.strictObject({});
+export const RunConfigSchema = z.strictObject({
+  card: ref('night_cards', 'The night card every copy of the road is set up from, until crews pick a night (issue 25).').default(
+    'night-mail:night_1',
+  ),
+});
 export type RunConfig = z.output<typeof RunConfigSchema>;
 
 /** Sent to a player whose pick-up was refused because they already carry a bag (R7). */
@@ -154,6 +146,7 @@ export const runModule = defineModule({
   configSchema: RunConfigSchema,
   dependsOn: ['coach', 'inventory', 'lighting', 'npc', 'roadworks'],
   components: { OfficeCounter },
+  contentTypes: { night_cards: NightCardSchema },
   entityTypes: { office_counter: OfficeCounterSchema, village_sign: VillageSignSchema },
   events: {
     SecondBagRefused,
@@ -183,6 +176,8 @@ export interface CoachBags {
 
 /** What other modules and scripts get from ctx.use('run'). */
 export interface RunApi {
+  /** The night card this copy of the map was set up from when it opened. */
+  card(instance: MapInstance): NightCard;
   /** The item ID of the mailbag a character carries, if any. */
   carriedBag(entity: EntityId): string | undefined;
   /**

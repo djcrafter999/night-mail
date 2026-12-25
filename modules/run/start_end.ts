@@ -4,7 +4,7 @@ import { defineSystem, type MapInstance, PlayerControlled } from '@flagstone-eng
 import { behindStart, roadOf } from '../coach/path.ts';
 import { CHAIN_LENGTH } from '../coach/shared.ts';
 import { putOn } from '../shared/moves.ts';
-import { BAG_POINTS, CoachLeaves, HEAD_START_MS, NIGHT_1, type RunApi, RunEnded, type runModule } from './shared.ts';
+import { BAG_POINTS, CoachLeaves, HEAD_START_MS, type RunApi, RunEnded, type runModule } from './shared.ts';
 
 /** How long a player who stands where the coach appears takes to slide aside. */
 const ASIDE_MS = 200;
@@ -12,7 +12,7 @@ const ASIDE_MS = 200;
 /** The start of a run, 30 seconds after the first player arrives (R3), and its result (R19, R23), in their first form. */
 export function startAndEnd(
   ctx: ServerContext<typeof runModule>,
-  bags: Pick<RunApi, 'coachBags' | 'deliveries'>,
+  run: Pick<RunApi, 'card' | 'coachBags' | 'deliveries'>,
   /** Called when a copy of the road gets a coach, before anything is caught from it. */
   onNewCoach: (instance: MapInstance) => void,
 ): void {
@@ -55,7 +55,7 @@ export function startAndEnd(
         // A coach an admin has already sent off is this copy's coach.
         if (instance.tick !== leaves.get(instance) || coach.status(instance) !== undefined) return;
         clearStart(instance);
-        coach.startOnRoad(instance, NIGHT_1.paceMs);
+        coach.startOnRoad(instance, run.card(instance).paceMs);
       },
     }),
   );
@@ -68,16 +68,16 @@ export function startAndEnd(
         const status = coach.status(instance);
         const body = status?.entities[CHAIN_LENGTH - 1];
         if (status === undefined || body === undefined) return;
-        let run = runs.get(instance);
-        if (run?.body !== body) {
-          run = { body, ended: false };
-          runs.set(instance, run);
+        let current = runs.get(instance);
+        if (current?.body !== body) {
+          current = { body, ended: false };
+          runs.set(instance, current);
           onNewCoach(instance);
         }
-        if (run.ended || status.state === 'moving') return;
-        run.ended = true;
-        const aboard = bags.coachBags(instance)?.thrown ?? 0;
-        const delivered = bags.deliveries(instance).villages.length;
+        if (current.ended || status.state === 'moving') return;
+        current.ended = true;
+        const aboard = run.coachBags(instance)?.thrown ?? 0;
+        const delivered = run.deliveries(instance).villages.length;
         instance.events.emit(RunEnded, {
           aboard,
           delivered,

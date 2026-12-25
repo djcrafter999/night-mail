@@ -41,7 +41,7 @@ const downBag = (village: string): string => `night-mail:bag_${village}`;
 export function coachBags(
   ctx: ServerContext<typeof runModule>,
   inventory: InventoryApi,
-  carriedBag: RunApi['carriedBag'],
+  { card, carriedBag }: Pick<RunApi, 'card' | 'carriedBag'>,
   refuseSecondBag: (entity: EntityId) => void,
 ): Pick<RunApi, 'throwAboard' | 'coachBags'> {
   const { world } = ctx;
@@ -98,7 +98,8 @@ export function coachBags(
   const cargoOf = (instance: MapInstance, body: Body): Cargo => {
     let cargo = cargoes.get(instance);
     if (cargo?.body !== body.id) {
-      cargo = { body: body.id, waiting: new Set(limitsOn(instance).map((l) => l.village)), thrown: 0, cleanSwaps: 0 };
+      const villages = card(instance).features.includes('bags') ? limitsOn(instance).map((l) => l.village) : [];
+      cargo = { body: body.id, waiting: new Set(villages), thrown: 0, cleanSwaps: 0 };
       cargoes.set(instance, cargo);
     }
     return cargo;

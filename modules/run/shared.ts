@@ -1,7 +1,7 @@
 import type {} from '@flagstone-engine/instances/shared';
 import type {} from '@flagstone-engine/inventory/shared';
 import { type EntityId, ref, z } from '@flagstone-engine/schema';
-import { defineComponent, defineEvent, defineModule, FloorPointSchema, type MapInstance } from '@flagstone-engine/sim';
+import { defineComponent, defineEvent, defineIntent, defineModule, FloorPointSchema, type MapInstance } from '@flagstone-engine/sim';
 import { type NightCard, NightCardSchema } from './night_card.ts';
 
 /** The tag in `content/items/` that makes an item a mailbag. */
@@ -57,14 +57,56 @@ export const OfficeCounter = defineComponent({
 
 /** The module's config, given next to it in flagstone.config.ts: [run, { ... }]. */
 export const RunConfigSchema = z.strictObject({
-  card: ref('night_cards', 'The night card every copy of the road is set up from, until crews pick a night (issue 25).').default(
+  card: ref('night_cards', 'The night card of a copy of the road whose crew has not picked a night at the board.').default(
     'night-mail:night_1',
   ),
 });
 export type RunConfig = z.output<typeof RunConfigSchema>;
 
+/** Placed in a map as `night_board`: the left tile of the board, which is `NIGHT_BOARD_TILES` wide. */
+export const NightBoardSchema = z.strictObject({});
+export const NIGHT_BOARD_TILES = 2;
+
 export const Lamp = z.enum(['tin', 'brass', 'gold']);
 export type Lamp = z.output<typeof Lamp>;
+
+/** What the night board shows a player. Kept up to date while they are on a map with a board. */
+export const NightBoardView = defineComponent({
+  id: 'run:nightBoard',
+  version: 1,
+  schema: z.strictObject({
+    /** The card ID of the night their crew runs next. */
+    chosen: z.string(),
+    /** The name of the leader who picks it, or null if that is this player. */
+    leader: z.string().nullable(),
+    /** The card IDs of the nights open to this player. */
+    open: z.array(z.string()),
+    /** The player's best lamp for each card ID that has one. */
+    lamps: z.record(z.string(), Lamp),
+  }),
+  sync: 'owner',
+  persist: false,
+});
+
+/** The leader picks the crew's night at the board (R3). `card` is a card ID. */
+export const ChooseNightIntent = defineIntent({ name: 'run:chooseNight', schema: z.strictObject({ card: z.string().max(100) }) });
+
+/** Sent to a player who used the night board, whose left tile is `at`. */
+export const NightBoardOpened = defineEvent({
+  name: 'run:nightBoardOpened',
+  schema: z.strictObject({ at: FloorPointSchema }),
+  broadcast: false,
+});
+
+/** Sent to a player who has no finished run: show "How the mail runs". */
+export const HelpShown = defineEvent({ name: 'run:helpShown', schema: z.strictObject({}), broadcast: false });
+
+/** A line for one player about their crew: a refused invitation, or the night the leader picked. */
+export const CrewNotice = defineEvent({
+  name: 'run:crewNotice',
+  schema: z.strictObject({ text: z.string() }),
+  broadcast: false,
+});
 
 /** Sent to a player whose pick-up was refused because they already carry a bag (R7). */
 export const SecondBagRefused = defineEvent({
@@ -177,10 +219,11 @@ export const runModule = defineModule({
   id: 'run',
   version: '0.1.0',
   configSchema: RunConfigSchema,
-  dependsOn: ['coach', 'instances', 'inventory', 'lighting', 'npc', 'roadworks'],
-  components: { OfficeCounter },
+  dependsOn: ['coach', 'instances', 'inventory', 'lighting', 'npc', 'parties', 'roadworks'],
+  components: { OfficeCounter, NightBoardView },
   contentTypes: { night_cards: NightCardSchema },
-  entityTypes: { office_counter: OfficeCounterSchema, village_sign: VillageSignSchema },
+  intents: { ChooseNightIntent },
+  entityTypes: { night_board: NightBoardSchema, office_counter: OfficeCounterSchema, village_sign: VillageSignSchema },
   events: {
     SecondBagRefused,
     BagTaken,
@@ -196,6 +239,9 @@ export const runModule = defineModule({
     ClockStrikes,
     RunEnded,
     CrewGoesHome,
+    NightBoardOpened,
+    HelpShown,
+    CrewNotice,
   },
 });
 

@@ -93,7 +93,7 @@ positions, and `YARD_PEOPLE` those of the people:
 | Place | Tiles | Until its issue it is |
 |-------|-------|-----------------------|
 | Inn door | (20, 10) | scenery; Mrs Stott stands beside it, at (21, 11) |
-| Night board | (24, 10) and (25, 10) | scenery (issue 25) |
+| Night board | (24, 10) and (25, 10) | working: the action key opens it. The placed `night_board` stands on the left tile |
 | Best-crews board | (28, 10) and (29, 10) | scenery (issue 48) |
 | Notice wall | (13, 10) to (15, 10) | scenery (issue 49) |
 | Brazier | (18, 21), with open ground round it for the pickets | lit. Ned Farthing and four pickets stand round it |

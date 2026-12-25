@@ -1,7 +1,7 @@
 {
   "image": "countryside.png",
   "columns": 4,
-  "count": 9,
+  "count": 10,
   "tiles": {
     "0": {
       "moveCost": 0.75,
@@ -31,6 +31,9 @@
       "blocksMove": true
     },
     "8": {
+      "blocksMove": true
+    },
+    "9": {
       "blocksMove": true
     }
   }

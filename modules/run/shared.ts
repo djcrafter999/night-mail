@@ -11,6 +11,13 @@ export const UP_BAG = 'night-mail:bag_up';
 /** What one delivered down bag scores (R12). */
 export const DELIVERY_POINTS = 10;
 
+/**
+ * The branch sites that have a branch when a copy of the road opens (R14): one
+ * before Nettlecombe and one before Hobb's End. The night card and the crew's
+ * size choose them later (issues 19 and 36).
+ */
+export const BRANCH_SITES_USED = ['branch_site_1', 'branch_site_3'];
+
 /** Placed in a map as `office_counter`. */
 export const OfficeCounterSchema = z.strictObject({
   village: z.string().describe("The village's short name, as in its bag `night-mail:bag_<village>`."),

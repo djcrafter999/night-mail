@@ -18,11 +18,12 @@ const roadTileAt = new Map<string, number>([
   [`${startX - 2},${startY}`, -2],
 ]);
 
-/** The road with every toll gate cleared away, so that nothing stops the coach. */
+/** The road with every toll gate and branch cleared away, so that nothing stops the coach. */
 function openRoad(world: TestWorld) {
   const road = world.instance(ROAD) as MapInstance;
   const roadworks = world.server.modules.use('roadworks');
   for (const gate of roadworks.gates(road)) roadworks.clear(road, gate.tiles);
+  for (const { entity } of roadworks.branches(road)) roadworks.clearBranch(road, entity);
   return { road, coach: world.server.modules.use('coach') };
 }
 

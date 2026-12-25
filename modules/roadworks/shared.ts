@@ -18,6 +18,8 @@ export const RoadworksConfigSchema = z.strictObject({
   ),
   layer: z.string().default('ground').describe('The map layer it is set on, in place of the tile there.'),
   gateTile: TileRef.default('night-mail:countryside/7').describe('The tile of a closed toll gate; it must block.'),
+  branchTile: TileRef.default('night-mail:countryside/9').describe('The tile of a fallen branch; it must block.'),
+  branchHoldMs: z.int().positive().default(4000).describe('Time one player holds the action key to drag a branch clear.'),
   gateWakeMs: z.int().positive().default(8000).describe('Time from the bell until the gate opens.'),
   gateOpenMs: z.int().positive().default(45_000).describe('Time an opened gate stays open.'),
   gateHoldTiles: z
@@ -58,8 +60,49 @@ export const TollGate = defineComponent({
   sync: 'observers',
 });
 
-/** The action key: use the nearest road feature within 1 tile. */
+/** A place where a branch can fall (R14), across the road at `roadTile` of the map's `road.path`. */
+export const BranchSiteProps = z.strictObject({
+  roadTile: z.int().positive().describe('The road tile a branch falls across.'),
+});
+
+/** On the entity that stands for a fallen branch, until it is cleared. */
+export const Branch = defineComponent({
+  id: 'roadworks:branch',
+  schema: z.strictObject({
+    roadTile: z.int(),
+    /** The tiles it blocks, the coach's path in the middle. */
+    tiles: z.array(FloorPointSchema),
+  }),
+  version: 1,
+  persist: false,
+  sync: 'observers',
+});
+
+/** On a player who has held the action key on a feature that takes time. `now` is null once they let go. */
+export const Hold = defineComponent({
+  id: 'roadworks:hold',
+  schema: z.strictObject({
+    now: z
+      .strictObject({
+        /** The feature's tile. */
+        at: FloorPointSchema,
+        /** Server time at which the hold began. */
+        startMs: z.number(),
+        /** How long it takes. */
+        ms: z.int(),
+      })
+      .nullable(),
+  }),
+  version: 1,
+  persist: false,
+  sync: 'observers',
+});
+
+/** The action key goes down: use the nearest road feature within 1 tile, or start holding on it. */
 export const ActionIntent = defineIntent({ name: 'roadworks:action', schema: z.strictObject({}) });
+
+/** The action key comes up: a hold that is not finished is lost. */
+export const ReleaseIntent = defineIntent({ name: 'roadworks:release', schema: z.strictObject({}) });
 
 /** Someone rang the bell at `at`. */
 export const BellRung = defineEvent({
@@ -80,15 +123,17 @@ export const roadworksModule = defineModule({
   version: '0.1.0',
   configSchema: RoadworksConfigSchema,
   dependsOn: ['coach'],
-  components: { TollGate },
-  entityTypes: { toll_gate: TollGateProps },
-  intents: { ActionIntent },
+  components: { TollGate, Branch, Hold },
+  entityTypes: { toll_gate: TollGateProps, branch_site: BranchSiteProps },
+  intents: { ActionIntent, ReleaseIntent },
   events: { BellRung, GateMoved },
 });
 
 /** Something on the road that the action key works on. */
 export interface RoadFeature {
   readonly at: FloorPoint;
+  /** How long the key must be held before `use` runs. Without it, `use` runs when the key goes down. */
+  readonly holdMs?: number;
   /** Uses it for a player within 1 tile. Returns a reject code if it cannot be used now. */
   use(player: EntityId): string | undefined;
 }
@@ -101,6 +146,13 @@ export interface GateStatus {
   readonly roadTile: number;
   readonly tiles: readonly FloorPoint[];
   readonly state: GateState;
+}
+
+/** A fallen branch on a running copy of a map. */
+export interface BranchStatus {
+  readonly entity: EntityId;
+  readonly roadTile: number;
+  readonly tiles: readonly FloorPoint[];
 }
 
 /** What other modules and scripts get from ctx.use('roadworks'). */
@@ -117,6 +169,12 @@ export interface RoadworksApi {
   clear(instance: MapInstance, tiles: readonly FloorPoint[]): void;
   /** The toll gates on a running copy of a map. */
   gates(instance: MapInstance): GateStatus[];
+  /** The branches lying on a running copy of a map. */
+  branches(instance: MapInstance): BranchStatus[];
+  /** Drops a branch on each of these branch sites (IDs of placed `branch_site`s) that has none; without a list, on every site. */
+  dropBranches(instance: MapInstance, sites?: readonly string[]): void;
+  /** Clears a branch off the road. */
+  clearBranch(instance: MapInstance, branch: EntityId): void;
   /** Adds features the action key works on: `list` gives the ones now on a copy. Call it during setup. */
   features(list: (instance: MapInstance) => readonly RoadFeature[]): void;
 }

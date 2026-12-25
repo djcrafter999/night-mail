@@ -1,14 +1,20 @@
 # roadworks
 
-What the crew acts on along the road: the action key and the toll gates with
-their lodge bells (design rule R13), built on blocking and clearing tiles on
-one running copy of a map. Branches, swing bars and bridge lamps (R14, R17 and
-R18) come later. Needs the `coach` module, which gates watch.
+What the crew acts on along the road: the action key, the toll gates with
+their lodge bells (design rule R13) and fallen branches (R14), built on
+blocking and clearing tiles on one running copy of a map. Swing bars and
+bridge lamps (R17 and R18) come later. Needs the `coach` module, which gates watch.
 
 ## Rules
 
 - **Action key.** E uses the nearest road feature within 1 tile, diagonals
-  included. With none there it does nothing.
+  included. With none there it does nothing. A feature with a hold time is
+  used only once the key has been down that long; letting go, or walking out of
+  reach, starts it over. Everyone near sees the hold as a ring filling on the
+  feature.
+- **Branches (R14).** A branch blocks the three road tiles, not the verges. A
+  player beside any of its tiles holds E for 4 seconds to clear it. Two players
+  each have their own count for now; sharing one is issue 33.
 - **Toll gates (R13).** Closed at the start of every copy. The bell wakes the
   keeper: the gate opens 8 seconds later and closes after another 45, unless
   the coach's leaders are within 10 road tiles or the coach is on it. Once the
@@ -24,6 +30,12 @@ gate lies across the three tiles of the road at that tile of the map's
 `road.path`. Draw the lodge and the bell into the map; the closed gate's tile
 is set by the module.
 
+## Placed entity `branch_site`
+
+`{ "roadTile": 480 }`, placed on that road tile. Nothing lies there until
+`dropBranches` names the site. The `run` module drops two on every copy of the
+road as it opens.
+
 ## Config
 
 | Field | Default | Meaning |
@@ -31,6 +43,8 @@ is set by the module.
 | `blockTile` | `night-mail:placeholder/4` (a wall) | The tile that blocks, as `<tileset ID>/<index>` |
 | `layer` | `ground` | The map layer it is set on, in place of the tile there |
 | `gateTile` | `night-mail:countryside/7` | The tile of a closed toll gate |
+| `branchTile` | `night-mail:countryside/9` | The tile of a fallen branch |
+| `branchHoldMs` | 4000 | How long one player holds E to clear a branch |
 | `gateWakeMs` | 8000 | From the bell until the gate opens |
 | `gateOpenMs` | 45000 | How long it stays open |
 | `gateHoldTiles` | 10 | An open gate waits for a coach this many road tiles away |
@@ -42,8 +56,13 @@ is set by the module.
 - `clear(instance, tiles)`: gives them back what the map has there.
 - `gates(instance)`: the toll gates of that copy, each with its name, road
   tile, blocked tiles and state (`closed`, `waking` or `open`).
+- `dropBranches(instance, sites?)`: drops a branch on each of those placed
+  sites (`['branch_site_1']`), or on every one. `branches(instance)` lists them, each
+  `{ entity, roadTile, tiles }`, and `clearBranch(instance, entity)` clears one.
+  A test that needs an open road clears them all:
+  `for (const { entity } of roadworks.branches(road)) roadworks.clearBranch(road, entity)`.
 - `features(list)`: gives the action key more to work on. `list(instance)`
-  returns the features now on a copy, each `{ at, use(player) }`; `use`
+  returns the features now on a copy, each `{ at, holdMs?, use(player) }`; `use`
   returns a reject code when it cannot be used. Call it during setup. The
   `run` module's post office counters use it.
 
@@ -54,7 +73,8 @@ coach included, so check that the coach is clear first (R13).
 
 - `roadworks:action` `{}`: the action key. Refused with `nothing_here`, or the
   feature's own code; a bell's are `gate_waking`, `gate_open` and
-  `coach_has_passed`.
+  `coach_has_passed`. On a feature with a hold time it starts the hold.
+- `roadworks:release` `{}`: the key comes up. An unfinished hold is lost.
 - `roadworks:bellRung` `{ gate, at }` and `roadworks:gateMoved`
   `{ gate, open, at }`: sent to everyone on the copy. Sounds can play on them
   with `"at": "at"` (issue 12).
@@ -62,4 +82,5 @@ coach included, so check that the coach is clear first (R13).
 ## Commands
 
 `roadworks:block <player> <x,y> ...` and `roadworks:clear <player> <x,y> ...`
-(admin) change the copy that the player is in.
+(admin) change the copy that the player is in. `roadworks:branches <player>
+<drop|clear>` drops a branch on every site of that copy, or clears them all.

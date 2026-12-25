@@ -21,6 +21,7 @@ import {
   SecondBagRefused,
   UP_BAG,
 } from './shared.ts';
+import { startAndEnd } from './start_end.ts';
 
 export const run = defineServer(runModule, (ctx): RunApi => {
   const { world } = ctx;
@@ -104,7 +105,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     })),
   );
 
-  return {
+  const api: RunApi = {
     ...coachBags(ctx, inventory, carriedBag, refuseSecondBag),
     carriedBag,
     deliver: (entity, village) => {
@@ -125,4 +126,6 @@ export const run = defineServer(runModule, (ctx): RunApi => {
       return { villages, points: villages.length * DELIVERY_POINTS };
     },
   };
+  startAndEnd(ctx, api, (instance) => delivered.delete(instance));
+  return api;
 });

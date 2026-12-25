@@ -1,9 +1,10 @@
 # run
 
 The run. So far it holds the one-bag rule, the post office counters,
-deliveries, the bags thrown and caught at the coach, and lanterns (R7 to R12
-and R28 in `docs/design.md`); night cards, the full score and the result come
-with later issues.
+deliveries, the bags thrown and caught at the coach, lanterns (R7 to R12 and
+R28 in `docs/design.md`), and a first form of the start and the result (R3 and
+R19). Night cards, the full score and the way home come with later issues
+(19 to 23).
 
 ```ts
 import { run } from '#run';
@@ -13,6 +14,18 @@ modules: [[run, {}]] // needs coach, inventory, lighting, npc and roadworks
 
 ## Rules
 
+- The coach leaves road tile 0 exactly 30 seconds after the first player
+  arrives on a copy of the road, at the pace of `NIGHT_1` (R3). Everyone who
+  arrives before that sees the count. Players standing on the coach's three
+  starting tiles slide to the verge. A coach an admin started is left alone.
+- When the coach stops or comes to the end of the road, everyone on the copy
+  sees the result for 20 seconds: where it stopped, the bags aboard and
+  delivered, and 10 for each (R19, first form; clean swaps are not counted
+  until issue 21). Nobody is sent home yet (issue 22).
+- A copy of the road starts one run by itself. Until each crew has its own
+  copy (issue 20), restart `flagstone dev` to play again, or use
+  `coach:road <player>`, which starts a new run without putting back gates,
+  bags or branches.
 - A character who carries a mailbag (an item tagged `mailbag`) is refused
   a second: `inventory:pickUp` is rejected with `one_bag`, and "You've only
   two arms." floats over them, for them alone.
@@ -63,6 +76,11 @@ each village, at the ends of its limits. `roadTile` counts along the map's
 - `run:bagAboard` `{ entity, cleanSwap, points }`, `run:bagCaught`
   `{ entity, village, cleanSwap }` and `run:bagFlung` `{ village, at }`: the
   same, at the coach. A clean swap sends both of the first two.
+- `run:coachLeaves` `{ atMs }`: sent to a player who arrives before the coach
+  has left: when it will, in server time (`ctx.clock()` in the browser).
+- `run:ended` `{ aboard, delivered, score, stoppedAt? }`: once a run, to
+  everyone on the copy. `stoppedAt` is the place, and absent if nothing
+  stopped the coach.
 - `run:throwRefused` `{ text }`: sent to a player who used an up bag away
   from the coach.
 
@@ -74,7 +92,7 @@ each village, at the ends of its limits. `roadTile` counts along the map's
 `deliver(entity, village)`: what a doorstep does with whoever steps on it.
 
 `deliveries(instance)`: the villages that have had their down bag on that
-copy of the map, and the points for them.
+copy of the map, and the points for them. A new coach starts afresh.
 
 `throwAboard(entity)`: throws the character's up bag aboard if the coach is
 beside them.

@@ -15,6 +15,21 @@ export const DELIVERY_POINTS = 10;
 export const ABOARD_POINTS = 10;
 export const CLEAN_SWAP_POINTS = 5;
 
+/** What each bag aboard or delivered counts in the result (R19, first form; clean swaps and the rest are issue 21). */
+export const BAG_POINTS = 10;
+
+/** The time from the first player's arrival on the road to the coach leaving (R3). */
+export const HEAD_START_MS = 30_000;
+
+/** How long the result shows (R23). */
+export const RESULT_MS = 20_000;
+
+/**
+ * `night-mail:night_1`, A Fine Night, on the first three villages. Night cards
+ * become content, with everything else they set, in issue 19.
+ */
+export const NIGHT_1 = { paceMs: 300 } as const;
+
 /** Placed in a map as `village_sign`, one at each end of a village's limits (R10, R11). */
 export const VillageSignSchema = z.strictObject({
   village: z.string().describe("The village's short name, as in its bag `night-mail:bag_<village>`."),
@@ -107,6 +122,25 @@ export const PostmasterSays = defineEvent({
   broadcast: false,
 });
 
+/** Sent to a player who arrives on the road before the coach has left (R3). `atMs` is in the server's time, as `ctx.clock()` gives it. */
+export const CoachLeaves = defineEvent({
+  name: 'run:coachLeaves',
+  schema: z.strictObject({ atMs: z.number() }),
+  broadcast: false,
+});
+
+/** The coach has stopped or come to the end of the road, and this is the result (R19, first form). */
+export const RunEnded = defineEvent({
+  name: 'run:ended',
+  schema: z.strictObject({
+    aboard: z.int().describe('Up bags thrown aboard.'),
+    delivered: z.int().describe('Down bags delivered.'),
+    score: z.int(),
+    stoppedAt: z.string().optional().describe('The place that stopped the coach. Absent if nothing did.'),
+  }),
+  broadcast: true,
+});
+
 export const runModule = defineModule({
   id: 'run',
   version: '0.1.0',
@@ -114,7 +148,7 @@ export const runModule = defineModule({
   dependsOn: ['coach', 'inventory', 'lighting', 'npc', 'roadworks'],
   components: { OfficeCounter },
   entityTypes: { office_counter: OfficeCounterSchema, village_sign: VillageSignSchema },
-  events: { SecondBagRefused, BagTaken, BagDelivered, BagAboard, BagCaught, BagFlung, ThrowRefused, PostmasterSays },
+  events: { SecondBagRefused, BagTaken, BagDelivered, BagAboard, BagCaught, BagFlung, ThrowRefused, PostmasterSays, CoachLeaves, RunEnded },
 });
 
 /** The bags of the coach on a copy of the map. */

@@ -10,7 +10,7 @@ const ROAD = 'night-mail:post_road';
 
 const roadTile = (n: number): Point => PATH[n] as Point;
 
-/** A bot standing on the road map at `at`, and the map, with every toll gate out of the way. */
+/** A bot standing on the road map at `at`, and the map, with every toll gate and branch out of the way. */
 async function botOnRoad(world: TestWorld, at: Point) {
   const bot = await world.bot('alice');
   const put = async ([x, y]: Point): Promise<void> => {
@@ -21,6 +21,7 @@ async function botOnRoad(world: TestWorld, at: Point) {
   const road = world.instance(ROAD) as MapInstance;
   const roadworks = world.server.modules.use('roadworks');
   for (const { tiles } of roadworks.gates(road)) roadworks.clear(road, tiles);
+  for (const { entity } of roadworks.branches(road)) roadworks.clearBranch(road, entity);
   return { bot, put, road };
 }
 

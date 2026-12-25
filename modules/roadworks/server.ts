@@ -5,7 +5,10 @@ import { CHAIN_LENGTH } from '../coach/shared.ts';
 import {
   ActionIntent,
   BellRung,
+  Branch,
   GateMoved,
+  Hold,
+  ReleaseIntent,
   type RoadFeature,
   type RoadworksApi,
   roadworksModule,
@@ -51,24 +54,105 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
         const { name, roadTile, tiles, state } = gateOf(instance, entity);
         return { entity, name, roadTile, tiles, state };
       }),
+    branches: (instance) =>
+      instance.entities.with(Branch).flatMap((entity) => {
+        const branch = instance.entities.get(entity, Branch);
+        return branch === undefined ? [] : [{ entity, ...branch }];
+      }),
+    dropBranches: (instance, sites) => {
+      const taken = new Set(api.branches(instance).map((b) => b.roadTile));
+      for (const site of ctx.placed('branch_site')) {
+        if (site.mapId !== instance.mapId || taken.has(site.props.roadTile)) continue;
+        if (sites !== undefined && !sites.includes(site.entity.id)) continue;
+        const { roadTile } = site.props;
+        const tiles = acrossRoad(instance, roadTile, site.entity.floor);
+        if (tiles === undefined) {
+          ctx.log(`${instance.mapId} has no road tile ${roadTile}, so ${site.entity.id} is left out.`);
+          continue;
+        }
+        const id = instance.entities.create();
+        instance.entities.set(id, Unsaved, {});
+        instance.entities.set(id, Position, { ...(tiles[1] as FloorPoint), facing: 'south' });
+        instance.entities.set(id, Branch, { roadTile, tiles });
+        api.block(instance, tiles, config.branchTile);
+      }
+    },
+    clearBranch: (instance, id) => {
+      const branch = instance.entities.get(id, Branch);
+      if (branch === undefined) return;
+      api.clear(instance, branch.tiles);
+      instance.entities.destroy(id);
+    },
     features: (list) => {
       lists.push(list);
     },
   };
 
-  // The action key: the nearest feature within 1 tile, the first one listed if two are as near.
-  ctx.intent(ActionIntent, (instance, player) => {
+  /** The features within 1 tile of a player, the nearest first, and in the order listed if two are as near. */
+  const within = (instance: MapInstance, player: EntityId): RoadFeature[] => {
     const me = instance.entities.get(player, Position);
-    if (me === undefined) return reject('nothing_here');
+    if (me === undefined) return [];
     const away = ({ at }: RoadFeature): number => Math.abs(at.x - me.x) + Math.abs(at.y - me.y);
-    const [nearest] = lists
+    return lists
       .flatMap((list) => list(instance))
       .filter(({ at }) => at.floor === me.floor && Math.abs(at.x - me.x) <= 1 && Math.abs(at.y - me.y) <= 1)
       .sort((a, b) => away(a) - away(b));
+  };
+  const endHold = (instance: MapInstance, player: EntityId): void => {
+    if (instance.entities.get(player, Hold)?.now) instance.entities.set(player, Hold, { now: null });
+  };
+  const nowMs = (): number => (world.tick * 1000) / world.tickRate;
+
+  ctx.intent(ActionIntent, (instance, player) => {
+    endHold(instance, player);
+    const [nearest] = within(instance, player);
     if (nearest === undefined) return reject('nothing_here');
+    if (nearest.holdMs !== undefined) {
+      instance.entities.set(player, Hold, { now: { at: nearest.at, startMs: nowMs(), ms: nearest.holdMs } });
+      return OK;
+    }
     const refused = nearest.use(player);
     return refused === undefined ? OK : reject(refused);
   });
+  ctx.intent(ReleaseIntent, (instance, player) => {
+    endHold(instance, player);
+    return OK;
+  });
+  ctx.system(
+    defineSystem({
+      id: 'roadworks:holds',
+      // After players have moved, so that walking away ends a hold at once, and before the coach looks at its next tile.
+      after: ['core:movement'],
+      before: ['coach:drive'],
+      run: (instance) => {
+        for (const player of instance.entities.with(Hold)) {
+          const hold = instance.entities.get(player, Hold)?.now;
+          if (!hold) continue;
+          // Out of reach, or someone else has finished it.
+          const feature = within(instance, player).find(
+            ({ at, holdMs }) => holdMs !== undefined && at.x === hold.at.x && at.y === hold.at.y,
+          );
+          if (feature !== undefined && nowMs() < hold.startMs + hold.ms) continue;
+          endHold(instance, player);
+          feature?.use(player);
+        }
+      },
+    }),
+  );
+
+  // Branches (R14): each of a branch's tiles can be held on.
+  api.features((instance) =>
+    api.branches(instance).flatMap(({ entity, tiles }) =>
+      tiles.map((at) => ({
+        at,
+        holdMs: config.branchHoldMs,
+        use: () => {
+          api.clearBranch(instance, entity);
+          return undefined;
+        },
+      })),
+    ),
+  );
 
   // Toll gates (R13). Each is an entity at its bell, on every copy of the map.
   type Gate = ReturnType<typeof gateOf>;
@@ -171,6 +255,22 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
         return { ok: true, output: `${name === 'block' ? 'Blocked' : 'Cleared'} ${tiles.length} tile(s) on ${instance.key}.` };
       },
     });
+
+  ctx.command({
+    name: 'roadworks:branches',
+    role: 'admin',
+    usage: '<player> <drop|clear>',
+    description: 'Drops a branch on every branch site of the copy of the map a player is in, or clears them all.',
+    run: ([player = '', what]) => {
+      const entity = ctx.findPlayer(player)?.entity;
+      const instance = entity === undefined ? undefined : world.instanceOf(entity);
+      if (instance === undefined) return { ok: false, output: `No player called '${player}' is playing.` };
+      if (what === 'drop') api.dropBranches(instance);
+      else if (what === 'clear') for (const { entity: branch } of api.branches(instance)) api.clearBranch(instance, branch);
+      else return { ok: false, output: 'Say drop or clear.' };
+      return { ok: true, output: `${api.branches(instance).length} branch(es) on ${instance.key}.` };
+    },
+  });
 
   return api;
 });

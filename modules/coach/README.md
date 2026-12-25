@@ -37,7 +37,8 @@ For looking at things (admin):
   bowled over; `coach:step <player> <direction>` queues one step. Both try
   out `modules/shared/moves.ts`.
 - `coach:road <player> [paceMs]` runs the coach along the road from road tile
-  0, on the player's copy of the map. A closed toll gate stops it.
+  0, on the player's copy of the map. A closed toll gate or a
+  fallen branch stops it (`roadworks:branches <player> clear`).
 - `coach:start <map> <paceMs> <x,y> <x,y> ...` runs a coach on the
   shared copy of a map:
   `coach:start night-mail:test 280 2,5 28,5 28,18 2,18`.

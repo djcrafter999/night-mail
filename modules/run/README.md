@@ -22,6 +22,8 @@ modules: [[run, {}]] // needs inventory, npc and roadworks
   `none_left`.
 - A doorstep takes its own village's down bag, for 10 points. Another
   village's is refused. An up bag is let by.
+- Every copy of the road opens with a branch on sites 1 and 3 (R14). The
+  night card and the crew's size will choose them (issues 19 and 36).
 
 ## Placed entity `office_counter`
 

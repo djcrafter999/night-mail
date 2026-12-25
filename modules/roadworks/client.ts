@@ -1,5 +1,5 @@
 import { defineClient, type EffectItem } from '@flagstone-engine/client';
-import { ActionIntent, BellRung, Hold, ReleaseIntent, roadworksModule } from './shared.ts';
+import { ActionIntent, Hold, ReleaseIntent, roadworksModule } from './shared.ts';
 
 /** Why the action key did nothing, for the player who pressed it. Other codes stay silent. */
 const REFUSED: Readonly<Record<string, string>> = {
@@ -62,9 +62,6 @@ export const roadworks = defineClient(roadworksModule, (ctx) => {
         ];
       }),
   });
-
-  // Seen until it can be heard: the bell's sound comes with issue 12.
-  ctx.on(BellRung, ({ at }) => ctx.floatText(at, 'Ding! Ding!', '#ffe38a', 1500));
 
   return {};
 });

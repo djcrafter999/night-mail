@@ -1,0 +1,1 @@
+{ "file": "gate_creak.ogg", "range": 20, "pitchSpread": 0.05, "on": [{ "event": "roadworks:gateMoved", "at": "at" }] }

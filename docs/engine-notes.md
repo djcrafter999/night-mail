@@ -48,13 +48,13 @@ the plan in four places, found at the kickoff:
   2026-12-25 (issue 2): see "What M1 must prove". The dog should do the same.
 - **A sound's range is at most 100 tiles (R24).** `validate` refuses the
   horn's 160 (TW1001). Range only sets loudness and pan in the browser; the
-  server chooses who hears. A stand-in to prove in M1: for each crew member
-  within 160 tiles, play the call at a point on the line to the coach, at
-  100/160 of the real distance.
+  server chooses who hears. The stand-in is proven (issue 12): see "A sound
+  carries at most 100 tiles".
 - **Loudness falls with the square of the distance,** not in a straight line
   as `milestones.md`, M5, assumes. At three quarters of its range a sound
-  plays at 1/16 of its volume. Expect to need the fallback of three
-  recordings.
+  plays at 1/16 of its volume. The same stand-in makes the horn fade in a
+  straight line, so the fallback of three recordings may not be needed. The
+  playtest in M5 decides.
 
 Checked and right: a sound played at a point without listeners reaches every
 copy of the map; the party window prints refusals only through chat; a map
@@ -366,6 +366,30 @@ sent; all of these are still missing on v1.3.0.
   and the server cannot start one on an entity. A loop that follows an
   entity, with a range, would cover vehicles, rivers and machines.
 
+### A sound carries at most 100 tiles
+
+- **Needed for:** the horn, heard up to 160 tiles away and quieter in step
+  with the distance (R24), M1.
+- **Stand-in in the game:** `hornPoint` in `modules/coach/horn.ts`, marked
+  `ENGINE-GAP`. For each listener within 160 tiles the server plays the call
+  at a point on the line to the coach, but nearer, chosen so that the
+  engine's own curve gives a loudness of 1 - distance / 160. Remove it when a
+  sound can carry 160 tiles and fade evenly (issue 90).
+- **Tried here** (issue 12, 2026-12-25): it works. In a real browser, with a
+  player beside Hartle Bar, the calls came at 0.25 of full volume from 119
+  tiles and rose evenly to 0.96 as the coach passed. Just scaling the distance
+  by 100/160 also works, but keeps the square: 0.004 of full volume at 150
+  tiles, which nobody would hear, against 0.06 now.
+- **What it costs:** the engine works out the pan from the same point, so
+  the coach's side is less marked when it is near: a coach 20 tiles to the
+  left is panned 13 percent left, not 25. The M5 playtest should listen for
+  this.
+- **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25: `validate`
+  refuses a range over 100, and there is no setting for the fading. The
+  request goes to flagstone-engine through the project manager.
+- **Message draft:** "audio: a sound that carries further than 100 tiles,
+  with a choice of falloff".
+
 ### No module call to walk an NPC to a tile (open issue 13)
 
 - **Needed for:** shooed sheep running off, a keeper walking to his gate,
@@ -443,6 +467,12 @@ upgrade, and check each entry against the new version. An entry gives the
 problem, the stand-in and where it is in the code, when to remove it, and
 its issue here (label `engine`).
 
-None in v1.3.0 that touch this game: the engine's changelog lists no fix
-after it (read 2026-12-25). The limits the plan must work round are under
+- **A sound at an entity the browser cannot see plays at full volume** (v1.3.0,
+  found 2026-12-25). Whatever the sound's range, a player more than 16 tiles
+  from the entity hears it as if it were beside them. It happens with
+  `audio.play(id, entity)` and with a sound cued with `"at": "entity"`. The
+  game has no stand-in and needs none yet: all its sounds play at tiles. Keep
+  it so until the fix, above all for the hooves (issue 28). Issue 91.
+
+The engine's changelog lists no fix after v1.3.0 (read 2026-12-25). The limits the plan must work round are under
 "Engine changes since the packet" and "Engine gaps".

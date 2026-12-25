@@ -51,6 +51,7 @@ content/
 scripts/*.ts             game logic called from content (defineScript)
 map-scripts/*.ts         scripts that build maps (run with `map script`)
 art-scripts/*.mjs        scripts that draw original art (each says how to run it)
+sound-scripts/           scripts that synthesize the sounds; `sh sound-scripts/build.sh` makes every .ogg
 tests/*.test.ts          scenario tests
 tests/captures/*.ts      capture scripts (`npx flagstone capture <script>`)
 modules/<id>/            game-local modules (`module new`), each with a README and a test
@@ -189,6 +190,9 @@ bright.
 - Sound: `content/sounds/<name>.json` with the file next to it (`{
   "file": "hit.wav", "on": [{ "event": "inventory:pickedUp", "at": "entity" }] }`);
   map property `"music": "night-mail:theme"`. Players set volumes with `O`.
+  Play a sound at a tile (`"at": "at"`), not at an entity: one that the player
+  can't see is heard at full volume (issue 91). To make or change a sound, edit
+  `sound-scripts/sounds.mjs` and run `sh sound-scripts/build.sh` (needs ffmpeg).
 
 Map properties go in `map.json` under `"properties"` (or the editor's map
 settings). Look at them without a browser: `npx flagstone map render

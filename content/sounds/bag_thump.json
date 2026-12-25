@@ -1,0 +1,1 @@
+{ "file": "bag_thump.ogg", "range": 12, "pitchSpread": 0.08, "on": [{ "event": "run:bagThump", "at": "at" }] }

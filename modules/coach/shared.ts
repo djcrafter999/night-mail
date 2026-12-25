@@ -9,6 +9,10 @@ export const CoachConfigSchema = z.strictObject({
     .describe('Sprites of the leaders, the wheelers and the body, front to back.'),
   alarmTiles: z.int().positive().default(12).describe('The guard sounds the alarm for a block this many tiles ahead of the leaders, or nearer.'),
   alarmEveryMs: z.int().positive().default(2000).describe('Time between two alarm calls.'),
+  hornEveryMs: z.int().positive().default(8000).describe('Time between two plain horn calls, the first as the coach leaves.'),
+  hornGapMs: z.int().positive().default(1000).describe('Least time from the start of one horn call to the start of the next.'),
+  hornRange: z.number().positive().default(160).describe('Tiles from the coach within which a crew member hears the horn.'),
+  gateCallTiles: z.int().nonnegative().default(60).describe('The gate call sounds this many road tiles before a toll gate.'),
 });
 export type CoachConfig = z.output<typeof CoachConfigSchema>;
 
@@ -30,7 +34,7 @@ export const coachModule = defineModule({
   id: 'coach',
   version: '0.1.0',
   configSchema: CoachConfigSchema,
-  dependsOn: ['lighting'],
+  dependsOn: ['audio', 'lighting'],
   events: { CoachAlarm, CoachStopped },
 });
 
@@ -41,6 +45,15 @@ export const coachModule = defineModule({
  * stands for both lamps. Remove when the engine can give an entity two.
  */
 export const COACH_LAMP = { radius: 6, color: '#ffc864', intensity: 1, flicker: 0.12 } as const;
+
+/** The guard's calls; the sound of each is `night-mail:horn_<call>`. */
+export type HornCall = 'plain' | 'gate' | 'village' | 'alarm';
+
+/** Something on the road the guard blows for: a toll gate's road tile, or the first tile of a village's limits. */
+export interface Landmark {
+  readonly kind: 'gate' | 'village';
+  readonly roadTile: number;
+}
 
 /** How many entities make the coach: leaders, wheelers, body (R27). */
 export const CHAIN_LENGTH = 3;
@@ -92,6 +105,8 @@ export interface CoachApi {
    * the coach is stopped at. Call it during setup.
    */
   places(nameOf: (instance: MapInstance, roadTile: number) => string | undefined): void;
+  /** Adds things the guard blows the gate or village call for (R24): `list` gives the ones on a copy. Call it during setup. */
+  landmarks(list: (instance: MapInstance) => readonly Landmark[]): void;
 }
 
 declare module '@flagstone-engine/sim' {

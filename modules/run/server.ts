@@ -1,4 +1,4 @@
-import { Bag, PickUpIntent } from '@flagstone-engine/inventory/shared';
+import { Bag, ItemRemoved, PickUpIntent } from '@flagstone-engine/inventory/shared';
 import type {} from '@flagstone-engine/lighting/shared';
 import type {} from '@flagstone-engine/npc/shared';
 import type { EntityId } from '@flagstone-engine/schema';
@@ -8,8 +8,11 @@ import { roadOf } from '../coach/path.ts';
 import type {} from '../roadworks/shared.ts';
 import { coachBags } from './coach_bags.ts';
 import {
+  BagCaught,
   BagDelivered,
+  BagFlung,
   BagTaken,
+  BagThump,
   BRANCH_SITES_USED,
   DELIVERY_POINTS,
   LANTERN,
@@ -53,6 +56,19 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     refuseSecondBag(entity);
     return 'one_bag';
   });
+
+  // A bag that leaves someone's hands is thrown, dropped or delivered. In a clean swap that thump does for the catch too.
+  const thump = (instance: MapInstance, entity: EntityId): void => {
+    const at = instance.entities.get(entity, Position);
+    if (at !== undefined) instance.events.emit(BagThump, { at: { x: at.x, y: at.y, floor: at.floor } });
+  };
+  ctx.on(ItemRemoved, (instance, { entity, item }) => {
+    if (inventory.item(item)?.tags.includes(MAILBAG_TAG)) thump(instance, entity as EntityId);
+  });
+  ctx.on(BagCaught, (instance, { entity, cleanSwap }) => {
+    if (!cleanSwap) thump(instance, entity as EntityId);
+  });
+  ctx.on(BagFlung, (instance, { at }) => instance.events.emit(BagThump, { at }));
 
   // R28: a lantern for whoever comes onto a map with a road, and none on any other map.
   ctx.onPlayerArrive((instance, entity) => {

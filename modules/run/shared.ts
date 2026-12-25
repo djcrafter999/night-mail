@@ -108,6 +108,13 @@ export const BagFlung = defineEvent({
   broadcast: true,
 });
 
+/** A mailbag was thrown, caught, dropped, delivered or flung at `at`: its thump. */
+export const BagThump = defineEvent({
+  name: 'run:bagThump',
+  schema: z.strictObject({ at: FloorPointSchema }),
+  broadcast: true,
+});
+
 /** Sent to a player who used an up bag too far from the coach. */
 export const ThrowRefused = defineEvent({
   name: 'run:throwRefused',
@@ -148,7 +155,19 @@ export const runModule = defineModule({
   dependsOn: ['coach', 'inventory', 'lighting', 'npc', 'roadworks'],
   components: { OfficeCounter },
   entityTypes: { office_counter: OfficeCounterSchema, village_sign: VillageSignSchema },
-  events: { SecondBagRefused, BagTaken, BagDelivered, BagAboard, BagCaught, BagFlung, ThrowRefused, PostmasterSays, CoachLeaves, RunEnded },
+  events: {
+    SecondBagRefused,
+    BagTaken,
+    BagDelivered,
+    BagAboard,
+    BagCaught,
+    BagFlung,
+    BagThump,
+    ThrowRefused,
+    PostmasterSays,
+    CoachLeaves,
+    RunEnded,
+  },
 });
 
 /** The bags of the coach on a copy of the map. */

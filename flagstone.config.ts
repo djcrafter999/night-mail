@@ -1,4 +1,9 @@
-import { kitRpg } from '@flagstone-engine/kit-rpg';
+import { audio } from '@flagstone-engine/audio';
+import { instances } from '@flagstone-engine/instances';
+import { inventory } from '@flagstone-engine/inventory';
+import { lighting } from '@flagstone-engine/lighting';
+import { npc } from '@flagstone-engine/npc';
+import { parties } from '@flagstone-engine/parties';
 import { defineGame } from '@flagstone-engine/schema';
 
 export default defineGame({
@@ -6,14 +11,41 @@ export default defineGame({
   name: 'Night Mail',
   version: '0.1.0',
   tileSize: 32,
-  startMap: 'night-mail:town',
-  startPosition: { x: 6, y: 9 },
+  startMap: 'night-mail:test',
+  startPosition: { x: 3, y: 5 },
   player: { sprite: 'night-mail:character', speedMs: 200 },
+  // The reasons for each setting are in docs/engine-notes.md, "Modules".
   modules: [
-    // Every RPG module (`npx flagstone docs modules`); override a module's config by its ID, `false` drops one.
-    ...kitRpg({
-      inventory: { currency: { name: 'gold', sprite: 'night-mail:items' }, groundSprite: 'night-mail:items' },
-      skills: { startingSkills: ['night-mail:firebolt'] },
-    }),
+    [
+      inventory,
+      {
+        bagSlots: 1,
+        equipSlots: [],
+        ownershipMs: 0,
+        decayMs: 90_000,
+        pickupRange: 1,
+        // ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/73. The bag window always shows the currency,
+        // so it has no name. Remove when the engine can switch the currency off.
+        currency: { name: '' },
+        groundSprite: 'night-mail:items',
+      },
+    ],
+    [
+      npc,
+      {
+        factions: {
+          mail: { hostileTo: [] },
+          trust: { hostileTo: [] },
+          pickets: { hostileTo: [] },
+          villagers: { hostileTo: [] },
+          livestock: { hostileTo: [] },
+        },
+        thinkMs: 500,
+      },
+    ],
+    [parties, { maxSize: 5 }],
+    [instances, { emptyLifetimeMs: 60_000, maxInstances: 100 }],
+    [lighting, { defaultMap: 'none' }],
+    [audio, { maxVoices: 16, musicVolume: 0.5, effectsVolume: 1 }],
   ],
 });

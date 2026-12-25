@@ -1,7 +1,0 @@
-{
-  "name": "Elder",
-  "sprite": "night-mail:character",
-  "faction": "town",
-  "attackable": false,
-  "behaviour": { "fightsBack": false }
-}

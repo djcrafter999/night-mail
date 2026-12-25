@@ -7,7 +7,10 @@
       "blocksMove": true
     },
     "2": {
-      "blocksMove": true
+      "blocksMove": true,
+      "properties": {
+        "light": { "radius": 2, "color": "#ff9d45", "intensity": 0.9 }
+      }
     },
     "3": {
       "blocksMove": true
@@ -31,7 +34,10 @@
       "blocksMove": true
     },
     "10": {
-      "blocksMove": true
+      "blocksMove": true,
+      "properties": {
+        "light": { "radius": 5, "color": "#ff6a2a", "intensity": 1, "flicker": 0.4 }
+      }
     },
     "11": {
       "blocksMove": true

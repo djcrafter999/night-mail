@@ -1,7 +1,7 @@
 {
   "image": "countryside.png",
   "columns": 4,
-  "count": 12,
+  "count": 13,
   "tiles": {
     "0": {
       "moveCost": 0.75,
@@ -38,6 +38,13 @@
     },
     "10": {
       "moveCost": 1.5
+    },
+    "12": {
+      "blocksMove": true,
+      "blocksSight": true,
+      "properties": {
+        "light": { "radius": 2, "color": "#ff9d45", "intensity": 0.9 }
+      }
     }
   }
 }

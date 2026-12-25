@@ -246,6 +246,13 @@ export const HILL_PATH: readonly Point[] = walk(roadTile(1440), [
   ['east', 59],
 ]);
 
+/** `night-mail:light_office`, at each office door: the one pale blue light on the road, so a runner in a field can aim for it. */
+export const OFFICE_LIGHT = { radius: 4, color: '#a9c8ff', intensity: 1 } as const;
+/** `night-mail:light_quay`, the packet boat's lamp. */
+export const QUAY_LIGHT = { radius: 7, color: '#5cff8c', intensity: 1 } as const;
+/** Where the packet boat's lamp hangs: over the water, just off the end of the road. */
+export const QUAY_LAMP: Point = [roadTile(2400)[0] + 6, roadTile(2400)[1]];
+
 /** Fields reach this far from the road. Past that is woodland. */
 const FIELD_DEPTH = 24;
 /**
@@ -275,9 +282,10 @@ const T = {
   bell: 'countryside/8',
   marsh: 'countryside/10',
   planks: 'countryside/11',
+  window: 'countryside/12',
 } as const;
 type Tile = keyof typeof T;
-const BLOCKING: ReadonlySet<Tile> = new Set(['wall', 'water', 'tree', 'roof', 'hedge', 'counter', 'bell']);
+const BLOCKING: ReadonlySet<Tile> = new Set(['wall', 'water', 'tree', 'roof', 'hedge', 'counter', 'bell', 'window']);
 
 /** Repeatable noise in [0, 1) for a cell, so the map is the same on every run. */
 function noise(x: number, y: number, seed: number): number {
@@ -407,10 +415,11 @@ function drawOffice(land: Land, village: keyof typeof VILLAGES): void {
   land.set(x, y, 'door');
 }
 
-/** A cottage, 5 by 4, that nobody goes into. */
+/** A cottage, 5 by 4, that nobody goes into. Its two windows are lit: the tile itself gives the light. */
 function drawCottage(land: Land, x: number, y: number): void {
   land.rect(x, y, 5, 3, 'roof');
   land.rect(x, y + 3, 5, 1, 'wall');
+  for (const dx of [1, 3]) land.set(x + dx, y + 3, 'window');
 }
 
 function drawVillages(land: Land): void {
@@ -561,6 +570,7 @@ export function buildPostRoad(b: MapBuilder): string {
       }),
     );
     map.place({ id: `counter_${village}`, type: 'office_counter', ...at(counter), props: { village } });
+    map.place({ id: `light_office_${village}`, type: 'light', ...at(door), props: { ...OFFICE_LIGHT } });
     // The doorstep script reads the village from this ID.
     map.place({ id: `doorstep_${village}`, type: 'trigger', ...at(door), props: { onEnter: 'night-mail:office_doorstep' } });
     map.place({
@@ -578,5 +588,6 @@ export function buildPostRoad(b: MapBuilder): string {
       }),
     );
   }
+  map.place({ id: 'light_quay', type: 'light', x: QUAY_LAMP[0], y: QUAY_LAMP[1], props: { ...QUAY_LIGHT } });
   return `Built the post road (road tiles 0 to ${PATH.length - 1}).`;
 }

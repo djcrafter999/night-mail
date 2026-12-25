@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { bestScore, scoreOf } from './score.ts';
+import { bestScore, lampOf, scoreOf } from './score.ts';
 
 const nothing = { aboard: 0, delivered: 0, cleanSwaps: 0, lost: 0, atQuay: false };
 
@@ -23,4 +23,11 @@ test("the best score follows the night's bags: 170 for 12, 230 for 18", () => {
   // A crew of four has two up bags at two of the six offices (R21).
   expect(bestScore({ upBags: 8, downBags: 6 })).toBe(190);
   expect(bestScore({ upBags: 0, downBags: 0 })).toBe(20);
+});
+
+test('a finished run earns tin at 60 percent of the best score, brass at 80 and gold at 95; a stopped one earns nothing', () => {
+  const lamps = (best: number, ...scores: number[]) => scores.map((score) => lampOf({ score, best, atQuay: true }));
+  expect(lamps(170, 101, 102, 135, 136, 161, 162, 170)).toEqual([undefined, 'tin', 'tin', 'brass', 'brass', 'gold', 'gold']);
+  expect(lamps(230, 137, 138, 183, 184, 218, 219)).toEqual([undefined, 'tin', 'tin', 'brass', 'brass', 'gold']);
+  expect(lampOf({ score: 170, best: 170, atQuay: false })).toBeUndefined();
 });

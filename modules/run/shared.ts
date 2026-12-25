@@ -27,7 +27,7 @@ export const HEAD_START_MS = 30_000;
 /** How long before the coach leaves the yard clock begins to strike: four strokes, a second apart, and then the horn. */
 export const CLOCK_STRIKES_MS = 4000;
 
-/** How long the result shows (R23). */
+/** How long the result shows before the crew goes home (R23). */
 export const RESULT_MS = 20_000;
 
 /** Placed in a map as `village_sign`, one at each end of a village's limits (R10, R11). */
@@ -222,8 +222,16 @@ export const RunEnded = defineEvent({
     lost: z.int().describe('Bags trampled or left to disappear.'),
     score: z.int(),
     best: z.int().describe('The best score that night allowed.'),
+    lamp: Lamp.optional().describe('The lamp the run earned. Absent if it earned none.'),
     stoppedAt: z.string().optional().describe('The place that stopped the coach. Absent if nothing did.'),
   }),
+  broadcast: true,
+});
+
+/** Sent with the result to a crew on its own road: when everyone there goes back to the yard (R23). `atMs` is in the server's time. */
+export const CrewGoesHome = defineEvent({
+  name: 'run:crewGoesHome',
+  schema: z.strictObject({ atMs: z.number() }),
   broadcast: true,
 });
 
@@ -250,6 +258,7 @@ export const runModule = defineModule({
     CoachLeaves,
     ClockStrikes,
     RunEnded,
+    CrewGoesHome,
     NightBoardOpened,
     HelpShown,
     CrewNotice,
@@ -288,6 +297,8 @@ export interface RunScore {
   readonly score: number;
   /** The best score the bags on that copy of the road allow. */
   readonly best: number;
+  /** The lamp the score earns. Only a coach that has reached the quay earns one. */
+  readonly lamp?: Lamp;
   /** All the bags on that copy of the road, up and down. */
   readonly bags: number;
 }
@@ -309,9 +320,9 @@ export interface RunApi {
   /**
    * A character is on a village's doorstep (R12). Its own down bag is taken
    * and scored, another village's is refused by the postmaster, and anything
-   * else is let by.
+   * else is let by, as is every bag once the coach has stopped or arrived (R23).
    */
-  deliver(entity: EntityId, village: string): 'delivered' | 'wrong_village' | 'no_down_bag';
+  deliver(entity: EntityId, village: string): 'delivered' | 'wrong_village' | 'no_down_bag' | 'run_over';
   /** The villages that have had their down bag on this copy of the map, in order, and what that scored. */
   deliveries(instance: MapInstance): { readonly villages: readonly string[]; readonly points: number };
   /**
@@ -322,7 +333,11 @@ export interface RunApi {
   throwAboard(entity: EntityId): boolean;
   /** The bags of the coach on this copy of the map. Undefined before a coach has started; a new coach starts afresh. */
   coachBags(instance: MapInstance): CoachBags | undefined;
-  /** The score so far on this copy of the map (R19). Undefined before a coach has started; a new coach starts afresh. */
+  /**
+   * The score so far on this copy of the map (R19), and the final one once
+   * `run:ended` is sent. Undefined before a coach has started; a new coach
+   * starts afresh.
+   */
   score(instance: MapInstance): RunScore | undefined;
 }
 

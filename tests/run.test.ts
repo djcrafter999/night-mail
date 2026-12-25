@@ -164,7 +164,8 @@ scenario('R19: a run with one bag left to disappear and no other points scores 0
   const run = world.server.modules.use('run');
   const alice = await world.bot('alice');
   const [x, y] = tile(100);
-  await put(alice, [x + 3, y]);
+  // Out of the coach's way: if she stopped it, the run would be over and nothing more would count.
+  await put(alice, [x + 3, y + 2]);
   give(alice, 'night-mail:bag_up');
   await world.advance({ ticks: leavesOn(alice) - world.tick });
   // Dropped and picked up: nothing lost.

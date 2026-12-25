@@ -4,11 +4,15 @@ import { defineSystem, type MapInstance, PlayerControlled } from '@flagstone-eng
 import { behindStart, roadOf } from '../coach/path.ts';
 import { CHAIN_LENGTH } from '../coach/shared.ts';
 import { putOn } from '../shared/moves.ts';
+import type { Crew } from './crew.ts';
+import type { keepScore } from './score.ts';
 import {
   CLOCK_STRIKES_MS,
   ClockStrikes,
   CoachLeaves,
+  CrewGoesHome,
   HEAD_START_MS,
+  RESULT_MS,
   type RunApi,
   type RunScore,
   RunEnded,
@@ -18,12 +22,10 @@ import {
 /** How long a player who stands where the coach appears takes to slide aside. */
 const ASIDE_MS = 200;
 
-/** The start of a run, 30 seconds after the first player arrives (R3), and its result (R19, R23). */
+/** The start of a run, 30 seconds after the first player arrives (R3), its result (R19), and the way home (R23). */
 export function startAndEnd(
   ctx: ServerContext<typeof runModule>,
-  run: Pick<RunApi, 'card' | 'score'>,
-  /** Whether a player who arrives is being sent back to the yard. */
-  sentHome: (player: EntityId) => boolean,
+  run: Pick<RunApi, 'card'> & Pick<Crew, 'sentHome' | 'sendHome' | 'canGoHome'> & Pick<ReturnType<typeof keepScore>, 'settle'>,
   /** Called when a copy of the road gets a coach, before anything is scored with it. */
   onNewCoach: (instance: MapInstance) => void,
   /** Called once when a run is over, just before everyone is told. */
@@ -33,11 +35,11 @@ export function startAndEnd(
   const coach = ctx.use('coach');
   /** The tick the coach leaves on, for each copy of the road somebody has come to. */
   const leaves = new WeakMap<MapInstance, number>();
-  /** The coach of each copy, by its body, and whether its result has been shown. */
-  const runs = new WeakMap<MapInstance, { readonly body: EntityId; ended: boolean }>();
+  /** The coach of each copy, by its body, and the tick its result was shown on. */
+  const runs = new WeakMap<MapInstance, { readonly body: EntityId; endedOn: number | undefined }>();
 
   ctx.onPlayerArrive((instance, player) => {
-    if (roadOf(instance.map.meta.properties) === undefined || coach.status(instance) !== undefined || sentHome(player)) return;
+    if (roadOf(instance.map.meta.properties) === undefined || coach.status(instance) !== undefined || run.sentHome(player)) return;
     const tick = leaves.get(instance) ?? world.tick + world.ticksFor(HEAD_START_MS);
     leaves.set(instance, tick);
     ctx.notify(CoachLeaves, { atMs: (tick * 1000) / world.tickRate }, [player]);
@@ -94,13 +96,19 @@ export function startAndEnd(
         if (status === undefined || body === undefined) return;
         let current = runs.get(instance);
         if (current?.body !== body) {
-          current = { body, ended: false };
+          current = { body, endedOn: undefined };
           runs.set(instance, current);
           onNewCoach(instance);
         }
-        if (current.ended || status.state === 'moving') return;
-        current.ended = true;
-        const result = run.score(instance);
+        if (status.state === 'moving') return;
+        const resultTicks = instance.ticksFor(RESULT_MS);
+        if (current.endedOn !== undefined) {
+          // Asked every tick until the copy is gone, so that nobody who comes in late is left on it.
+          if (instance.tick >= current.endedOn + resultTicks) run.sendHome(instance);
+          return;
+        }
+        current.endedOn = instance.tick;
+        const result = run.settle(instance);
         if (result === undefined) return;
         onEnd(instance, result);
         const { atQuay: _, bags: __, ...counts } = result;
@@ -108,6 +116,8 @@ export function startAndEnd(
           ...counts,
           ...(status.stoppedAt !== undefined && { stoppedAt: status.stoppedAt }),
         });
+        if (run.canGoHome(instance))
+          instance.events.emit(CrewGoesHome, { atMs: ((instance.tick + resultTicks) * 1000) / world.tickRate });
       },
     }),
   );

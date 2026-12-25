@@ -16,7 +16,7 @@ import {
 } from './shared.ts';
 
 /** What a crew did in a run, as the score counts it (R19). */
-export type Tally = Omit<RunScore, 'score' | 'best' | 'bags'>;
+export type Tally = Omit<RunScore, 'score' | 'best' | 'lamp' | 'bags'>;
 
 /** The score of a run: never below zero (R19). */
 export function scoreOf({ aboard, delivered, cleanSwaps, lost, atQuay }: Tally): number {
@@ -36,16 +36,16 @@ export function bestScore({ upBags, downBags }: { readonly upBags: number; reado
   return scoreOf({ aboard: upBags, delivered: downBags, cleanSwaps, lost: 0, atQuay: true });
 }
 
-/** The share of a night's best score that earns each lamp, in percent, the best lamp first. */
-const LAMP_PERCENT: readonly (readonly [Lamp, number])[] = [
+/** The percentage of the best score that earns each lamp, best lamp first. */
+const LAMPS: readonly (readonly [lamp: Lamp, percent: number])[] = [
   ['gold', 95],
   ['brass', 80],
   ['tin', 60],
 ];
 
-/** The lamp a run earns, if any. A run that did not reach the quay earns none. */
+/** The lamp a run earns, if any: a stopped run earns none. */
 export function lampOf({ score, best, atQuay }: Pick<RunScore, 'score' | 'best' | 'atQuay'>): Lamp | undefined {
-  return atQuay ? LAMP_PERCENT.find(([, percent]) => score * 100 >= best * percent)?.[0] : undefined;
+  return atQuay ? LAMPS.find(([, percent]) => score * 100 >= best * percent)?.[0] : undefined;
 }
 
 /** Keeps the score of the coach on each copy of the road (R19). */
@@ -55,9 +55,15 @@ export function keepScore(
   run: Pick<RunApi, 'coachBags' | 'deliveries'>,
   /** The up bags the offices of a copy opened with. */
   upBagsOn: (instance: MapInstance) => number,
-): { readonly score: RunApi['score']; readonly startAfresh: (instance: MapInstance) => void } {
+): {
+  readonly score: RunApi['score'];
+  /** Ends scoring (R23): the score stays as it is until a new coach starts. */
+  readonly settle: (instance: MapInstance) => RunScore | undefined;
+  readonly startAfresh: (instance: MapInstance) => void;
+} {
   const coach = ctx.use('coach');
   const lost = new WeakMap<MapInstance, number>();
+  const settled = new WeakMap<MapInstance, RunScore>();
   /** The mailbags on the ground before this tick's systems. */
   let lying: EntityId[] = [];
 
@@ -87,20 +93,33 @@ export function keepScore(
     }),
   );
 
+  const score: RunApi['score'] = (instance) => {
+    const final = settled.get(instance);
+    if (final !== undefined) return final;
+    const bags = run.coachBags(instance);
+    if (bags === undefined) return undefined;
+    const [upBags, downBags] = [upBagsOn(instance), bags.loaded];
+    const tally: Tally = {
+      aboard: bags.thrown,
+      delivered: run.deliveries(instance).villages.length,
+      cleanSwaps: bags.cleanSwaps,
+      lost: lost.get(instance) ?? 0,
+      atQuay: coach.status(instance)?.state === 'arrived',
+    };
+    const points = { score: scoreOf(tally), best: bestScore({ upBags, downBags }) };
+    const lamp = lampOf({ ...points, atQuay: tally.atQuay });
+    return { ...tally, ...points, bags: upBags + downBags, ...(lamp !== undefined && { lamp }) };
+  };
   return {
-    score: (instance) => {
-      const bags = run.coachBags(instance);
-      if (bags === undefined) return undefined;
-      const tally: Tally = {
-        aboard: bags.thrown,
-        delivered: run.deliveries(instance).villages.length,
-        cleanSwaps: bags.cleanSwaps,
-        lost: lost.get(instance) ?? 0,
-        atQuay: coach.status(instance)?.state === 'arrived',
-      };
-      const [upBags, downBags] = [upBagsOn(instance), bags.loaded];
-      return { ...tally, score: scoreOf(tally), best: bestScore({ upBags, downBags }), bags: upBags + downBags };
+    score,
+    settle: (instance) => {
+      const final = score(instance);
+      if (final !== undefined) settled.set(instance, final);
+      return final;
     },
-    startAfresh: (instance) => void lost.delete(instance),
+    startAfresh: (instance) => {
+      lost.delete(instance);
+      settled.delete(instance);
+    },
   };
 }

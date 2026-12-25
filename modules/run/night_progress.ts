@@ -2,7 +2,6 @@ import type { EntityId } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
 import type { MapInstance } from '@flagstone-engine/sim';
 import type { NightCard } from './night_card.ts';
-import { lampOf } from './score.ts';
 import { type Lamp, Progress, type RunScore, type runModule, UNLOCK_PERCENT } from './shared.ts';
 
 /** What a character has finished, opened and earned (R20), saved on the character as `run:progress`. */
@@ -24,7 +23,7 @@ const LAMPS: readonly (Lamp | undefined)[] = [undefined, 'tin', 'brass', 'gold']
 /** A character's progress after a run that reached the quay. The better score and the better lamp may be from different runs. */
 export function progressAfter(saved: Saved, card: { readonly id: string; readonly night: number }, result: RunScore): Saved {
   const before = saved.best[card.id];
-  const lamp = LAMPS[Math.max(LAMPS.indexOf(before?.lamp), LAMPS.indexOf(lampOf(result)))];
+  const lamp = LAMPS[Math.max(LAMPS.indexOf(before?.lamp), LAMPS.indexOf(result.lamp))];
   const next = card.night + 1;
   const opens = (result.aboard + result.delivered) * 100 >= result.bags * UNLOCK_PERCENT && !saved.opened.includes(next);
   return {

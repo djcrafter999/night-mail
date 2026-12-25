@@ -1,0 +1,90 @@
+import type { EntityId } from '@flagstone-engine/schema';
+import type { ServerContext } from '@flagstone-engine/server';
+import { defineSystem, type MapInstance, PlayerControlled } from '@flagstone-engine/sim';
+import { behindStart, roadOf } from '../coach/path.ts';
+import { CHAIN_LENGTH } from '../coach/shared.ts';
+import { putOn } from '../shared/moves.ts';
+import { BAG_POINTS, CoachLeaves, HEAD_START_MS, NIGHT_1, type RunApi, RunEnded, type runModule } from './shared.ts';
+
+/** How long a player who stands where the coach appears takes to slide aside. */
+const ASIDE_MS = 200;
+
+/** The start of a run, 30 seconds after the first player arrives (R3), and its result (R19, R23), in their first form. */
+export function startAndEnd(
+  ctx: ServerContext<typeof runModule>,
+  bags: Pick<RunApi, 'coachBags' | 'deliveries'>,
+  /** Called when a copy of the road gets a coach, before anything is caught from it. */
+  onNewCoach: (instance: MapInstance) => void,
+): void {
+  const { world } = ctx;
+  const coach = ctx.use('coach');
+  /** The tick the coach leaves on, for each copy of the road somebody has come to. */
+  const leaves = new WeakMap<MapInstance, number>();
+  /** The coach of each copy, by its body, and whether its result has been shown. */
+  const runs = new WeakMap<MapInstance, { readonly body: EntityId; ended: boolean }>();
+
+  ctx.onPlayerArrive((instance, player) => {
+    if (roadOf(instance.map.meta.properties) === undefined || coach.status(instance) !== undefined) return;
+    const tick = leaves.get(instance) ?? world.tick + world.ticksFor(HEAD_START_MS);
+    leaves.set(instance, tick);
+    ctx.notify(CoachLeaves, { atMs: (tick * 1000) / world.tickRate }, [player]);
+  });
+
+  /** Players on the three tiles the coach starts on slide to the verge, or it could not leave on time. */
+  const clearStart = (instance: MapInstance): void => {
+    const path = roadOf(instance.map.meta.properties) ?? [];
+    const [body, wheelers] = behindStart(path);
+    const start = { ...wheelers, x: 2 * wheelers.x - body.x, y: 2 * wheelers.y - body.y };
+    // Across the road, two tiles from its middle.
+    const [dx, dy] = [2 * (wheelers.y - body.y), 2 * (wheelers.x - body.x)];
+    for (const { x, y, floor } of [body, wheelers, start])
+      for (const id of [...instance.index.at(x, y, floor)]) {
+        if (!instance.entities.has(id, PlayerControlled)) continue;
+        const aside = instance.findFreeTile({ x: x + dx, y: y + dy, floor });
+        if (aside !== null) putOn(instance, id, aside, ASIDE_MS);
+      }
+  };
+
+  ctx.system(
+    defineSystem({
+      id: 'run:start',
+      // Before the coach's own system, so that it leaves on this very tick.
+      after: ['core:movement'],
+      before: ['coach:drive'],
+      run: (instance) => {
+        // A coach an admin has already sent off is this copy's coach.
+        if (instance.tick !== leaves.get(instance) || coach.status(instance) !== undefined) return;
+        clearStart(instance);
+        coach.startOnRoad(instance, NIGHT_1.paceMs);
+      },
+    }),
+  );
+
+  ctx.system(
+    defineSystem({
+      id: 'run:result',
+      after: ['coach:drive', 'run:fling'],
+      run: (instance) => {
+        const status = coach.status(instance);
+        const body = status?.entities[CHAIN_LENGTH - 1];
+        if (status === undefined || body === undefined) return;
+        let run = runs.get(instance);
+        if (run?.body !== body) {
+          run = { body, ended: false };
+          runs.set(instance, run);
+          onNewCoach(instance);
+        }
+        if (run.ended || status.state === 'moving') return;
+        run.ended = true;
+        const aboard = bags.coachBags(instance)?.thrown ?? 0;
+        const delivered = bags.deliveries(instance).villages.length;
+        instance.events.emit(RunEnded, {
+          aboard,
+          delivered,
+          score: (aboard + delivered) * BAG_POINTS,
+          ...(status.stoppedAt !== undefined && { stoppedAt: status.stoppedAt }),
+        });
+      },
+    }),
+  );
+}

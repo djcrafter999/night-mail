@@ -97,6 +97,9 @@ scenario('R13: a bell is rung from an adjacent tile only, and wakes only its own
 scenario('R13: the gate opens 8 seconds after the bell, closes after 45 more, and can be rung again', async (t) => {
   const world = await t.startGame(game);
   const { alice, road, ring, until } = await atHartle(world);
+  // The run's coach would come by and close the gate for good: it is stopped far down the road.
+  const [stopX, stopY] = PATH[50] as Point;
+  world.server.modules.use('roadworks').block(road, [{ x: stopX, y: stopY, floor: 0 }]);
   for (let round = 0; round < 2; round++) {
     expect(await ring()).toEqual({ ok: true });
     const rung = road.tick;

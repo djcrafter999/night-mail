@@ -1,5 +1,6 @@
 import { defineClient } from '@flagstone-engine/client';
 import { Bag, DropIntent } from '@flagstone-engine/inventory/shared';
+import { startAndResult } from './result_panel.ts';
 import {
   BagAboard,
   BagCaught,
@@ -13,6 +14,8 @@ import {
 } from './shared.ts';
 
 export const run = defineClient(runModule, (ctx) => {
+  startAndResult(ctx);
+
   for (const refusal of [SecondBagRefused, ThrowRefused])
     ctx.on(refusal, (e) => {
       const self = ctx.self();

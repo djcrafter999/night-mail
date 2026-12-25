@@ -3,6 +3,7 @@ import type { MapInstance } from '@flagstone-engine/sim';
 import { Position } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
+import { botOnField } from '../shared/test_field.ts';
 import { tilesThrough } from './path.ts';
 import type {} from './shared.ts';
 
@@ -62,7 +63,7 @@ scenario('coach: it arrives at the end of its path and stands there', async (t) 
 scenario('coach: a player cannot step onto a tile of the chain, and sees it move (R27)', async (t) => {
   const world = await t.startGame(game);
   const { coach, instance } = setUp(world);
-  const alice = await world.bot('alice');
+  const alice = await botOnField(world, 'alice');
   expect(await alice.moveTo(10, 6)).toEqual({ ok: true });
   const { entities } = coach.start(instance, { path: ROAD, paceMs: 300 });
   const onTile = () => entities.findIndex((id) => instance.entities.get(id, Position)?.x === 10);
@@ -86,7 +87,7 @@ scenario('coach: a player cannot step onto a tile of the chain, and sees it move
 scenario('coach: it stops short of a tile that is taken', async (t) => {
   const world = await t.startGame(game);
   const { coach, instance } = setUp(world);
-  const alice = await world.bot('alice');
+  const alice = await botOnField(world, 'alice');
   expect(await alice.moveTo(12, 5)).toEqual({ ok: true });
   const { entities } = coach.start(instance, { path: ROAD, paceMs: 280 });
   await world.advance({ seconds: 5 });

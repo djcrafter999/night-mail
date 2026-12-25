@@ -3,6 +3,7 @@ import { Bag, Equipment } from '@flagstone-engine/inventory/shared';
 import { scenario } from '@flagstone-engine/testkit';
 import { expect, test } from 'vitest';
 import config from '../flagstone.config.ts';
+import { botOnField } from '../modules/shared/test_field.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
 
@@ -25,8 +26,7 @@ scenario('a new character has one bag slot and no equipment slots', async (t) =>
 
 scenario('a player walks the test map from one end of its road to the other', async (t) => {
   const world = await t.startGame(game);
-  const alice = await world.bot('alice');
-  expect(alice.mapId()).toBe('night-mail:test');
+  const alice = await botOnField(world, 'alice');
   for (const [x, y] of [
     [28, 5],
     [28, 18],

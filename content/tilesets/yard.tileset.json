@@ -1,0 +1,64 @@
+{
+  "image": "yard.png",
+  "columns": 5,
+  "count": 20,
+  "tiles": {
+    "1": {
+      "blocksMove": true
+    },
+    "2": {
+      "blocksMove": true
+    },
+    "3": {
+      "blocksMove": true
+    },
+    "4": {
+      "blocksMove": true
+    },
+    "5": {
+      "blocksMove": true
+    },
+    "6": {
+      "blocksMove": true
+    },
+    "7": {
+      "blocksMove": true
+    },
+    "8": {
+      "blocksMove": true
+    },
+    "9": {
+      "blocksMove": true
+    },
+    "10": {
+      "blocksMove": true
+    },
+    "11": {
+      "blocksMove": true
+    },
+    "12": {
+      "blocksMove": true
+    },
+    "13": {
+      "blocksMove": true
+    },
+    "14": {
+      "blocksMove": true
+    },
+    "15": {
+      "blocksMove": true
+    },
+    "16": {
+      "blocksMove": true
+    },
+    "17": {
+      "blocksMove": true
+    },
+    "18": {
+      "blocksMove": true
+    },
+    "19": {
+      "blocksMove": true
+    }
+  }
+}

@@ -14,8 +14,8 @@ export default defineGame({
   name: 'Night Mail',
   version: '0.1.0',
   tileSize: 32,
-  startMap: 'night-mail:test',
-  startPosition: { x: 3, y: 5 },
+  startMap: 'night-mail:yard',
+  startPosition: { x: 28, y: 16 },
   player: { sprite: 'night-mail:character', speedMs: 200 },
   // The reasons for each setting are in docs/engine-notes.md, "Modules".
   modules: [

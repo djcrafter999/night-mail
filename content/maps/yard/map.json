@@ -1,0 +1,17 @@
+{
+  "width": 48,
+  "height": 40,
+  "floors": [0],
+  "tilesets": ["night-mail:placeholder", "night-mail:countryside", "night-mail:yard"],
+  "layers": [
+    {
+      "id": "ground",
+      "pass": "ground"
+    }
+  ],
+  "properties": {
+    "lighting": {
+      "ambient": "#a79cbc"
+    }
+  }
+}

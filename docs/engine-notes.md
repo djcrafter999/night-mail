@@ -110,7 +110,8 @@ start in `night-mail:test`, a small map for trying modules out.
   nothing leashes them.
 - **Run-time tile changes.** Gates, branches, swing bars, washouts and
   unlit bridges are blocking tiles set and cleared on the crew's copy.
-  The road map does not save tiles, so every copy starts clean.
+  The road map does not save tiles, so every copy starts clean. See
+  `modules/roadworks`.
 - **Tile properties.** The time multiplier: 0.75 on road tiles, 1.5 on
   plough and marsh, 2.0 on fords, set in
   `content/tilesets/countryside.tileset.json`. A cell takes the highest
@@ -201,6 +202,28 @@ coach up, and a path walks round whatever is in the way. Because the module
 writes the step, it must check the leaders' next tile itself
 (`instance.isFree`).
 
+### Found: tiles change on one copy (issue 3, 2026-12-25)
+
+It works, and the fallback of a placed entity that blocks is not needed. The
+`roadworks` module calls `instance.setTile` and `instance.clearTile`. The
+tests use `night-mail:test_private`, the test map with a copy per party.
+
+- **Only that copy.** With two parties on the map, the tile is a wall for
+  both members of one and open road for the other party.
+- **At once.** The crew's clients have the new tile on the next tick, and
+  it was drawn in the real browser. Someone who enters the copy later gets
+  it too.
+- **Paths.** A path planned after the change goes round the tile, and
+  through it once it is cleared. With the road blocked right across, the
+  engine answers `no_path`.
+- **A walk already under way stops** in front of the tile and does not look
+  for a way round. The player has to click again. A gate that shuts in a
+  runner's face does that.
+- **Whoever stands on the tile is moved** by the engine to the nearest free
+  tile. It would move the coach too and break the chain, so a gate must not
+  close while the coach is on it (R13 already says so).
+- **A copy starts clean.** When a copy closes, its changes go with it.
+
 ## Engine gaps
 
 Each has a stand-in inside the game; none is a patch to the engine.
@@ -227,6 +250,7 @@ sent; all of these are still missing on v1.3.0.
 
 - **Needed for:** gates and every road feature, bowl-over, M1.
 - **Stand-in in the game:** use the public calls and test them in M1.
+- **Tried here:** tile changes work (issue 3).
 - **Engine's answer:** tile changes and moving an entity work, and only
   the guide is missing (2026-12-24, on v1.2.2; open issue 17). A queued
   step for a player is unconfirmed: not asked yet.

@@ -4,6 +4,7 @@ import {
   ABOARD_POINTS,
   CLEAN_SWAP_POINTS,
   CoachLeaves,
+  CrewGoesHome,
   DELIVERY_POINTS,
   LOST_POINTS,
   QUAY_POINTS,
@@ -20,6 +21,7 @@ export function resultLines({
   lost,
   score,
   best,
+  lamp,
   stoppedAt,
 }: z.output<typeof RunEnded.schema>): [label: string, value: string][] {
   return [
@@ -29,6 +31,7 @@ export function resultLines({
     ['Clean swaps', `${cleanSwaps} × ${CLEAN_SWAP_POINTS}`],
     ['Bags lost', `${lost} × −${LOST_POINTS}`],
     ['Score', `${score} of ${best}`],
+    ['Lamp', lamp ?? 'none'],
   ];
 }
 
@@ -36,6 +39,10 @@ export function resultLines({
 export function startAndResult(ctx: ClientContext<typeof runModule>): void {
   let leavesAtMs: number | undefined;
   let closesAtMs: number | undefined;
+  let goingHome = false;
+  /** The last line of the result: when the crew goes home. */
+  const wayHome = document.createElement('div');
+  wayHome.style.cssText = 'margin-top:8px;font-size:13px;opacity:.8;text-align:center';
 
   ctx.panel({
     id: 'run:start',
@@ -57,11 +64,17 @@ export function startAndResult(ctx: ClientContext<typeof runModule>): void {
 
   const result = ctx.panel({
     id: 'run:result',
-    title: 'The run is over',
+    title: 'The way-bill',
     position: 'center',
     mount() {
       ctx.onFrame(() => {
-        if (closesAtMs === undefined || ctx.clock() < closesAtMs) return;
+        if (closesAtMs === undefined) return;
+        const left = Math.ceil((closesAtMs - ctx.clock()) / 1000);
+        const text = goingHome ? `Back to the yard in ${left} s` : '';
+        if (left > 0) {
+          if (wayHome.textContent !== text) wayHome.textContent = text;
+          return;
+        }
         closesAtMs = undefined;
         result.close();
       });
@@ -80,9 +93,16 @@ export function startAndResult(ctx: ClientContext<typeof runModule>): void {
         row.append(...[label, value].map((text) => Object.assign(document.createElement('span'), { textContent: text })));
         return row;
       }),
+      wayHome,
     );
+    wayHome.textContent = '';
+    goingHome = false;
     closesAtMs = ctx.clock() + RESULT_MS;
     result.open();
+  });
+  ctx.on(CrewGoesHome, ({ atMs }) => {
+    goingHome = true;
+    closesAtMs = atMs;
   });
   // Neither belongs to the next map.
   ctx.onMapEnter(() => {

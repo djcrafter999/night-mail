@@ -30,5 +30,5 @@ scenario('R19: a perfect night 1 with three bots scores 170, the best there is',
 
   expect(coach.status(road)).toMatchObject({ tile: 2400, state: 'arrived' });
   for (const bot of bots)
-    expect(eventsOf(bot, 'run:ended')).toEqual([{ aboard: 6, delivered: 6, cleanSwaps: 6, lost: 0, score: 170, best: 170 }]);
+    expect(eventsOf(bot, 'run:ended')).toEqual([{ aboard: 6, delivered: 6, cleanSwaps: 6, lost: 0, score: 170, best: 170, lamp: 'gold' }]);
 }, 120_000);

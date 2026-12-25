@@ -24,18 +24,18 @@ const HOP = 5;
 const GATES = [150, 650, 1200, 1700, 2320];
 
 /** The road tile's neighbour on one side of the coach's path, where a runner is not in its way. */
-export function beside(n: number, side: -1 | 1 = 1): Point {
-  const [x, y] = PATH[n] as Point;
-  const [px, py] = PATH[n - 1] ?? [x - 1, y];
+export function beside(n: number, side: -1 | 1 = 1, path: readonly Point[] = PATH): Point {
+  const [x, y] = path[n] as Point;
+  const [px, py] = path[n - 1] ?? [x - 1, y];
   return [x - side * (y - py), y + side * (x - px)];
 }
 
-/** Along the edge of the road from one road tile to another. */
-export function along(from: number, to: number, side: -1 | 1 = 1): Point[] {
+/** Along the edge of the road from one road tile to another. `path` is another way than the map's `road.path`. */
+export function along(from: number, to: number, side: -1 | 1 = 1, path: readonly Point[] = PATH): Point[] {
   const blocked = new Set([...GATES, ...BRANCH_SITES]);
   const tiles: Point[] = [];
-  for (let n = from + HOP; n < to; n += HOP) tiles.push(beside(blocked.has(n) ? n - 1 : n, side));
-  return [...tiles, beside(to, side)];
+  for (let n = from + HOP; n < to; n += HOP) tiles.push(beside(blocked.has(n) ? n - 1 : n, side, path));
+  return [...tiles, beside(to, side, path)];
 }
 
 /** Straight up or down a column, from one row to another. */

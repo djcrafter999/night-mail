@@ -170,6 +170,7 @@ test('the board lists the nights in order, without practice, each open or locked
     { id: NIGHT_1, name: 'A Fine Night', text: night1.text, open: true, chosen: true, lamp: 'brass' },
     { id: NIGHT_2, name: 'Lambing Night', text: night2.text, open: false, chosen: false, lamp: undefined },
     { id: 'night-mail:night_3', name: 'The Fork', text: cards.get('night-mail:night_3')?.text, open: false, chosen: false, lamp: undefined },
+    { id: 'night-mail:night_4', name: 'No Moon', text: cards.get('night-mail:night_4')?.text, open: false, chosen: false, lamp: undefined },
   ]);
 });
 

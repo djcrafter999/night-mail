@@ -59,7 +59,7 @@ without a `night` never has him.
 
 A placed `night_board` (no props) is the left tile of a board two tiles wide.
 The action key beside it opens the panel `run:nightBoard`: the cards with a
-`night`, open or locked, with the character's best lamp. `night_board.ts` is
+`night`, open or locked, with the character's best lamp. In a low window the cards scroll. `night_board.ts` is
 the server's part and `yard_panels.ts` the browser's.
 
 - The leader picks, within 1 tile of the board (`run:chooseNight`

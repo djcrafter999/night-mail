@@ -47,6 +47,10 @@ Every piece of content the game ships, with its id. Ids are
 | 2,320 | Quay Bar | Toll gate `night-mail:gate_quay_bar` |
 | 2,400 | Saltwick Quay | Finish. The packet boat's lamp |
 
+A fork is `fork_<name>` (type `fork`), placed at the post of its swing bar, in the corner between the
+two ways (`barPost()` in `map-scripts/post_road.ts`). The bar lies across a way two tiles beyond the fork, and a washout
+covers three road tiles from its site on.
+
 A sheep crossing is `crossing_<name>` (type `sheep_crossing`), placed in the
 field at the middle of its sheep's homes, 4 tiles off the road: north of it at Mossford Common and
 Lamb Lane, west of it at Crowle Down. `CROSSINGS` in `map-scripts/post_road.ts` has them,
@@ -61,7 +65,7 @@ three positions. The placed entities are `counter_<village>` (type
 `office_counter`), `doorstep_<village>` (a trigger; its script reads the
 village from the id) and `postmaster_<village>` (a spawner). 
 `road.path` takes the High Road and the Old Road, which is the way the coach
-goes until the swing bars (issue 42). `BRANCHES` in the same file has the Low
+goes unless the night card or the swing bar sends it the other way. `BRANCHES` in the same file has the Low
 Road and the New Cut, each with the road tile it leaves from. The map's properties have
 them as `forks`, beside its `bridges`. They are drawn on
 the map and runners can use them. The three bridges are `BRIDGES`, and the

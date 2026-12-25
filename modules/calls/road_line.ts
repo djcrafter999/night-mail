@@ -1,16 +1,6 @@
 import { z } from '@flagstone-engine/schema';
 import type { FloorPoint } from '@flagstone-engine/sim';
-
-/**
- * The other way at a fork, from the road tile where it leaves the coach's
- * path to the one where it joins it again: its tile n is road tile
- * `roadTile` + n. In the map's properties as `forks`.
- */
-export interface Fork {
-  readonly name: string;
-  readonly roadTile: number;
-  readonly path: readonly (readonly [x: number, y: number])[];
-}
+import { type Fork, forksOf } from '../coach/path.ts';
 
 /** A bridge, in the map's properties as `bridges`. `otherWay`: it is on the way at a fork that the coach's path does not take. */
 export interface Bridge {
@@ -19,13 +9,12 @@ export interface Bridge {
   readonly otherWay: boolean;
 }
 
-const Forks = z.array(z.object({ name: z.string(), roadTile: z.int().nonnegative(), path: z.array(z.tuple([z.int(), z.int()])).min(2) }));
 const Bridges = z.array(z.object({ name: z.string(), roadTile: z.int().nonnegative(), otherWay: z.boolean() }));
 
 /** The forks and bridges in a map's properties: none if it lists none. */
 export function forksAndBridges(properties: Readonly<Record<string, unknown>>): { forks: readonly Fork[]; bridges: readonly Bridge[] } {
   return {
-    forks: Forks.safeParse(properties['forks']).data ?? [],
+    forks: forksOf(properties),
     bridges: Bridges.safeParse(properties['bridges']).data ?? [],
   };
 }
@@ -47,6 +36,6 @@ export function nearestOnRoad(road: readonly FloorPoint[], forks: readonly Fork[
     best = { roadTile, otherWay };
   };
   road.forEach((tile, n) => look(tile.x, tile.y, n, false));
-  for (const { roadTile, path } of forks) path.forEach(([tx, ty], n) => look(tx, ty, roadTile + n, true));
+  for (const { roadTile, path } of forks) path.forEach((tile, n) => look(tile.x, tile.y, roadTile + n, true));
   return best;
 }

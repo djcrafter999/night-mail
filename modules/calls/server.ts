@@ -2,7 +2,7 @@ import type {} from '@flagstone-engine/inventory/shared';
 import type {} from '@flagstone-engine/npc/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
-import { type MapInstance, Position } from '@flagstone-engine/sim';
+import { defineSystem, type MapInstance, Position } from '@flagstone-engine/sim';
 import { CHAIN_LENGTH, CoachAlarm, HornBlown } from '../coach/shared.ts';
 import { BellRung, BISCUITS_KENNEL, GateMoved, RungAgain } from '../roadworks/shared.ts';
 import { BagAboard, BagDelivered, BagFlung, BagTaken, NoBagsLeft, type Lamp, RunEnded, WrongBag } from '../run/shared.ts';
@@ -63,12 +63,30 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
     if (cleanSwap) guard(instance, 'swap');
   });
   ctx.on(BagFlung, (instance) => guard(instance, 'fling'));
-  // He shouts what he sees. Issues 42 and 44 add the swing bar and the bridges.
+  // He shouts what he sees. Issue 44 adds the bridges.
   ctx.on(CoachAlarm, (instance, { blockedTile }) => {
     if (roadworks.gates(instance).some((gate) => gate.roadTile === blockedTile)) guard(instance, 'alarm_gate');
     else if (roadworks.branches(instance).some((branch) => branch.roadTile === blockedTile)) guard(instance, 'alarm_branch');
     else if (roadworks.sheepOn(instance, blockedTile)) guard(instance, 'alarm_sheep');
   });
+  // By the washout it is too late, so he shouts at the bar: nearing a fork that would send them there.
+  ctx.system(
+    defineSystem({
+      id: 'calls:bars',
+      every: world.ticksFor(250),
+      run: (instance) => {
+        const status = coach.status(instance);
+        if (status?.state !== 'moving') return;
+        const wrong = roadworks
+          .bars(instance)
+          .some(
+            ({ roadTile, otherWay, washout }) =>
+              otherWay === washout.otherWay && status.tile < roadTile && status.tile >= roadTile - coach.config.alarmTiles,
+          );
+        if (wrong) guard(instance, 'alarm_bar');
+      },
+    }),
+  );
 
   // The Slows. A gate's keeper is the one nearest its bell.
   const keeper = (instance: MapInstance, gate: number, occasion: string): void => {

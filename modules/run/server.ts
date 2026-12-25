@@ -119,12 +119,14 @@ export const run = defineServer(runModule, (ctx): RunApi => {
    * many are coming is known when the coach leaves. The toll gates are already there, closed.
    */
   const setOut = (instance: MapInstance): void => {
-    const { features } = card(instance);
+    const { features, forks, swingBars } = card(instance);
     const load = nightLoad(card(instance), SMALLEST_CREW);
     post.open(instance, load.upBags);
     roadworks.dropBranches(instance, load.branchSites);
     if (load.sheepPerCrossing > 0) roadworks.putSheep(instance, load.sheepPerCrossing);
     if (load.biscuit) roadworks.letDogsOut(instance, [BISCUITS_KENNEL]);
+    for (const fork of ['hobbs', 'gallows'] as const)
+      roadworks.setFork(instance, `fork_${fork}`, { open: forks[fork], bar: swingBars.includes(fork) });
     if (!features.includes('toll_gates')) for (const { entity } of roadworks.gates(instance)) roadworks.removeGate(instance, entity);
   };
   for (const instance of world.instances.list()) setOut(instance);

@@ -2,8 +2,8 @@
 
 What the crew acts on along the road: the action key, the toll gates with
 their lodge bells (design rule R13), fallen branches (R14), built on
-blocking and clearing tiles on one running copy of a map, sheep (R15) and the dogs (R16). Swing bars and
-bridge lamps (R17 and R18) come later. Needs the `coach`
+blocking and clearing tiles on one running copy of a map, sheep (R15) and the dogs (R16) and the
+forks with their swing bars (R17). Bridge lamps (R18) come later. Needs the `coach`
 module, which gates watch, `lighting`, and `npc` for the sheep.
 
 ## Rules
@@ -47,6 +47,21 @@ module, which gates watch, `lighting`, and `npc` for the sheep.
   all, so E still throws the bag aboard. He blocks nobody, and leaps to the
   verge when the horses are within 5 road tiles of him. The code is in `dogs.ts`.
 
+- **Forks (R17).** On a night with a swing bar at a fork, one way is washed out for three
+  road tiles and the bar starts across the other, so that the coach would go to the washout. A
+  player beside the bar or its post holds E for 3 seconds to swing it over; two or more
+  take 1 second. The bar blocks the way it lies across, but runners can go round it and round the washout.
+  Once the coach's leaders are on the fork's tile the way is settled and nobody can swing it. A
+  washout cannot be cleared, and stops the coach at "the washout at Hobb's Fork". The code is in
+  `forks.ts` and `forks_shared.ts`.
+
+## Placed entity `fork`
+
+`{ "name": "Hobb's Fork", "roadTile": 860, "ways": ["high_road", "low_road"], "washoutTile": 1000 }`,
+placed where the bar's post stands: in the corner between the two ways, two tiles along each. `ways` are the
+names night cards use, first the way of `road.path`. The other way's tiles are in the map's
+`forks` property. Nothing is there until `setFork`, and the coach goes by `road.path`.
+
 ## Placed entity `toll_gate`
 
 `{ "name": "Hartle Bar", "roadTile": 150 }`, placed where the bell hangs. The
@@ -83,6 +98,9 @@ night call for it (R21).
 | `branchTile` | `night-mail:countryside/9` | The tile of a fallen branch |
 | `branchHoldMs` | 4000 | How long one player holds E to clear a branch, unless `setBranchHold` gave the copy another time |
 | `branchTogetherMs` | 1500 | How long two or more take together |
+| `barTiles` | `night-mail:countryside/13`, `/14` | A swing bar lying west to east, and north to south |
+| `barPostTile`, `washoutTile` | `night-mail:countryside/15`, `/16` | The bar's post, and a washed-out road |
+| `barHoldMs`, `barTogetherMs` | 3000, 1000 | How long one player holds E to swing a bar, and two or more together |
 | `gateWakeMs` | 8000 | From the bell until the gate opens |
 | `gateOpenMs` | 45000 | How long it stays open |
 | `gateHoldTiles` | 10 | An open gate waits for a coach this many road tiles away |
@@ -115,6 +133,11 @@ night call for it (R21).
 - `letDogsOut(instance, kennels?)`: puts out those placed kennels, or every one,
   with their dogs. `dogs(instance)` lists them, each `{ entity, kennel, name, state,
   home }`; `state` is `home`, `chasing`, `sitting` or `petted`.
+- `setFork(instance, fork, { open, bar })`: sets up a placed fork from a night card. `open` is one of its `ways`.
+  With `bar` the other way is washed out and the bar stands wrong; without, the coach takes the open way and nothing is there.
+- `bars(instance)`: the swing bars, each `{ entity, fork, name, roadTile, post, tiles, otherWay, washout }`. `otherWay` is
+  whether the coach would leave `road.path` there, and `washout.otherWay` whether the washout is on that way: when they are
+  the same, the bar is set wrong. `swingBar(instance, entity)` swings one.
 - `features(list)`: gives the action key more to work on. `list(instance)`
   returns the features now on a copy, each `{ at, holdMs?, togetherMs?, entity?, use(player) }`; `use`
   returns a reject code when it cannot be used. A hold is
@@ -135,6 +158,7 @@ coach included, so check that the coach is clear first (R13).
   other modules only: his answer is a bark of the `calls` module.
 - `roadworks:branchDragged` `{ at }`: a player dragged a branch clear, sent to
   everyone on the copy. `clearBranch` does not send it. `branch_drag` plays on it.
+- `roadworks:barSwung` `{ bar, at }`: a swing bar was swung, sent to everyone on the copy. `swing_bar` plays at its post.
 - `roadworks:bellRung` `{ gate, at }` and `roadworks:gateMoved`
   `{ gate, open, at }`: sent to everyone on the copy. `gate_bell` and
   `gate_creak` in `content/sounds/` play on them.
@@ -151,4 +175,5 @@ coach included, so check that the coach is clear first (R13).
 (admin) change the copy that the player is in. `roadworks:branches <player>
 <drop|clear>` drops a branch on every site of that copy, or clears them all. `roadworks:dogs
 <player>` lets the dogs out of every kennel there. `roadworks:sheep
-<player> <number>` puts that many sheep at each crossing there, 0 to 5.
+<player> <number>` puts that many sheep at each crossing there, 0 to 5. `roadworks:fork <player>
+<fork> <open way>` puts up the bar and the washout at a fork there: `roadworks:fork Wren fork_hobbs high_road`.

@@ -3,7 +3,7 @@
  * that the template's placeholder tileset lacks. Issue 53 replaces them.
  *
  *   node art-scripts/countryside.mjs
- *   npx flagstone art tileset data/art-out/countryside.png --name countryside --blocking 4,6-9,12
+ *   npx flagstone art tileset data/art-out/countryside.png --name countryside --blocking 4,6-9,12-16
  *
  * An import rewrites the .tileset.json: keep its moveCost, tags and light.
  */
@@ -18,7 +18,7 @@ const SHALLOW = ['#6fa3b0', '#a9cdd2', '#c2b58c'];
 const HEDGE = ['#23482a', '#3a6a38', '#15301c'];
 const PLANK = ['#94734a', '#ad8a5c', '#5d452b'];
 
-const sheet = tileSheet({ size: GRID, columns: 4, rows: 4 });
+const sheet = tileSheet({ size: GRID, columns: 4, rows: 5 });
 
 // 0 road
 sheet.tile((t) => t.speckle(...CHALK, 1));
@@ -112,6 +112,52 @@ sheet.tile((t) => {
   t.rect(5, 5, 6, 5, '#ffd27a');
   t.rect(7, 4, 2, 8, PLANK[2]);
   t.rect(4, 7, 8, 1, PLANK[2]);
+});
+/** A swing bar: a long striped pole on trestles, unlike the toll gate's two white rails. */
+const POLE = ['#f7f4ea', '#c0392b', '#5a5348'];
+// 13 swing bar lying west to east
+sheet.tile((t) => {
+  t.speckle(...CHALK, 1);
+  t.rect(0, 12, GRID, 1, CHALK[2]);
+  for (const x of [3, 12]) t.rect(x, 8, 2, 5, PLANK[2]);
+  for (let x = 0; x < GRID; x += 8) {
+    t.rect(x, 5, 4, 3, POLE[0]);
+    t.rect(x + 4, 5, 4, 3, POLE[1]);
+  }
+  t.rect(0, 8, GRID, 1, POLE[2]);
+});
+// 14 the same, north to south
+sheet.tile((t) => {
+  t.speckle(...CHALK, 1);
+  t.rect(11, 0, 1, GRID, CHALK[2]);
+  for (const y of [3, 12]) t.rect(5, y, 6, 2, PLANK[2]);
+  for (let y = 0; y < GRID; y += 8) {
+    t.rect(6, y, 3, 4, POLE[0]);
+    t.rect(6, y + 4, 3, 4, POLE[1]);
+  }
+  t.rect(9, 0, 1, GRID, POLE[2]);
+});
+// 15 the post it hangs on, in the verge
+sheet.tile((t) => {
+  t.speckle(...VERGE, 2, 0.14);
+  t.rect(4, 13, 9, 2, VERGE[2]);
+  t.rect(5, 2, 6, 12, PLANK[0]);
+  t.rect(5, 2, 1, 12, PLANK[1]);
+  t.rect(10, 2, 1, 12, PLANK[2]);
+  t.rect(4, 1, 8, 2, POLE[1]);
+  t.rect(4, 7, 8, 2, POLE[2]);
+});
+// 16 washout: the road gone, brown water and stones in the hole
+sheet.tile((t) => {
+  t.speckle(...EARTH, 7, 0.16);
+  for (const [x, y, w] of [[0, 3, 9], [6, 6, 10], [0, 10, 7], [8, 12, 8]]) {
+    t.rect(x, y, w, 2, '#3f6470');
+    t.rect(x + 1, y, Math.max(1, w - 4), 1, SHALLOW[0]);
+  }
+  for (const [x, y] of [[11, 2], [3, 7], [12, 9], [2, 13]]) {
+    t.rect(x, y, 3, 2, CHALK[0]);
+    t.rect(x, y + 1, 3, 1, CHALK[2]);
+  }
 });
 
 sheet.canvas.save('data/art-out/countryside.png', scaleFor(TILE, GRID));

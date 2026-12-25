@@ -43,7 +43,6 @@ export const LANTERN = { color: '#ffeeb0', intensity: 0.9, flicker: 0 } as const
 /** Placed in a map as `office_counter`. */
 export const OfficeCounterSchema = z.strictObject({
   village: z.string().describe("The village's short name, as in its bag `night-mail:bag_<village>`."),
-  bags: z.int().min(0).default(1).describe('Up bags on the counter when the copy of the map opens.'),
 });
 
 /** A post office counter on a running map, and the up bags it has left. */
@@ -327,7 +326,7 @@ export interface RunScore {
 
 /** What other modules and scripts get from ctx.use('run'). */
 export interface RunApi {
-  /** The night card this copy of the map was set up from when it opened. */
+  /** The night card this copy of the map was set up from when it opened. Its load follows the size of the crew (R21). */
   card(instance: MapInstance): NightCard;
   /**
    * The crew of the run on this copy of the map (R3): the characters who were

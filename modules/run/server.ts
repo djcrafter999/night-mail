@@ -7,6 +7,7 @@ import { roadOf } from '../coach/path.ts';
 import { BISCUITS_KENNEL } from '../roadworks/shared.ts';
 import { coachBags } from './coach_bags.ts';
 import { crews } from './crew.ts';
+import { nightLoad, SMALLEST_CREW } from './crew_size.ts';
 import { crewNotices } from './crew_notices.ts';
 import { nightBoard } from './night_board.ts';
 import { nightProgress } from './night_progress.ts';
@@ -30,9 +31,6 @@ import {
 } from './shared.ts';
 import { keepScore } from './score.ts';
 import { startAndEnd } from './start_end.ts';
-
-/** Sheep at each crossing on a night with sheep: a crew of two's, until the crew's size counts (issue 36). */
-const SHEEP_PER_CROSSING = 2;
 
 export const run = defineServer(runModule, (ctx): RunApi => {
   const { config, world } = ctx;
@@ -104,30 +102,58 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   };
 
   // R8: every copy of a map has its own counters, full when it opens.
-  const openOffices = (instance: MapInstance, withBags: boolean): void => {
+  const openOffices = (instance: MapInstance, bagsAt: (village: string) => number): void => {
     let total = 0;
     for (const { mapId, entity, props } of ctx.placed('office_counter')) {
       if (mapId !== instance.mapId) continue;
       const counter = instance.entities.create();
       instance.entities.set(counter, Unsaved, {});
       instance.entities.set(counter, Position, { x: entity.x, y: entity.y, floor: entity.floor, facing: 'south' });
-      const bags = withBags ? props.bags : 0;
+      const bags = bagsAt(props.village);
       stock(instance, counter, props.village, bags);
       total += bags;
     }
     upBags.set(instance, total);
   };
-  /** Sets a copy of the map up from its night card. The toll gates are already there, closed. */
+  /**
+   * Sets a copy of the map up from its night card, for the smallest crew: how
+   * many are coming is known when the coach leaves. The toll gates are already there, closed.
+   */
   const setOut = (instance: MapInstance): void => {
-    const { features, branchSites } = card(instance);
-    openOffices(instance, features.includes('bags'));
-    if (features.includes('branches')) roadworks.dropBranches(instance, branchSites);
-    if (features.includes('sheep')) roadworks.putSheep(instance, SHEEP_PER_CROSSING);
-    if (features.includes('biscuit')) roadworks.letDogsOut(instance, [BISCUITS_KENNEL]);
+    const { features } = card(instance);
+    const load = nightLoad(card(instance), SMALLEST_CREW);
+    openOffices(instance, load.upBags);
+    roadworks.dropBranches(instance, load.branchSites);
+    if (load.sheepPerCrossing > 0) roadworks.putSheep(instance, load.sheepPerCrossing);
+    if (load.biscuit) roadworks.letDogsOut(instance, [BISCUITS_KENNEL]);
     if (!features.includes('toll_gates')) for (const { entity } of roadworks.gates(instance)) roadworks.removeGate(instance, entity);
   };
   for (const instance of world.instances.list()) setOut(instance);
   ctx.onInstanceCreated(setOut);
+
+  /** The copies whose load has been sized. Another coach on one, which only an admin can start, changes nothing. */
+  const sized = new WeakSet<MapInstance>();
+  /**
+   * R21: adds what a bigger crew has over the smallest one, as the coach leaves.
+   * Nobody can have come as far as the first office or branch by then.
+   */
+  const sizeToCrew = (instance: MapInstance, crewSize: number): void => {
+    if (sized.has(instance)) return;
+    sized.add(instance);
+    const [before, load] = [nightLoad(card(instance), SMALLEST_CREW), nightLoad(card(instance), crewSize)];
+    let total = upBags.get(instance) ?? 0;
+    for (const counter of instance.entities.with(OfficeCounter)) {
+      const { village, bags } = instance.entities.get(counter, OfficeCounter) ?? { village: '', bags: 0 };
+      const more = load.upBags(village) - before.upBags(village);
+      if (more > 0) stock(instance, counter, village, bags + more);
+      total += more;
+    }
+    upBags.set(instance, total);
+    roadworks.dropBranches(instance, load.branchSites.slice(before.branchSites.length));
+    if (load.sheepPerCrossing !== before.sheepPerCrossing) roadworks.putSheep(instance, load.sheepPerCrossing);
+    if (load.biscuit) roadworks.letDogsOut(instance, [BISCUITS_KENNEL]);
+    roadworks.setBranchHold(instance, load.dragMs);
+  };
 
   const takeBag = (instance: MapInstance, entity: EntityId, counter: EntityId): string | undefined => {
     const { village, bags } = instance.entities.get(counter, OfficeCounter) ?? { village: '', bags: 0 };
@@ -186,6 +212,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     (instance) => {
       delivered.delete(instance);
       startAfresh(instance);
+      sizeToCrew(instance, crew(instance).length);
     },
     (instance, result) => {
       const { id, card } = deal(instance);

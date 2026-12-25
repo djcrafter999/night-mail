@@ -200,11 +200,12 @@ scenario('R4, R16: he leaps out of the way of the horses, and the coach neither 
   expect(coach.status(road)?.state).toBe('moving');
 });
 
-scenario('R16: Biscuit is out only on a night whose card has him, and then the Widow Yeo speaks of him', async (t) => {
+scenario('R16: Biscuit is not out for a small crew on night 1, and when he is the Widow Yeo speaks of him', async (t) => {
   for (const out of [false, true]) {
     const world = await sharedRoad(t.startGame(game));
     const card = world.server.world.project.content.get('night_cards')?.get('night-mail:night_1')?.value as NightCard;
-    if (out) card.features.push('biscuit');
+    // From night 3 he is out for every crew (R21); tests/crew_size.test.ts has the smaller nights.
+    if (out) Object.assign(card, { night: 3 });
     const alice = await world.bot('alice');
     const copy = world.server.world.instances.create(ROAD as MapInstance['mapId'], 'crew');
     const roadworks = world.server.modules.use('roadworks');

@@ -129,10 +129,11 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
   after a gate has closed.
 - **R14 Branches.** A fallen branch blocks the road across its full
   width. A player adjacent to it who holds the action key drags it clear
-  in 4 seconds. Two or more players holding together clear it in 1.5
-  seconds. Letting go resets the count. The count is each player's own: help
-  that comes part of the way through speeds up what is left, and when a helper
-  lets go the other keeps their share and goes on at the slow speed.
+  in 4 seconds, or 3 in a crew of two (R21). Two or more players holding
+  together clear it in 1.5 seconds. Letting go resets the count. The count
+  is each player's own: help that comes part of the way through speeds up
+  what is left, and when a helper lets go the other keeps their share and
+  goes on at the slow speed.
 - **R15 Sheep.** A sheep on the coach's path blocks it. A player within 1
   tile who presses the action key shoos it: it bolts to a free tile at
   least 4 tiles from the road on its home side, and wanders back in time.
@@ -172,7 +173,8 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
   the night's bags aboard or delivered opens the next night for every
   crew member in the copy at the end. This is saved on the character.
 - **R21 Crew size.** The number of characters at the start sets the
-  night's load for the whole run, as the table under "Crew size" shows.
+  night's load for the whole run, as the table under "Crew size" shows. It is
+  counted when the coach leaves, and does not change if someone leaves.
 - **R22 Leaving.** A member who logs out or leaves the copy stays on the
   crew list. If they log back in while the copy runs they are back on the
   road and count again. If no crew member is in the copy for 60 seconds,
@@ -341,7 +343,8 @@ which notices it has read.
   try. Each later night takes three to six tries. All five nights open in
   about four hours of play. A gold lamp on night 5 is the hard goal.
 - **Bags a night.** With one up bag per office: 6 up and 6 down, 12 bags,
-  best score 170. With two per office: 18 bags, best score 230.
+  best score 170. A crew of four has two more: 14 bags, best score 190. With
+  two per office: 18 bags, best score 230.
 
 ## Multiplayer
 

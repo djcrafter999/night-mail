@@ -23,7 +23,7 @@ export const RoadworksConfigSchema = z.strictObject({
   layer: z.string().default('ground').describe('The map layer it is set on, in place of the tile there.'),
   gateTile: TileRef.default('night-mail:countryside/7').describe('The tile of a closed toll gate; it must block.'),
   branchTile: TileRef.default('night-mail:countryside/9').describe('The tile of a fallen branch; it must block.'),
-  branchHoldMs: z.int().positive().default(4000).describe('Time one player holds the action key to drag a branch clear.'),
+  branchHoldMs: z.int().positive().default(4000).describe('Time one player holds the action key to drag a branch clear, unless `setBranchHold` gave the copy another.'),
   branchTogetherMs: z
     .int()
     .positive()
@@ -254,6 +254,8 @@ export interface RoadworksApi extends SheepApi {
   branches(instance: MapInstance): BranchStatus[];
   /** Drops a branch on each of these branch sites (IDs of placed `branch_site`s) that has none; without a list, on every site. */
   dropBranches(instance: MapInstance, sites?: readonly string[]): void;
+  /** Sets how long one player holds to clear a branch on this copy, in place of the config's `branchHoldMs`. */
+  setBranchHold(instance: MapInstance, ms: number): void;
   /** Clears a branch off the road. */
   clearBranch(instance: MapInstance, branch: EntityId): void;
   /** Puts out the kennels with these IDs and their dogs, if they are not out yet; without a list, every one. */

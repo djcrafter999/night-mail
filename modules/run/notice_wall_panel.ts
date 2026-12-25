@@ -6,11 +6,14 @@ import { isBeside, NOTICE_WALL_TILES, NoticeWallOpened, ReadNoticeIntent, type r
 
 type Notice = z.output<typeof NoticeWallOpened.schema>['notices'][number];
 
+/** Six titles, or a long page, are higher than a small window. */
+const SCROLLS = 'max-height:calc(100vh - 150px);overflow-y:auto';
+
 /** The wall: every notice earned by its title, the unread ones marked. */
 function wallPage(notices: readonly Notice[], open: (notice: Notice) => void): HTMLElement {
   return element(
     'div',
-    'width:min(440px, 90vw);font-size:13px',
+    `width:min(440px, 90vw);font-size:13px;${SCROLLS}`,
     ...notices.map((notice) =>
       element(
         'div',
@@ -29,8 +32,12 @@ function noticePage(notice: Notice, back: () => void): HTMLElement {
     'div',
     `${PAPER};width:min(440px, 90vw);box-sizing:border-box;font-size:14px;line-height:1.4`,
     element('div', 'font-weight:700;font-size:16px;text-align:center;margin:4px 0 8px', notice.title),
-    ...notice.text.map((paragraph) => element('p', 'margin:0 0 8px', paragraph)),
-    element('p', 'margin:0 0 8px;text-align:right;font-style:italic', notice.signed),
+    element(
+      'div',
+      `${SCROLLS};margin-bottom:8px`,
+      ...notice.text.map((paragraph) => element('p', 'margin:0 0 8px', paragraph)),
+      element('p', 'margin:0;text-align:right;font-style:italic', notice.signed),
+    ),
     button('Back to the wall', back),
   );
 }

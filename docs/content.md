@@ -224,7 +224,7 @@ with the milestone in its row.
 
 ### Notices (`run` module, text pages)
 
-These are `content/notices/`. The sixth comes with Dealer's Choice (issue 47).
+These are `content/notices/`.
 
 | Id | Title | Earned by finishing | Milestone |
 |----|-------|---------------------|-----------|

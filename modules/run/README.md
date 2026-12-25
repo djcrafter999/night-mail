@@ -159,7 +159,7 @@ character has earned, the unread ones marked, each opened by a button.
 
 - `content/notices/<name>.json` has the `title`, the `night` that earns it, the
   paragraphs of `text` and who `signed` it. Finishing the night earns it, also
-  with too few bags to open the next one. A notice may be there before its night's card.
+  with too few bags to open the next one.
 - What is earned is not saved: `run:progress` says which nights are finished.
 - The texts stay on the server until a character has earned them, and
   `run:readNotice` answers `no_such_notice` for one not earned. Away from the wall it

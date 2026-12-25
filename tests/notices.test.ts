@@ -6,7 +6,6 @@ import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect, test } from 'vitest';
 import { YARD_PLACES } from '../map-scripts/yard.ts';
 import type {} from '../modules/roadworks/shared.ts';
-import type { NightCard } from '../modules/run/night_card.ts';
 import type { NoticeSchema } from '../modules/run/notice.ts';
 import { type NoticeWallOpened, Progress } from '../modules/run/shared.ts';
 import { copyOf } from '../modules/shared/test_road.ts';
@@ -17,24 +16,13 @@ type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 const notice = (n: number) => `night-mail:notice_${n}`;
 const read = (bot: Bot, n: number) => bot.intent('run:readNotice', { notice: notice(n) });
 
-/** The game with cards for nights 3 to 5, which come with their issues (43 to 46). */
-async function startWithFiveNights(startGame: Parameters<Parameters<typeof scenario>[1]>[0]['startGame']): Promise<TestWorld> {
-  const { project, scripts } = await openProject(game);
-  const cards = project?.content.get('night_cards');
-  const night1 = cards?.get('night-mail:night_1');
-  if (project === null || cards === undefined || night1 === undefined) throw new Error('The game has no night 1.');
-  for (const night of [3, 4, 5]) {
-    const id = `night-mail:night_${night}`;
-    cards.set(id, { ...night1, id, value: { ...(night1.value as NightCard), night } });
-  }
-  return startGame(project, { scripts });
-}
+const CARDS = ['night_1', 'night_2', 'night_3', 'night_4', 'night_5', 'night_wild'];
 
 /** Saves the nights as finished, with no lamp and no night opened. */
 const finish = (world: TestWorld, bot: Bot, nights: number[]): void =>
   copyOf(world, bot).entities.set(bot.self().id as EntityId, Progress, {
     opened: [],
-    best: Object.fromEntries(nights.map((n) => [`night-mail:night_${n}`, { score: 20 }])),
+    best: Object.fromEntries(nights.map((n) => [`night-mail:${CARDS[n - 1]}`, { score: 20 }])),
   });
 
 async function goToWall(world: TestWorld, bot: Bot): Promise<void> {
@@ -54,11 +42,11 @@ async function readWall(bot: Bot): Promise<[id: string, read: boolean][]> {
 }
 
 scenario('a character sees exactly the notices for the nights it has finished', async (t) => {
-  const world = await startWithFiveNights(t.startGame);
+  const world = await t.startGame(game);
   const alice = await world.bot('alice');
   await goToWall(world, alice);
   expect(await readWall(alice)).toEqual([]);
-  for (const nights of [[1], [1, 2], [1, 2, 4], [1, 2, 3, 4, 5]]) {
+  for (const nights of [[1], [1, 2], [1, 2, 4], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6]]) {
     finish(world, alice, nights);
     expect(await readWall(alice)).toEqual(nights.map((n) => [notice(n), false]));
   }
@@ -85,14 +73,14 @@ scenario('a notice stays marked until it is read, also after a restart', async (
   expect(await readWall(again)).toEqual(wall);
 });
 
-test('the first five notices are pages of about 120 words that tell the story', async () => {
+test('the six notices are pages of about 120 words that tell the story', async () => {
   const { project } = await openProject(game);
   const text = (n: number): string => {
     const page = project?.content.get('notices')?.get(notice(n))?.value as z.output<typeof NoticeSchema>;
     expect(page.night).toBe(n);
     return page.text.join(' ');
   };
-  for (const n of [1, 2, 3, 4, 5]) {
+  for (const n of [1, 2, 3, 4, 5, 6]) {
     const words = text(n).split(/\s+/).length;
     expect(words).toBeGreaterThanOrEqual(100);
     expect(words).toBeLessThanOrEqual(140);
@@ -102,4 +90,5 @@ test('the first five notices are pages of about 120 words that tell the story', 
   expect(text(4)).toContain("Stopped, Hobb's Fork, four minutes, a ewe.");
   expect(text(5)).toContain("O. Thrale to Miss T. Penhale, Hobb's End.");
   expect(text(5)).toContain('Delivered a month late. Addressee by then married (Yeo).');
+  expect(text(6)).toMatch(/ninepence.*for foul nights.*stood at Hobb's End for four minutes.*handed in a letter himself/);
 });

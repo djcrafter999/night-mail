@@ -13,5 +13,5 @@ export const HELP: readonly (readonly [heading: string, text: string])[] = [
     'The horn',
     'One long note: the coach is where it sounds. Long, short, long: a toll bar is close ahead of it. Two short, one long: it is coming into a village. Fast short notes: something is in the road!',
   ],
-  ['Your crew', "Press P, type a friend's name and press Invite. A crew is two to five. The leader picks the night at the board, and then you all go out by the yard gate."],
+  ['Your crew', "Press P, type a friend's name and press Invite. A crew is two to five. The leader picks the night at the board, and then you all go out by the yard gate. Go out alone and you get a practice run: a slower coach, and nothing kept."],
 ];

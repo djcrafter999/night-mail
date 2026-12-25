@@ -4,7 +4,7 @@ export const HELP_INTRO =
 
 export const HELP: readonly (readonly [heading: string, text: string])[] = [
   ['Bars', 'All five toll bars start shut. Press E at the lodge bell: the gate opens 8 seconds later and shuts again after 45. Ring too early and you ring twice.'],
-  ['Branches', 'Hold E beside a branch that lies across the road until it is clear. Two of you holding together are much quicker.'],
+  ['Branches', 'Hold E beside a branch that lies across the road until it is clear. Two of you holding together are much quicker. Later: hold E at a swing bar or a lamp, press E by a sheep or a dog.'],
   [
     'Bags',
     "Take a bag from a village's post office with E, one at a time, and press E beside the coach to throw it aboard. Between the village's two signs the guard hands you that village's bag for it. Run it to the post office door. A small crew finds some offices shut: there, the lit post by the road does for both. Q drops a bag.",

@@ -83,7 +83,8 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
       el.append(
         element(
           'div',
-          `${PAPER};width:min(640px, 90vw);box-sizing:border-box;font-size:13px;line-height:1.35`,
+          // On a small window the page scrolls, so that its title and its button stay in reach.
+          `${PAPER};width:min(640px, 90vw);max-height:calc(100vh - 60px);overflow-y:auto;box-sizing:border-box;font-size:13px;line-height:1.35`,
           element('p', 'margin:0 0 6px', HELP_INTRO),
           ...HELP.map(([heading, text]) => element('p', 'margin:0 0 6px', element('strong', '', `${heading}. `), text)),
           button('Right you are', () => help.close()),
@@ -114,7 +115,11 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
       element('div', 'font-style:italic', text[0]),
       element('div', '', text[1]),
     );
-    if (open) el.append(element('div', `margin-top:2px;font-weight:600;color:${lamp ? LAMP_COLORS[lamp] : '#6b6555'}`, lampText));
+    if (open) {
+      // The lamp's colour is on a dot beside its name: as the colour of the words it is too pale to read on paper.
+      const dot = lamp && element('span', `display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%;border:1px solid #1c1a16;background:${LAMP_COLORS[lamp]}`);
+      el.append(element('div', `margin-top:2px;font-weight:600;${lamp ? '' : 'color:#6b6555'}`, ...(dot ? [dot] : []), lampText));
+    }
     return el;
   };
 
@@ -123,7 +128,7 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
     title: 'The night board',
     position: 'center',
     mount(el) {
-      const list = element('div', 'width:400px;font-size:13px');
+      const list = element('div', 'width:min(400px, 90vw);font-size:13px');
       // Six nights are higher than a small window, so the cards scroll between the line above them and the button below.
       const cards = element('div', 'max-height:calc(100vh - 150px);overflow-y:auto;margin-bottom:6px');
       el.append(list);

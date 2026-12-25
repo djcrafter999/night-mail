@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { resultLines } from '../modules/run/result_panel.ts';
 import { copyOf } from '../modules/shared/test_road.ts';
 import { eventsOf } from './bot_runner.ts';
-import { CREW, crewFinishes, DEALERS_CHOICE, dealtOn } from './dealers_choice_crew.ts';
+import { CREW, crewFinishes, DEALERS_CHOICE, dealtOn } from './late_nights_crew.ts';
 import { setOutOn } from './play_night.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));
@@ -12,7 +12,7 @@ type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 const upTo = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
 // `WILD_SEEDS=21,22 npx flagstone test dealers_choice.test` tries others. Seeds 11 to 20 are in dealers_choice_more.test.ts.
-crewFinishes(process.env.WILD_SEEDS?.split(',').map(Number) ?? upTo(10));
+crewFinishes(DEALERS_CHOICE, 5, process.env.WILD_SEEDS?.split(',').map(Number) ?? upTo(10));
 
 /** A crew on Dealer's Choice just after the coach has left. */
 async function coachLeft(world: TestWorld, size: number): Promise<Bot> {
@@ -28,8 +28,8 @@ scenario("the twenty seeds deal at least five different roads, with either way o
     const world = await t.startGame(game, { seed });
     const { open, branches, twoBagsAt } = dealtOn(world, await coachLeft(world, 5));
     expect(branches()).toHaveLength(5);
-    expect(twoBagsAt).toHaveLength(3);
-    roads.push({ open, all: JSON.stringify([open, branches().sort(), twoBagsAt]) });
+    expect(twoBagsAt()).toHaveLength(3);
+    roads.push({ open, all: JSON.stringify([open, branches().sort(), twoBagsAt()]) });
   }
   expect(new Set(roads.map(({ all }) => all)).size).toBeGreaterThanOrEqual(5);
   expect(new Set(roads.map(({ open }) => open.hobbs)).size).toBe(2);
@@ -49,7 +49,7 @@ scenario('two crews out at once get a road each, and the result says what the ro
   const alice = await coachLeft(world, 2);
   const [frank] = (await setOutOn(world, DEALERS_CHOICE, ['frank', 'grace'])) as [Bot];
   const [hers, his] = [dealtOn(world, alice), dealtOn(world, frank)];
-  expect(JSON.stringify([his.open, his.twoBagsAt])).not.toBe(JSON.stringify([hers.open, hers.twoBagsAt]));
+  expect(JSON.stringify([his.open, his.twoBagsAt()])).not.toBe(JSON.stringify([hers.open, hers.twoBagsAt()]));
   // Hartle Bar stays shut. The branches are read off the road before that, as the result has them.
   const branches = hers.branches().sort((a, b) => a - b);
   await alice.waitFor(() => eventsOf(alice, 'run:ended').length > 0, { timeoutTicks: 20 * 60, what: 'the end of the run' });

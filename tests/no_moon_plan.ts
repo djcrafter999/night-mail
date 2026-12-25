@@ -1,5 +1,6 @@
 import { bridgeLamps, BRANCHES, PATH, type Point } from '../map-scripts/post_road.ts';
 import { along, cleanSwap, cleanSwapAtPost, pastBranch, toOffice } from './crew_plan.ts';
+import { pastBiscuit } from './carrying_plan.ts';
 import { AT_BAR, type ForkRunner, HOBBS_FORK } from './fork_plan.ts';
 import { COMMON, CROSSING_REACH, DOWN, LAMB_LANE, ring } from './lambing_plan.ts';
 
@@ -26,9 +27,9 @@ export async function lightLamps(r: Lamplighter, bridge: keyof typeof BRIDGES, a
   await r.lightLamp();
 }
 
-/** No Moon (night 4) for a crew of two: everything on the road, and every bag but those of Hobb's End, as in `fork_plan.ts`. */
+/** No Moon (night 4) for a crew of two: everything on the road, and every bag. */
 export const NO_MOON_FOR_TWO: readonly ((r: Lamplighter) => Promise<void>)[] = [
-  // Hartle Bar, Mossford, Mossford Common, two bridges, the branch at 620, the swing bar, Crowle, Thrush Hill and Quay Bar.
+  // Hartle Bar, Mossford, Mossford Common, two bridges, the branch at 620, the swing bar, Hobb's End, Crowle, Thrush Hill and Quay Bar.
   async (r) => {
     await ring(r, 'hartle_bar', 0, 150, 0);
     await r.walk(along(151, 330, -1));
@@ -42,8 +43,11 @@ export const NO_MOON_FOR_TWO: readonly ((r: Lamplighter) => Promise<void>)[] = [
     await r.swingBar();
     await r.walk(along(HOBBS_FORK + 4, 958, 1, BY_LOW_ROAD));
     await lightLamps(r, 'low_road');
-    await r.walk(along(966, 1045, 1, BY_LOW_ROAD));
-    await cleanSwapAtPost(r, 'crowle', 1045);
+    await r.walk(along(966, 1045, -1, BY_LOW_ROAD));
+    await r.walk(along(1045, 1130, -1));
+    await pastBiscuit(r);
+    await r.walk(toOffice('hobbs_end', -1).back);
+    await cleanSwapAtPost(r, 'crowle', 1130);
     await r.walk(along(1532, 1830, 1));
     await cleanSwap(r, 'thrush_hill');
     await r.walk(toOffice('thrush_hill', 1).back);

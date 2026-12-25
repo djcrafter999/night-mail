@@ -1,6 +1,5 @@
 import { fileURLToPath } from 'node:url';
 import type { EntityId, z } from '@flagstone-engine/schema';
-import { openProject } from '@flagstone-engine/server';
 import { Position } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
@@ -8,7 +7,6 @@ import { PATH, type Point } from '../map-scripts/post_road.ts';
 import { YARD_PLACES } from '../map-scripts/yard.ts';
 import type {} from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
-import type { NightCard } from '../modules/run/night_card.ts';
 import { type CrewsBoardOpened, Progress } from '../modules/run/shared.ts';
 import { copyOf, crewOf } from '../modules/shared/test_road.ts';
 
@@ -126,16 +124,7 @@ scenario('the board lists the whole crew, also who logged out on the way, and no
 });
 
 scenario('the silver horn stands beside a crew once every member holds gold on nights 1 to 5', async (t) => {
-  const { project, scripts } = await openProject(game);
-  const cards = project?.content.get('night_cards');
-  const night1 = cards?.get(NIGHT_1);
-  if (project === null || cards === undefined || night1 === undefined) throw new Error('The game has no night 1.');
-  // The later nights' cards come with their issues (43 to 46).
-  for (const night of [3, 4, 5]) {
-    const id = `night-mail:night_${night}`;
-    cards.set(id, { ...night1, id, value: { ...(night1.value as NightCard), night } });
-  }
-  const world = await t.startGame(project, { scripts });
+  const world = await t.startGame(game);
   const golds = (nights: number[]) => ({
     opened: [2, 3, 4, 5],
     best: Object.fromEntries(nights.map((n) => [`night-mail:night_${n}`, { score: 170, lamp: 'gold' as const }])),

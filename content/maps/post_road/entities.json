@@ -20,6 +20,9 @@
   {"id":"branch_site_8","type":"branch_site","x":619,"y":161,"props":{"roadTile":2290}},
   {"id":"fork_hobbs","type":"fork","x":284,"y":88,"props":{"name":"Hobb's Fork","roadTile":860,"ways":["high_road","low_road"],"washoutTile":1000}},
   {"id":"fork_gallows","type":"fork","x":527,"y":105,"props":{"name":"Gallows Corner","roadTile":1950,"ways":["old_road","new_cut"],"washoutTile":2050}},
+  {"id":"bridge_mossford","type":"bridge","x":146,"y":174,"props":{"name":"Mossford Water","roadTile":560,"otherWay":false,"lamps":[[145,172],[152,176]]}},
+  {"id":"bridge_low_road","type":"bridge","x":258,"y":130,"props":{"name":"Low Road Bridge","roadTile":960,"otherWay":true,"lamps":[[259,128],[252,132]]}},
+  {"id":"bridge_dun","type":"bridge","x":494,"y":176,"props":{"name":"Dun Bridge","roadTile":2150,"otherWay":false,"lamps":[[493,174],[500,178]]}},
   {"id":"crossing_common","type":"sheep_crossing","x":68,"y":147,"props":{"name":"Mossford Common","roadTile":440}},
   {"id":"crossing_lamb_lane","type":"sheep_crossing","x":340,"y":13,"props":{"name":"Lamb Lane","roadTile":1350}},
   {"id":"crossing_down","type":"sheep_crossing","x":478,"y":35,"props":{"name":"Crowle Down","roadTile":1760}},
@@ -85,5 +88,6 @@
   {"id":"villager_dunmere_1","type":"npc_spawner","x":570,"y":182,"props":{"npc":"night-mail:villager"}},
   {"id":"villager_dunmere_2","type":"npc_spawner","x":586,"y":182,"props":{"npc":"night-mail:villager"}},
   {"id":"kennel_hobbs_end","type":"kennel","x":276,"y":169,"props":{"name":"Biscuit"}},
+  {"id":"kennel_dunmere","type":"kennel","x":572,"y":157,"props":{"name":"Crumb","sprite":"night-mail:dog_crumb"}},
   {"id":"light_quay","type":"light","x":636,"y":62,"props":{"radius":7,"color":"#5cff8c","intensity":1}}
 ]

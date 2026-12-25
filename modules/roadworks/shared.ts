@@ -8,6 +8,7 @@ import {
   FloorPointSchema,
   type MapInstance,
 } from '@flagstone-engine/sim';
+import { BridgeLamp, BridgeProps, type BridgesApi, LampGuttered, LampLit } from './bridges_shared.ts';
 import { BarSwung, ForkProps, type ForksApi, SwingBar } from './forks_shared.ts';
 import { Sheep, type SheepApi, SheepCrossingProps, SheepShooed } from './sheep_shared.ts';
 
@@ -38,6 +39,8 @@ export const RoadworksConfigSchema = z.strictObject({
   washoutTile: TileRef.default('night-mail:countryside/16').describe('The tile of a washed-out road; it must block.'),
   barHoldMs: z.int().positive().default(3000).describe('Time one player holds the action key to swing a bar.'),
   barTogetherMs: z.int().positive().default(1000).describe('Time two or more players holding it together take to swing a bar.'),
+  lampHoldMs: z.int().positive().default(2000).describe('Time one player holds the action key to light a bridge lamp.'),
+  lampGutterMs: z.int().positive().default(10_000).describe('How long before it goes out a bridge lamp gutters.'),
   gateWakeMs: z.int().positive().default(8000).describe('Time from the bell until the gate opens.'),
   gateOpenMs: z.int().positive().default(45_000).describe('Time an opened gate stays open.'),
   gateHoldTiles: z
@@ -91,10 +94,13 @@ export const BranchSiteProps = z.strictObject({
 
 /** The placed kennel in the lane to Hobb's End post office. */
 export const BISCUITS_KENNEL = 'kennel_hobbs_end';
+/** The placed kennel at the head of Dunmere's causeway. */
+export const CRUMBS_KENNEL = 'kennel_dunmere';
 
 /** A placed kennel (R16). Its dog lies on the tile south of it, on the nights he is let out. */
 export const KennelProps = z.strictObject({
   name: z.string().describe("The dog's name."),
+  sprite: z.string().default('night-mail:dog').describe('The sprite he is drawn with.'),
 });
 
 /** On the entity that stands for a fallen branch, until it is cleared. */
@@ -190,10 +196,10 @@ export const roadworksModule = defineModule({
   version: '0.1.0',
   configSchema: RoadworksConfigSchema,
   dependsOn: ['coach', 'inventory', 'lighting', 'npc'],
-  components: { TollGate, Branch, Hold, Sheep, SwingBar },
-  entityTypes: { toll_gate: TollGateProps, branch_site: BranchSiteProps, sheep_crossing: SheepCrossingProps, kennel: KennelProps, fork: ForkProps },
+  components: { TollGate, Branch, Hold, Sheep, SwingBar, BridgeLamp },
+  entityTypes: { toll_gate: TollGateProps, branch_site: BranchSiteProps, sheep_crossing: SheepCrossingProps, kennel: KennelProps, fork: ForkProps, bridge: BridgeProps },
   intents: { ActionIntent, ReleaseIntent },
-  events: { BellRung, BranchDragged, GateMoved, RungAgain, SheepShooed, DogBarked, DogPetted, BarSwung },
+  events: { BellRung, BranchDragged, GateMoved, RungAgain, SheepShooed, DogBarked, DogPetted, BarSwung, LampLit, LampGuttered },
 });
 
 /** Something on the road that the action key works on. */
@@ -244,7 +250,7 @@ export interface DogStatus {
 }
 
 /** What other modules and scripts get from ctx.use('roadworks'). */
-export interface RoadworksApi extends SheepApi, ForksApi {
+export interface RoadworksApi extends SheepApi, ForksApi, BridgesApi {
   readonly config: RoadworksConfig;
   /**
    * Blocks tiles on one running copy of a map; other copies and the map itself

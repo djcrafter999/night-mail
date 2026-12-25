@@ -13,6 +13,17 @@ import {
   type runModule,
 } from './shared.ts';
 
+const WAYS: Readonly<Record<string, string>> = { high_road: 'High Road', low_road: 'Low Road', old_road: 'Old Road', new_cut: 'New Cut' };
+
+/** What the road rolled that run, on a night that rolls. */
+function rollLines({ washedOut, branchesNear, twoBagsAt }: NonNullable<z.output<typeof RunEnded.schema>['roll']>): [label: string, value: string][] {
+  return [
+    ['Washed out', washedOut.map((way) => WAYS[way] ?? way).join(', ')],
+    ['Branches near', branchesNear.join(', ')],
+    ['Two bags at', twoBagsAt.join(', ')],
+  ];
+}
+
 /** The rows of the result, in order: what it is and how it reads. */
 export function resultLines({
   aboard,
@@ -24,6 +35,7 @@ export function resultLines({
   lamp,
   practice,
   stoppedAt,
+  roll,
 }: z.output<typeof RunEnded.schema>): [label: string, value: string][] {
   return [
     stoppedAt === undefined ? ['The coach reached the quay', `${QUAY_POINTS}`] : ['The coach', `stopped at ${stoppedAt}`],
@@ -33,6 +45,7 @@ export function resultLines({
     ['Bags lost', `${lost} × −${LOST_POINTS}`],
     ['Score', `${score} of ${best}`],
     ['Lamp', practice ? 'none in practice' : (lamp ?? 'none')],
+    ...(roll === undefined ? [] : rollLines(roll)),
   ];
 }
 

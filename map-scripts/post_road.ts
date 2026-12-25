@@ -229,6 +229,9 @@ export function villagers(village: keyof typeof VILLAGES): Point[] {
 /** Biscuit's kennel, in the garden west of the lane to Hobb's End post office. He lies on the tile south of it. */
 export const KENNEL: Point = [roadTile(VILLAGES.hobbs_end.at)[0] - 2, roadTile(VILLAGES.hobbs_end.at)[1] - 7];
 
+/** Crumb's kennel, at the shore end of the planks to Dunmere's office, in the marsh beside them: out of his sight of the mail post. */
+export const CRUMBS_KENNEL_AT: Point = [office('dunmere').door[0] - 2, office('dunmere').door[1] + 11];
+
 /** The toll bars, by the road tile their gate lies across. */
 const TOLL_BARS = {
   hartle_bar: { name: 'Hartle Bar', at: 150 },
@@ -290,6 +293,19 @@ const BRIDGES = {
   low_road: eastwardFrom(BRANCHES.low_road.path, BRIDGE_TILES.low_road.roadTile - BRANCHES.low_road.from),
   dun: eastwardFrom(PATH, BRIDGE_TILES.dun.roadTile),
 };
+/** Where a bridge's lamps stand: in the verge, north of the road just before it and south of the road just after. */
+export function bridgeLamps(bridge: keyof typeof BRIDGE_TILES): { first: Point; lamps: [Point, Point] } {
+  const { roadTile: n, otherWay } = BRIDGE_TILES[bridge];
+  const { path, from }: { path: readonly Point[]; from: number } = otherWay ? BRANCHES.low_road : { path: PATH, from: 0 };
+  const [before, first, after] = [n - 1, n, n + BRIDGE_LENGTH].map((tile) => path[tile - from]) as [Point, Point, Point];
+  return {
+    first,
+    lamps: [
+      [before[0], before[1] - 2],
+      [after[0], after[1] + 2],
+    ],
+  };
+}
 /** The ford lies against Mossford bridge's north side, this many tiles up the river. */
 const FORD_LENGTH = 12;
 
@@ -639,6 +655,10 @@ export function buildPostRoad(b: MapBuilder): string {
     const [x, y] = barPost(id);
     map.place({ id: `fork_${id}`, type: 'fork', x, y, props: { name, roadTile: from, ways: [...ways], washoutTile } });
   }
+  for (const id of Object.keys(BRIDGE_TILES) as (keyof typeof BRIDGE_TILES)[]) {
+    const { first, lamps } = bridgeLamps(id);
+    map.place({ id: `bridge_${id}`, type: 'bridge', x: first[0], y: first[1], props: { ...BRIDGE_TILES[id], lamps: lamps.map(([x, y]) => [x, y]) } });
+  }
   for (const crossing of Object.keys(CROSSINGS) as (keyof typeof CROSSINGS)[]) {
     const [x, y] = sheepHome(crossing);
     const { name, at } = CROSSINGS[crossing];
@@ -676,6 +696,13 @@ export function buildPostRoad(b: MapBuilder): string {
     );
   }
   map.place({ id: 'kennel_hobbs_end', type: 'kennel', x: KENNEL[0], y: KENNEL[1], props: { name: 'Biscuit' } });
+  map.place({
+    id: 'kennel_dunmere',
+    type: 'kennel',
+    x: CRUMBS_KENNEL_AT[0],
+    y: CRUMBS_KENNEL_AT[1],
+    props: { name: 'Crumb', sprite: 'night-mail:dog_crumb' },
+  });
   map.place({ id: 'light_quay', type: 'light', x: QUAY_LAMP[0], y: QUAY_LAMP[1], props: { ...QUAY_LIGHT } });
   return `Built the post road (road tiles 0 to ${PATH.length - 1}).`;
 }

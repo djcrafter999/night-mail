@@ -3,7 +3,7 @@
 What the crew acts on along the road: the action key, the toll gates with
 their lodge bells (design rule R13), fallen branches (R14), built on
 blocking and clearing tiles on one running copy of a map, sheep (R15) and the dogs (R16) and the
-forks with their swing bars (R17). Bridge lamps (R18) come later. Needs the `coach`
+forks with their swing bars (R17), and the bridge lamps (R18). Needs the `coach`
 module, which gates watch, `lighting`, and `npc` for the sheep.
 
 ## Rules
@@ -55,6 +55,20 @@ module, which gates watch, `lighting`, and `npc` for the sheep.
   washout cannot be cleared, and stops the coach at "the washout at Hobb's Fork". The code is in
   `forks.ts` and `forks_shared.ts`.
 
+- **Bridge lamps (R18).** On a night with lamps each bridge has two, unlit at the start: one in the
+  verge north of the road just before it, one south of the road just after. A player beside one holds E for 2
+  seconds to light it. It burns for the night card's time, gutters for the last 10 seconds of it (a sound,
+  and a flicker that grows) and goes out. A lit lamp cannot be topped up. While either is out the
+  horses will not step onto the bridge, and the coach is stopped at "Dun Bridge, in the dark"; they mind only its first
+  tile, so a lamp that goes out as they cross stops nobody. Players can cross in the dark. Once the leaders are on
+  the bridge its lamps cannot be lit. The code is in `bridges.ts` and `bridges_shared.ts`.
+
+## Placed entity `bridge`
+
+`{ "name": "Dun Bridge", "roadTile": 2150, "otherWay": false, "lamps": [[x, y], [x, y]] }`, placed on the first of
+its tiles that the coach comes to. `otherWay` is true for a bridge on the way at a fork that `road.path` does
+not take. Nothing is there until `putLamps`, and the coach crosses.
+
 ## Placed entity `fork`
 
 `{ "name": "Hobb's Fork", "roadTile": 860, "ways": ["high_road", "low_road"], "washoutTile": 1000 }`,
@@ -83,10 +97,10 @@ road must be straight there for as far as they wander. Nothing is there until `p
 
 ## Placed entity `kennel`
 
-`{ "name": "Biscuit" }`, the dog's name, placed where the kennel stands. His own
+`{ "name": "Biscuit" }`, the dog's name, and his `sprite` if it is not `night-mail:dog`, placed where the kennel stands. His own
 place is the tile south of it. Nothing is there until `letDogsOut` names the
 kennel. The `run` module lets out `kennel_hobbs_end` when the crew's size and the
-night call for it (R21).
+night call for it (R21), and `kennel_dunmere` on a night with `crumb`.
 
 ## Config
 
@@ -101,6 +115,8 @@ night call for it (R21).
 | `barTiles` | `night-mail:countryside/13`, `/14` | A swing bar lying west to east, and north to south |
 | `barPostTile`, `washoutTile` | `night-mail:countryside/15`, `/16` | The bar's post, and a washed-out road |
 | `barHoldMs`, `barTogetherMs` | 3000, 1000 | How long one player holds E to swing a bar, and two or more together |
+| `lampHoldMs` | 2000 | How long one player holds E to light a bridge lamp |
+| `lampGutterMs` | 10000 | How long before it goes out a lamp gutters |
 | `gateWakeMs` | 8000 | From the bell until the gate opens |
 | `gateOpenMs` | 45000 | How long it stays open |
 | `gateHoldTiles` | 10 | An open gate waits for a coach this many road tiles away |
@@ -138,6 +154,10 @@ night call for it (R21).
 - `bars(instance)`: the swing bars, each `{ entity, fork, name, roadTile, post, tiles, otherWay, washout }`. `otherWay` is
   whether the coach would leave `road.path` there, and `washout.otherWay` whether the washout is on that way: when they are
   the same, the bar is set wrong. `swingBar(instance, entity)` swings one.
+- `putLamps(instance, burnMs)`: puts two unlit lamps at every bridge; a lit one burns for `burnMs`. The `run` module does
+  it on a night with `bridge_lamps`.
+- `bridges(instance)`: the bridges that have lamps, each `{ bridge, name, roadTile, otherWay, at, lamps }`, each lamp
+  `{ entity, at, until }`, with `until` the tick it goes out, or null while it is out. `lightLamp(instance, entity)` lights one.
 - `features(list)`: gives the action key more to work on. `list(instance)`
   returns the features now on a copy, each `{ at, holdMs?, togetherMs?, entity?, use(player) }`; `use`
   returns a reject code when it cannot be used. A hold is
@@ -159,6 +179,7 @@ coach included, so check that the coach is clear first (R13).
 - `roadworks:branchDragged` `{ at }`: a player dragged a branch clear, sent to
   everyone on the copy. `clearBranch` does not send it. `branch_drag` plays on it.
 - `roadworks:barSwung` `{ bar, at }`: a swing bar was swung, sent to everyone on the copy. `swing_bar` plays at its post.
+- `roadworks:lampLit` and `roadworks:lampGuttered` `{ lamp, at }`: a lamp was lit, or has 10 seconds left. Sent to everyone on the copy; `lamp_lit` and `lamp_gutter` play at it.
 - `roadworks:bellRung` `{ gate, at }` and `roadworks:gateMoved`
   `{ gate, open, at }`: sent to everyone on the copy. `gate_bell` and
   `gate_creak` in `content/sounds/` play on them.
@@ -176,4 +197,5 @@ coach included, so check that the coach is clear first (R13).
 <drop|clear>` drops a branch on every site of that copy, or clears them all. `roadworks:dogs
 <player>` lets the dogs out of every kennel there. `roadworks:sheep
 <player> <number>` puts that many sheep at each crossing there, 0 to 5. `roadworks:fork <player>
-<fork> <open way>` puts up the bar and the washout at a fork there: `roadworks:fork Wren fork_hobbs high_road`.
+<fork> <open way>` puts up the bar and the washout at a fork there: `roadworks:fork Wren fork_hobbs high_road`. `roadworks:lamps <player>
+<burn seconds>` puts unlit lamps at every bridge there.

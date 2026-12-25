@@ -136,12 +136,16 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
     }
   };
 
+  const balks: Parameters<CoachApi['balks']>[0][] = [];
+  const balksAt = (instance: MapInstance, tile: FloorPoint): boolean => balks.some((at) => at(instance, tile));
+
   /**
-   * Something the guard warns of: a blocking tile or thing. Not a player, who
+   * Something the guard warns of: a blocking tile or thing, or one the horses balk at. Not a player, who
    * is no block to the coach (R6), nor the leaders, who hold the tile they are
    * stepping onto.
    */
   const isBlock = (instance: MapInstance, chain: Chain, { x, y, floor }: FloorPoint): boolean =>
+    balksAt(instance, { x, y, floor }) ||
     instance.grid.blocksMove(x, y, floor) ||
     instance.index
       .at(x, y, floor)
@@ -184,7 +188,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
           return;
         }
         if (!isBlock(instance, chain, next)) sweep(instance, chain, next);
-        if (!instance.isFree(next.x, next.y, next.floor)) {
+        if (balksAt(instance, next) || !instance.isFree(next.x, next.y, next.floor)) {
           const tile = lead - chain.behind;
           const place = nameOf(instance, tile + 1);
           chain.state = 'stopped';
@@ -367,6 +371,9 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
     knockDown,
     places: (name) => {
       placeNames.push(name);
+    },
+    balks: (at) => {
+      balks.push(at);
     },
     landmarks: (list) => {
       landmarkLists.push(list);

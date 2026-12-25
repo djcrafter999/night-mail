@@ -30,10 +30,9 @@ async function problemsWith(change: Record<string, unknown>): Promise<string[]> 
 test('validate accepts the cards as they are and rejects what a card cannot say', async () => {
   expect(await problemsWith({})).toEqual([]);
   expect(await problemsWith({ features: ['swing_bars'], branchSites: [], forks: { hobbs: 'low_road', gallows: 'new_cut' }, swingBars: ['gallows'] })).toEqual([]);
+  expect(await problemsWith({ features: ['bridge_lamps'], branchSites: [], lampMs: 60_000 })).toEqual([]);
   for (const [change, field] of [
     [{ features: ['toll_gates', 'dragons'], branchSites: [] }, '/features'],
-    // A real problem of a later night, which the game does not have yet.
-    [{ features: ['toll_gates', 'bridge_lamps'], branchSites: [] }, '/features'],
     [{ features: ['bags', 'bags'], branchSites: [] }, '/features'],
     [{ features: ['bags'] }, '/branchSites'],
     [{ branchSites: [] }, '/branchSites'],
@@ -43,8 +42,12 @@ test('validate accepts the cards as they are and rejects what a card cannot say'
     [{ forks: { hobbs: 'canal', gallows: 'old_road' } }, '/forks'],
     [{ features: ['toll_gates', 'swing_bars'], branchSites: [] }, '/swingBars'],
     [{ swingBars: ['hobbs'] }, '/swingBars'],
-    [{ lampMs: -1 }, '/lampMs'],
+    [{ features: ['toll_gates', 'bridge_lamps'], branchSites: [] }, '/lampMs'],
+    [{ lampMs: 60_000 }, '/lampMs'],
+    [{ features: ['bridge_lamps'], branchSites: [], lampMs: -1 }, '/lampMs'],
     [{ lanternRadius: 'wide' }, '/lanternRadius'],
+    // Night 1 has no swing bars to roll.
+    [{ rolled: true }, '/rolled'],
     [{ weather: 'rain' }, '/'],
   ] as const) {
     const problems = await problemsWith(change);

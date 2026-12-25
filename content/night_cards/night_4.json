@@ -1,0 +1,15 @@
+{
+  "name": "No Moon",
+  "text": [
+    "The horses will not cross a bridge in the dark. Nor would you.",
+    "Light both lamps at each bridge; they burn a minute. The High Road is out, so the coach takes the Low Road."
+  ],
+  "night": 4,
+  "paceMs": 280,
+  "features": ["toll_gates", "branches", "bags", "sheep", "swing_bars", "bridge_lamps"],
+  "branchSites": ["branch_site_2", "branch_site_6", "branch_site_8", "branch_site_3", "branch_site_5"],
+  "forks": { "hobbs": "low_road", "gallows": "old_road" },
+  "swingBars": ["hobbs"],
+  "lampMs": 60000,
+  "lanternRadius": 3
+}

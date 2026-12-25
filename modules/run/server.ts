@@ -28,6 +28,7 @@ import {
   UP_BAG,
   WrongBag,
 } from './shared.ts';
+import { noticeWall } from './notice_wall.ts';
 import { offices } from './offices.ts';
 import { keepScore } from './score.ts';
 import { startAndEnd } from './start_end.ts';
@@ -42,6 +43,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const progress = nightProgress(ctx);
   const chosenFor = nightBoard(ctx, progress);
   const bestCrews = crewsBoard(ctx, progress);
+  noticeWall(ctx, progress);
   crewNotices(ctx);
   /** The villages with an office on a map, in the order the road comes to them. */
   const villagesOn = (instance: MapInstance) =>

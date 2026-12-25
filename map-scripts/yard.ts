@@ -137,6 +137,7 @@ export function buildYard(b: MapBuilder): string {
   );
   map.place({ id: 'night_board', type: 'night_board', x: nightBoard[0], y: nightBoard[1] });
   map.place({ id: 'crews_board', type: 'crews_board', x: crewsBoard[0], y: crewsBoard[1] });
+  map.place({ id: 'notice_wall', type: 'notice_wall', x: noticeWall[0], y: noticeWall[1] });
   for (const [npc, homes] of Object.entries(YARD_PEOPLE))
     homes.forEach(([x, y], i) =>
       map.place({

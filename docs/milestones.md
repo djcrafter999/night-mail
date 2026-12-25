@@ -139,7 +139,7 @@ the late-night part of R28. Notices `night-mail:notice_1` to
   road a bot crew can finish.
 - [x] The board shows ten rows per night and class after eleven runs, and
   survives a restart.
-- [ ] Each notice appears on the wall only for a character that earned
+- [x] Each notice appears on the wall only for a character that earned
   it.
 
 **Playtest.** Five tabs on Election Night. It should be nearly too much.

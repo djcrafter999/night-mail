@@ -3,6 +3,7 @@ import type {} from '@flagstone-engine/inventory/shared';
 import { type EntityId, ref, z } from '@flagstone-engine/schema';
 import { defineComponent, defineEvent, defineIntent, defineModule, type FloorPoint, FloorPointSchema, type MapInstance } from '@flagstone-engine/sim';
 import { type NightCard, NightCardSchema } from './night_card.ts';
+import { NoticeSchema } from './notice.ts';
 
 /** The tag in `content/items/` that makes an item a mailbag. */
 export const MAILBAG_TAG = 'mailbag';
@@ -88,6 +89,10 @@ export const NIGHT_BOARD_TILES = 2;
 export const CrewsBoardSchema = z.strictObject({});
 export const CREWS_BOARD_TILES = 2;
 
+/** Placed in a map as `notice_wall`: the left tile of the wall, which is `NOTICE_WALL_TILES` wide. */
+export const NoticeWallSchema = z.strictObject({});
+export const NOTICE_WALL_TILES = 3;
+
 /** Whether somebody stands beside a thing on a wall that is `tiles` wide, whose left tile is `left`. */
 export function isBeside(at: FloorPoint | undefined, left: FloorPoint, tiles: number): boolean {
   return at !== undefined && at.floor === left.floor && Math.abs(at.y - left.y) <= 1 && at.x >= left.x - 1 && at.x <= left.x + tiles;
@@ -112,6 +117,18 @@ export const Progress = defineComponent({
     /** For each card ID with a finished run: the best score, and the best lamp if there is one. */
     best: z.record(z.string(), z.strictObject({ score: z.int().nonnegative(), lamp: Lamp.optional() })),
   }),
+  sync: 'none',
+  persist: true,
+});
+
+/**
+ * The notices a character has read, by ID, saved on the character. Which ones they have earned is not saved: `Progress`
+ * says which nights they have finished. The same rule for a change of shape holds as for `Progress`.
+ */
+export const NoticesRead = defineComponent({
+  id: 'run:noticesRead',
+  version: 1,
+  schema: z.strictObject({ read: z.array(z.string()) }),
   sync: 'none',
   persist: true,
 });
@@ -143,6 +160,19 @@ export const ChooseNightIntent = defineIntent({ name: 'run:chooseNight', schema:
 export const NightBoardOpened = defineEvent({
   name: 'run:nightBoardOpened',
   schema: z.strictObject({ at: FloorPointSchema }),
+  broadcast: false,
+});
+
+/** The player has a notice open on the wall. `notice` is its ID. */
+export const ReadNoticeIntent = defineIntent({ name: 'run:readNotice', schema: z.strictObject({ notice: z.string().max(100) }) });
+
+/** Sent to a player who used the notice wall, whose left tile is `at`: the notices they have earned, in the order of the nights. */
+export const NoticeWallOpened = defineEvent({
+  name: 'run:noticeWallOpened',
+  schema: z.strictObject({
+    at: FloorPointSchema,
+    notices: z.array(NoticeSchema.omit({ night: true }).extend({ id: z.string(), read: z.boolean() })),
+  }),
   broadcast: false,
 });
 
@@ -315,12 +345,15 @@ export const runModule = defineModule({
   version: '0.1.0',
   configSchema: RunConfigSchema,
   dependsOn: ['coach', 'instances', 'inventory', 'lighting', 'parties', 'roadworks'],
-  components: { OfficeCounter, MailPost, NightBoardView, Progress },
-  contentTypes: { night_cards: NightCardSchema },
-  intents: { ChooseNightIntent },
+  components: { OfficeCounter, MailPost, NightBoardView, NoticesRead, Progress },
+  contentTypes: { night_cards: NightCardSchema, notices: NoticeSchema },
+  // A browser gets a notice when its player has earned it.
+  serverOnlyContent: ['notices'],
+  intents: { ChooseNightIntent, ReadNoticeIntent },
   entityTypes: {
     night_board: NightBoardSchema,
     crews_board: CrewsBoardSchema,
+    notice_wall: NoticeWallSchema,
     office_counter: OfficeCounterSchema,
     mail_post: MailPostSchema,
     village_sign: VillageSignSchema,
@@ -345,6 +378,7 @@ export const runModule = defineModule({
     CrewGoesHome,
     NightBoardOpened,
     CrewsBoardOpened,
+    NoticeWallOpened,
     HelpShown,
     CrewNotice,
   },

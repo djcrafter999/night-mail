@@ -150,6 +150,24 @@ The component `run:progress` on the character, version 1, in `shared.ts`:
   shape, raise `version` and write a `migrate`; it waits for Jacob.
 - The rules are in `night_progress.ts`, the lamps in `score.ts` (`lampOf`).
 
+## The notice wall
+
+A placed `notice_wall` (no props) is the left tile of a wall three tiles wide.
+The action key beside it opens the panel `run:noticeWall`: the notices the
+character has earned, the unread ones marked, each opened by a button.
+`notice_wall.ts` is the server's part and `notice_wall_panel.ts` the browser's.
+
+- `content/notices/<name>.json` has the `title`, the `night` that earns it, the
+  paragraphs of `text` and who `signed` it. Finishing the night earns it, also
+  with too few bags to open the next one.
+- What is earned is not saved: `run:progress` says which nights are finished.
+- The texts stay on the server until a character has earned them, and
+  `run:readNotice` answers `no_such_notice` for one not earned. Away from the wall it
+  is refused with `not_at_wall`.
+- The component `run:noticesRead`, version 1, is saved on the character:
+  `{ "read": ["night-mail:notice_1"] }`, in the order they were read. A
+  change of its shape waits for Jacob, as for `run:progress`.
+
 ## Rules
 
 - The coach leaves road tile 0 exactly 30 seconds after the first player
@@ -250,6 +268,8 @@ each village, at the ends of its limits. `roadTile` counts along the map's
 
 ## Events
 
+- `run:noticeWallOpened` `{ at, notices }`: sent to a player who used the notice wall,
+  with the notices they have earned.
 - `run:crewsBoardOpened` `{ at, nights }`: sent to a player who used the best-crews
   board, with the best runs of each card.
 - `run:nightBoardOpened` `{ at }`, `run:helpShown` `{}` and `run:crewNotice`

@@ -5,6 +5,7 @@
   {"id":"yard_gate_3","type":"portal","x":42,"y":20,"props":{"to":{"map":"night-mail:post_road","x":4,"y":26}}},
   {"id":"night_board","type":"night_board","x":24,"y":10},
   {"id":"crews_board","type":"crews_board","x":28,"y":10},
+  {"id":"notice_wall","type":"notice_wall","x":13,"y":10},
   {"id":"landlady","type":"npc_spawner","x":21,"y":11,"props":{"npc":"night-mail:landlady"}},
   {"id":"picket_leader","type":"npc_spawner","x":17,"y":20,"props":{"npc":"night-mail:picket_leader"}},
   {"id":"picket_1","type":"npc_spawner","x":15,"y":22,"props":{"npc":"night-mail:picket"}},

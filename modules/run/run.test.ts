@@ -34,6 +34,11 @@ scenario('R7: a second bag is refused, and a dropped bag can be picked up by som
   const refusals = (bot: typeof alice) => bot.events().filter((e) => e.name === 'run:secondBagRefused').map((e) => e.data);
   expect(refusals(alice)).toEqual([{ text: "You've only two arms." }]);
   expect(refusals(bob)).toEqual([]);
+  // The guard is asked only about a pick-up whose data is right, whatever a browser sends.
+  for (const data of [null, 7, 'bag', {}, { entity: null }, { entity: 'x' }])
+    expect(await alice.intent('inventory:pickUp', data), JSON.stringify(data)).toEqual({ ok: false, code: 'invalid_data' });
+  await world.advance({ ticks: 2 });
+  expect(refusals(alice)).toHaveLength(1);
   expect(alice.self().get(Bag)?.slots).toEqual([{ item: 'night-mail:bag_up', count: 1 }]);
   expect(ground('night-mail:bag_mossford')).toEqual([mossford]);
 

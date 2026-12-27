@@ -10,6 +10,8 @@ Wants=network-online.target
 User=flagstone
 WorkingDirectory=/srv/night-mail
 Environment=NODE_ENV=production
+# Gives the memory of password hashing back after logins (docs/deploy.md, "Memory after logins").
+Environment=MALLOC_MMAP_THRESHOLD_=1048576
 ExecStart=/usr/bin/node node_modules/@flagstone-engine/cli/dist/bin.js start --port 3000 --trust-proxy --json
 Restart=on-failure
 KillSignal=SIGTERM

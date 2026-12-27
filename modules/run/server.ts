@@ -78,8 +78,8 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     ctx.notify(SecondBagRefused, { text: "You've only two arms." }, [entity]);
 
   // R7: one bag each. The only things to pick up in this game are mailbags.
-  ctx.guard((_instance, entity, intent) => {
-    if (intent !== PickUpIntent.name || carriedBag(entity) === undefined) return undefined;
+  ctx.guard(PickUpIntent, (_instance, entity) => {
+    if (carriedBag(entity) === undefined) return undefined;
     refuseSecondBag(entity);
     return 'one_bag';
   });

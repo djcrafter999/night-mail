@@ -1,9 +1,43 @@
 # Night Mail: engine notes
 
-- **Targets:** Flagstone v1.3.0. Written on v1.2.2, checked against
-  v1.3.0 (repository head `263d7ca`) on 2026-12-25
-- **Installed:** v1.3.0, every engine package at exactly that version
+- **Targets:** Flagstone v1.4.0, checked on 2026-12-27 (release notes,
+  source and open issues; repository head `d047aae`). Written on v1.2.2
+- **Installed:** v1.4.0, every engine package at exactly that version
 - **Packet made:** 2026-12-23, Game Studio round 2026-12-v1.2.2-r10
+
+## What v1.4.0 changed for this game
+
+Upgraded from v1.3.0 on 2026-12-27. The game's code and content did not have
+to change, its tests pass as before, and a save made on v1.3.0 loads with
+nothing lost. There is no database migration.
+
+What matters here:
+
+- **Walkers in a crowd no longer wait for each other for good.** One that
+  stepped aside walks on after 10 steps at most, and one behind others looks
+  for another way after 10 seconds, or stops with `core:moveBlocked`. That
+  helps the yard's crowd, the sheep and the bots. The coach is not such a
+  walker: the module writes its steps.
+- **The module guide has a chapter on changing the world from a module**
+  (tiles, transfers, moving a module's entities, queued steps). It closes
+  engine issue 17 and says what "What M1 must prove" found.
+- **A guard can name its intent,** and then gets the checked data. A guard that
+  throws now refuses the intent and logs the error, instead of the error
+  getting out.
+- **A sound at a point can be kept in one copy of the map,** with `instance`.
+- **`MALLOC_MMAP_THRESHOLD_` is set** in the `Dockerfile` and in
+  `deploy/night-mail.service`, as the release asks of games made before it:
+  about 70 MB less memory after logins.
+
+Looked at, and of no use here yet: containers, `slots` and `replace` for bags,
+`savedStore`, `ctx.character`, `respawn: false`
+and levels for NPCs, command aliases,
+and what is new in modules the game does not have.
+
+**No gap or problem below is fixed.** The browser client, the renderer and the
+`parties`, `lighting` and `instances` modules have no code change since v1.3.0;
+the limits of `audio` and `inventory` were read again and stand. So "missing on
+v1.3.0" below holds for v1.4.0 too.
 
 ## What v1.3.0 changed for this game
 
@@ -26,8 +60,8 @@ Nothing was run.
 
 ## Engine changes since the packet
 
-None: the packet was checked against v1.3.0 and the game starts on v1.3.0,
-the newest release on 2026-12-25. The kickoff did not check every gap below
+For v1.4.0, see above. The packet was checked against v1.3.0 and the game
+started on v1.3.0, the newest release on 2026-12-25. The kickoff did not check every gap below
 again, and could not read the engine's issues, so whether a gap or issue is
 still open rests on the packet's own check. The installed code does correct
 the plan in four places, found at the kickoff:
@@ -155,10 +189,13 @@ on a moving entity needs a larger view radius too.
   character: `run` sets it each time a player arrives on a map.
 - **Guards.** One refuses a pick-up that would give a second bag. One
   refuses a player's steps while bowled over or tripped.
-  Both use a module's simple guard (`ctx.guard`), which sees only the
-  action's name. The world-level guard (`ctx.world.intents.guard`) also
-  sees the action's details. A world-level guard checks the shape of a
-  player's data before using it and never throws.
+  The first names its action (`ctx.guard(PickUpIntent, check)`, new in
+  v1.4.0): it is asked only about that one, with details the engine has
+  checked. The second covers two actions and needs no details, so it is a
+  `ctx.guard(check)` that looks at the name. **No guard may throw:** the
+  engine then refuses the action with `guard_failed` and logs the error,
+  which holds players up for a fault of ours. The world-level guard
+  (`ctx.world.intents.guard`) gets unchecked data; prefer the named one.
 - **Saved data.** A component on the character, `run:progress`, holds nights
   opened, and best score and lamp per night (`modules/run/README.md`, "Saved
   progress"). Notices read join it in M4. The board is in the `run` module's
@@ -172,7 +209,12 @@ on a moving entity needs a larger view radius too.
   listeners named, a sound at a point goes to the players in every copy
   of the map, so each crew would hear all the other coaches. A sound
   played on an entity stays inside its own copy (read in the v1.3.0
-  source).
+  source). Since v1.4.0 a sound at a point can also name the copy
+  (`instance: instance.instanceKey`), which is the way for a sound that is the
+  same for the whole crew. The horn goes on naming its listeners, because each
+  of them hears it from a point of their own (`hornPoint`). It is the only
+  sound the game plays at a point from the server: the others are cued by
+  events, which stay in their copy.
 - **Notices without chat.** The instances and parties modules report "no
   room" and refused invitations only through the chat module, which is
   off. The `run` module refuses the full road at the gate itself (R30)
@@ -210,8 +252,8 @@ undocumented. Each has an issue at the top of M1 and a fallback.
 | Call | Used for | If it does not work as hoped |
 |------|----------|------------------------------|
 | Spawning and stepping an entity from a module, with the engine's pathfinder | The coach chain, the dogs | One entity for the whole coach. Dogs become stationary and bark, tripping anyone who passes within 1 tile |
-| Setting and clearing tiles on a running copy (open issue 17) | Gates, branches, bars, washouts | A placed entity that blocks, spawned and removed by the module |
-| Moving an entity to a tile from a module (open issue 17), and queueing a step for it | Bowled-over players, shooed sheep, sending the crew home | Being bowled over only holds the player in place. Shooed sheep are removed and spawn again at home |
+| Setting and clearing tiles on a running copy (issue 17, documented in v1.4.0) | Gates, branches, bars, washouts | A placed entity that blocks, spawned and removed by the module |
+| Moving an entity to a tile from a module (issue 17, documented in v1.4.0), and queueing a step for it | Bowled-over players, shooed sheep, sending the crew home | Being bowled over only holds the player in place. Shooed sheep are removed and spawn again at home |
 
 ### Found: a module can walk the chain (issue 2, 2026-12-25)
 
@@ -234,6 +276,10 @@ engine's public `Movement` component itself, in a system that runs after
 - **Players cannot enter its tiles** (R27): the engine refuses the step
   with `occupied`, both for the tile an entity stands on and the one it is
   stepping onto.
+
+The Game Studio confirmed the same way in a browser of its own (packet change
+of 2026-12-27): a system after `core:movement` writes each follower's step into
+the tile the one ahead is leaving. The module guide of v1.4.0 describes it too.
 
 Do not give the chain an engine path (`Movement.path`) or a `core:step`.
 Both refuse a tile that another entity is still leaving, so the chain would
@@ -288,6 +334,9 @@ machine with no network delay.
 - **Shooed sheep (R15): `putOn` with a slide** as well. Built in issue 34: it does not
   fight the npc module's wandering, which picks a new walk from the new tile, so the
   fallback in `milestones.md` is not needed. It must land within the NPC's leash (10).
+- **Queued steps** also work for the game's own entities, and guards apply to
+  them (module guide, v1.4.0). The packet change of 2026-12-27 calls them not yet
+  run on a player; `modules/shared/moves.test.ts` does run them on one.
 - **Sending a crew home (R23): `requestTransfer`** for each member, from
   their copy to the yard.
 
@@ -300,6 +349,13 @@ also set the player's `Movement.speedMs` to 10,000: the shaking was then
 under a fifth of a pixel. Give the old speed back *before* the guard lets go, or the
 first step takes 10 seconds. `knockDown` in the `coach` module does this.
 
+The packet change of 2026-12-27 names another way for the shaking: a part in
+the browser that holds the walking keys back. The game keeps the slow speed,
+which is built, measured and tested, and needs no listener on the page's keys
+beside the engine's own. The other half of that change is what `putOn` does:
+position and movement set in one tick, so the player never sees the blank
+screen of a change of map.
+
 ### Found: a player can act on the moving coach (issue 11, 2026-12-25)
 
 It works from the next tile, and the fallback of a reach of 2 tiles is not
@@ -311,13 +367,41 @@ tile. In the capture, in a real browser on one machine with no network
 delay, the key was pressed as the body came level, at 240 ms a tile, and
 both the throw and the clean swap worked. Real network delay is for M6.
 
+## Where the engine tracks these
+
+The gaps and problems below, by our issue and by the engine's own number, as
+the Flagstone Director gave them on 2026-12-27. They are numbers in the
+engine's private development repository, so they can't be looked up in the public
+one. The "engine issue" numbers elsewhere in this file (13, 16, 17, 35) are the
+public repository's. The numbers here have no `#`, so that GitHub does not link
+them to ours.
+
+| Ours | What | The engine's | State |
+|------|------|--------------|-------|
+| 91 | A far-off sound at full volume | bug 267 | to be fixed now |
+| 118 | The party window keeps the keys | bug 268 | to be fixed now |
+| 90 | A sound that carries 160 tiles | feature 288 | asked |
+| 86 | Two lights on one entity | feature 289 | asked |
+| 124 | A panel along an edge | feature 291 | asked |
+| 98 | A sound loop that follows an entity | 187 | known before |
+| 122 | Holding a player in place | 200 | known before |
+| 152 | Small names and floating lines | 236, and feature 276 | known before, and asked |
+| 102 | Refused invitations without chat | 186 | fixed after v1.4.0 |
+| 116 | The login page's title | 223 | fixed after v1.4.0 |
+| 117 | Levels and health in the crew list | 216, and 213 for its loot line | fixed after v1.4.0; the loot line is known |
+
+"Fixed after v1.4.0" is in no release yet, and none is decided. Our issues
+stay open and the stand-ins stay in place until a release has the fix. Where an
+entry below says "not asked yet" or that a request is on its way, this table is newer.
+
 ## Engine gaps
 
 Each has a stand-in inside the game; none is a patch to the engine.
 Engine bugs and missing features go to the flagstone-engine project as a
 message, with the plugin's engine-bug-report skill, never as an issue or
 comment on its repository. "Not asked yet" means the draft has not been
-sent; all of these are still missing on v1.3.0.
+sent; all of these are still missing on v1.4.0, except the guide in
+"Tile changes, entity moves and queued steps".
 
 ### No vehicles or multi-tile entities
 
@@ -333,15 +417,14 @@ sent; all of these are still missing on v1.3.0.
   movement component, honoured by walkability and the pathfinder, would
   replace that.
 
-### Tile changes, entity moves and queued steps are undocumented
+### Tile changes, entity moves and queued steps were undocumented
 
 - **Needed for:** gates and every road feature, bowl-over, M1.
 - **Stand-in in the game:** use the public calls and test them in M1.
 - **Tried here:** all three work (issues 3 and 4), with one limit: see
   "Holding a player in place shakes" below.
-- **Engine's answer:** tile changes and moving an entity work, and only
-  the guide is missing (2026-12-24, on v1.2.2; open issue 17). A queued
-  step for a player is unconfirmed: not asked yet.
+- **Engine's answer:** documented in v1.4.0, in the module guide's chapter
+  "Changing the world from a module" (issue 17, closed 2026-12-26).
 - **Message draft:** none for these calls; the next entry has one.
 
 ### Holding a player in place shakes
@@ -460,14 +543,18 @@ sent; all of these are still missing on v1.3.0.
 - **Message draft:** "audio: a sound that carries further than 100 tiles,
   with a choice of falloff".
 
-### No module call to walk an NPC to a tile (open issue 13)
+### No module call to walk an NPC past its leash (open issue 13)
 
 - **Needed for:** shooed sheep running off, a keeper walking to his gate,
   M3.
 - **Stand-in in the game:** the sheep is moved to its new tile; the
   keeper stays in his window and the gate opens after a wait.
-- **Engine's answer:** missing, confirmed 2026-12-24. Setting an NPC's
-  path works only within its leash, so a large leash can stand in.
+- **Engine's answer:** within its leash an NPC can be sent to a tile, with a
+  queued `core:moveTo` (module guide, v1.4.0). Tried here on 2026-12-27 on
+  v1.4.0: a sheep sent 5 tiles walked there, and wandered on from there after a
+  few seconds; one sent 14 tiles turned back once past its leash of 10. So a large
+  leash can stand in. The sheep still jump, because a shooed one must be off
+  the coach's path at once. The keeper may walk to his gate if M5 wants it.
 - **Message draft:** none new; issue 13 covers it.
 
 ### Module panels are hard to theme; default panels cannot be switched off (open issue 16)
@@ -505,11 +592,14 @@ sent; all of these are still missing on v1.3.0.
   `setLight` could take a list, each light with an offset from the entity,
   for a coach with two lamps or a cart with one at each end.
 
-### Scenario tests have no network delay
+### Scenario bots have no network delay
 
 - **Needed for:** tuning "beside the coach" and the hold times, M6.
-- **Stand-in in the game:** captures and playtests with real browsers.
-- **Engine's answer:** unconfirmed: not asked yet.
+- **Stand-in in the game:** captures and playtests with real browsers, on a dev
+  server that adds the delay. There are two ways (module guide, v1.4.0; the
+  time is the whole round trip): `npx flagstone dev --lag-ms 200` for everyone, and
+  `?lag=200` in the page's address for one browser, at most 2,000.
+- **Engine's answer:** nothing for the bots of a scenario test: not asked yet.
 - **Message draft:** "test: simulated latency for scenario bots". An
   option that delays each bot's intents and updates by a set time would
   let timing rules be tested without a browser.
@@ -543,10 +633,10 @@ sent; all of these are still missing on v1.3.0.
 
 ## Known engine problems
 
-The kickoff started on engine 1.3.0. Read this list before an engine
+The game started on engine 1.3.0. Read this list before an engine
 upgrade, and check each entry against the new version. A bug is written
-down here and not worked around; only a missing feature gets a stand-in. An entry gives the
-problem, the stand-in and where it is in the code, when to remove it, and
+down here and not worked around; only a missing feature gets a stand-in. An
+entry gives the problem, the stand-in and where it is in the code, when to remove it, and
 its issue here (label `engine`).
 
 - **A sound at an entity the browser cannot see plays at full volume** (v1.3.0,
@@ -570,5 +660,5 @@ its issue here (label `engine`).
   2026-12-25). The `parties` module draws both for each member even when `stats`
   is off, and none of its five settings hides them. No workaround. Issue 117.
 
-The engine's changelog lists no fix after v1.3.0 (read 2026-12-25). The limits the plan must work round are under
+v1.4.0 fixes none of them (checked 2026-12-27). The limits the plan must work round are under
 "Engine changes since the packet" and "Engine gaps".

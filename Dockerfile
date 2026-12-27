@@ -9,6 +9,8 @@ RUN npm ci --no-audit --no-fund \
 
 FROM node:26-slim
 ENV NODE_ENV=production
+# Gives the memory of password hashing back after logins (docs/deploy.md, "Memory after logins").
+ENV MALLOC_MMAP_THRESHOLD_=1048576
 WORKDIR /game
 COPY --from=build --chown=node:node /game /game
 RUN mkdir -p /game/data && chown node:node /game/data

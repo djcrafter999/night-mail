@@ -1,3 +1,4 @@
+import { PartyLeft } from '@flagstone-engine/parties/shared';
 import type { EntityId, MapId, z } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
 import { DIRECTION_OFFSETS, defineSystem, type MapInstance, PlayerControlled, Position, TransferFailedEvent } from '@flagstone-engine/sim';
@@ -31,6 +32,7 @@ export function crews(ctx: ServerContext<typeof runModule>, run: Pick<RunApi, 'c
   const coach = ctx.use('coach');
   const inventory = ctx.use('inventory');
   const instances = ctx.use('instances');
+  const parties = ctx.use('parties');
   /** The crew of each copy's coach, by its body: a new coach is a new run. */
   const lists = new WeakMap<MapInstance, { readonly body: EntityId; readonly crew: readonly CrewMember[] }>();
   /** Copies somebody has come to through the gate. */
@@ -68,6 +70,32 @@ export function crews(ctx: ServerContext<typeof runModule>, run: Pick<RunApi, 'c
       },
     }),
   );
+
+  /**
+   * R22: whoever logs back in on their crew's road is put in the party again.
+   *
+   * ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/158. The engine takes whoever logs out from their party
+   * at once. Remove when it keeps a member's place for a while. Here are the characters it took on each road. Whoever
+   * left by choice, or was put out, stays out.
+   */
+  const dropped = new WeakMap<MapInstance, Set<string>>();
+  const characterOf = (instance: MapInstance, entity: EntityId): string => instance.entities.get(entity, PlayerControlled)?.characterId ?? '';
+  ctx.on(PartyLeft, (instance, { entity, reason }) => {
+    if (reason !== 'logout' || !isPrivateRoad(instance)) return;
+    dropped.set(instance, (dropped.get(instance) ?? new Set()).add(characterOf(instance, entity as EntityId)));
+  });
+  // On entering and not on arriving: the browser is not on the map yet, so it opens no window for the invitation.
+  ctx.onPlayerEnter((instance, entity) => {
+    const away = dropped.get(instance);
+    if (away?.has(characterOf(instance, entity)) !== true) return;
+    const mates = ctx.players().map((player) => player.entity).filter((id) => id !== entity && world.instanceOf(id) === instance);
+    // The party that goes on, or else a mate left without one when it ended.
+    const leader =
+      mates.map((id) => parties.leader(id)).find((id) => id !== undefined && mates.includes(id)) ??
+      mates.find((id) => parties.partyOf(id) === undefined);
+    if (leader === undefined || !parties.invite(leader, entity).ok || !parties.answer(entity, leader, true).ok) return;
+    for (const id of [leader, entity]) away.delete(characterOf(instance, id));
+  });
 
   // Back in after the run was abandoned or the server restarted: the engine opens a new copy where they stood.
   ctx.onPlayerEnter((instance, entity) => {

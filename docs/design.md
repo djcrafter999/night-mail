@@ -370,7 +370,8 @@ which notices it has read.
   over, which costs only them) or drop a bag on the road (it is trampled,
   5 off). Neither can stop the coach. Only crew members are in the copy.
 - **Logging out mid-run.** See R22. Because a party is lost on logout,
-  the run keeps its own crew list from the start.
+  the run keeps its own crew list from the start, and puts a member who
+  logs back in during the run into the party again.
 - **Server restart mid-run.** Party copies are not saved, so the run is
   lost and the crew starts again from the yard. Unlocks and best scores
   are on the character and survive.

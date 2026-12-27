@@ -1,9 +1,43 @@
 # Night Mail: engine notes
 
-- **Targets:** Flagstone v1.3.0. Written on v1.2.2, checked against
-  v1.3.0 (repository head `263d7ca`) on 2026-12-25
-- **Installed:** v1.3.0, every engine package at exactly that version
+- **Targets:** Flagstone v1.4.0, checked on 2026-12-27 (release notes,
+  source and open issues; repository head `d047aae`). Written on v1.2.2
+- **Installed:** v1.4.0, every engine package at exactly that version
 - **Packet made:** 2026-12-23, Game Studio round 2026-12-v1.2.2-r10
+
+## What v1.4.0 changed for this game
+
+Upgraded from v1.3.0 on 2026-12-27. The game's code and content did not have
+to change, its tests pass as before, and a save made on v1.3.0 loads with
+nothing lost. There is no database migration.
+
+What matters here:
+
+- **Walkers in a crowd no longer wait for each other for good.** One that
+  stepped aside walks on after 10 steps at most, and one behind others looks
+  for another way after 10 seconds, or stops with `core:moveBlocked`. That
+  helps the yard's crowd, the sheep and the bots. The coach is not such a
+  walker: the module writes its steps.
+- **The module guide has a chapter on changing the world from a module**
+  (tiles, transfers, moving a module's entities, queued steps). It closes
+  engine issue 17 and says what "What M1 must prove" found.
+- **A guard can name its intent,** and then gets the checked data. A guard that
+  throws now refuses the intent and logs the error, instead of the error
+  getting out.
+- **A sound at a point can be kept in one copy of the map,** with `instance`.
+- **`MALLOC_MMAP_THRESHOLD_` is set** in the `Dockerfile` and in
+  `deploy/night-mail.service`, as the release asks of games made before it:
+  about 70 MB less memory after logins.
+
+Looked at, and of no use here yet: containers, `slots` and `replace` for bags,
+`savedStore`, `ctx.character`, `respawn: false`
+and levels for NPCs, command aliases,
+and what is new in modules the game does not have.
+
+**No gap or problem below is fixed.** The browser client, the renderer and the
+`parties`, `lighting` and `instances` modules have no code change since v1.3.0;
+the limits of `audio` and `inventory` were read again and stand. So "missing on
+v1.3.0" below holds for v1.4.0 too.
 
 ## What v1.3.0 changed for this game
 
@@ -26,8 +60,8 @@ Nothing was run.
 
 ## Engine changes since the packet
 
-None: the packet was checked against v1.3.0 and the game starts on v1.3.0,
-the newest release on 2026-12-25. The kickoff did not check every gap below
+For v1.4.0, see above. The packet was checked against v1.3.0 and the game
+started on v1.3.0, the newest release on 2026-12-25. The kickoff did not check every gap below
 again, and could not read the engine's issues, so whether a gap or issue is
 still open rests on the packet's own check. The installed code does correct
 the plan in four places, found at the kickoff:
@@ -209,8 +243,8 @@ undocumented. Each has an issue at the top of M1 and a fallback.
 | Call | Used for | If it does not work as hoped |
 |------|----------|------------------------------|
 | Spawning and stepping an entity from a module, with the engine's pathfinder | The coach chain, the dogs | One entity for the whole coach. Dogs become stationary and bark, tripping anyone who passes within 1 tile |
-| Setting and clearing tiles on a running copy (open issue 17) | Gates, branches, bars, washouts | A placed entity that blocks, spawned and removed by the module |
-| Moving an entity to a tile from a module (open issue 17), and queueing a step for it | Bowled-over players, shooed sheep, sending the crew home | Being bowled over only holds the player in place. Shooed sheep are removed and spawn again at home |
+| Setting and clearing tiles on a running copy (issue 17, documented in v1.4.0) | Gates, branches, bars, washouts | A placed entity that blocks, spawned and removed by the module |
+| Moving an entity to a tile from a module (issue 17, documented in v1.4.0), and queueing a step for it | Bowled-over players, shooed sheep, sending the crew home | Being bowled over only holds the player in place. Shooed sheep are removed and spawn again at home |
 
 ### Found: a module can walk the chain (issue 2, 2026-12-25)
 
@@ -316,7 +350,8 @@ Each has a stand-in inside the game; none is a patch to the engine.
 Engine bugs and missing features go to the flagstone-engine project as a
 message, with the plugin's engine-bug-report skill, never as an issue or
 comment on its repository. "Not asked yet" means the draft has not been
-sent; all of these are still missing on v1.3.0.
+sent; all of these are still missing on v1.4.0, except the guide in
+"Tile changes, entity moves and queued steps".
 
 ### No vehicles or multi-tile entities
 
@@ -332,15 +367,14 @@ sent; all of these are still missing on v1.3.0.
   movement component, honoured by walkability and the pathfinder, would
   replace that.
 
-### Tile changes, entity moves and queued steps are undocumented
+### Tile changes, entity moves and queued steps were undocumented
 
 - **Needed for:** gates and every road feature, bowl-over, M1.
 - **Stand-in in the game:** use the public calls and test them in M1.
 - **Tried here:** all three work (issues 3 and 4), with one limit: see
   "Holding a player in place shakes" below.
-- **Engine's answer:** tile changes and moving an entity work, and only
-  the guide is missing (2026-12-24, on v1.2.2; open issue 17). A queued
-  step for a player is unconfirmed: not asked yet.
+- **Engine's answer:** documented in v1.4.0, in the module guide's chapter
+  "Changing the world from a module" (issue 17, closed 2026-12-26).
 - **Message draft:** none for these calls; the next entry has one.
 
 ### Holding a player in place shakes
@@ -567,7 +601,7 @@ sent; all of these are still missing on v1.3.0.
 
 ## Known engine problems
 
-The kickoff started on engine 1.3.0. Read this list before an engine
+The game started on engine 1.3.0. Read this list before an engine
 upgrade, and check each entry against the new version. An entry gives the
 problem, the stand-in and where it is in the code, when to remove it, and
 its issue here (label `engine`).
@@ -583,5 +617,5 @@ its issue here (label `engine`).
   Escape does not leave it; a click on the map does. The docs name no setting
   for it. No workaround. Issue 118.
 
-The engine's changelog lists no fix after v1.3.0 (read 2026-12-25). The limits the plan must work round are under
+v1.4.0 fixes neither (checked 2026-12-27). The limits the plan must work round are under
 "Engine changes since the packet" and "Engine gaps".

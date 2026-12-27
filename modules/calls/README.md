@@ -77,7 +77,7 @@ as a line, road tile 0 at the left.
 | a red cross in a gap in the line | a washout, on nights with a swing bar: the way at the fork the coach must not take |
 | two blue rails over water | a bridge |
 | a glowing lamp | where the coach's leaders were at the last horn call (R24), on the loop if it went the other way |
-| a coloured dot with an initial | a crew member; the player's own has the heavier ring |
+| a coloured dot with an initial | a crew member; the player's own has the heavier ring. Mates who share an initial have two letters each, in a wider dot: "Wi" and "Wr" for Wilhelmina and Wren (`crew_labels.ts`) |
 
 - The coach's marker moves on `coach:hornBlown` and at no other time, for the whole crew,
   whether or not they were near enough to hear it. There is none before the first call.
@@ -87,7 +87,7 @@ as a line, road tile 0 at the left.
 - Whoever carries a mailbag has it on their dot, a little sack with the initial of its village, or
   with a red seal for an up bag. The bag itself, from `night-mail:bags`, is over their head for
   every crew member who can see them. Both come and go on the tick the bag does (`bag` in `StripCrew`).
-- Dots that would hide each other are spread a little to the sides.
+- Dots that would hide each other are spread a little to the sides, and stay on the strip.
 - `strip_server.ts` keeps two components on each player on the road, sent to
   that player only: `StripRoad` (the marks and the coach) and `StripCrew` (the
   dots). `strip_view.ts` draws them. The forks and bridges come from the map's

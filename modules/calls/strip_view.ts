@@ -17,18 +17,20 @@ export interface StripCall {
 
 /** What a player's route strip shows. */
 export interface RouteStrip extends Road {
-  readonly crew: readonly (Dot & { readonly self: boolean })[];
+  /** `label` is what stands on the dot. No two of a crew have the same. */
+  readonly crew: readonly (Dot & { readonly self: boolean; readonly label: string })[];
   readonly calls: readonly StripCall[];
 }
 
 /** A colour for each seat, told apart on the pale strip. Crews are 5 at most. */
 export const SEAT_COLORS = ['#1f5fbf', '#b3361f', '#1d7a4a', '#7a3a9c', '#8a5a00'] as const;
 
-/** Between the middles of two dots that would lie on each other, in pixels. */
-const DOT_GAP = 11;
-/** The same when one of the crew has a bag on their dot. */
-const DOT_GAP_WITH_BAGS = 18;
-const DOT = 15;
+/** The height of a dot, and its width with one letter and with two, in pixels. */
+const DOT = 17;
+const WIDE_DOT = 25;
+/** How far a bag reaches out from the right of its dot. */
+const BAG_REACH = 12;
+const widthOf = ({ label }: { readonly label: string }): number => (label.length > 1 ? WIDE_DOT : DOT);
 
 const INK = '#1c1a16';
 const PAPER = '#f1ead6';
@@ -50,27 +52,44 @@ const WIDE = 750;
 /** The calls hang under the strip, in rows of this height. The first is clear of the docks at the top. */
 const CALL_ROW = 20;
 
+/** The room a dot takes to the left and right of its middle, in pixels. */
+interface Room {
+  readonly left: number;
+  readonly right: number;
+}
+
 /**
- * Spreads dots that would lie on each other along the strip, each `gap` from
- * the next, about the middle of where they are. Given and returned in the
- * same order.
+ * Spreads dots that would lie on each other along the strip, side by side
+ * about the middle of where they are, and all between `min` and `max`. `room`
+ * is what each takes, or a width that all have. Returns the middles, in the
+ * order the dots were given.
  */
-export function spread(at: readonly number[], gap: number): number[] {
-  const groups: { members: number[]; middle: number }[] = [];
+export function spread(at: readonly number[], room: number | readonly Room[], min = -Infinity, max = Infinity): number[] {
+  const roomOf = (i: number): Room => (typeof room === 'number' ? { left: room / 2, right: room / 2 } : (room[i] as Room));
+  /** Dots side by side: where the first begins and the last ends, and the middle of each from there. */
+  const sideBySide = (members: readonly number[]) => {
+    let width = 0;
+    const middles = members.map((m) => {
+      const { left, right } = roomOf(m);
+      width += left + right;
+      return width - right;
+    });
+    const wanted = members.reduce((sum, m, n) => sum + (at[m] as number) - (middles[n] as number), 0) / members.length;
+    const start = Math.max(min, Math.min(max - width, wanted));
+    return { members, middles, start, end: start + width };
+  };
+  const groups: ReturnType<typeof sideBySide>[] = [];
   for (const i of at.map((_, i) => i).sort((a, b) => (at[a] as number) - (at[b] as number) || a - b)) {
-    let group = { members: [i], middle: at[i] as number };
+    let group = sideBySide([i]);
     // Joining two groups can push the result into the one before.
-    for (let last = groups.at(-1); last !== undefined; last = groups.at(-1)) {
-      const reach = ((last.members.length + group.members.length) / 2) * gap;
-      if (group.middle - last.middle >= reach) break;
-      const members = [...last.members, ...group.members];
-      group = { members, middle: members.reduce((sum, m) => sum + (at[m] as number), 0) / members.length };
+    for (let last = groups.at(-1); last !== undefined && group.start < last.end; last = groups.at(-1)) {
+      group = sideBySide([...last.members, ...group.members]);
       groups.pop();
     }
     groups.push(group);
   }
   const out = [...at];
-  for (const { members, middle } of groups) members.forEach((m, n) => (out[m] = middle + (n - (members.length - 1) / 2) * gap));
+  for (const { members, middles, start } of groups) members.forEach((m, n) => (out[m] = start + (middles[n] as number)));
   return out;
 }
 
@@ -162,22 +181,23 @@ function drawCoach(at: number, otherWay: boolean, x: (roadTile: number) => numbe
 /** A little sack on the shoulder of a dot: with the initial of its village, or the red seal of an up bag. */
 function drawBag(bag: string): HTMLElement {
   const sack = piece(
-    'left:7px;top:6px;width:13px;height:13px;box-sizing:border-box;border-radius:3px 3px 5px 5px;background:#e6c98f;' +
-      `border:1px solid ${INK};color:${INK};text-align:center;font-size:10px;line-height:11px;font-weight:800`,
+    `right:${-1 - BAG_REACH}px;top:5px;width:15px;height:15px;box-sizing:border-box;border-radius:3px 3px 5px 5px;background:#e6c98f;` +
+      `border:1px solid ${INK};color:${INK};text-align:center;font-size:12px;line-height:13px;font-weight:800`,
     bag === 'up' ? '' : (bag[0]?.toUpperCase() ?? '?'),
   );
-  if (bag === 'up') sack.append(piece('left:3px;top:3px;width:5px;height:5px;border-radius:50%;background:#c8322b'));
+  if (bag === 'up') sack.append(piece('left:4px;top:4px;width:5px;height:5px;border-radius:50%;background:#c8322b'));
   sack.dataset['bag'] = bag;
   return sack;
 }
 
 function drawDot({ name, seat, self }: RouteStrip['crew'][number]): HTMLElement {
   const dot = piece(
-    `width:${DOT}px;height:${DOT}px;box-sizing:border-box;border-radius:50%;background:${SEAT_COLORS[seat % SEAT_COLORS.length]};color:#fff;` +
-      `border:1px solid ${PAPER};box-shadow:0 0 0 ${self ? 2 : 1}px ${INK};text-align:center;font-size:10px;line-height:${DOT - 2}px;font-weight:700;` +
+    `height:${DOT}px;box-sizing:border-box;border-radius:${DOT / 2}px;background:${SEAT_COLORS[seat % SEAT_COLORS.length]};color:#fff;` +
+      `border:1px solid ${PAPER};box-shadow:0 0 0 ${self ? 2 : 1}px ${INK};text-align:center;font-size:12px;line-height:${DOT - 2}px;font-weight:700;` +
       'transition:left .5s linear,top .2s linear',
-    [...name][0]?.toUpperCase() ?? '?',
   );
+  // The label, which changes when somebody with the same initial comes or goes.
+  dot.append(document.createElement('span'));
   dot.dataset['crew'] = name;
   return dot;
 }
@@ -224,13 +244,19 @@ export class StripPanel {
         this.dots.delete(entity);
         this.bags.delete(entity);
       }
-    const lefts = spread(crew.map((c) => x(c.roadTile)), crew.some((c) => c.bag !== null) ? DOT_GAP_WITH_BAGS : DOT_GAP);
+    const room = crew.map((c) => ({ left: widthOf(c) / 2, right: widthOf(c) / 2 + (c.bag === null ? 0 : BAG_REACH) }));
+    const middles = spread(crew.map((c) => x(c.roadTile)), room, 0, width);
     crew.forEach((member, i) => {
       let dot = this.dots.get(member.entity);
       if (dot === undefined) {
         dot = drawDot(member);
         this.dots.set(member.entity, dot);
         this.element.append(dot);
+      }
+      if (dot.dataset['label'] !== member.label) {
+        (dot.firstElementChild as HTMLElement).textContent = member.label;
+        dot.dataset['label'] = member.label;
+        dot.style.width = `${widthOf(member)}px`;
       }
       const carried = this.bags.get(member.entity);
       if ((carried?.bag ?? null) !== member.bag) {
@@ -242,7 +268,7 @@ export class StripPanel {
           this.bags.set(member.entity, { bag: member.bag, sack });
         }
       }
-      dot.style.left = `${Math.round((lefts[i] as number) - DOT / 2)}px`;
+      dot.style.left = `${Math.round((middles[i] as number) - widthOf(member) / 2)}px`;
       dot.style.top = `${(member.otherWay ? OTHER_WAY_Y : LINE_Y) - Math.floor(DOT / 2)}px`;
       // The player is in front of the rest.
       dot.style.zIndex = member.self ? '2' : '1';

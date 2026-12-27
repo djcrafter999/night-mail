@@ -310,6 +310,30 @@ tile. In the capture, in a real browser on one machine with no network
 delay, the key was pressed as the body came level, at 240 ms a tile, and
 both the throw and the clean swap worked. Real network delay is for M6.
 
+## Where the engine tracks these
+
+The gaps and problems below, by our issue and by the engine's own number, as
+the Flagstone Director gave them on 2026-12-27. The numbers have no `#`, so that
+GitHub does not link the engine's to ours.
+
+| Ours | What | The engine's | State |
+|------|------|--------------|-------|
+| 91 | A far-off sound at full volume | bug 267 | to be fixed now |
+| 118 | The party window keeps the keys | bug 268 | to be fixed now |
+| 90 | A sound that carries 160 tiles | feature 288 | asked |
+| 86 | Two lights on one entity | feature 289 | asked |
+| 124 | A panel along an edge | feature 291 | asked |
+| 98 | A sound loop that follows an entity | 187 | known before |
+| 122 | Holding a player in place | 200 | known before |
+| 152 | Small names and floating lines | 236, and feature 276 | known before, and asked |
+| 102 | Refused invitations without chat | 186 | fixed after v1.4.0 |
+| 116 | The login page's title | 223 | fixed after v1.4.0 |
+| 117 | Levels and health in the crew list | 216, and 213 for its loot line | fixed after v1.4.0; the loot line is known |
+
+"Fixed after v1.4.0" is in no release yet, and none is decided. Our issues
+stay open and the stand-ins stay in place until a release has the fix. Where an
+entry below says "not asked yet" or that a request is on its way, this table is newer.
+
 ## Engine gaps
 
 Each has a stand-in inside the game; none is a patch to the engine.

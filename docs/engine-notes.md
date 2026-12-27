@@ -189,10 +189,13 @@ on a moving entity needs a larger view radius too.
   character: `run` sets it each time a player arrives on a map.
 - **Guards.** One refuses a pick-up that would give a second bag. One
   refuses a player's steps while bowled over or tripped.
-  Both use a module's simple guard (`ctx.guard`), which sees only the
-  action's name. The world-level guard (`ctx.world.intents.guard`) also
-  sees the action's details. A world-level guard checks the shape of a
-  player's data before using it and never throws.
+  The first names its action (`ctx.guard(PickUpIntent, check)`, new in
+  v1.4.0): it is asked only about that one, with details the engine has
+  checked. The second covers two actions and needs no details, so it is a
+  `ctx.guard(check)` that looks at the name. **No guard may throw:** the
+  engine then refuses the action with `guard_failed` and logs the error,
+  which holds players up for a fault of ours. The world-level guard
+  (`ctx.world.intents.guard`) gets unchecked data; prefer the named one.
 - **Saved data.** A component on the character, `run:progress`, holds nights
   opened, and best score and lamp per night (`modules/run/README.md`, "Saved
   progress"). Notices read join it in M4. The board is in the `run` module's
@@ -206,7 +209,12 @@ on a moving entity needs a larger view radius too.
   listeners named, a sound at a point goes to the players in every copy
   of the map, so each crew would hear all the other coaches. A sound
   played on an entity stays inside its own copy (read in the v1.3.0
-  source).
+  source). Since v1.4.0 a sound at a point can also name the copy
+  (`instance: instance.instanceKey`), which is the way for a sound that is the
+  same for the whole crew. The horn goes on naming its listeners, because each
+  of them hears it from a point of their own (`hornPoint`). It is the only
+  sound the game plays at a point from the server: the others are cued by
+  events, which stay in their copy.
 - **Notices without chat.** The instances and parties modules report "no
   room" and refused invitations only through the chat module, which is
   off. The `run` module refuses the full road at the gate itself (R30)
@@ -268,6 +276,10 @@ engine's public `Movement` component itself, in a system that runs after
   with `occupied`, both for the tile an entity stands on and the one it is
   stepping onto.
 
+The Game Studio confirmed the same way in a browser of its own (packet change
+of 2026-12-27): a system after `core:movement` writes each follower's step into
+the tile the one ahead is leaving. The module guide of v1.4.0 describes it too.
+
 Do not give the chain an engine path (`Movement.path`) or a `core:step`.
 Both refuse a tile that another entity is still leaving, so the chain would
 come apart, both multiply by the ground's cost, so the road would speed the
@@ -321,6 +333,9 @@ machine with no network delay.
 - **Shooed sheep (R15): `putOn` with a slide** as well. Built in issue 34: it does not
   fight the npc module's wandering, which picks a new walk from the new tile, so the
   fallback in `milestones.md` is not needed. It must land within the NPC's leash (10).
+- **Queued steps** also work for the game's own entities, and guards apply to
+  them (module guide, v1.4.0). The packet change of 2026-12-27 calls them not yet
+  run on a player; `modules/shared/moves.test.ts` does run them on one.
 - **Sending a crew home (R23): `requestTransfer`** for each member, from
   their copy to the yard.
 
@@ -332,6 +347,13 @@ pixels all the time (measured). For the 2 seconds of R6 and the 1.5 of R16,
 also set the player's `Movement.speedMs` to 10,000: the shaking was then
 under a fifth of a pixel. Give the old speed back *before* the guard lets go, or the
 first step takes 10 seconds. `knockDown` in the `coach` module does this.
+
+The packet change of 2026-12-27 names another way for the shaking: a part in
+the browser that holds the walking keys back. The game keeps the slow speed,
+which is built, measured and tested, and needs no listener on the page's keys
+beside the engine's own. The other half of that change is what `putOn` does:
+position and movement set in one tick, so the player never sees the blank
+screen of a change of map.
 
 ### Found: a player can act on the moving coach (issue 11, 2026-12-25)
 
@@ -347,8 +369,11 @@ both the throw and the clean swap worked. Real network delay is for M6.
 ## Where the engine tracks these
 
 The gaps and problems below, by our issue and by the engine's own number, as
-the Flagstone Director gave them on 2026-12-27. The numbers have no `#`, so that
-GitHub does not link the engine's to ours.
+the Flagstone Director gave them on 2026-12-27. They are numbers in the
+engine's private development repository, so they can't be looked up in the public
+one. The "engine issue" numbers elsewhere in this file (13, 16, 17, 35) are the
+public repository's. The numbers here have no `#`, so that GitHub does not link
+them to ours.
 
 | Ours | What | The engine's | State |
 |------|------|--------------|-------|
@@ -510,14 +535,18 @@ sent; all of these are still missing on v1.4.0, except the guide in
 - **Message draft:** "audio: a sound that carries further than 100 tiles,
   with a choice of falloff".
 
-### No module call to walk an NPC to a tile (open issue 13)
+### No module call to walk an NPC past its leash (open issue 13)
 
 - **Needed for:** shooed sheep running off, a keeper walking to his gate,
   M3.
 - **Stand-in in the game:** the sheep is moved to its new tile; the
   keeper stays in his window and the gate opens after a wait.
-- **Engine's answer:** missing, confirmed 2026-12-24. Setting an NPC's
-  path works only within its leash, so a large leash can stand in.
+- **Engine's answer:** within its leash an NPC can be sent to a tile, with a
+  queued `core:moveTo` (module guide, v1.4.0). Tried here on 2026-12-27 on
+  v1.4.0: a sheep sent 5 tiles walked there, and wandered on from there after a
+  few seconds; one sent 14 tiles turned back once past its leash of 10. So a large
+  leash can stand in. The sheep still jump, because a shooed one must be off
+  the coach's path at once. The keeper may walk to his gate if M5 wants it.
 - **Message draft:** none new; issue 13 covers it.
 
 ### Module panels are hard to theme; default panels cannot be switched off (open issue 16)
@@ -555,11 +584,14 @@ sent; all of these are still missing on v1.4.0, except the guide in
   `setLight` could take a list, each light with an offset from the entity,
   for a coach with two lamps or a cart with one at each end.
 
-### Scenario tests have no network delay
+### Scenario bots have no network delay
 
 - **Needed for:** tuning "beside the coach" and the hold times, M6.
-- **Stand-in in the game:** captures and playtests with real browsers.
-- **Engine's answer:** unconfirmed: not asked yet.
+- **Stand-in in the game:** captures and playtests with real browsers, on a dev
+  server that adds the delay. There are two ways (module guide, v1.4.0; the
+  time is the whole round trip): `npx flagstone dev --lag-ms 200` for everyone, and
+  `?lag=200` in the page's address for one browser, at most 2,000.
+- **Engine's answer:** nothing for the bots of a scenario test: not asked yet.
 - **Message draft:** "test: simulated latency for scenario bots". An
   option that delays each bot's intents and updates by a set time would
   let timing rules be tested without a browser.

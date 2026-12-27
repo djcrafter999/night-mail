@@ -7,6 +7,7 @@ import { ARRIVAL, BRANCHES, office, PATH, type Point, tollBar } from '../map-scr
 import { YARD_START } from '../map-scripts/yard.ts';
 import { calls } from '../modules/calls/client.ts';
 import type {} from '../modules/calls/shared.ts';
+import { crewLabels } from '../modules/calls/crew_labels.ts';
 import { spread } from '../modules/calls/strip_view.ts';
 import { coach } from '../modules/coach/client.ts';
 import { roadworks } from '../modules/roadworks/client.ts';
@@ -161,4 +162,44 @@ test('dots that would lie on each other are spread about their middle, in the or
   // Spreading two reaches a third.
   expect(spread([100, 100, 112], 10)).toEqual([94, 104, 114]);
   expect(spread([], 10)).toEqual([]);
+});
+
+test('dots near an end of the strip are spread within it', () => {
+  expect(spread([2, 2, 2], 10, 0, 100)).toEqual([5, 15, 25]);
+  expect(spread([99, 100], 10, 0, 100)).toEqual([85, 95]);
+  // The one with a bag takes more room on its right.
+  expect(spread([50, 50, 50], [{ left: 5, right: 5 }, { left: 5, right: 11 }, { left: 5, right: 5 }])).toEqual([38, 48, 64]);
+  expect(spread([50], 10, 0, 100)).toEqual([50]);
+});
+
+scenario('two of a crew with the same initial have two different labels on the strip, and one letter again when alone with it', async (t) => {
+  const world = await t.startGame(game);
+  const [wilhelmina, wren, robin] = (await crewOf(world, 'Wilhelmina', 'Wren', 'Robin')) as [Bot, Bot, Bot];
+  for (const [i, bot] of [wilhelmina, wren, robin].entries()) await put(world, bot, [ARRIVAL[0] + i, ARRIVAL[1]]);
+  await world.advance({ ticks: 10 });
+  const labels = () => stripOf(world, robin)()?.crew.map((c) => [c.name, c.label]);
+  expect(labels()).toEqual([
+    ['Wilhelmina', 'Wi'],
+    ['Wren', 'Wr'],
+    ['Robin', 'R'],
+  ]);
+  wilhelmina.close();
+  await world.advance({ ticks: 30 });
+  expect(labels()).toEqual([
+    ['Wren', 'W'],
+    ['Robin', 'R'],
+  ]);
+});
+
+test('no two of a crew have the same label, however alike their names are', () => {
+  expect(crewLabels(['alice', 'bob'])).toEqual(['A', 'B']);
+  expect(crewLabels(['Alice', 'alina', 'Arthur'])).toEqual(['Ac', 'An', 'Ar']);
+  expect(crewLabels(['player_1', 'player_2'])).toEqual(['P1', 'P2']);
+  expect(crewLabels(['Wren', 'Wrenna'])).toEqual(['Wr', 'Wn']);
+  expect(crewLabels(['W', 'Wren'])).toEqual(['W1', 'Wr']);
+  for (const crew of [['aa', 'aaa', 'aaaa', 'a', 'a_a'], ['_', '__', '___'], ['ab', 'abc', 'acb', 'abcb', 'acbc']]) {
+    const labels = crewLabels(crew);
+    expect(new Set(labels).size, labels.join()).toBe(crew.length);
+    expect(Math.max(...labels.map((l) => l.length))).toBeLessThanOrEqual(2);
+  }
 });

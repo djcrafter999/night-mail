@@ -4,6 +4,7 @@ import { roadOf } from '../coach/path.ts';
 import { floatOverhead } from '../shared/overhead.ts';
 import { Barks, type Said, stripText } from './barks.ts';
 import { BAG_ICON, type Carrier, CarrierIcons } from './carrier_icons.ts';
+import { crewLabels } from './crew_labels.ts';
 import { Barked, Called, CallIntent, callsModule, StripCrew, StripRoad } from './shared.ts';
 import { type RouteStrip, STRIP_BOTTOM, type StripCall, StripPanel } from './strip_view.ts';
 
@@ -205,7 +206,9 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
     const road = me?.get(StripRoad);
     // The components stay on a player who goes back to the yard.
     if (road === undefined || roadOf(ctx.map()?.properties) === undefined) return undefined;
-    const crew = (me?.get(StripCrew)?.dots ?? []).map((dot) => ({ ...dot, self: dot.entity === self }));
+    const dots = me?.get(StripCrew)?.dots ?? [];
+    const labels = crewLabels(dots.map((dot) => dot.name));
+    const crew = dots.map((dot, i) => ({ ...dot, self: dot.entity === self, label: labels[i] as string }));
     const showing = calls.showing(ctx.clock()).map(({ entity, text, follows, ...call }): StripCall => {
       const { roadTile, otherWay } = (follows ? crew.find((c) => c.entity === entity) : undefined) ?? call;
       return { entity, text, follows, roadTile, otherWay };

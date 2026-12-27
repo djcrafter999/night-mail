@@ -369,8 +369,11 @@ both the throw and the clean swap worked. Real network delay is for M6.
 ## Where the engine tracks these
 
 The gaps and problems below, by our issue and by the engine's own number, as
-the Flagstone Director gave them on 2026-12-27. The numbers have no `#`, so that
-GitHub does not link the engine's to ours.
+the Flagstone Director gave them on 2026-12-27. They are numbers in the
+engine's private development repository, so they can't be looked up in the public
+one. The "engine issue" numbers elsewhere in this file (13, 16, 17, 35) are the
+public repository's. The numbers here have no `#`, so that GitHub does not link
+them to ours.
 
 | Ours | What | The engine's | State |
 |------|------|--------------|-------|

@@ -120,11 +120,47 @@ scenario('R22: a member who logs out mid-run stays in the crew, and is back on t
   const again = await world.bot('bob');
   expect(copyOf(world, again)).toBe(road);
   expect(names(road)).toEqual(['alice', 'bob']);
+  // Only the two of them were in it, so it ended when he went. He is back in it too.
+  expect(world.server.modules.use('parties').together(alice.self().id as EntityId, again.self().id as EntityId)).toBe(true);
   await world.advance({ seconds: 45 });
   const result = eventsOf(alice, 'run:ended');
   expect(result).toHaveLength(1);
   expect(eventsOf(again, 'run:ended')).toEqual(result);
   expect(told(again)).toEqual([]);
+});
+
+scenario('R22: a member who logs back in mid-run is in the party again, whoever else logged out', async (t) => {
+  const world = await t.startGame(game);
+  const { coachLeaves, clearGate, logOut } = tools(world);
+  const parties = world.server.modules.use('parties');
+  const id = (bot: Bot) => bot.self().id as EntityId;
+  const [alice, bob, carol] = (await crewOf(world, 'alice', 'bob', 'carol')) as [Bot, Bot, Bot];
+  await throughGate(alice, bob, carol);
+  const road = copyOf(world, alice);
+  clearGate(road);
+  await coachLeaves(road);
+  await world.advance({ seconds: 1 });
+
+  // The party goes on without one of three.
+  await logOut(carol);
+  const carolAgain = await world.bot('carol');
+  expect(parties.members(id(alice))).toEqual([id(alice), id(bob), id(carolAgain)]);
+  // The leader goes: the next in line leads, and still does when the leader is back.
+  await logOut(alice);
+  const aliceAgain = await world.bot('alice');
+  expect(parties.members(id(aliceAgain))).toEqual([id(bob), id(carolAgain), id(aliceAgain)]);
+  // Two go, which ends the party: each finds it again.
+  await logOut(bob);
+  await logOut(carolAgain);
+  expect(parties.partyOf(id(aliceAgain))).toBeUndefined();
+  const [bobBack, carolBack] = [await world.bot('bob'), await world.bot('carol')];
+  expect(parties.members(id(aliceAgain))).toEqual([id(aliceAgain), id(bobBack), id(carolBack)]);
+  expect(copyOf(world, carolBack)).toBe(road);
+
+  // Whoever left by choice stays out.
+  expect(await bobBack.intent('parties:leave', {})).toEqual({ ok: true });
+  await logOut(bobBack);
+  expect(parties.partyOf(id(await world.bot('bob')))).toBeUndefined();
 });
 
 scenario('R22: a member who was away when the coach stopped gets the result on coming back', async (t) => {

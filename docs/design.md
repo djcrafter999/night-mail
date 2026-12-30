@@ -139,6 +139,9 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
 - **R15 Sheep.** A sheep on the coach's path blocks it. A player within 1
   tile who presses the action key shoos it: it bolts to a free tile at
   least 4 tiles from the road on its home side, and wanders back in time.
+  A sheep does not step onto the coach's path while the lead horses are
+  within 6 tiles. One that is there already stays until it is shooed or
+  wanders off.
 - **R16 The dog.** Biscuit guards the lane to Hobb's End post office (and
   a second dog, Crumb, guards Dunmere's on night 5 and Dealer's Choice).
   The dog chases the nearest bag carrier within 8 tiles at 180 ms a tile,
@@ -373,7 +376,8 @@ which notices it has read.
   over, which costs only them) or drop a bag on the road (it is trampled,
   5 off). Neither can stop the coach. Only crew members are in the copy.
 - **Logging out mid-run.** See R22. Because a party is lost on logout,
-  the run keeps its own crew list from the start.
+  the run keeps its own crew list from the start, and puts a member who
+  logs back in during the run into the party again.
 - **Server restart mid-run.** Party copies are not saved, so the run is
   lost and the crew starts again from the yard. Unlocks and best scores
   are on the character and survive.

@@ -131,11 +131,11 @@ the late-night part of R28. Notices `night-mail:notice_1` to
 
 **Done when.**
 
-- [ ] Scenario tests cover R17 and R18, including a lamp that goes out
+- [x] Scenario tests cover R17 and R18, including a lamp that goes out
   before the coach arrives.
-- [ ] Bot crews finish every card, and a crew that leaves the swing bar
+- [x] Bot crews finish every card, and a crew that leaves the swing bar
   alone on night 3 is stopped at the washout.
-- [ ] Twenty Dealer's Choice runs with different seeds each produce a
+- [x] Twenty Dealer's Choice runs with different seeds each produce a
   road a bot crew can finish.
 - [x] The board shows ten rows per night and class after eleven runs, and
   survives a restart.

@@ -9,7 +9,8 @@ its license. Add a line whenever you import something.
 | Countryside tiles | `tilesets/countryside.png` | Original, drawn by `art-scripts/countryside.mjs` in this repository | Same as this repository |
 | Village, office, lodge, quay and inn yard tiles | `tilesets/village.png` | Original, drawn by `art-scripts/village.mjs` in this repository | Same as this repository |
 | Road feature tiles: gate, branch, swing bar, washout | `tilesets/road_features.png` | Original, drawn by `art-scripts/road_features.mjs` in this repository | Same as this repository |
-| Placeholder mailbags, counter bell and shut card | `sprites/bags.png`, `sprites/bag_lying.png` | Original, drawn by `art-scripts/bags.mjs` in this repository | Same as this repository |
+| Mailbags, counter bell and shut card | `sprites/bags.png`, `sprites/bag_lying.png` | Original, drawn by `art-scripts/bags.mjs` in this repository | Same as this repository |
+| Hold ring, dizzy stars, call icons, night lamps, silver horn and route strip marks | `sprites/marks.png`, `sprites/hold_ring.png` | Original, drawn by `art-scripts/marks.mjs` in this repository | Same as this repository |
 | Roadside mail post | `sprites/mail_post.png` | Original, drawn by `art-scripts/mail_post.mjs` in this repository | Same as this repository |
 | Bridge lamp | `sprites/bridge_lamp.png` | Original, drawn by `art-scripts/bridge_lamp.mjs` in this repository | Same as this repository |
 | Village sign | `sprites/village_sign.png` | Original, drawn by `art-scripts/village_sign.mjs` in this repository | Same as this repository |

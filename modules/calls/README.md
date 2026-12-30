@@ -72,11 +72,11 @@ as a line, road tile 0 at the left.
 
 | Mark | Is |
 |------|----|
-| a thick black stretch with a name over it | a village, from its near sign to its far one |
-| a bar across the line, its name under it | a toll gate: red while closed, striped amber once the bell has rung, and only its two green posts while open. A night without gates has none |
-| a loop under the line | the other way at a fork, which the coach's path does not take |
-| a red cross in a gap in the line | a washout, on nights with a swing bar: the way at the fork the coach must not take |
-| two blue rails over water | a bridge |
+| a thick black stretch with a house on it and a name over it | a village, from its near sign to its far one |
+| a toll bar, its name under it | a toll gate: the red pole lies across while closed, is amber and half-way up once the bell has rung, and is green and on end while open. A night without gates has none |
+| a loop under the line, with a signpost where it leaves | the other way at a fork, which the coach's path does not take |
+| a red cross on the line | a washout, on nights with a swing bar: the way at the fork the coach must not take |
+| a little bridge over water | a bridge |
 | a glowing lamp | where the coach's leaders were at the last horn call (R24), on the loop if it went the other way |
 | a coloured dot with an initial | a crew member; the player's own has the heavier ring. Mates who share an initial have two letters each, in a wider dot: "Wi" and "Wr" for Wilhelmina and Wren (`crew_labels.ts`) |
 
@@ -88,6 +88,9 @@ as a line, road tile 0 at the left.
 - Whoever carries a mailbag has it on their dot, a little sack with the initial of its village, or
   with a red seal for an up bag. The bag itself, from `night-mail:bags`, is over their head for
   every crew member who can see them. Both come and go on the tick the bag does (`bag` in `StripCrew`).
+- The marks and the call icons are frames of `night-mail:marks`, drawn by `art-scripts/marks.mjs` and shown
+  at half size, one drawn pixel to a pixel of the page. None of the road's own is wider than 11 px, because on a
+  phone some stand 12 px apart. The colours of the ropes on the bags only help: the initial tells them apart.
 - Dots that would hide each other are spread a little to the sides, and stay on the strip.
 - `strip_server.ts` keeps two components on each player on the road, sent to
   that player only: `StripRoad` (the marks and the coach) and `StripCrew` (the
@@ -118,6 +121,8 @@ shows on the strip.
   stretch of road or its post office counter.
 - The nearest is within 20 tiles (`callReach`), as the crow flies. With nothing that near,
   the call shows where the caller stands.
+- Each call has an icon beside its words, the animation of `night-mail:marks` with the name of the call's file.
+  A new call needs one, or it shows a star.
 - It shows over the caller for 4 seconds (`callOverMs`), on black, and on the strip of
   everyone on that copy of the road for 6 (`callStripMs`). A caller's new call takes the
   place of the one before.

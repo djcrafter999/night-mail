@@ -2,7 +2,8 @@ import { defineClient, type EffectFrame } from '@flagstone-engine/client';
 import { Name } from '@flagstone-engine/sim';
 import { roadOf } from '../coach/path.ts';
 import { floatOverhead } from '../shared/overhead.ts';
-import { Barks, type Said, stripText } from './barks.ts';
+import { IN_TEXT, MARK, mark } from '../shared/marks.ts';
+import { Barks, pictureOf, type Said, stripText } from './barks.ts';
 import { BAG_ICON, type Carrier, CarrierIcons } from './carrier_icons.ts';
 import { crewLabels } from './crew_labels.ts';
 import { Barked, Called, CallIntent, callsModule, StripCrew, StripRoad } from './shared.ts';
@@ -109,8 +110,8 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
   const calls = new Barks<StripCall & Said>();
   ctx.on(Called, (e) => {
     const { entity, name, text, roadTile, otherWay, follows } = e;
-    barks.say({ entity, name, text, ms: e.overMs, shout: true }, ctx.clock());
-    calls.say({ entity, name, text: stripText(e), roadTile, otherWay, follows, ms: e.stripMs }, ctx.clock());
+    barks.say({ entity, name, text, ms: e.overMs, shout: true, call: e.call }, ctx.clock());
+    calls.say({ entity, name, text: stripText(e), roadTile, otherWay, follows, call: e.call, ms: e.stripMs }, ctx.clock());
   });
   ctx.onMapEnter(() => {
     barks.clear();
@@ -163,7 +164,7 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
     const windows = now.length === 0 ? [] : openWindows(layer);
     const self = ctx.self();
     const me = self === null ? undefined : ctx.where(self);
-    for (const { entity, name, text, shout } of now) {
+    for (const { entity, name, text, shout, call } of now) {
       let bubble = shown.get(entity);
       if (bubble === undefined) {
         bubble = document.createElement('div');
@@ -177,7 +178,11 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
       // The guard has no name on the map, because he is part of the coach.
       const named = ctx.entity(entity)?.get(Name) !== undefined;
       const line = named || name === '' ? text : `${name}: ${text}`;
-      if (bubble.textContent !== line) bubble.textContent = line;
+      if (bubble.textContent !== line || bubble.dataset['call'] !== call) {
+        bubble.replaceChildren(...(call === undefined ? [] : [mark(ctx, pictureOf(call), IN_TEXT)]), line);
+        if (call === undefined) delete bubble.dataset['call'];
+        else bubble.dataset['call'] = call;
+      }
       const x = ((at.x + 0.5) * tileSize - originX) * zoom;
       const topOf = (y: number): number => (y * tileSize - originY) * zoom;
       const height = bubble.offsetHeight;
@@ -212,9 +217,9 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
     const dots = me?.get(StripCrew)?.dots ?? [];
     const labels = crewLabels(dots.map((dot) => dot.name));
     const crew = dots.map((dot, i) => ({ ...dot, self: dot.entity === self, label: labels[i] as string }));
-    const showing = calls.showing(ctx.clock()).map(({ entity, text, follows, ...call }): StripCall => {
+    const showing = calls.showing(ctx.clock()).map(({ entity, text, call: id, follows, ...call }): StripCall => {
       const { roadTile, otherWay } = (follows ? crew.find((c) => c.entity === entity) : undefined) ?? call;
-      return { entity, text, follows, roadTile, otherWay };
+      return { entity, text, call: id, follows, roadTile, otherWay };
     });
     return { ...road, crew, calls: showing };
   };
@@ -223,7 +228,10 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
     title: 'The road',
     hud: true,
     mount(el) {
-      const panel = new StripPanel();
+      const panel = new StripPanel(
+        (name) => mark(ctx, name),
+        (bag) => ctx.icon('night-mail:bags', bag, MARK),
+      );
       (el.closest('.tw-panels') ?? el).append(panel.element);
       ctx.onFrame(() => panel.show(strip()));
       return () => panel.element.remove();

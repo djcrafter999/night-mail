@@ -1,5 +1,6 @@
 import type { ClientContext } from '@flagstone-engine/client';
 import type { z } from '@flagstone-engine/schema';
+import { IN_TEXT, mark } from '../shared/marks.ts';
 import {
   ABOARD_POINTS,
   CLEAN_SWAP_POINTS,
@@ -107,6 +108,7 @@ export function startAndResult(ctx: ClientContext<typeof runModule>): void {
         const row = document.createElement('div');
         row.style.cssText = `display:flex;justify-content:space-between;gap:24px;font-size:14px;${label === 'Score' ? 'margin-top:4px;padding-top:4px;border-top:1px solid #556;font-weight:700' : ''}`;
         row.append(...[label, value].map((text) => Object.assign(document.createElement('span'), { textContent: text })));
+        if (label === 'Lamp' && e.lamp !== undefined) row.lastElementChild?.prepend(mark(ctx, `lamp_${e.lamp}`, IN_TEXT));
         return row;
       }),
       ...(wayHome === undefined ? [] : [wayHome]),

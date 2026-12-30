@@ -1,0 +1,83 @@
+{
+  "image": "marks.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "animations": {
+    "idle": {
+      "frames": [0],
+      "ms": 1000
+    },
+    "star": {
+      "frames": [0, 1],
+      "ms": 220
+    },
+    "call_mine": {
+      "frames": [2],
+      "ms": 1000
+    },
+    "call_help": {
+      "frames": [3],
+      "ms": 1000
+    },
+    "call_clear": {
+      "frames": [4],
+      "ms": 1000
+    },
+    "call_bag": {
+      "frames": [5],
+      "ms": 1000
+    },
+    "call_coach": {
+      "frames": [6],
+      "ms": 1000
+    },
+    "lamp_tin": {
+      "frames": [7],
+      "ms": 1000
+    },
+    "lamp_brass": {
+      "frames": [8],
+      "ms": 1000
+    },
+    "lamp_gold": {
+      "frames": [9],
+      "ms": 1000
+    },
+    "silver_horn": {
+      "frames": [10],
+      "ms": 1000
+    },
+    "bar_closed": {
+      "frames": [11],
+      "ms": 1000
+    },
+    "bar_waking": {
+      "frames": [12],
+      "ms": 1000
+    },
+    "bar_open": {
+      "frames": [13],
+      "ms": 1000
+    },
+    "village": {
+      "frames": [14],
+      "ms": 1000
+    },
+    "fork": {
+      "frames": [15],
+      "ms": 1000
+    },
+    "bridge": {
+      "frames": [16],
+      "ms": 1000
+    },
+    "washout": {
+      "frames": [17],
+      "ms": 1000
+    },
+    "coach": {
+      "frames": [18],
+      "ms": 1000
+    }
+  }
+}

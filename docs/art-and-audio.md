@@ -21,6 +21,13 @@ game through M4, so no milestone before M5 waits on art.
 - **UI feel:** printed handbills and painted signboards. The route strip
   is a strip of milestone-white with black lettering. The result panel is
   a way-bill with stamps for each bag.
+  The night board and the best-crews board are painted signboards, in the
+  colours of the boards in the yard, with a handbill nailed up for each night
+  and each class of crew; the notice wall is bare planks. The page "How the
+  mail runs" and the way-bill are paper all over. On the way-bill a bag aboard
+  is a red stamp, a delivery a blue one and a lost bag a struck box. Headings
+  are in a slab from the player's own machine, and the rest in plain lettering.
+  It is all in `modules/run/theme.ts`.
 
 ## Sourcing plan
 

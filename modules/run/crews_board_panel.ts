@@ -5,6 +5,7 @@ import { mark } from '../shared/marks.ts';
 import type { NightCard } from './night_card.ts';
 import { button, element, PAPER } from './paper.ts';
 import { CREWS_BOARD_TILES, type CrewClass, CrewsBoardOpened, isBeside, NightBoardView, type runModule } from './shared.ts';
+import { handbill } from './theme.ts';
 
 type Nights = z.output<typeof CrewsBoardOpened.schema>['nights'];
 type Run = Nights[string][CrewClass][number];
@@ -45,11 +46,15 @@ function column(heading: string, runs: readonly Run[], horn: DrawHorn): HTMLElem
       element('span', 'flex:1;min-width:0;overflow-wrap:anywhere', crew.join(', '), ...(earned ? [horn()] : [])),
     ),
   );
-  return element(
-    'div',
-    `${PAPER};flex:1;min-width:0;box-sizing:border-box`,
-    element('div', 'font-weight:700;margin-bottom:4px', heading),
-    ...(rows.length > 0 ? rows : [element('div', 'font-style:italic', 'Nobody yet.')]),
+  const title = element('div', 'font-weight:700;margin-bottom:4px', heading);
+  title.className = 'night-mail-heading';
+  return handbill(
+    element(
+      'div',
+      `${PAPER};flex:1;min-width:0;box-sizing:border-box`,
+      title,
+      ...(rows.length > 0 ? rows : [element('div', 'font-style:italic', 'Nobody yet.')]),
+    ),
   );
 }
 

@@ -382,6 +382,7 @@ them on 2026-12-27. The "engine issue" numbers elsewhere in this file (13,
 | 90 | A sound that carries 160 tiles | asked |
 | 86 | Two lights on one entity | asked |
 | 124 | A panel along an edge | asked |
+| 171 | A theme for the windows | not asked yet |
 | 98 | A sound loop that follows an entity | known before |
 | 122 | Holding a player in place | known before |
 | 152 | Small names and floating lines | known before, and asked |
@@ -566,7 +567,16 @@ sent; all of these are still missing on v1.4.0, except the guide in
 
 - **Needed for:** the route strip and result panel matching the game's
   look; hiding the equipment window, which this game never uses, M5.
-- **Stand-in in the game:** style what can be styled; leave the rest.
+- **Stand-in in the game:** `modules/run/theme.ts`, marked `ENGINE-GAP`,
+  dresses every window with a style sheet on the engine's own class names
+  (`tw-window`, `tw-window-title`, `tw-window-body`) and `data-panel`. Remove it
+  when a game can give its windows a theme (issue 171).
+- **What could not be themed:** the login page; what is inside the engine's own
+  windows (party, invitations, bag, equipment), which set their colours on each
+  element, so those only get a plain board round them; and the line of help
+  along the bottom of the view.
+- **What it costs:** a release that renames those classes would show our
+  windows in the engine's grey again. Nothing would stop working.
 - **Engine's answer:** unconfirmed: not asked yet; the issue is open.
 - **Message draft:** none new; issue 16 covers it.
 

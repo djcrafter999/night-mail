@@ -26,9 +26,9 @@ game through M4, so no milestone before M5 waits on art.
 
 Everything on the list can be drawn and synthesized in the project with
 the plugin's pixel-art and sound skills, which is the plan. That keeps
-the repository free of third-party assets and able to be public. If Jacob
-prefers a bought or free pack for the countryside tiles (CC0 or CC-BY
-only), adding it needs Jacob's yes in the game's chat first. M5 swaps the
+the repository free of third-party assets and able to be public. If the
+owner prefers a bought or free pack for the countryside tiles (CC0 or CC-BY
+only), adding it needs the owner's yes in the game's chat first. M5 swaps the
 placeholder art out.
 
 ## Asset list

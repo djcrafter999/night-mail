@@ -176,13 +176,13 @@ they think the coach is 20 tiles away. Within 5 tiles is a pass.
 **Risks.** Linear falloff over 160 tiles may make the far horn too quiet
 to place. Fallback: three recordings of each call (far, middle, near),
 chosen by the server for each listener by distance, each played louder.
-Third-party art or sound needs Jacob's yes; everything on the list can be
+Third-party art or sound needs the owner's yes; everything on the list can be
 made with the plugin's pixel-art and sound skills instead.
 
 ## M6: To time
 
 **Goal.** New crews finish night 1 by their third try, the server holds
-100 players in crews, and the game is ready for Jacob to launch.
+100 players in crews, and the game is ready for the owner to launch.
 
 **Includes.** Pace and load tuning against the targets in `design.md`,
 "Progression and economy". Load and restart tests. Admin commands. The
@@ -200,12 +200,12 @@ new-player check. Deploy files and a launch checklist. A last review of
 - [ ] A capture follows a brand-new character from the yard to the end of
   a practice run in under 10 minutes.
 - [ ] The launch checklist is in `docs/` and a decision card asks for
-  Jacob's yes to deploy.
+  the owner's yes to deploy.
 
 **Playtest.** A crew that has never seen the game, with no one
 explaining. Watch where they stall.
 
 **Risks.** Twenty or more copies of a large map may not fit the memory
 budget. Fallback: lower the number of copies in rule R30 and show the
-"road is full" message sooner. Deploying needs Jacob's yes in the game's
+"road is full" message sooner. Deploying needs the owner's yes in the game's
 own chat.

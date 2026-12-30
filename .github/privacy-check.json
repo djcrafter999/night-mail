@@ -1,0 +1,13 @@
+{
+  "publicRepos": [
+    "djcrafter999/barrowtakers",
+    "djcrafter999/crate-night",
+    "djcrafter999/flagstone-engine",
+    "djcrafter999/herdwise",
+    "djcrafter999/last-day-of-calder",
+    "djcrafter999/night-mail",
+    "djcrafter999/rank-and-file"
+  ],
+  "requireWords": true,
+  "exceptions": []
+}

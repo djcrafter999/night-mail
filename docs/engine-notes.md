@@ -71,7 +71,7 @@ the plan in four places, found at the kickoff:
   0.8 means 160 ms, which becomes 200 ms, the same as grass. Timed over 10
   tiles with a bot in a throwaway copy: cost 1 took 41 ticks, 0.8 took 41,
   0.75 took 31, 1.5 took 61 and 2 took 81 (one of those ticks is the
-  request). A cost of 0.75 gives a road of 150 ms. Jacob chose
+  request). A cost of 0.75 gives a road of 150 ms. The owner chose
   0.75 on 2026-12-25, and `design.md` has it.
 - **Paces that are not multiples of 50 ms (R1, R16, R29).** For the same
   reason a plain step at 280, 240, 360 or 180 ms takes 300, 250, 400 or
@@ -115,7 +115,7 @@ settings are in `flagstone.config.ts`.
 | audio | yes | 16 voices (the default). Music quieter than effects | The horn is the clock |
 | stats, combat, skills | no | | Nothing fights or levels |
 | flags, quests, dialogue, shops | no | | Progress is saved by the `run` module; speech is barks |
-| chat | no | | Jacob decided on 2026-12-24 to leave it off at launch; see `design.md`, "Open questions" |
+| chat | no | | The owner decided on 2026-12-24 to leave it off at launch; see `design.md`, "Open questions" |
 | trade, guilds, pvp, building | no | | Not this game |
 | particles, weather | no | | Could add dust and rain later; not needed and particles vanish in the dark (issue 35) |
 
@@ -366,28 +366,25 @@ tile. In the capture, in a real browser on one machine with no network
 delay, the key was pressed as the body came level, at 240 ms a tile, and
 both the throw and the clean swap worked. Real network delay is for M6.
 
-## Where the engine tracks these
+## Where the engine stands on these
 
-The gaps and problems below, by our issue and by the engine's own number, as
-the Flagstone Director gave them on 2026-12-27. They are numbers in the
-engine's private development repository, so they can't be looked up in the public
-one. The "engine issue" numbers elsewhere in this file (13, 16, 17, 35) are the
-public repository's. The numbers here have no `#`, so that GitHub does not link
-them to ours.
+The gaps and problems below, by our issue, as the Flagstone Director gave
+them on 2026-12-27. The "engine issue" numbers elsewhere in this file (13,
+16, 17, 35) are the public engine repository's.
 
-| Ours | What | The engine's | State |
-|------|------|--------------|-------|
-| 91 | A far-off sound at full volume | bug 267 | to be fixed now |
-| 118 | The party window keeps the keys | bug 268 | to be fixed now |
-| 90 | A sound that carries 160 tiles | feature 288 | asked |
-| 86 | Two lights on one entity | feature 289 | asked |
-| 124 | A panel along an edge | feature 291 | asked |
-| 98 | A sound loop that follows an entity | 187 | known before |
-| 122 | Holding a player in place | 200 | known before |
-| 152 | Small names and floating lines | 236, and feature 276 | known before, and asked |
-| 102 | Refused invitations without chat | 186 | fixed after v1.4.0 |
-| 116 | The login page's title | 223 | fixed after v1.4.0 |
-| 117 | Levels and health in the crew list | 216, and 213 for its loot line | fixed after v1.4.0; the loot line is known |
+| Ours | What | State |
+|------|------|-------|
+| 91 | A far-off sound at full volume | to be fixed now |
+| 118 | The party window keeps the keys | to be fixed now |
+| 90 | A sound that carries 160 tiles | asked |
+| 86 | Two lights on one entity | asked |
+| 124 | A panel along an edge | asked |
+| 98 | A sound loop that follows an entity | known before |
+| 122 | Holding a player in place | known before |
+| 152 | Small names and floating lines | known before, and asked |
+| 102 | Refused invitations without chat | fixed after v1.4.0 |
+| 116 | The login page's title | fixed after v1.4.0 |
+| 117 | Levels and health in the crew list | fixed after v1.4.0; its loot line is known |
 
 "Fixed after v1.4.0" is in no release yet, and none is decided. Our issues
 stay open and the stand-ins stay in place until a release has the fix. Where an

@@ -24,7 +24,8 @@ A Flagstone game (top-down, tile-based, multiplayer, in the browser).
   commit. Ideas and bugs for later become issues, not notes.
 - Commits are small, one change each, with an imperative subject
   (`maps: add the mill`). Work on a branch and open a pull request;
-  CI (`.github/workflows/ci.yml`) runs validate, test and build.
+  CI (`.github/workflows/ci.yml`) runs validate, test and build, and
+  the privacy checks run beside it (see "Public text").
 - Commit `package-lock.json`: CI installs from it with `npm ci`.
 
 ## Team rules
@@ -34,6 +35,39 @@ A Flagstone game (top-down, tile-based, multiplayer, in the browser).
 - End each milestone with a visual HTML report: what was built, screenshots and captures, test results, and what is next. Don't wait for it to be viewed.
 - Keep every @flagstone-engine package at the same exact version, with no ^ range.
 - Write each known engine problem and any stand-in for it in docs/engine-notes.md, and open an issue here labelled "engine" to remove the stand-in later.
+
+## Public text
+
+Treat everything here as public: files, pictures, commit messages and
+authors, branches, pull requests, issues, comments and logs. Never put any
+of these in it:
+
+- keys, tokens or passwords;
+- the owner's name, email addresses, or anything about their work, home,
+  money or health. Write "the owner";
+- links to private chats, threads, sessions or pages, or text from them;
+- names, links, issue numbers or code from private repositories. The one
+  exception is the plugin setting in `.claude/settings.json`;
+- security problems that aren't meant to be public.
+
+A commit's author and committer use GitHub's no-reply address of the
+owner's account (`git config user.name djcrafter999` and `user.email
+93595449+djcrafter999@users.noreply.github.com`), never another one. Check
+them before each push.
+
+- Before every push: `node .github/privacy-check.mjs`. Before posting a
+  pull request, issue or comment: `node .github/privacy-check.mjs --text <file>`.
+  A match is fixed, not skipped. Loosening the check needs the owner's yes.
+- The `privacy` workflow runs it on every pull request, on what the pull
+  request adds. It is the shared check of the Flagstone repositories, from
+  the studio plugin's `privacy-check` skill: don't change the script here.
+  Its private words are the repository secret `PRIVATE_WORDS`, never in a
+  file or a log. `.github/privacy-check.json` holds its public settings.
+- The `Public text` workflow runs beside it, for three things the shared
+  check doesn't look for in text: email addresses, short passwords in
+  quotes, and "Requested by" lines. On your machine:
+  `node .github/scripts/public-text-check.mjs origin/main HEAD`.
+- Neither reads pictures: look at those yourself.
 
 ## Rules
 

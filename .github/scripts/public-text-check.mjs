@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// The public-text check. It reads what a pull request adds (lines, file names,
-// commit messages, authors, its title and description) and fails when any of it
-// is something this repository must never hold. Old text is not judged.
+// The public-text check. It reads what a pull request adds (lines, each commit's
+// own lines too, file names, commit messages, authors, its branch name, title and
+// description) and fails when any of it is something this repository must never
+// hold. Old text is not judged.
 //
 // It never prints the text it matched, only where it is and which rule it broke,
 // so that the log stays clean too.
@@ -10,12 +11,16 @@
 //   node .github/scripts/public-text-check.mjs --self-test     prove the rules
 //
 // Environment:
-//   PR_TITLE, PR_BODY    the pull request's own text, checked like added lines
+//   GITHUB_EVENT_PATH    the event file GitHub writes. The pull request's title,
+//                        description and branch name are read from it, because
+//                        GitHub prints a step's environment in the public log.
+//   PR_TITLE, PR_BODY    the same text for a try on your own machine
 //   PUBLIC_CHECK_WORDS   the private list, one word or /regex/ a line. It comes
 //                        from a repository secret and is never written in a file.
 //   PUBLIC_CHECK_EMAILS  more addresses a commit may use, one a line, from a
 //                        repository secret too.
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 /** Rules that are safe to read in public: each names a shape, not a private word. */
 const RULES = [
@@ -26,7 +31,7 @@ const RULES = [
   ['a private key', /-----BEGIN [A-Z ]*PRIVATE KEY/],
   ['a webhook address', /hooks\.slack\.com\/services\/|discord(app)?\.com\/api\/webhooks\//],
   ['a password or secret written out', /(password|passwd|secret|api[_-]?key|auth[_-]?token)["']?\s*[:=]\s*["'][^"'$<{\s]{8,}["']/i],
-  ['a link to a private chat, thread, session or page', /claude\.ai\/(code\/(project|session)|artifact|chat|share|project|public)[/_]/i],
+  ['a link to a private chat, thread, session or page', /claude\.ai\/(code\/)?(project|session|artifact|chat|share|public)s?[/_]/i],
   ['a "Requested by" line', /Requested by \*\*/],
   ['a session trailer', /^\s*Claude-Session:/i],
 ];
@@ -81,19 +86,30 @@ export function problemsIn(line, file, words, extra = []) {
   return [...new Set(found)];
 }
 
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28 });
+const git = (...args) => execFileSync('git', ['-c', 'core.quotePath=false', ...args], { encoding: 'utf8', maxBuffer: 1 << 28 });
 
-/** Every added line of the range, with its file and line number. */
-function addedLines(base, head) {
+/** The added lines in a diff made with --unified=0, each with its commit (if the diff names one), file and line number. */
+export function addedLines(diff) {
   const out = [];
+  let commit = null;
   let file = null;
   let n = 0;
-  for (const line of git('diff', '--no-color', '--unified=0', `${base}...${head}`).split('\n')) {
-    if (line.startsWith('+++ ')) file = line === '+++ /dev/null' ? null : line.slice(6);
-    else if (line.startsWith('@@')) n = Number(/\+(\d+)/.exec(line)?.[1] ?? 0);
-    else if (line.startsWith('+') && file) out.push({ file, n: n++, text: line.slice(1) });
+  let inHunk = false;
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('commit ')) { commit = line.slice(7, 14); inHunk = false; }
+    else if (line.startsWith('diff --git ')) inHunk = false;
+    else if (line.startsWith('@@')) { inHunk = true; n = Number(/\+(\d+)/.exec(line)?.[1] ?? 0); }
+    else if (!inHunk && line.startsWith('+++ ')) file = line.slice(6);
+    else if (inHunk && line.startsWith('+')) out.push({ commit, file, n: n++, text: line.slice(1) });
   }
   return out;
+}
+
+/** The pull request's own text: from GitHub's event file, or from the environment on your own machine. */
+function pullRequestText() {
+  const { GITHUB_EVENT_PATH: path, PR_TITLE, PR_BODY } = process.env;
+  const pr = path ? JSON.parse(readFileSync(path, 'utf8')).pull_request : null;
+  return { title: pr?.title ?? PR_TITLE ?? '', body: pr?.body ?? PR_BODY ?? '', branch: pr?.head?.ref ?? '' };
 }
 
 function check(base, head) {
@@ -104,11 +120,23 @@ function check(base, head) {
     for (const what of problemsIn(line, file, words, extra)) problems.push(`${where}: ${what}`);
   };
 
-  for (const { file, n, text } of addedLines(base, head)) report(`${file}:${n}`, text, file);
+  // A file name that breaks a rule is not printed either.
+  const place = (file) => (problemsIn(file, null, words, extra).length ? 'a file whose name is not shown' : file);
 
-  for (const file of git('diff', '--name-only', '--diff-filter=AR', `${base}...${head}`).split('\n')) {
-    if (file) report(`the name of ${file}`, file);
+  const DIFF = ['--no-color', '--no-ext-diff', '--unified=0'];
+  const seen = new Set();
+  for (const { file, n, text } of addedLines(git('diff', ...DIFF, `${base}...${head}`))) {
+    seen.add(`${file}\n${text}`);
+    report(`${place(file)}:${n}`, text, file);
   }
+  // A line that a later commit takes out again still stays in the public history.
+  for (const { commit, file, n, text } of addedLines(git('log', '-p', '--format=commit %H', ...DIFF, `${base}..${head}`))) {
+    if (!seen.has(`${file}\n${text}`)) report(`commit ${commit}, ${place(file)}:${n}`, text, file);
+  }
+
+  const names = git('log', '--name-only', '--diff-filter=AR', '--format=', `${base}..${head}`)
+    + git('diff', '--name-only', '--diff-filter=AR', `${base}...${head}`);
+  for (const file of new Set(names.split('\n').filter(Boolean))) report('the name of a new file', file);
 
   for (const sha of git('rev-list', `${base}..${head}`).split('\n').filter(Boolean)) {
     const short = sha.slice(0, 7);
@@ -120,8 +148,10 @@ function check(base, head) {
     body.forEach((line, i) => report(`commit ${short}, message line ${i + 1}`, line));
   }
 
-  (process.env.PR_TITLE ?? '').split('\n').forEach((line) => report('the pull request title', line));
-  (process.env.PR_BODY ?? '').split('\n').forEach((line, i) => report(`the pull request description, line ${i + 1}`, line));
+  const pr = pullRequestText();
+  report('the branch name', pr.branch);
+  report('the pull request title', pr.title);
+  pr.body.split('\n').forEach((line, i) => report(`the pull request description, line ${i + 1}`, line));
 
   if (!words.length) {
     console.log('::notice::The private word list is not set (PUBLIC_CHECK_WORDS), so only the built-in rules ran.');
@@ -145,6 +175,7 @@ function selfTest() {
     ['a session link', j('https://claude', '.ai/code/', 'session_01ABC'), null, ['a link to a private chat, thread, session or page']],
     ['a project link', j('https://claude', '.ai/code/', 'project/chan_1?thread=x'), null, ['a link to a private chat, thread, session or page']],
     ['a private page', j('https://claude', '.ai/artifact/', 'abc'), null, ['a link to a private chat, thread, session or page']],
+    ['a private page under code', j('https://claude', '.ai/code/', 'artifact/abc'), null, ['a link to a private chat, thread, session or page']],
     ['the tool\'s own footer', '_Generated by [Claude Code](https://claude.ai/code)_', null, []],
     ['a requested-by line', j('_Requested by ', '**Someone**_'), null, ['a "Requested by" line']],
     ['a session trailer', j('Claude-', 'Session: x'), null, ['a session trailer']],
@@ -170,7 +201,11 @@ function selfTest() {
   for (const [email, want] of emailCases) {
     if (commitEmailAllowed(email, extra) !== want) { failed++; console.log(`FAIL commit address case ${emailCases.findIndex((c) => c[0] === email) + 1}`); }
   }
-  console.log(failed ? `${failed} self-test(s) failed` : `${cases.length + emailCases.length} self-tests passed`);
+  // An added line that looks like a diff header is still a line, and hides nothing after it.
+  const diff = ['commit 0123456789', 'diff --git a/x b/x', '--- a/x', '+++ b/x', '@@ -0,0 +1,2 @@', '+++ y', '+z'].join('\n');
+  const lines = addedLines(diff).map((l) => `${l.commit} ${l.file}:${l.n} ${l.text}`);
+  if (lines.join('|') !== '0123456 x:1 ++ y|0123456 x:2 z') { failed++; console.log('FAIL reading a diff'); }
+  console.log(failed ? `${failed} self-test(s) failed` : `${cases.length + emailCases.length + 1} self-tests passed`);
   process.exit(failed ? 1 : 0);
 }
 

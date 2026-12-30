@@ -57,15 +57,15 @@ them before each push, and read the exact text before you push or post.
 
 The `Public text` workflow (`.github/workflows/public-text.yml`, run by
 `.github/scripts/public-text-check.mjs`) checks this on every pull request.
-It judges only what the pull request adds: added lines, new file names,
-commit messages and authors, and the pull request's title and description.
+It judges only what the pull request adds: added lines (also ones a later
+commit takes out again), new file names, commit messages and authors, and
+the pull request's branch name, title and description.
 It names the place and the rule, never the text. Its list of private words
 is the repository secret `PUBLIC_CHECK_WORDS` (one word or `/regex/` a
 line) and is never written in a file or a log; the secret
 `PUBLIC_CHECK_EMAILS` can allow more commit addresses the same way. It
-cannot read pictures:
-look at those yourself. Loosening or skipping the check waits for the
-owner. Try it before pushing:
+cannot read pictures: look at those yourself. Loosening or skipping the
+check waits for the owner. Try it before pushing:
 `node .github/scripts/public-text-check.mjs origin/main HEAD`.
 
 ## Rules

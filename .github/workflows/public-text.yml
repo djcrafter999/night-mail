@@ -18,12 +18,12 @@ jobs:
           fetch-depth: 0
       - name: Prove the rules
         run: node .github/scripts/public-text-check.mjs --self-test
+      # The log shows a step's env, so the pull request's own text is not passed
+      # there: the script reads it from GitHub's event file.
       - name: Check what this pull request adds
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.base_ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
           PUBLIC_CHECK_WORDS: ${{ secrets.PUBLIC_CHECK_WORDS }}
           PUBLIC_CHECK_EMAILS: ${{ secrets.PUBLIC_CHECK_EMAILS }}
-        run: node .github/scripts/public-text-check.mjs "$BASE_SHA" "$HEAD_SHA"
+        run: node .github/scripts/public-text-check.mjs "origin/$BASE_REF" "$HEAD_SHA"

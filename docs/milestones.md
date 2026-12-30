@@ -137,7 +137,7 @@ the late-night part of R28. Notices `night-mail:notice_1` to
   alone on night 3 is stopped at the washout.
 - [ ] Twenty Dealer's Choice runs with different seeds each produce a
   road a bot crew can finish.
-- [ ] The board shows ten rows per night and class after eleven runs, and
+- [x] The board shows ten rows per night and class after eleven runs, and
   survives a restart.
 - [ ] Each notice appears on the wall only for a character that earned
   it.

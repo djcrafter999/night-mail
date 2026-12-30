@@ -205,7 +205,10 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
   tiles, or 3 on nights 4 and 5 and Dealer's Choice.
 - **R26 Best crews.** The board in the yard lists the ten best scores for
   each night in two classes, crews of 2 or 3 and crews of 4 or 5, with the
-  crew's names.
+  crew's names. Only runs that reach the quay are listed, and never practice.
+  The class goes by the crew at the start of the run (R3); a crew of one is
+  not listed. Of two equal scores the older stands first. A silver horn stands
+  beside a crew whose members all hold gold lamps on nights 1 to 5.
 
 ## Systems
 

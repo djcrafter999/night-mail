@@ -39,7 +39,7 @@ placeholder art out.
 | Village and yard | tileset | about 64: cottages, office fronts with a letter slot, lit and dark windows, inn front, stable arch, cobbles, signs | both maps | M5 | M5 |
 | Road features | tileset | about 32: toll gate open and shut, lodge, bell, branch (3 tiles wide), swing bar in two positions, washout, bridge lamp lit and unlit, mail post, village sign, milestone, kennel | `night-mail:post_road` | M5 | M5 |
 | Coach body | sprite | 4 directions, 2 frames of wheel turn, the guard and the coachman's back drawn on | `night-mail:coach_body` | M5 | M5 |
-| Horses (leaders, wheelers) | sprite | 4 directions, 4-frame trot; one sheet, two colours of pair | `night-mail:coach_leaders`, `night-mail:coach_wheelers` | M5 | M5 |
+| Horses (leaders, wheelers) | sprite | 4 directions, standing and a 4-frame trot; a sheet for each pair, the same drawing in two colours | `night-mail:coach_leaders`, `night-mail:coach_wheelers` | M5 | M5 |
 | Player | sprite | 4 directions, 3-frame run, a carrying pose, a fallen pose | players | M5 | M5 |
 | Postmasters | sprite | 6 single-pose sprites | the six postmaster types | M5 | M5 |
 | Toll keeper | sprite | nightcap, one pose and a yawn | `night-mail:toll_keeper` | M5 | M5 |
@@ -50,8 +50,13 @@ placeholder art out.
 | Bags | icon | 7: the up bag (red seal) and six down bags, each with its village's initial stencilled large. On the ground a bag is half size, low and to the right on its tile (`bag_lying`), so that it and a player there both show | the seven bag items | M5 | M5 |
 | HUD marks | icon | hold ring, bag-over-head, dizzy stars, five call icons, tin, brass and gold lamps, silver horn, strip markers for bar, village, fork, bridge | `calls`, `roadworks`, `run` | M5 | M5 |
 
-No per-entity tint exists (open issue 15), so the two pairs of horses and
-the two villager looks are separate rows on their sheets.
+No per-entity tint exists (open issue 15), so the two pairs of horses are a
+sheet each, and the two villager looks are separate rows on their sheet.
+
+The coach and horses are drawn in frames of two tiles by two, around the tile
+they stand on, so that each piece reaches over the next. The pole hangs behind a
+pair, never in front: behind is always the tile the next piece is coming to, so
+the coach holds together round a bend.
 
 ## Lighting, particles and weather
 

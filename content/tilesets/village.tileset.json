@@ -221,7 +221,7 @@
       "properties": {
         "light": {
           "radius": 5,
-          "color": "#ff6a2a",
+          "color": "#ff8a3c",
           "intensity": 1,
           "flicker": 0.4
         }
@@ -246,7 +246,7 @@
       "properties": {
         "light": {
           "radius": 5,
-          "color": "#ff6a2a",
+          "color": "#ff8a3c",
           "intensity": 1,
           "flicker": 0.4
         }
@@ -257,7 +257,7 @@
       "properties": {
         "light": {
           "radius": 5,
-          "color": "#ff6a2a",
+          "color": "#ff8a3c",
           "intensity": 1,
           "flicker": 0.4
         }

@@ -20,7 +20,7 @@
   "instancePolicy": "perParty",
   "properties": {
     "lighting": {
-      "ambient": "#141c38"
+      "ambient": "#1e2a52"
     },
     "road": {
       "path": [

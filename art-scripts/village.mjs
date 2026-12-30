@@ -31,7 +31,7 @@ const LAST = GRID - 1;
 const SOLID = { blocksMove: true };
 const WALL = { blocksMove: true, blocksSight: true };
 const WINDOW_LIGHT = { light: { radius: 2, color: '#ff9d45', intensity: 0.9 } };
-const BRAZIER_LIGHT = { light: { radius: 5, color: '#ff6a2a', intensity: 1, flicker: 0.4 } };
+const BRAZIER_LIGHT = { light: { radius: 5, color: '#ff8a3c', intensity: 1, flicker: 0.4 } };
 
 const set = tileSet('village');
 

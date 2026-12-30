@@ -97,7 +97,7 @@ export const coachModule = defineModule({
  * ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/86. An entity carries only one light, so this one
  * stands for both lamps. Remove when the engine can give an entity two.
  */
-export const COACH_LAMP = { radius: 6, color: '#ffc864', intensity: 1, flicker: 0.12 } as const;
+export const COACH_LAMP = { radius: 6, color: '#ffd27a', intensity: 1, flicker: 0.12 } as const;
 
 /** The guard's calls; the sound of each is `night-mail:horn_<call>`. */
 export type HornCall = 'plain' | 'gate' | 'village' | 'alarm';

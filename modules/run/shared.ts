@@ -39,7 +39,7 @@ export const VillageSignSchema = z.strictObject({
 });
 
 /** `night-mail:light_lantern`: what every player on the road carries (R28), pale yellow. Its radius is on the night card. */
-export const LANTERN = { color: '#ffeeb0', intensity: 0.9, flicker: 0 } as const;
+export const LANTERN = { color: '#ffeeb0', intensity: 0.75, flicker: 0 } as const;
 
 /** Placed in a map as `office_counter`. */
 export const OfficeCounterSchema = z.strictObject({
@@ -52,7 +52,7 @@ export const MailPostSchema = z.strictObject({
 });
 
 /** `night-mail:light_mail_post`: on a mail post in use, the pale blue of an office door. */
-export const POST_LANTERN = { radius: 3, color: '#a9c8ff', intensity: 1, flicker: 0 } as const;
+export const POST_LANTERN = { radius: 3, color: '#8fb4ff', intensity: 1, flicker: 0 } as const;
 
 /** A post office counter on a running map, and the up bags it has left. `shut`: the village uses its mail post for this run. */
 export const OfficeCounter = defineComponent({

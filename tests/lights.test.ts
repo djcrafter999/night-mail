@@ -1,14 +1,16 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fitZoom } from '@flagstone-engine/client';
 import { LightSource } from '@flagstone-engine/lighting/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import { type MapInstance, Position } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
-import { expect } from 'vitest';
+import { expect, test } from 'vitest';
 import { NIGHT, office, PATH, type Point, QUAY_LAMP, tollBar } from '../map-scripts/post_road.ts';
 import { YARD_PLACES } from '../map-scripts/yard.ts';
 import { COACH_LAMP } from '../modules/coach/shared.ts';
 import type {} from '../modules/roadworks/shared.ts';
+import { LANTERN } from '../modules/run/shared.ts';
 import { sharedRoad } from '../modules/shared/test_road.ts';
 
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
@@ -65,6 +67,39 @@ scenario('The road is dark, and the coach carries its lamps on the body', async 
   expect(entities.map((id) => lightSeen(alice, id))).toEqual([0, 0, 6]);
   const body = road.entities.get(entities[2] as EntityId, Position);
   expect(body?.x).toBeGreaterThan(startX);
+});
+
+/** A list of colours that a drawing script names, such as `CHALK`: its middle, light and dark ones. */
+function paint(script: string, name: string): string[] {
+  const list = new RegExp(`const ${name} = \\[(.*?)\\]`).exec(readFileSync(`${game}art-scripts/${script}`, 'utf8'))?.[1];
+  return list?.match(/#[0-9a-f]{6}/g) ?? [];
+}
+
+/** The luminance of a colour of the art under a light, whose colour multiplies it. */
+function luminance(paint: string, light: string, intensity = 1): number {
+  const [of, by] = [paint, light].map((hex) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255)) as [number[], number[]];
+  const [r, g, b] = of.map((v, i) => {
+    const lit = v * (by[i] as number) * intensity;
+    return lit <= 0.04045 ? lit / 12.92 : ((lit + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** The WCAG contrast of two colours of the art under the night's ambient alone. */
+function nightContrast(a: string, b: string): number {
+  const [dark, light] = [luminance(a, NIGHT), luminance(b, NIGHT)].sort((x, y) => x - y) as [number, number];
+  return (light + 0.05) / (dark + 0.05);
+}
+
+test('with no light on it the pale road still shows against its verge, and the grass is hard to read', () => {
+  const [[chalk], [verge], [, light, dark]] = [paint('lib/road.mjs', 'CHALK'), paint('lib/road.mjs', 'VERGE'), paint('countryside.mjs', 'GRASS')];
+  expect(nightContrast(chalk as string, verge as string)).toBeGreaterThan(1.15);
+  expect(nightContrast(light as string, dark as string)).toBeLessThan(1.05);
+});
+
+test("the coach's lamps are brighter than a lantern, even at the bottom of their flicker", () => {
+  const lamps = luminance('#ffffff', COACH_LAMP.color, COACH_LAMP.intensity * (1 - COACH_LAMP.flicker));
+  expect(lamps).toBeGreaterThan(luminance('#ffffff', LANTERN.color, LANTERN.intensity));
 });
 
 scenario("the coach's lamps are sent before their light can touch the screen", async (t) => {
@@ -127,7 +162,7 @@ scenario('every office door has a pale blue light, and the quay a green one', as
       return light === undefined ? [] : [[light.radius, light.color]];
     });
   for (const village of ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'] as const)
-    expect(lightAt(office(village).door), village).toEqual([[4, '#a9c8ff']]);
+    expect(lightAt(office(village).door), village).toEqual([[4, '#8fb4ff']]);
   expect(lightAt(QUAY_LAMP)).toEqual([[7, '#5cff8c']]);
 });
 

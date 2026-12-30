@@ -22,8 +22,8 @@ type Segment = readonly [Heading, number];
 
 const STEP: Record<Heading, Point> = { north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0] };
 
-/** The night: a deep blue, dark enough that only the pale road shows away from a light. */
-export const NIGHT = '#141c38';
+/** The night: a deep blue. The pale road just shows with no light on it; the fields, five tiles from a light, do not. */
+export const NIGHT = '#1e2a52';
 
 const WIDTH = 640;
 const HEIGHT = 192;
@@ -325,7 +325,7 @@ export const HILL_PATH: readonly Point[] = walk(roadTile(1440), [
 ]);
 
 /** `night-mail:light_office`, at each office door: the one pale blue light on the road, so a runner in a field can aim for it. */
-export const OFFICE_LIGHT = { radius: 4, color: '#a9c8ff', intensity: 1 } as const;
+export const OFFICE_LIGHT = { radius: 4, color: '#8fb4ff', intensity: 1 } as const;
 /** `night-mail:light_quay`, the packet boat's lamp. */
 export const QUAY_LIGHT = { radius: 7, color: '#5cff8c', intensity: 1 } as const;
 /** Where the packet boat's lamp hangs: over the water, just off the end of the road. */

@@ -58,15 +58,15 @@ them before each push.
 - Before every push: `node .github/privacy-check.mjs`. Before posting a
   pull request, issue or comment: `node .github/privacy-check.mjs --text <file>`.
   A match is fixed, not skipped. Loosening the check needs the owner's yes.
-- The `privacy` workflow runs it on every pull request, on what the pull
-  request adds. It is the shared check of the Flagstone repositories, from
+- The `privacy` workflow runs it on what each pull request adds, and on every
+  file at each push to `main`. The `check` job of `ci.yml` runs it on pull
+  requests too. It is the shared check of the Flagstone repositories, from
   the studio plugin's `privacy-check` skill: don't change the script here.
   Its private words are the repository secret `PRIVATE_WORDS`, never in a
   file or a log. `.github/privacy-check.json` holds its public settings.
-- The `Public text` workflow runs beside it, for three things the shared
-  check doesn't look for in text: email addresses, short passwords in
-  quotes, and "Requested by" lines. On your machine:
-  `node .github/scripts/public-text-check.mjs origin/main HEAD`.
+- The `Public text` workflow runs beside it, for what the shared check misses
+  in text: some email addresses and some short secrets in quotes. On your
+  machine: `node .github/scripts/public-text-check.mjs origin/main HEAD`.
 - Neither reads pictures: look at those yourself.
 
 ## Rules

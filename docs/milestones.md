@@ -164,7 +164,7 @@ panel theme, `CREDITS.md`.
 
 - [ ] `npx flagstone validate` reports no missing sprite or sound file
   and no placeholder asset is still named in content.
-- [ ] A test counts the most sounds that can play in one second on the
+- [x] A test counts the most sounds that can play in one second on the
   busiest stretch and finds 12 or fewer, under the limit of 16.
 - [ ] Captures of each village, each toll bar and the quay are in the
   visual report, with the coach passing through one of them as a GIF.

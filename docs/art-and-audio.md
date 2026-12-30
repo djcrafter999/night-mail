@@ -81,6 +81,11 @@ hooves, a bell, a gate, two bag thumps, a bleat, a bark, a call shout and
 a villager cheer is 10. The horn is never skipped: the `coach` module
 holds back the hooves for the length of a call.
 
+`tests/busiest_second.test.ts` measures it: a crew of five plays Election
+Night, all shouting together every 3 seconds. Nobody hears more than 7
+sounds in one second, and a player at the worst place on the road, with the
+whole crew beside them, would hear 8. The test fails above 12.
+
 | Sound / music | Use | Map or event | Milestone |
 |---------------|-----|--------------|-----------|
 | `night-mail:horn_plain` | one long note, every 8 seconds | the coach | M1 placeholder, M5 final |

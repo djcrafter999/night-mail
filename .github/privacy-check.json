@@ -8,6 +8,6 @@
     "djcrafter999/night-mail",
     "djcrafter999/rank-and-file"
   ],
-  "requireWords": false,
+  "requireWords": true,
   "exceptions": []
 }

@@ -20,6 +20,7 @@ import {
 import { putOn, queueStep } from '../shared/moves.ts';
 import { hornPoint } from './horn.ts';
 import { knockDowns } from './knock_down.ts';
+import { poses } from './poses.ts';
 import { behindStart, type Fork, forksOf, gapIn, roadOf, tilesThrough, vergeNear } from './path.ts';
 import {
   BagTrampled,
@@ -76,6 +77,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
   const lighting = ctx.use('lighting');
   const audio = ctx.use('audio');
   const knockDown = knockDowns(ctx);
+  poses(ctx);
   const chains = new WeakMap<MapInstance, Chain>();
 
   /**

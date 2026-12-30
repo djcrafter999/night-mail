@@ -1,6 +1,6 @@
 {
   "name": "Dot and Dash Pargeter",
-  "sprite": "night-mail:character",
+  "sprite": "night-mail:postmaster_thrush_hill",
   "faction": "mail",
   "attackable": false,
   "behaviour": {

@@ -58,6 +58,7 @@ Stott has to say of the last run is not: a player who logs out first does not he
   have heard them all he is quiet until their next visit. To add a tip, add an occasion `tip_<night>_<problem>`:
   nobody without that night open sees it, nor does anybody until the night has a card. What he has told is
   forgotten when a player logs out. Jeers are for everyone, so they name no problem.
+- Every other villager is drawn as `night-mail:villager_bonnet`, so that each village has both looks (`villagers.ts`).
 - A villager who has warned a player does not cheer that coach, because the cheer would hide the warning.
 - The guard's lines show by the coach's body and move with it: under it for a player
   north of the coach, who would be behind the line, and over it for everyone else. He has no name on

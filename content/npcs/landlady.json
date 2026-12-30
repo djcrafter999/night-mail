@@ -1,6 +1,6 @@
 {
   "name": "Mrs Stott",
-  "sprite": "night-mail:character",
+  "sprite": "night-mail:landlady",
   "faction": "mail",
   "attackable": false,
   "behaviour": {

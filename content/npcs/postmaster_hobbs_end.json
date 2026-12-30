@@ -1,6 +1,6 @@
 {
   "name": "The Widow Yeo",
-  "sprite": "night-mail:character",
+  "sprite": "night-mail:postmaster_hobbs_end",
   "faction": "mail",
   "attackable": false,
   "behaviour": {

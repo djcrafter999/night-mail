@@ -21,6 +21,20 @@ test('no NPC type is drawn with a placeholder, and no two people look alike', ()
   for (const sprite of sprites) expect(json(`sprites/${sprite}.sprite.json`).image, sprite).not.toMatch(/placeholder/);
 });
 
+test('no placeholder is left in the content', () => {
+  const files = readdirSync(content, { recursive: true, encoding: 'utf8' });
+  expect(files.filter((file) => file.includes('placeholder'))).toEqual([]);
+  const naming = files.filter((file) => file.endsWith('.json') && readFileSync(new URL(file, content), 'utf8').includes('placeholder'));
+  expect(naming).toEqual([]);
+});
+
+test('CREDITS.md names every picture', () => {
+  const credits = readFileSync(new URL('../CREDITS.md', import.meta.url), 'utf8');
+  const names = [...credits.matchAll(/`((?:sprites|tilesets)\/[^`]+)`/g)].map(([, name]) => new RegExp(`^${(name as string).replaceAll('.', '\\.').replaceAll('*', '.*')}$`));
+  const pictures = readdirSync(content, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.png'));
+  expect(pictures.filter((file) => !names.some((name) => name.test(file)))).toEqual([]);
+});
+
 scenario('a player is drawn with a bag while they carry one, and flat on their back while they are down', async (t) => {
   const world = await sharedRoad(t.startGame(game));
   const alice = await world.bot('alice');

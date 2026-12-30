@@ -33,7 +33,7 @@ export default defineGame({
         // ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/73. The bag window always shows the currency,
         // so it has no name. Remove when the engine can switch the currency off.
         currency: { name: '' },
-        groundSprite: 'night-mail:items',
+        groundSprite: 'night-mail:bag_lying',
       },
     ],
     [

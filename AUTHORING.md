@@ -135,8 +135,6 @@ to draw under it.
 A ground made with `edged` has 20 tiles, one for each way it can meet
 another ground. `edgeTile` in `map-scripts/edges.ts` picks the right one.
 
-The template's placeholder characters and items are `content/sprites/placeholder-*.png`.
-
 ### Maps
 
 A map's cells hold tiles. Name a tile as `<tileset>/<index>` (e.g.

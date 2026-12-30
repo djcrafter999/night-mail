@@ -1,9 +1,55 @@
 # Night Mail: engine notes
 
-- **Targets:** Flagstone v1.4.0, checked on 2026-12-27 (release notes,
-  source and open issues; repository head `d047aae`). Written on v1.2.2
-- **Installed:** v1.4.0, every engine package at exactly that version
+- **Targets:** Flagstone v1.5.0, checked on 2026-12-30 (release notes and
+  installed source). Written on v1.2.2
+- **Installed:** v1.5.0, every engine package at exactly that version
 - **Packet made:** 2026-12-23, Game Studio round 2026-12-v1.2.2-r10
+
+## What v1.5.0 changed for this game
+
+Upgraded from v1.4.0 on 2026-12-30. The tests pass as before, and a save made
+on v1.4.0 loads with nothing lost. **The server migrates the database when it
+first starts** (character IDs are never used again), and older versions then
+refuse it: take a backup first.
+
+Fixed, and seen in a real browser on both versions:
+
+- **The tab and the login page say "Night Mail"** (issue 116).
+- **A refused invitation says why** in the party window, or over the player
+  while that is closed (issue 102). The window no longer mentions `/p`.
+- **The party window gives the keys back** after Enter and on Escape (issue 118).
+- **The crew list shows only names** (issue 117). The party window still says
+  "Loot: shared", which means nothing here; no setting hides it.
+- **A phone lays the page out at its own width** (issue 151).
+- **A sound at an entity out of view is silent**, not at full volume (issue 91,
+  read in the source). The game plays every sound at a tile, so nothing changed
+  for it. Keep it so: a sound meant to carry must be at a tile.
+
+What the game changed for it:
+
+- **The engine now ends a window inside the page and scrolls it.** The game's
+  tall windows had limits of their own, which were 30 pixels too generous for the new one:
+  the night board's button was cut off. Those limits are gone. The boards and
+  the notices use `COLUMN` in `modules/run/paper.ts`, so that only the list in
+  them scrolls and their buttons stay in view.
+- **At 390 pixels wide** the way-bill and the coach's countdown were squeezed
+  to 45% of the page. They now ask for the width they need.
+
+Good to know:
+
+- **Escape closes the newest window,** the game's own too. The game binds
+  nothing to Escape, and a board closed that way opens again with E.
+- **A character's ID is never given to a new one.** The best-crews board and
+  the silver horn are kept by it, so nobody can inherit them now.
+- **Two NPCs in each other's way trade places,** which the yard's crowd and the sheep may do.
+- **After a planned restart** the page waits and reconnects by itself.
+- **`button` in `modules/run/paper.ts` still gives up the focus after a click.**
+  The engine leaves Space to the game after a mouse click, and the game binds
+  nothing to it, so the browser would press the button again.
+
+Looked at, and of no use here: mana and health (no `stats`), the order of
+effect layers (the game's three draw over the night and look as before), chat, shops, guilds
+and `minTiles`. The game never kept a copy of the engine's old restore steps.
 
 ## What v1.4.0 changed for this game
 
@@ -34,10 +80,10 @@ Looked at, and of no use here yet: containers, `slots` and `replace` for bags,
 and levels for NPCs, command aliases,
 and what is new in modules the game does not have.
 
-**No gap or problem below is fixed.** The browser client, the renderer and the
+**No gap or problem below was fixed in v1.4.0.** The browser client, the renderer and the
 `parties`, `lighting` and `instances` modules have no code change since v1.3.0;
-the limits of `audio` and `inventory` were read again and stand. So "missing on
-v1.3.0" below holds for v1.4.0 too.
+the limits of `audio` and `inventory` were read again and stand. They were read
+once more on v1.5.0 and still stand, so "missing on v1.3.0" below holds for v1.5.0 too.
 
 ## What v1.3.0 changed for this game
 
@@ -60,7 +106,7 @@ Nothing was run.
 
 ## Engine changes since the packet
 
-For v1.4.0, see above. The packet was checked against v1.3.0 and the game
+For v1.4.0 and v1.5.0, see above. The packet was checked against v1.3.0 and the game
 started on v1.3.0, the newest release on 2026-12-25. The kickoff did not check every gap below
 again, and could not read the engine's issues, so whether a gap or issue is
 still open rests on the packet's own check. The installed code does correct
@@ -219,8 +265,8 @@ on a moving entity needs a larger view radius too.
 - **Notices without chat.** The instances and parties modules report "no
   room" and refused invitations only through the chat module, which is
   off. The `run` module refuses the full road at the gate itself (R30)
-  and says so on screen. It says nothing of refused invitations: see
-  "Known engine problems".
+  and says so on screen. Since v1.5.0 the party window itself says why an
+  invitation was refused.
 - **Admin commands the game adds** (M6): start a given night for a party,
   move the coach to a road tile, end a run. From the engine it relies on
   the instance list and close commands.
@@ -371,25 +417,26 @@ both the throw and the clean swap worked. Real network delay is for M6.
 ## Where the engine stands on these
 
 The gaps and problems below, by our issue, as the Flagstone Director gave
-them on 2026-12-27. The "engine issue" numbers elsewhere in this file (13,
+them on 2026-12-27, brought up to date for v1.5.0. The "engine issue" numbers elsewhere in this file (13,
 16, 17, 35) are the public engine repository's.
 
 | Ours | What | State |
 |------|------|-------|
-| 91 | A far-off sound at full volume | to be fixed now |
-| 118 | The party window keeps the keys | to be fixed now |
+| 91 | A far-off sound at full volume | fixed in v1.5.0 |
+| 118 | The party window keeps the keys | fixed in v1.5.0 |
 | 90 | A sound that carries 160 tiles | asked |
 | 86 | Two lights on one entity | asked |
 | 124 | A panel along an edge | asked |
 | 98 | A sound loop that follows an entity | known before |
 | 122 | Holding a player in place | known before |
 | 152 | Small names and floating lines | known before, and asked |
-| 102 | Refused invitations without chat | fixed after v1.4.0 |
-| 116 | The login page's title | fixed after v1.4.0 |
-| 117 | Levels and health in the crew list | fixed after v1.4.0; its loot line is known |
+| 102 | Refused invitations without chat | fixed in v1.5.0 |
+| 116 | The login page's title | fixed in v1.5.0 |
+| 117 | Levels and health in the crew list | fixed in v1.5.0; the party window's loot line is known |
+| 151 | A phone shows the page shrunk | fixed in v1.5.0 |
 
-"Fixed after v1.4.0" is in no release yet, and none is decided. Our issues
-stay open and the stand-ins stay in place until a release has the fix. Where an
+The fixed ones were checked here on 2026-12-30. The others are still missing in
+v1.5.0; their issues stay open and their stand-ins stay in place. Where an
 entry below says "not asked yet" or that a request is on its way, this table is newer.
 
 ## Engine gaps
@@ -398,7 +445,7 @@ Each has a stand-in inside the game; none is a patch to the engine.
 Engine bugs and missing features go to the flagstone-engine project as a
 message, with the plugin's engine-bug-report skill, never as an issue or
 comment on its repository. "Not asked yet" means the draft has not been
-sent; all of these are still missing on v1.4.0, except the guide in
+sent; all of these are still missing on v1.5.0, except the guide in
 "Tile changes, entity moves and queued steps".
 
 ### No vehicles or multi-tile entities
@@ -487,7 +534,9 @@ sent; all of these are still missing on v1.4.0, except the guide in
   class names (`tw-panels`, `tw-dock-top-left`). Remove it when a module can ask
   for a panel along an edge (issue 124).
 - **What it costs:** a release that renames those classes would leave the strip
-  lying over the party's names.
+  lying over the party's names. And since v1.5.0 the engine ends a window at the
+  top as if its dock began at the edge of the page, so on a very low page one could
+  reach up to 76 pixels below where it should end.
 - **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25 in the source:
   a panel's position is one of four corners or the middle, and a dock is
   at most 45% of the view wide. The request goes to flagstone-engine through
@@ -602,25 +651,6 @@ sent; all of these are still missing on v1.4.0, except the guide in
   option that delays each bot's intents and updates by a set time would
   let timing rules be tested without a browser.
 
-### The login page does not name the game
-
-- **Needed for:** a new player seeing "Night Mail" first, not "Flagstone", M6.
-- **Stand-in in the game:** none (issue 116).
-- **Engine's answer:** missing on v1.3.0, checked in the docs and the source on
-  2026-12-25: the config's `name` is called "Shown title of the game", but
-  the browser tab's title is fixed and the login page repeats it. No other
-  setting changes either. The request
-  goes to flagstone-engine through the project manager.
-
-### A phone shows the page shrunk
-
-- **Needed for:** reading the game on a phone. The design leaves touch out, so nothing waits on it.
-- **Stand-in in the game:** none (issue 151). The panels fit a narrow window, which helps once the page is
-  laid out at the phone's own width.
-- **Engine's answer:** missing on v1.3.0, seen on 2026-12-25 in Chromium emulating a phone 390 px wide:
-  the client's page has no viewport setting, so it is laid out 980 px wide. The request goes to
-  flagstone-engine through the project manager.
-
 ### Names and floating lines are small, and dark at night
 
 - **Needed for:** short lines such as "You've only two arms.", on a road that is always dark.
@@ -631,32 +661,20 @@ sent; all of these are still missing on v1.4.0, except the guide in
 
 ## Known engine problems
 
-The game started on engine 1.3.0. Read this list before an engine
-upgrade, and check each entry against the new version. A bug is written
-down here and not worked around; only a missing feature gets a stand-in. An
-entry gives the problem, the stand-in and where it is in the code, when to remove it, and
-its issue here (label `engine`).
+- **Windows can cover a HUD element that has a class of its own** (v1.5.0, known
+  to the engine on 2026-12-30). When it keeps windows clear of the HUD, the engine
+  counts only elements whose class is exactly `tw-hud`. Nothing here is hit:
+  none of the game's four HUD panels (barks, route strip, start countdown, crew
+  notice) adds a class to that element. The strip is drawn outside the docks, by
+  the stand-in of issue 124. Don't add a class to a HUD panel until the fix.
 
-- **A sound at an entity the browser cannot see plays at full volume** (v1.3.0,
-  found 2026-12-25). Whatever the sound's range, a player further from the
-  entity than the view radius hears it as if it were beside them. It happens with
-  `audio.play(id, entity)` and with a sound cued with `"at": "entity"`. The
-  game has no stand-in and needs none: all its sounds play at tiles, the
-  hooves too. Keep it so until the fix. Issue 91.
-- **The party window keeps the keys after an invitation** (v1.3.0, found
-  2026-12-25). Once a name is sent with Enter, WASD types into the name box and
-  Escape does not leave it; a click on the map does. The docs name no setting
-  for it. No workaround. Issue 118.
-- **The party window does not say why an invitation was refused** (v1.3.0, found
-  2026-12-25). It prints the reason only in the chat window, so with chat off a
-  misspelt name does nothing visible. Pressing Join on an invitation that has
-  run out does nothing either, and the window still says "Chat: /p text". The
-  game showed its own notice until 2026-12-27. It hid the bug, so it is gone, and
-  "How the mail runs" says how to spell a name and who can be invited. No
-  workaround. Issue 102.
-- **The crew list shows "Lv 1" and an empty health bar** (v1.3.0, found
-  2026-12-25). The `parties` module draws both for each member even when `stats`
-  is off, and none of its five settings hides them. No workaround. Issue 117.
+The four found on v1.3.0 (issues 91, 102, 117 and 118) are fixed in v1.5.0: see
+"What v1.5.0 changed for this game".
 
-v1.4.0 fixes none of them (checked 2026-12-27). The limits the plan must work round are under
-"Engine changes since the packet" and "Engine gaps".
+Read this list before an engine upgrade, and check each entry against the new
+version. A bug is written down here and not worked around; only a missing feature
+gets a stand-in. An entry gives the problem, the stand-in and where it is in the
+code, when to remove it, and its issue here (label `engine`).
+
+The limits the plan must work round are under "Engine changes since the packet"
+and "Engine gaps".

@@ -63,7 +63,7 @@ export function startAndResult(ctx: ClientContext<typeof runModule>): void {
     hud: true,
     position: 'top-left',
     mount(el) {
-      el.style.cssText = 'padding:4px 10px;background:#f1ead6;color:#1c1a16;border-radius:3px;font-size:14px;font-weight:600';
+      el.style.cssText = 'padding:4px 10px;background:#f1ead6;color:#1c1a16;border-radius:3px;font-size:14px;font-weight:600;width:max-content';
       el.hidden = true;
       ctx.onFrame(() => {
         const left = leavesAtMs === undefined ? 0 : Math.ceil((leavesAtMs - ctx.clock()) / 1000);
@@ -79,7 +79,9 @@ export function startAndResult(ctx: ClientContext<typeof runModule>): void {
     id: 'run:result',
     title: 'The way-bill',
     position: 'center',
-    mount() {
+    mount(el) {
+      // A window is at most 45% of the page wide unless what is in it asks for more, which a narrow page needs.
+      el.style.minWidth = 'min(235px, 80vw)';
       const line = document.createElement('div');
       line.style.cssText = 'margin-top:8px;font-size:13px;opacity:.8;text-align:center';
       wayHome = line;

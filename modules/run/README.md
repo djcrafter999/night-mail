@@ -92,8 +92,9 @@ the server's part and `yard_panels.ts` the browser's.
   restart forgets who has seen it. A button on the board opens it again.
 - What a character has finished, opened and earned is saved on the character:
   see "Saved progress".
-- A refused party invitation shows why, for the player who sent it
-  (`crew_notices.ts`, a stand-in: issue 102).
+- The game does not say why a party invitation was refused: the engine's party
+  window should, and does not with chat off (issue 102). The page says how to
+  spell a name and who can be invited.
 
 ## The best-crews board
 
@@ -201,7 +202,8 @@ character has earned, the unread ones marked, each opened by a button.
 - The crew is whoever is on the copy when the coach leaves (R3), and stays the
   same whoever logs out (R22). If nobody is there then, no coach leaves, and the
   next to arrive starts a new count.
-- A member who logs back in while the copy runs is back on the road. If the run
+- A member who logs back in while the copy runs is back on the road, and in the
+  party again, which logging out had taken them from. Whoever left it by choice is not. If the run
   ended while they were away, they are sent its result.
 - A copy that has been empty for 60 seconds is closed, and its run has no score.
   That is `emptyLifetimeMs` of the `instances` module in `flagstone.config.ts`. A

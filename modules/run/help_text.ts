@@ -13,7 +13,10 @@ export const HELP: readonly (readonly [heading: string, text: string])[] = [
     'The horn',
     'One long note: the coach is where it sounds. Long, short, long: a toll bar is close ahead of it. Two short, one long: it is coming into a village. Fast short notes: something is in the road!',
   ],
-  ['Your crew', "Press P, type a friend's name and press Invite. A crew is two to five. The leader picks the night with E at the blue board by the inn door."],
+  [
+    'Your crew',
+    "Press P, type a friend's name just as it stands over their head, and press Invite. You must both be online and in no crew yet; after that the leader invites the rest, up to five in all. The leader picks the night with E at the blue board by the inn door.",
+  ],
   [
     'Shouts',
     'On the road, 1 is "Mine!", 2 "Help here!", 3 "Clear!", 4 "Bag\'s coming!" and 5 "Coach!". The strip along the top shows them, with the whole road, your crew, and the coach where it last blew its horn.',

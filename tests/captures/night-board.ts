@@ -1,8 +1,7 @@
 import { capture } from '@flagstone-engine/cli';
 
 /**
- * A new character reads "How the mail runs", misspells a friend's name, and
- * then forms a crew and looks at the night board:
+ * A new character reads "How the mail runs", then forms a crew and looks at the night board:
  *   npx flagstone capture tests/captures/night-board.ts
  */
 export const nightBoard = capture(async (c) => {
@@ -24,16 +23,11 @@ export const nightBoard = capture(async (c) => {
   await c.shot('night-board', { clip: 'page' });
   await c.player.hold('KeyS', 700);
   await c.waitFor(async () => (await c.player.panel('run:nightBoard')) === null, { message: 'the board stayed open' });
-  // The party window's first two stops are its close button and the name field.
   await c.player.press('KeyP');
-  for (const key of ['Tab', 'Tab', 'N', 'o', 'b', 'b', 'y', 'Enter']) await c.player.press(key);
-  await c.wait(600);
-  c.expect((await c.player.panel('run:crewNotice'))?.includes('Nobody called Nobby is about.'), 'the refusal does not show');
-  await c.shot('invite-refused', { clip: 'page' });
-  // Into wren's crew: past Invite and the close button of the invitations, to Join.
+  // Into wren's crew: past the party window's close button, name field and Invite, and the invitations' close button, to Join.
   await mate.intent('parties:invite', { name: c.player.name });
   await c.waitFor(async () => (await c.player.panel('parties:invites')) !== null, { message: 'no invitation showed' });
-  for (const key of ['Tab', 'Tab', 'Tab', 'Enter']) await c.player.press(key);
+  for (const key of ['Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter']) await c.player.press(key);
   await c.waitFor(async () => ((await c.player.panel('parties:window')) ?? '').includes('★ wren'), { message: 'not in the crew' });
   await c.admin(`teleport ${c.player.name} 25 11 0 night-mail:yard`);
   await c.waitFor(async () => (await c.player.attribute('self')) === '25,11');

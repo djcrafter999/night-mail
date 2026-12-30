@@ -9,7 +9,6 @@ import { coachBags } from './coach_bags.ts';
 import { crews } from './crew.ts';
 import { nightLoad, SMALLEST_CREW } from './crew_size.ts';
 import { crewsBoard } from './crews_board.ts';
-import { crewNotices } from './crew_notices.ts';
 import { nightBoard } from './night_board.ts';
 import { nightProgress } from './night_progress.ts';
 import { type DealtCard, dealCard, rollOf } from './roll.ts';
@@ -44,7 +43,6 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const chosenFor = nightBoard(ctx, progress);
   const bestCrews = crewsBoard(ctx, progress);
   noticeWall(ctx, progress);
-  crewNotices(ctx);
   /** The villages with an office on a map, in the order the road comes to them. */
   const villagesOn = (instance: MapInstance) =>
     ctx

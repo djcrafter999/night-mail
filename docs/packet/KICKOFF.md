@@ -27,8 +27,9 @@ skill, stop and ask the owner to add the studio's plugin.
   or crews hear each other's coaches.
 - **Party messages without chat (M2).** Chat is off at launch, by
   the owner's decision of 2026-12-24. The party window reports a refused
-  invitation, such as a misspelt name, only in the chat window, so the
-  game shows that notice itself.
+  invitation, such as a misspelt name, only in the chat window. That is
+  an engine bug: write it in `engine-notes.md` and don't work around it.
+  "How the mail runs" says how to spell a name and who can be invited.
 - **Memory and ticks with many copies of the road (M6).** Unmeasured:
   each crew has its own 640 by 192 map. Twenty crews come to about 1,000
   moving or standing things, as many as the engine has measured. M6's

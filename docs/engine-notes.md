@@ -218,7 +218,8 @@ on a moving entity needs a larger view radius too.
 - **Notices without chat.** The instances and parties modules report "no
   room" and refused invitations only through the chat module, which is
   off. The `run` module refuses the full road at the gate itself (R30)
-  and shows both notices on screen.
+  and says so on screen. It says nothing of refused invitations: see
+  "Known engine problems".
 - **Admin commands the game adds** (M6): start a given night for a party,
   move the coach to a road tile, end a run. From the engine it relies on
   the instance list and close commands.
@@ -453,7 +454,14 @@ sent; all of these are still missing on v1.4.0, except the guide in
 
 - **Needed for:** a player whose browser drops for a moment mid-run, M2.
 - **Stand-in in the game:** the run keeps its own crew list, and the
-  engine already returns a player to a copy that is still running.
+  engine already returns a player to a copy that is still running. When a
+  crew member logs back in there, the `run` module puts them in the party
+  again, with the party module's own `invite` and `answer`
+  (`modules/run/crew.ts`, marked `ENGINE-GAP`; issue 158).
+- **Tried here** (2026-12-27): done as the character enters the world
+  (`onPlayerEnter`), the browser is not on the map yet and opens no
+  window for the invitation. Done as they arrive, it would show one for a
+  minute whose buttons do nothing. The party has whoever led it meanwhile as its leader.
 - **Engine's answer:** unconfirmed: not asked yet.
 - **Message draft:** "parties: keep a member's place for a short
   time after a disconnect". A setting for how long a logged-out member
@@ -593,28 +601,6 @@ sent; all of these are still missing on v1.4.0, except the guide in
   option that delays each bot's intents and updates by a set time would
   let timing rules be tested without a browser.
 
-### Refusals are shown only in the chat window
-
-- **Needed for:** forming a crew by name in the yard with chat off, M2.
-- **Stand-in in the game:** the `run` module checks party invitations
-  with the world-level intent guard, which is given the name typed (see
-  "Guards" under "Hooks and scripts" for how to write one), and
-  shows the player a short on-screen notice: `modules/run/crew_notices.ts`,
-  marked `ENGINE-GAP`. Remove it when the party window shows its own
-  refusals (issue 102).
-- **Tried here** (issue 25, 2026-12-25): it works for every reason an
-  invitation is refused: nobody by that name, yourself, someone already in a
-  crew, not the leader, a full crew. A guard sees whatever a browser sent, so
-  it parses the data with the intent's own schema first. Pressing Join on an
-  invitation that has run out still does nothing visible.
-- **Engine's answer:** unconfirmed: not asked yet. Read in the v1.3.0
-  source of the parties module. Its window also still says "Chat: /p
-  text" with chat off; leave that unless it can be hidden by the theme.
-- **Message draft:** "parties: show refusals without the chat module".
-  With chat off, inviting a misspelt name does nothing visible, because
-  the reason is printed only in the chat window. The party window could
-  show it, and hide its hint about `/p`.
-
 ### The login page does not name the game
 
 - **Needed for:** a new player seeing "Night Mail" first, not "Flagstone", M6.
@@ -624,16 +610,6 @@ sent; all of these are still missing on v1.4.0, except the guide in
   the browser tab's title is fixed and the login page repeats it. No other
   setting changes either. The request
   goes to flagstone-engine through the project manager.
-
-### The crew list shows levels and health that the game does not have
-
-- **Needed for:** a crew list that reads "Bea", not "Bea Lv 1" over an empty
-  bar, M5.
-- **Stand-in in the game:** none (issue 117).
-- **Engine's answer:** missing on v1.3.0, checked in the docs and the source on
-  2026-12-25: the `parties` module draws both even when `stats` is off, and
-  none of its five settings hides them. The request goes to
-  flagstone-engine through the project manager.
 
 ### A phone shows the page shrunk
 
@@ -655,8 +631,9 @@ sent; all of these are still missing on v1.4.0, except the guide in
 ## Known engine problems
 
 The game started on engine 1.3.0. Read this list before an engine
-upgrade, and check each entry against the new version. An entry gives the
-problem, the stand-in and where it is in the code, when to remove it, and
+upgrade, and check each entry against the new version. A bug is written
+down here and not worked around; only a missing feature gets a stand-in. An
+entry gives the problem, the stand-in and where it is in the code, when to remove it, and
 its issue here (label `engine`).
 
 - **A sound at an entity the browser cannot see plays at full volume** (v1.3.0,
@@ -669,6 +646,16 @@ its issue here (label `engine`).
   2026-12-25). Once a name is sent with Enter, WASD types into the name box and
   Escape does not leave it; a click on the map does. The docs name no setting
   for it. No workaround. Issue 118.
+- **The party window does not say why an invitation was refused** (v1.3.0, found
+  2026-12-25). It prints the reason only in the chat window, so with chat off a
+  misspelt name does nothing visible. Pressing Join on an invitation that has
+  run out does nothing either, and the window still says "Chat: /p text". The
+  game showed its own notice until 2026-12-27. It hid the bug, so it is gone, and
+  "How the mail runs" says how to spell a name and who can be invited. No
+  workaround. Issue 102.
+- **The crew list shows "Lv 1" and an empty health bar** (v1.3.0, found
+  2026-12-25). The `parties` module draws both for each member even when `stats`
+  is off, and none of its five settings hides them. No workaround. Issue 117.
 
-v1.4.0 fixes neither (checked 2026-12-27). The limits the plan must work round are under
+v1.4.0 fixes none of them (checked 2026-12-27). The limits the plan must work round are under
 "Engine changes since the packet" and "Engine gaps".

@@ -4,6 +4,7 @@ import type { MapInstance } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect, test } from 'vitest';
 import { YARD_GATE, YARD_PLACES } from '../map-scripts/yard.ts';
+import { HELP } from '../modules/run/help_text.ts';
 import type { NightCard } from '../modules/run/night_card.ts';
 import { NightBoardView } from '../modules/run/shared.ts';
 import { FROST, startWithCards } from '../modules/shared/test_cards.ts';
@@ -128,7 +129,8 @@ scenario('"How the mail runs" opens once for a character with no finished run', 
   expect(sent(alice, 'run:helpShown')).toHaveLength(1);
 });
 
-scenario('a refused invitation tells the player why, with no chat module', async (t) => {
+// The engine's window should say why, and does not without chat: issue 102. The game does not say it in its place.
+scenario('a refused invitation gets the answer of the engine, and no notice from the game', async (t) => {
   const world = await t.startGame(game);
   expect(world.server.modules.has('chat')).toBe(false);
   const alice = await world.bot('alice');
@@ -137,7 +139,6 @@ scenario('a refused invitation tells the player why, with no chat module', async
   const invite = (bot: Bot, name: string) => bot.intent('parties:invite', { name });
 
   expect(await invite(alice, 'Nobby')).toEqual({ ok: false, code: 'not_a_player' });
-  await alice.waitFor(() => notices(alice).length === 1);
   expect(await invite(alice, 'alice')).toEqual({ ok: false, code: 'not_a_player' });
   await crew(alice, ['bob', bob]);
   expect(await invite(carol, 'BOB')).toEqual({ ok: false, code: 'in_party' });
@@ -145,18 +146,20 @@ scenario('a refused invitation tells the player why, with no chat module', async
   for (const name of ['dan', 'eve', 'fay']) await crew(alice, [name, await world.bot(name)]);
   expect(await invite(alice, 'carol')).toEqual({ ok: false, code: 'party_full' });
   await world.advance({ ticks: 2 });
-  expect(notices(alice)).toEqual(['Nobody called Nobby is about.', "That's you.", 'The crew is full.']);
-  expect(notices(carol)).toEqual(['bob is already in a crew.']);
-  expect(notices(bob)).toEqual(['Only the leader can invite.']);
+  for (const bot of [alice, bob, carol]) expect(notices(bot)).toEqual([]);
 });
 
-scenario('an invitation of any shape is refused by the engine, and the guard never throws', async (t) => {
+scenario('an invitation of any shape is refused by the engine', async (t) => {
   const world = await t.startGame(game);
   const alice = await world.bot('alice');
   for (const data of [null, 7, 'bob', [], {}, { name: null }, { name: 7 }, { name: '' }, { name: { toLowerCase: 1 } }, { name: 'x'.repeat(41) }])
     expect(await alice.intent('parties:invite', data), JSON.stringify(data)).toMatchObject({ ok: false });
-  expect(notices(alice)).toEqual([]);
   expect(await alice.step('east')).toMatchObject({ ok: true });
+});
+
+test('"How the mail runs" says how to spell a name, and who can be invited', () => {
+  const crewText = HELP.find(([heading]) => heading === 'Your crew')?.[1] ?? '';
+  for (const words of ['as it stands over their head', 'both be online', 'in no crew yet']) expect(crewText).toContain(words);
 });
 
 test('the board lists the nights in order, without practice, each open or locked and with its best lamp', async () => {

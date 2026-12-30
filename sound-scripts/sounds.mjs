@@ -1,33 +1,14 @@
 /**
- * The placeholder sounds: the guard's four horn calls, the lodge bell, the
- * toll gate, a bridge lamp, a branch dragged clear, a mailbag landing, the coach's hooves, a
- * player knocked down, a dog, the start and the two ends of a run, and a crew
- * member's shout. Issues 58 and 59 make the final ones.
+ * The placeholder sounds: the lodge bell, the toll gate, a bridge lamp, a
+ * branch dragged clear, a mailbag landing, the coach's hooves, a player knocked
+ * down, a dog, the start and the two ends of a run, and a crew member's shout.
+ * Issue 59 makes the final ones. The horn is in horn.mjs.
  *
  *   sh sound-scripts/build.sh    renders them and encodes content/sounds/*.ogg
  */
 import { BELL, RATE, buffer, bandpass, highpass, hz, lowpass, mix, noise, normalize, partials, reverb, rng, seamless, shape, voice, wav } from './lib/synth.mjs';
 
 const out = (id, buf, peak) => wav(`data/audio-out/${id}.wav`, normalize(buf, peak));
-
-/** The post horn's one pitch: the calls are told apart by rhythm alone. */
-const HORN_HZ = hz('Bb4');
-const BRASS = [[1, 1], [2, 0.8], [3, 0.62], [4, 0.4], [5, 0.26], [6, 0.16], [7, 0.09], [8, 0.05]];
-
-/** A call from [start, length] notes. Every call is over within a second, because two calls can start a second apart (R24). */
-const horn = (id, notes) => {
-  const b = buffer(1);
-  notes.forEach(([t, length], i) => {
-    voice(b, t, length, HORN_HZ, { harmonics: BRASS, gain: 0.2, attack: 0.018, release: 0.05 });
-    // The breath at the front of each note.
-    mix(b, shape(bandpass(noise(0.06, 40 + i), 1400, 1), (s) => Math.exp(-s * 60)), t, 0.25);
-  });
-  out(id, lowpass(b, 4200), 0.89);
-};
-horn('horn_plain', [[0, 0.9]]);
-horn('horn_gate', [[0, 0.32], [0.41, 0.07], [0.57, 0.32]]);
-horn('horn_village', [[0, 0.07], [0.16, 0.07], [0.32, 0.58]]);
-horn('horn_alarm', [0, 1, 2, 3, 4, 5, 6].map((i) => [i * 0.135, 0.055]));
 
 { // gate_bell: a small hand bell rung twice
   const b = buffer(3.4);

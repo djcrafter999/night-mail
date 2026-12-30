@@ -9,6 +9,7 @@ import {
   ChooseNightIntent,
   CrewNotice,
   HelpShown,
+  isBeside,
   NIGHT_BOARD_TILES,
   NightBoardOpened,
   NightBoardView,
@@ -45,12 +46,7 @@ export function nightBoard(ctx: ServerContext<typeof runModule>, progress: Night
       .map(({ entity: { x, y, floor } }) => ({ x, y, floor }));
   const isAtBoard = (instance: MapInstance, player: EntityId): boolean => {
     const at = instance.entities.get(player, Position);
-    return (
-      at !== undefined &&
-      boardsOn(instance).some(
-        (b) => b.floor === at.floor && Math.abs(b.y - at.y) <= 1 && at.x >= b.x - 1 && at.x <= b.x + NIGHT_BOARD_TILES,
-      )
-    );
+    return boardsOn(instance).some((board) => isBeside(at, board, NIGHT_BOARD_TILES));
   };
 
   const show = (instance: MapInstance, player: EntityId): void => {

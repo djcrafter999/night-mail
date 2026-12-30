@@ -139,6 +139,9 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
 - **R15 Sheep.** A sheep on the coach's path blocks it. A player within 1
   tile who presses the action key shoos it: it bolts to a free tile at
   least 4 tiles from the road on its home side, and wanders back in time.
+  A sheep does not step onto the coach's path while the lead horses are
+  within 6 tiles. One that is there already stays until it is shooed or
+  wanders off.
 - **R16 The dog.** Biscuit guards the lane to Hobb's End post office (and
   a second dog, Crumb, guards Dunmere's on night 5 and Dealer's Choice).
   The dog chases the nearest bag carrier within 8 tiles at 180 ms a tile,
@@ -205,7 +208,10 @@ yard gate at Hartle Cross) to 2,400 (Saltwick Quay).
   tiles, or 3 on nights 4 and 5 and Dealer's Choice.
 - **R26 Best crews.** The board in the yard lists the ten best scores for
   each night in two classes, crews of 2 or 3 and crews of 4 or 5, with the
-  crew's names.
+  crew's names. Only runs that reach the quay are listed, and never practice.
+  The class goes by the crew at the start of the run (R3); a crew of one is
+  not listed. Of two equal scores the older stands first. A silver horn stands
+  beside a crew whose members all hold gold lamps on nights 1 to 5.
 
 ## Systems
 

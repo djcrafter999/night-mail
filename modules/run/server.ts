@@ -8,6 +8,7 @@ import { BISCUITS_KENNEL, CRUMBS_KENNEL } from '../roadworks/shared.ts';
 import { coachBags } from './coach_bags.ts';
 import { crews } from './crew.ts';
 import { nightLoad, SMALLEST_CREW } from './crew_size.ts';
+import { crewsBoard } from './crews_board.ts';
 import { nightBoard } from './night_board.ts';
 import { nightProgress } from './night_progress.ts';
 import { type DealtCard, dealCard, rollOf } from './roll.ts';
@@ -39,6 +40,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const cards = ctx.content('night_cards');
   const progress = nightProgress(ctx);
   const chosenFor = nightBoard(ctx, progress);
+  const bestCrews = crewsBoard(ctx, progress);
   /** The villages with an office on a map, in the order the road comes to them. */
   const villagesOn = (instance: MapInstance) =>
     ctx
@@ -204,7 +206,9 @@ export const run = defineServer(runModule, (ctx): RunApi => {
     },
     (instance, result) => {
       const { id, card } = deal(instance);
-      progress.finish(instance, { id, night: card.night }, result);
+      const night = { id, night: card.night };
+      progress.finish(instance, night, result);
+      bestCrews.record(instance, night, result, crew(instance));
     },
   );
   return { ...kept, score };

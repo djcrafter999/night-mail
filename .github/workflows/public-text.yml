@@ -24,6 +24,4 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PUBLIC_CHECK_WORDS: ${{ secrets.PUBLIC_CHECK_WORDS }}
-          PUBLIC_CHECK_EMAILS: ${{ secrets.PUBLIC_CHECK_EMAILS }}
         run: node .github/scripts/public-text-check.mjs "origin/$BASE_REF" "$HEAD_SHA"

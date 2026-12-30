@@ -1,0 +1,22 @@
+# Fails a pull request that would make private information public.
+# "edited" runs it again when the title or description changes.
+name: privacy
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.11.0
+      - run: node .github/privacy-check.mjs
+        env:
+          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}

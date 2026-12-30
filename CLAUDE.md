@@ -25,7 +25,7 @@ A Flagstone game (top-down, tile-based, multiplayer, in the browser).
 - Commits are small, one change each, with an imperative subject
   (`maps: add the mill`). Work on a branch and open a pull request;
   CI (`.github/workflows/ci.yml`) runs validate, test and build, and
-  the public-text check runs beside it (see "Public text").
+  the privacy checks run beside it (see "Public text").
 - Commit `package-lock.json`: CI installs from it with `npm ci`.
 
 ## Team rules
@@ -53,20 +53,21 @@ of these in it:
 A commit's author and committer use GitHub's no-reply address of the
 owner's account (`git config user.name djcrafter999` and `user.email
 93595449+djcrafter999@users.noreply.github.com`), never another one. Check
-them before each push, and read the exact text before you push or post.
+them before each push.
 
-The `Public text` workflow (`.github/workflows/public-text.yml`, run by
-`.github/scripts/public-text-check.mjs`) checks this on every pull request.
-It judges only what the pull request adds: added lines (also ones a later
-commit takes out again), new file names, commit messages and authors, and
-the pull request's branch name, title and description.
-It names the place and the rule, never the text. Its list of private words
-is the repository secret `PUBLIC_CHECK_WORDS` (one word or `/regex/` a
-line) and is never written in a file or a log; the secret
-`PUBLIC_CHECK_EMAILS` can allow more commit addresses the same way. It
-cannot read pictures: look at those yourself. Loosening or skipping the
-check waits for the owner. Try it before pushing:
-`node .github/scripts/public-text-check.mjs origin/main HEAD`.
+- Before every push: `node .github/privacy-check.mjs`. Before posting a
+  pull request, issue or comment: `node .github/privacy-check.mjs --text <file>`.
+  A match is fixed, not skipped. Loosening the check needs the owner's yes.
+- The `privacy` workflow runs it on every pull request, on what the pull
+  request adds. It is the shared check of the Flagstone repositories, from
+  the studio plugin's `privacy-check` skill: don't change the script here.
+  Its private words are the repository secret `PRIVATE_WORDS`, never in a
+  file or a log. `.github/privacy-check.json` holds its public settings.
+- The `Public text` workflow runs beside it, for three things the shared
+  check doesn't look for in text: email addresses, short passwords in
+  quotes, and "Requested by" lines. On your machine:
+  `node .github/scripts/public-text-check.mjs origin/main HEAD`.
+- Neither reads pictures: look at those yourself.
 
 ## Rules
 

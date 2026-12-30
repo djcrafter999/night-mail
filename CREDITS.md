@@ -19,7 +19,9 @@ its license. Add a line whenever you import something.
 | Dogs | `sprites/dog.png`, `sprites/dog_crumb.png` | Original, drawn by `art-scripts/dog.mjs` in this repository | Same as this repository |
 | Coach and horses | `sprites/coach_*.png` | Original, drawn by `art-scripts/coach.mjs` in this repository | Same as this repository |
 | Kennel | `sprites/kennel.png` | Original, drawn by `art-scripts/kennel.mjs` in this repository | Same as this repository |
-| Placeholder sounds: the four horn calls, lodge bell, gate, swing bar, bridge lamps, branch, bag, sheep, hooves, a player knocked down, a dog, the start and ends of a run, and a crew member's shout | `sounds/*.ogg` | Original, synthesized by `sound-scripts/sounds.mjs` in this repository | Same as this repository |
+| The guard's four horn calls | `sounds/horn_*.ogg` | Original, synthesized by `sound-scripts/horn.mjs` in this repository | Same as this repository |
+| The yard's tune | `sounds/yard_music.ogg` | Original, composed and synthesized by `sound-scripts/music.mjs` in this repository | Same as this repository |
+| The other sounds: the lodge bell, gate, swing bar, bridge lamps, branch, bag, sheep, hooves, a player knocked down, a dog, the start and ends of a run, and a crew member's shout | every other `sounds/*.ogg` | Original, synthesized by `sound-scripts/sounds.mjs` in this repository | Same as this repository |
 
 A pack you paid for usually lets you ship it in a game but not share its
 files. If this repository holds such art, keep it private.

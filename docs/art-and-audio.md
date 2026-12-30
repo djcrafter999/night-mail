@@ -90,6 +90,11 @@ hooves, a bell, a gate, two bag thumps, a bleat, a bark, a call shout and
 a villager cheer is 10. The horn is never skipped: the `coach` module
 holds back the hooves for the length of a call.
 
+`tests/busiest_second.test.ts` measures it: a crew of five plays Election
+Night, all shouting together every 3 seconds. Nobody hears more than 7
+sounds in one second, and a player at the worst place on the road, with the
+whole crew beside them, would hear 8. The test fails above 12.
+
 | Sound / music | Use | Map or event | Milestone |
 |---------------|-----|--------------|-----------|
 | `night-mail:horn_plain` | one long note, every 8 seconds | the coach | M1 placeholder, M5 final |
@@ -112,6 +117,10 @@ holds back the hooves for the length of a call.
 | `night-mail:run_finish` | the packet's bell and a cheer | the quay | M2, M5 |
 | `night-mail:coach_stopped` | hooves halting, then one slow clock tick | a stopped run | M2, M5 |
 | `night-mail:yard_music` | fiddle and squeezebox loop | `night-mail:yard` | M5 |
+
+The shout, the bleat and the bark have two or three recordings each, picked
+from at random, so that a crew does not shout with one voice. The yard's tune
+is a jig of three parts written for this game, 83 seconds round.
 
 There is no music on the road. The horn, the hooves and the quiet between
 them are the score.

@@ -216,7 +216,7 @@ bright.
   map property `"music": "night-mail:theme"`. Players set volumes with `O`.
   Play a sound at a tile (`"at": "at"`), not at an entity: one that the player
   can't see is heard at full volume (issue 91). To make or change a sound, edit
-  `sound-scripts/sounds.mjs` and run `sh sound-scripts/build.sh` (needs ffmpeg).
+  `sound-scripts/sounds.mjs` (the horn: `horn.mjs`, the yard's tune: `music.mjs`) and run `sh sound-scripts/build.sh` (needs ffmpeg).
 
 Map properties go in `map.json` under `"properties"` (or the editor's map
 settings). Look at them without a browser: `npx flagstone map render

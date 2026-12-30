@@ -12,6 +12,7 @@
   "properties": {
     "lighting": {
       "ambient": "#a79cbc"
-    }
+    },
+    "music": "night-mail:yard_music"
   }
 }

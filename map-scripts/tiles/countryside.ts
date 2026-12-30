@@ -20,4 +20,5 @@ export const COUNTRYSIDE = {
   planksWest: 196,
   planks: 197,
   planksEast: 198,
+  milestone: 199,
 } as const;

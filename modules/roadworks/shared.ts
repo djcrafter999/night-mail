@@ -8,6 +8,7 @@ import {
   FloorPointSchema,
   type MapInstance,
 } from '@flagstone-engine/sim';
+import { ROAD_FEATURES } from '../../map-scripts/tiles/road_features.ts';
 import { BridgeLamp, BridgeProps, type BridgesApi, LampGuttered, LampLit } from './bridges_shared.ts';
 import { BarSwung, ForkProps, type ForksApi, SwingBar } from './forks_shared.ts';
 import { Sheep, type SheepApi, SheepCrossingProps, SheepShooed } from './sheep_shared.ts';
@@ -15,16 +16,29 @@ import { Sheep, type SheepApi, SheepCrossingProps, SheepShooed } from './sheep_s
 /** `night-mail:light_lodge`: at a toll lodge while its keeper is awake, from the bell until the gate closes (R13). */
 export const LODGE_LIGHT = { radius: 3, color: '#ffa040', intensity: 1, flicker: 0 } as const;
 
+/** The road features' tiles, by name (art-scripts/road_features.mjs). */
+const feature = (index: number): string => `night-mail:road_features/${index}`;
 const TileRef = z.string().regex(/^[a-z0-9_-]+:[a-z0-9_-]+\/\d+$/);
+
+/** The three tiles of something that lies across the road, from the west or from the north. */
+const AcrossRef = z.array(TileRef).length(3);
 
 /** The module's config, given next to it in flagstone.config.ts: [roadworks, { ... }]. */
 export const RoadworksConfigSchema = z.strictObject({
-  blockTile: TileRef.default('night-mail:road_features/6').describe(
+  blockTile: TileRef.default(feature(ROAD_FEATURES.block)).describe(
     'The tile that blocks a road tile, as <tileset ID>/<index>. The map must use the tileset.',
   ),
   layer: z.string().default('ground').describe('The map layer it is set on, in place of the tile there.'),
-  gateTile: TileRef.default('night-mail:road_features/0').describe('The tile of a closed toll gate; it must block.'),
-  branchTile: TileRef.default('night-mail:road_features/1').describe('The tile of a fallen branch; it must block.'),
+  gateTiles: AcrossRef.default(ROAD_FEATURES.gateClosed.map(feature)).describe(
+    'The tiles of a closed toll gate, on a road that runs north to south; they must block.',
+  ),
+  gateOpenTiles: AcrossRef.default(ROAD_FEATURES.gateOpen.map(feature)).describe(
+    'The tiles of an open one; they must not block, and cost what the road costs.',
+  ),
+  branchTiles: z
+    .tuple([AcrossRef, AcrossRef])
+    .default([ROAD_FEATURES.branchEast.map(feature), ROAD_FEATURES.branchSouth.map(feature)])
+    .describe('The tiles of a fallen branch lying west to east, and north to south; they must block.'),
   branchHoldMs: z.int().positive().default(4000).describe('Time one player holds the action key to drag a branch clear, unless `setBranchHold` gave the copy another.'),
   branchTogetherMs: z
     .int()
@@ -32,11 +46,15 @@ export const RoadworksConfigSchema = z.strictObject({
     .default(1500)
     .describe('Time two or more players holding it together take to drag a branch clear.'),
   barTiles: z
-    .tuple([TileRef, TileRef])
-    .default(['night-mail:road_features/2', 'night-mail:road_features/3'])
+    .tuple([AcrossRef, AcrossRef])
+    .default([ROAD_FEATURES.barEast.map(feature), ROAD_FEATURES.barSouth.map(feature)])
     .describe('The tiles of a swing bar lying west to east, and north to south; they must block.'),
-  barPostTile: TileRef.default('night-mail:road_features/4').describe('The tile of the post a swing bar hangs on; it must block.'),
-  washoutTile: TileRef.default('night-mail:road_features/5').describe('The tile of a washed-out road; it must block.'),
+  barPostTile: TileRef.default(feature(ROAD_FEATURES.barPost)).describe('The tile of the post a swing bar hangs on; it must block.'),
+  washoutTiles: z
+    .array(TileRef)
+    .length(9)
+    .default(ROAD_FEATURES.washout.map(feature))
+    .describe('The tiles of a washed-out road, three by three, row by row from the north-west; they must block.'),
   barHoldMs: z.int().positive().default(3000).describe('Time one player holds the action key to swing a bar.'),
   barTogetherMs: z.int().positive().default(1000).describe('Time two or more players holding it together take to swing a bar.'),
   lampHoldMs: z.int().positive().default(2000).describe('Time one player holds the action key to light a bridge lamp.'),
@@ -255,10 +273,11 @@ export interface RoadworksApi extends SheepApi, ForksApi, BridgesApi {
   /**
    * Blocks tiles on one running copy of a map; other copies and the map itself
    * keep theirs. Whoever stands on one is moved to the nearest free tile, the
-   * coach too, so a caller keeps it clear of the coach. `tile` is the tile to
-   * set, as <tileset ID>/<index>; without it, the config's `blockTile`.
+   * coach too, so a caller keeps it clear of the coach. `look` is the tile to
+   * set, as <tileset ID>/<index>, or one for each of `tiles`; without it, the
+   * config's `blockTile`.
    */
-  block(instance: MapInstance, tiles: readonly FloorPoint[], tile?: string): void;
+  block(instance: MapInstance, tiles: readonly FloorPoint[], look?: string | readonly string[]): void;
   /** Gives the tiles back what the map has there. */
   clear(instance: MapInstance, tiles: readonly FloorPoint[]): void;
   /** The toll gates on a running copy of a map. */

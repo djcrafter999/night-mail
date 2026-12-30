@@ -8,11 +8,10 @@
  * The road is the palest thing in it: a runner follows it without a lamp.
  */
 import { noise } from './lib/pixelkit.mjs';
+import { CHALK, ROAD, ROAD_RULES, ruts, VERGE, verge } from './lib/road.mjs';
 import { fill, GRID, ground, SOUTH, tileSet } from './lib/tileset.mjs';
 
-const CHALK = ['#d8d1bc', '#ebe5d3', '#bdb49c'];
 const GRASS = ['#3f6b3b', '#4f7f46', '#335a33'];
-const VERGE = ['#5b7a41', '#7c9551', '#466336'];
 const EARTH = ['#6a4931', '#83603f', '#4b3323'];
 const MARSH = ['#45604a', '#5f7d57', '#33493c'];
 const WATER = ['#2f5f7d', '#4f86a0', '#264e69'];
@@ -24,9 +23,6 @@ const LANE = ['#94805d', '#ab9873', '#776548'];
 const FLOWERS = ['#e9e2c4', '#d9b84a', '#b9a3d6'];
 
 const grass = ground(GRASS, 21);
-const verge = ground(VERGE, 22, 0.16);
-const chalk = ground(CHALK, 1);
-const ROAD = { moveCost: 0.75, tags: ['road'] };
 
 const set = tileSet('countryside');
 
@@ -63,19 +59,9 @@ set.edged('verge', { over: verge, under: grass, depth: 1, ragged: 3, round: 4, s
   tuft(t, 11, 11, VERGE);
 } });
 
-set.edged('road', { over: chalk, under: verge, rim: [CHALK[2], CHALK[2]], depth: 1, ragged: 2, round: 4, seed: 32 }, ROAD);
-/** The middle of the road, with the two ruts the coach's wheels have worn. */
-const ruts = (along) => (t) => {
-  fill(t, chalk);
-  for (let i = 0; i < GRID; i++)
-    for (const across of [3, 12]) {
-      const [x, y] = along === 'x' ? [i, across] : [across, i];
-      t.set(x, y, noise(i, across, 5) < 0.8 ? CHALK[2] : CHALK[0]);
-      if (noise(i, across, 6) < 0.35) t.set(x + (along === 'x' ? 0 : 1), y + (along === 'x' ? 1 : 0), CHALK[2]);
-    }
-};
-set.tile('roadEast', ruts('x'), ROAD);
-set.tile('roadSouth', ruts('y'), ROAD);
+set.edged('road', ROAD, ROAD_RULES);
+set.tile('roadEast', ruts('x'), ROAD_RULES);
+set.tile('roadSouth', ruts('y'), ROAD_RULES);
 
 set.edged('lane', { over: ground(LANE, 3, 0.1), under: grass, rim: [LANE[2], LANE[2]], depth: 2, ragged: 1, round: 4, seed: 33 });
 
@@ -244,9 +230,9 @@ const parapet = (t, y) => {
   for (let x = 0; x < GRID; x += 8) t.rect(x, y + 1, 7, 3, '#8c8576');
   t.rect(0, y + 5, GRID, 1, PLANK[2]);
 };
-set.tile('bridgeNorth', (t) => { planks(t, 'x'); parapet(t, 0); }, ROAD);
-set.tile('bridge', (t) => planks(t, 'x'), ROAD);
-set.tile('bridgeSouth', (t) => { planks(t, 'x'); parapet(t, 10); }, ROAD);
+set.tile('bridgeNorth', (t) => { planks(t, 'x'); parapet(t, 0); }, ROAD_RULES);
+set.tile('bridge', (t) => planks(t, 'x'), ROAD_RULES);
+set.tile('bridgeSouth', (t) => { planks(t, 'x'); parapet(t, 10); }, ROAD_RULES);
 
 /** The causeway to Dunmere's office, on posts in the water. */
 const causeway = (side) => (t) => {
@@ -262,5 +248,21 @@ const causeway = (side) => (t) => {
 set.tile('planksWest', causeway(-1));
 set.tile('planks', causeway(0));
 set.tile('planksEast', causeway(1));
+
+/** The old milestone at Hobb's Fork, with something scratched on it. */
+set.tile('milestone', (t) => {
+  fill(t, grass);
+  t.ellipse(8.5, 14, 5.5, 1.5, GRASS[2]);
+  t.rect(4, 5, 9, 10, '#8f8979');
+  t.ellipse(8, 5, 4, 3.6, '#8f8979');
+  t.rect(4, 5, 8, 9, '#d9d3c0');
+  t.ellipse(7.5, 5, 3.5, 3.2, '#d9d3c0');
+  t.rect(4, 5, 1, 9, '#f1ecdc');
+  t.rect(6, 4, 1, 3, '#4a463c');
+  t.rect(8, 4, 2, 1, '#4a463c');
+  t.rect(8, 6, 2, 1, '#4a463c');
+  for (const [x, y] of [[6, 10], [7, 9], [7, 11], [8, 10], [9, 9], [9, 12], [10, 11]]) t.set(x, y, '#a39c88');
+  for (const x of [3, 12]) t.rect(x, 13, 1, 2, GRASS[1]);
+}, { blocksMove: true });
 
 set.save();

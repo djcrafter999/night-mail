@@ -1,10 +1,9 @@
-// Placeholder dog and kennel, on a 16 px grid saved at 2x for the game's 32 px
+// Placeholder dog, on a 16 px grid saved at 2x for the game's 32 px
 // tiles. Issue 56 (M5) draws the real ones. The dog's sheet has 4 rows (south,
 // west, east, north) of idle, step, step, and a fifth row with him sitting.
 // To rebuild:
 //   node art-scripts/dog.mjs
-//   npx flagstone art sprite data/art-out/kennel.png --name kennel --frame 32x32 --anims 'idle=0'
-//   (the last line again with dog_crumb.png and --name dog_crumb, for Crumb)
+//   (the line below again with dog_crumb.png and --name dog_crumb, for Crumb)
 //   npx flagstone art sprite data/art-out/dog.png --name dog --frame 32x32 --anims 'idle=0;sit=12;idle_south=0;walk_south=1,2@90;idle_west=3;walk_west=4,5@90;idle_east=6;walk_east=7,8@90;idle_north=9;walk_north=10,11@90'
 import { Canvas, mirror, scaleFor } from './lib/pixelkit.mjs';
 
@@ -74,26 +73,3 @@ for (const [name, DOG] of [['dog', BISCUIT], ['dog_crumb', CRUMB]]) {
   dog.art(2, GRID * 4 + 2, SITTING, DOG);
   dog.save(`data/art-out/${name}.png`, SCALE);
 }
-
-// k outline, r and s roof, p and q boards, h the dark inside.
-const KENNEL = [
-  '.......kk.......',
-  '......krrk......',
-  '.....krrrrk.....',
-  '....krrssrrk....',
-  '...krrssssrrk...',
-  '..krrssssssrrk..',
-  '.krrkkkkkkkkrrk.',
-  'krrkppppppppkrrk',
-  'kkkpppkkkkpppkkk',
-  '..kqqkhhhhkqqk..',
-  '..kppkhhhhkppk..',
-  '..kqqkhhhhkqqk..',
-  '..kppkhhhhkppk..',
-  '..kqqkhhhhkqqk..',
-  '..kppkhhhhkppk..',
-  '..kkkkkkkkkkkk..',
-];
-const kennel = new Canvas(GRID, GRID);
-kennel.art(0, 0, KENNEL, { k: '#22160e', r: '#8c3b32', s: '#a94d40', p: '#a37a4c', q: '#8a643c', h: '#120c0a' });
-kennel.save('data/art-out/kennel.png', SCALE);

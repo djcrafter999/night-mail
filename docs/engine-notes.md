@@ -168,7 +168,8 @@ on a moving entity needs a larger view radius too.
   and steps itself (the chain: `modules/coach`). They are not NPCs, so
   nothing leashes them.
 - **Run-time tile changes.** Gates, branches, swing bars and washouts
-  are blocking tiles set and cleared on the crew's copy. An unlit bridge is
+  are blocking tiles set and cleared on the crew's copy, and an open gate is
+  road tiles that show its leaves folded back. An unlit bridge is
   not: runners cross it, and only the coach is refused (`coach.balks`).
   The road map does not save tiles, so every copy starts clean. See
   `modules/roadworks`.

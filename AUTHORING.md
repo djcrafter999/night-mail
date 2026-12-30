@@ -128,8 +128,9 @@ Each also writes `map-scripts/tiles/<tileset>.ts`, which gives the map
 scripts the tiles by name. After changing a script, run it, delete
 `content/maps/` and rebuild the maps (below): maps store tile numbers, and a
 new tile moves the ones after it. If only colours changed, the maps can stay.
-`modules/roadworks/shared.ts` names the `road_features` tiles by number, so
-add new ones there at the end.
+`modules/roadworks` takes the `road_features` tiles from that file too. A tile
+that lies across the road is a `drawing` of three; `lib/road.mjs` has the road
+to draw under it.
 
 A ground made with `edged` has 20 tiles, one for each way it can meet
 another ground. `edgeTile` in `map-scripts/edges.ts` picks the right one.

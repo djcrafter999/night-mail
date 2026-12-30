@@ -11,7 +11,7 @@ const game = fileURLToPath(new URL('../..', import.meta.url));
 const PRIVATE = 'night-mail:test_private';
 /** Tile IDs on the test maps: those of the countryside tileset from 1, then those of the road features. */
 const LANE = 1 + COUNTRYSIDE.lane[0];
-const BLOCK = 1 + COUNTRYSIDE.planksEast + 1 + ROAD_FEATURES.block;
+const BLOCK = 1 + COUNTRYSIDE.milestone + 1 + ROAD_FEATURES.block;
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 
 /** A tile on the road, with free grass beside it. */

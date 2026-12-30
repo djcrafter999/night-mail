@@ -18,6 +18,9 @@ function across(path: readonly FloorPoint[], n: number): FloorPoint[] {
   return [-1, 0, 1].map((i) => ({ x: at.x + i * dx, y: at.y + i * dy, floor: at.floor }));
 }
 
+/** Whether something across the road lies west to east, or north to south. */
+export const liesEast = (tiles: readonly FloorPoint[]): boolean => tiles[0]?.y === tiles[1]?.y;
+
 /** The forks with their swing bars and washouts (R17). */
 export function forks(
   ctx: ServerContext<typeof roadworksModule>,
@@ -41,7 +44,7 @@ export function forks(
   /** Lays the bar across the way the coach is not to take, and gives the tiles it blocks. */
   const lay = (instance: MapInstance, ways: readonly [readonly FloorPoint[], readonly FloorPoint[]], otherWay: boolean): FloorPoint[] => {
     const tiles = across(ways[otherWay ? 0 : 1], BAR_AT);
-    block(instance, tiles, tiles[0]?.y === tiles[1]?.y ? config.barTiles[0] : config.barTiles[1]);
+    block(instance, tiles, liesEast(tiles) ? config.barTiles[0] : config.barTiles[1]);
     return tiles;
   };
 
@@ -71,7 +74,9 @@ export function forks(
         return;
       }
       const washed = ways[openIsOther ? 0 : 1];
-      for (let n = 0; n < WASHOUT_TILES; n++) block(instance, across(washed, washoutTile - roadTile + n), config.washoutTile);
+      const hole = Array.from({ length: WASHOUT_TILES }, (_, n) => across(washed, washoutTile - roadTile + n)).flat();
+      // Row by row from the north-west, whichever way the road runs.
+      block(instance, hole.sort((a, b) => a.y - b.y || a.x - b.x), config.washoutTiles);
       const { x, y, floor } = placed.entity;
       block(instance, [{ x, y, floor }], config.barPostTile);
       const entity = instance.entities.create();

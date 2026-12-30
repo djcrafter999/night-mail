@@ -147,6 +147,9 @@ export function barPost(fork: keyof typeof FORKS): Point {
   return [ax + bx - x, ay + by - y];
 }
 
+/** The scratched milestone at Hobb's Fork: on the grass across from the High Road, so that a runner coming down the road meets it. */
+export const MILESTONE: Point = [roadTile(860)[0] + 3, roadTile(860)[1]];
+
 /** Every stretch of road, with the road tile its first tile is. */
 const ROADS: readonly { readonly from: number; readonly path: readonly Point[] }[] = [
   { from: 0, path: PATH },
@@ -343,8 +346,8 @@ const SHORTCUT = 40;
 /** What a cell is. How it looks (`tileAt`) also depends on what is round it. */
 type Tile =
   | 'grass' | 'lane' | 'street' | 'floor' | 'wall' | 'water' | 'tree' | 'door' | 'roof' | 'road' | 'verge' | 'plough'
-  | 'ford' | 'hedge' | 'bridge' | 'counter' | 'bell' | 'marsh' | 'planks' | 'window';
-const BLOCKING: ReadonlySet<Tile> = new Set(['wall', 'water', 'tree', 'roof', 'hedge', 'counter', 'bell', 'window']);
+  | 'ford' | 'hedge' | 'bridge' | 'counter' | 'bell' | 'marsh' | 'planks' | 'window' | 'milestone';
+const BLOCKING: ReadonlySet<Tile> = new Set(['wall', 'water', 'tree', 'roof', 'hedge', 'counter', 'bell', 'window', 'milestone']);
 
 /** The map while it is being drawn: what each cell is, and its tile where a drawing chose one. */
 class Land {
@@ -652,6 +655,8 @@ function tileAt(land: Land, x: number, y: number): string {
       return `countryside/${edged(C[tile], tile)}`;
     case 'street':
       return `village/${edged(V.street, 'street')}`;
+    case 'milestone':
+      return `countryside/${C.milestone}`;
     case 'bridge':
       return `countryside/${neighbour(0, -1) !== 'bridge' ? C.bridgeNorth : neighbour(0, 1) !== 'bridge' ? C.bridgeSouth : C.bridge}`;
     case 'planks':
@@ -683,6 +688,7 @@ export function buildPostRoad(b: MapBuilder): string {
   drawQuay(land);
   const bars = Object.keys(TOLL_BARS) as (keyof typeof TOLL_BARS)[];
   for (const bar of bars) drawLodge(land, bar);
+  land.set(...MILESTONE, 'milestone');
   closePockets(land);
   wearRuts(land);
 

@@ -20,7 +20,7 @@ What matters here:
   walker: the module writes its steps.
 - **The module guide has a chapter on changing the world from a module**
   (tiles, transfers, moving a module's entities, queued steps). It closes
-  engine issue 17 and says what "What M1 must prove" found.
+  `flagstone-engine#17` and says what "What M1 must prove" found.
 - **A guard can name its intent,** and then gets the checked data. A guard that
   throws now refuses the intent and logs the error, instead of the error
   getting out.

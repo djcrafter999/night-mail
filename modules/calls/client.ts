@@ -11,6 +11,8 @@ import { type RouteStrip, STRIP_BOTTOM, type StripCall, StripPanel } from './str
 /** From the top of the speaker's tile to the foot of the bark, in CSS pixels: room for the name the engine draws there. */
 const ABOVE_NAME = 20;
 const ABOVE_TILE = 4;
+/** How far the coach's body is drawn above its tile, in art pixels: the guard speaks from over the hats. */
+const COACH_RISE = 14;
 
 /** Between a bark and the window it was moved clear of. */
 const WINDOW_GAP = 4;
@@ -181,7 +183,8 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
       const height = bubble.offsetHeight;
       // Over the bag, for someone who carries one.
       const bag = carrying.some((c) => c.entity === entity) ? BAG_ICON : 0;
-      const foot = footOf({ top: topOf(at.y) - bag, bottom: topOf(at.y + 1), named }, me && topOf(me.y), height);
+      const rise = named ? bag : COACH_RISE * zoom;
+      const foot = footOf({ top: topOf(at.y) - rise, bottom: topOf(at.y + 1), named }, me && topOf(me.y), height);
       // Not over the route strip, for a speaker near the top of the view. One who is out of view keeps their line there.
       const under = onRoad && topOf(at.y + 1) > 0 ? Math.max(foot, STRIP_BOTTOM + height) : foot;
       const width = bubble.offsetWidth;

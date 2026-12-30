@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Runs beside the shared privacy check (.github/privacy-check.mjs) and covers
-// only what that one doesn't look for in text: email addresses, short passwords
-// in quotes, and "Requested by" lines. It reads what a pull request adds: each
+// only what that one misses in text: some email addresses, such as one with an
+// underscore right after it, and some short secrets in quotes, such as one after
+// the plain word "secret". It reads what a pull request adds: each
 // commit's lines, file names and messages, and the pull request's branch name,
 // title and description. It names the place and the rule, never the text.
 //
@@ -16,17 +17,18 @@ import { readFileSync } from 'node:fs';
 
 const RULES = [
   ['a password or secret written out', /(password|passwd|secret|api[_-]?key|auth[_-]?token)["']?\s*[:=]\s*["'][^"'$<{\s]{8,}["']/i],
-  ['a "Requested by" line', /Requested by \*\*/],
 ];
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 const ALLOWED_EMAIL = /@users\.noreply\.github\.com$|^noreply@(github|anthropic)\.com$|@example\.(com|org|net)$/i;
+/** Endings that no domain has: art@2x.png and zod@4.1.0-beta.rc are not addresses. */
+const NOT_A_DOMAIN = /\.(png|jpe?g|gif|webp|rc)$/i;
 /** Machine-made, and full of package authors. */
 const NO_EMAIL_RULE = /(^|\/)package-lock\.json$/;
 
 /** What one line of text breaks. `file` is where it stands, or null for a message. */
 export function problemsIn(line, file = null) {
   const found = RULES.filter(([, re]) => re.test(line)).map(([name]) => name);
-  if (!(file && NO_EMAIL_RULE.test(file)) && (line.match(EMAIL) ?? []).some((a) => !ALLOWED_EMAIL.test(a))) found.push('an email address');
+  if (!(file && NO_EMAIL_RULE.test(file)) && (line.match(EMAIL) ?? []).some((a) => !ALLOWED_EMAIL.test(a) && !NOT_A_DOMAIN.test(a))) found.push('an email address');
   return found;
 }
 
@@ -97,9 +99,11 @@ function selfTest() {
   const j = (...parts) => parts.join('');
   const cases = [
     ['plain game text', 'The coach leaves in 30 s', null, []],
-    ['a requested-by line', j('_Requested by ', '**Someone**_'), null, ['a "Requested by" line']],
     ['a password', j('pass', 'word = "hunter-two"'), null, ['a password or secret written out']],
+    ['a plain secret', j('sec', 'ret: "hunterhunter"'), null, ['a password or secret written out']],
+    ['an address in italics', j('_someone', '@', 'mail.com_'), null, ['an email address']],
     ['an address', j('write to someone', '@', 'mail.test'), null, ['an email address']],
+    ['a picture name', 'art@2x.png', null, []],
     ['a no-reply address', 'Co-Authored-By: Claude <noreply@anthropic.com>', null, []],
     ['an address in the lock file', j('"email": "dev', '@', 'pkg.test"'), 'package-lock.json', []],
   ];

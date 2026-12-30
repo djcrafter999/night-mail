@@ -15,7 +15,7 @@ against v1.3.0 on 2026-12-25.)
    with that repository attached. The plan uses no paid art: everything
    is drawn and synthesized in the project. If that ever changes, the
    repository must be private first. Use an environment whose network
-   allows `registry.npmjs.org`. The project needs the flagstone-studio
+   allows `registry.npmjs.org`. The project needs the studio's
    plugin.
 2. Drag this packet into the project: the `night-mail.zip`, or the single
    file `night-mail-packet.md` if zips are awkward. Both hold the same
@@ -48,7 +48,7 @@ against v1.3.0 on 2026-12-25.)
 - **Modules:** inventory, npc, parties, instances, lighting, audio (6 of
   20), plus four game-local modules: `coach`, `roadworks`, `run` and
   `calls`. No stats, combat or skills: nobody fights and nothing levels.
-  No text chat at launch, by Jacob's decision of 2026-12-24: crews use
+  No text chat at launch, by the owner's decision of 2026-12-24: crews use
   five shout keys.
 - **Milestones:** 6, from a three-village first playable on placeholder
   art to launch.

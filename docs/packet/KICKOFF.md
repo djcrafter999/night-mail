@@ -1,9 +1,9 @@
 # Kickoff: start Night Mail from this packet
 
-**Run the plugin's new-game skill** (`flagstone-studio:new-game`) with
+**Run the plugin's new-game skill** (`new-game`) with
 this packet. It sets up the repository, the project's instructions, the
 backlog and the first pull request. If this session doesn't have the
-skill, stop and ask Jacob to add the flagstone-studio plugin.
+skill, stop and ask the owner to add the studio's plugin.
 
 ## What the skill needs from this packet
 
@@ -26,7 +26,7 @@ skill, stop and ask Jacob to add the flagstone-studio plugin.
   it. Every road sound played at a point has to name the crew's members,
   or crews hear each other's coaches.
 - **Party messages without chat (M2).** Chat is off at launch, by
-  Jacob's decision of 2026-12-24. The party window reports a refused
+  the owner's decision of 2026-12-24. The party window reports a refused
   invitation, such as a misspelt name, only in the chat window, so the
   game shows that notice itself.
 - **Memory and ticks with many copies of the road (M6).** Unmeasured:

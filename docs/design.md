@@ -426,11 +426,11 @@ from the kit-rpg preset: it lists its six modules one by one.
 
 ## Open questions
 
-- Decided by Jacob on 2026-12-24: the chat module stays off at launch.
+- Decided by the owner on 2026-12-24: the chat module stays off at launch.
   Crews use the five calls, and friends form crews from the party window
   by name. If playtests in M6 show strangers cannot find a crew, turning
   chat on for the yard is the first thing to propose, and it needs
-  Jacob's yes because it makes seven modules.
+  the owner's yes because it makes seven modules.
 - Decided from M1's capture: a view radius of 16 tiles is too small for the
   lamps to "come round the bend", and so is 20 on a laptop's screen. The
   game sets 30 (see `engine-notes.md`, "View radius").

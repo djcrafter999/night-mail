@@ -118,7 +118,7 @@ The component `run:progress` on the character, version 1, in `shared.ts`:
 - A stopped or abandoned run saves nothing. Neither does a card without a
   `night`, as for practice.
 - The engine drops saved data that does not match the schema. To change the
-  shape, raise `version` and write a `migrate`; it waits for Jacob.
+  shape, raise `version` and write a `migrate`; it waits for the owner.
 - The rules are in `night_progress.ts`, the lamps in `score.ts` (`lampOf`).
 
 ## Rules

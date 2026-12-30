@@ -9,5 +9,6 @@
     "djcrafter999/rank-and-file"
   ],
   "requireWords": true,
+  "checkMain": true,
   "exceptions": []
 }

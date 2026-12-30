@@ -1,0 +1,282 @@
+{
+  "image": "village.png",
+  "columns": 16,
+  "count": 97,
+  "tiles": {
+    "27": {
+      "blocksMove": true
+    },
+    "28": {
+      "blocksMove": true
+    },
+    "29": {
+      "blocksMove": true
+    },
+    "30": {
+      "blocksMove": true
+    },
+    "31": {
+      "blocksMove": true
+    },
+    "32": {
+      "blocksMove": true
+    },
+    "33": {
+      "blocksMove": true
+    },
+    "34": {
+      "blocksMove": true
+    },
+    "35": {
+      "blocksMove": true
+    },
+    "36": {
+      "blocksMove": true
+    },
+    "37": {
+      "blocksMove": true
+    },
+    "38": {
+      "blocksMove": true
+    },
+    "39": {
+      "blocksMove": true
+    },
+    "40": {
+      "blocksMove": true
+    },
+    "41": {
+      "blocksMove": true
+    },
+    "42": {
+      "blocksMove": true
+    },
+    "43": {
+      "blocksMove": true
+    },
+    "44": {
+      "blocksMove": true
+    },
+    "45": {
+      "blocksMove": true
+    },
+    "46": {
+      "blocksMove": true
+    },
+    "47": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "48": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "49": {
+      "blocksMove": true,
+      "blocksSight": true,
+      "properties": {
+        "light": {
+          "radius": 2,
+          "color": "#ff9d45",
+          "intensity": 0.9
+        }
+      }
+    },
+    "50": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "51": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "52": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "53": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "54": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "55": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "56": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "57": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "58": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "59": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "60": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "63": {
+      "blocksMove": true
+    },
+    "64": {
+      "blocksMove": true
+    },
+    "65": {
+      "blocksMove": true
+    },
+    "66": {
+      "blocksMove": true
+    },
+    "67": {
+      "blocksMove": true
+    },
+    "68": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "70": {
+      "blocksMove": true
+    },
+    "71": {
+      "blocksMove": true
+    },
+    "72": {
+      "blocksMove": true
+    },
+    "73": {
+      "blocksMove": true
+    },
+    "74": {
+      "blocksMove": true
+    },
+    "75": {
+      "blocksMove": true,
+      "properties": {
+        "light": {
+          "radius": 2,
+          "color": "#ff9d45",
+          "intensity": 0.9
+        }
+      }
+    },
+    "76": {
+      "blocksMove": true,
+      "properties": {
+        "light": {
+          "radius": 2,
+          "color": "#ff9d45",
+          "intensity": 0.9
+        }
+      }
+    },
+    "77": {
+      "blocksMove": true
+    },
+    "78": {
+      "blocksMove": true
+    },
+    "79": {
+      "blocksMove": true
+    },
+    "80": {
+      "blocksMove": true
+    },
+    "81": {
+      "blocksMove": true
+    },
+    "82": {
+      "blocksMove": true
+    },
+    "83": {
+      "blocksMove": true
+    },
+    "84": {
+      "blocksMove": true
+    },
+    "85": {
+      "blocksMove": true
+    },
+    "86": {
+      "blocksMove": true
+    },
+    "87": {
+      "blocksMove": true
+    },
+    "88": {
+      "blocksMove": true
+    },
+    "89": {
+      "blocksMove": true,
+      "properties": {
+        "light": {
+          "radius": 5,
+          "color": "#ff6a2a",
+          "intensity": 1,
+          "flicker": 0.4
+        }
+      },
+      "animation": [
+        {
+          "tile": 89,
+          "ms": 220
+        },
+        {
+          "tile": 90,
+          "ms": 220
+        },
+        {
+          "tile": 91,
+          "ms": 220
+        }
+      ]
+    },
+    "90": {
+      "blocksMove": true,
+      "properties": {
+        "light": {
+          "radius": 5,
+          "color": "#ff6a2a",
+          "intensity": 1,
+          "flicker": 0.4
+        }
+      }
+    },
+    "91": {
+      "blocksMove": true,
+      "properties": {
+        "light": {
+          "radius": 5,
+          "color": "#ff6a2a",
+          "intensity": 1,
+          "flicker": 0.4
+        }
+      }
+    },
+    "92": {
+      "blocksMove": true
+    },
+    "93": {
+      "blocksMove": true
+    },
+    "94": {
+      "blocksMove": true
+    },
+    "95": {
+      "blocksMove": true
+    },
+    "96": {
+      "blocksMove": true
+    }
+  }
+}

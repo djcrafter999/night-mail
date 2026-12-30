@@ -5,9 +5,10 @@ its license. Add a line whenever you import something.
 
 | What | Files in `content/` | Source | License |
 |------|---------------------|--------|---------|
-| Placeholder tiles and sprites | `tilesets/placeholder-tileset.png`, `sprites/placeholder-*.png` | Flagstone template | MIT |
-| Placeholder countryside tiles | `tilesets/countryside.png` | Original, drawn by `art-scripts/countryside.mjs` in this repository | This repository's |
-| Placeholder inn yard tiles | `tilesets/yard.png` | Original, drawn by `art-scripts/yard.mjs` in this repository | Same as this repository |
+| Placeholder sprites | `sprites/placeholder-*.png` | Flagstone template | MIT |
+| Countryside tiles | `tilesets/countryside.png` | Original, drawn by `art-scripts/countryside.mjs` in this repository | Same as this repository |
+| Village, office, lodge, quay and inn yard tiles | `tilesets/village.png` | Original, drawn by `art-scripts/village.mjs` in this repository | Same as this repository |
+| Placeholder road feature tiles: gate, branch, swing bar, washout | `tilesets/road_features.png` | Original, drawn by `art-scripts/road_features.mjs` in this repository | Same as this repository |
 | Placeholder mailbags, counter bell and shut card | `sprites/bags.png`, `sprites/bag_lying.png` | Original, drawn by `art-scripts/bags.mjs` in this repository | Same as this repository |
 | Placeholder roadside mail post | `sprites/mail_post.png` | Original, drawn by `art-scripts/mail_post.mjs` in this repository | Same as this repository |
 | Placeholder bridge lamp | `sprites/bridge_lamp.png` | Original, drawn by `art-scripts/bridge_lamp.mjs` in this repository | Same as this repository |

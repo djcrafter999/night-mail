@@ -2,7 +2,7 @@
   "width": 48,
   "height": 40,
   "floors": [0],
-  "tilesets": ["night-mail:placeholder", "night-mail:countryside", "night-mail:yard"],
+  "tilesets": ["night-mail:countryside", "night-mail:village"],
   "layers": [
     {
       "id": "ground",

@@ -1,4 +1,7 @@
 import type { MapBuilder } from '@flagstone-engine/schema';
+import { edgeTile, noise } from './edges.ts';
+import { COUNTRYSIDE } from './tiles/countryside.ts';
+import { VILLAGE } from './tiles/village.ts';
 
 /**
  * Builds the Saltwick Road, `night-mail:post_road`, from a table of road
@@ -325,6 +328,9 @@ export const QUAY_LIGHT = { radius: 7, color: '#5cff8c', intensity: 1 } as const
 /** Where the packet boat's lamp hangs: over the water, just off the end of the road. */
 export const QUAY_LAMP: Point = [roadTile(2400)[0] + 6, roadTile(2400)[1]];
 
+/** The village tileset's tiles. */
+const V = VILLAGE;
+
 /** Fields reach this far from the road. Past that is woodland. */
 const FIELD_DEPTH = 24;
 /**
@@ -334,41 +340,16 @@ const FIELD_DEPTH = 24;
  */
 const SHORTCUT = 40;
 
-const T = {
-  grass: 'placeholder/0',
-  lane: 'placeholder/1',
-  street: 'placeholder/2',
-  floor: 'placeholder/3',
-  wall: 'placeholder/4',
-  water: 'placeholder/5',
-  tree: 'placeholder/6',
-  door: 'placeholder/7',
-  roof: 'placeholder/11',
-  road: 'countryside/0',
-  verge: 'countryside/1',
-  plough: 'countryside/2',
-  ford: 'countryside/3',
-  hedge: 'countryside/4',
-  bridge: 'countryside/5',
-  counter: 'countryside/6',
-  bell: 'countryside/8',
-  marsh: 'countryside/10',
-  planks: 'countryside/11',
-  window: 'countryside/12',
-} as const;
-type Tile = keyof typeof T;
+/** What a cell is. How it looks (`tileAt`) also depends on what is round it. */
+type Tile =
+  | 'grass' | 'lane' | 'street' | 'floor' | 'wall' | 'water' | 'tree' | 'door' | 'roof' | 'road' | 'verge' | 'plough'
+  | 'ford' | 'hedge' | 'bridge' | 'counter' | 'bell' | 'marsh' | 'planks' | 'window';
 const BLOCKING: ReadonlySet<Tile> = new Set(['wall', 'water', 'tree', 'roof', 'hedge', 'counter', 'bell', 'window']);
 
-/** Repeatable noise in [0, 1) for a cell, so the map is the same on every run. */
-function noise(x: number, y: number, seed: number): number {
-  let n = Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263) ^ Math.imul(seed + 1, 1274126177);
-  n = Math.imul(n ^ (n >>> 13), 1103515245);
-  return ((n ^ (n >>> 16)) >>> 0) / 2 ** 32;
-}
-
-/** The map while it is being drawn: one tile name a cell. */
+/** The map while it is being drawn: what each cell is, and its tile where a drawing chose one. */
 class Land {
   readonly cells: Tile[] = new Array<Tile>(WIDTH * HEIGHT).fill('tree');
+  readonly looks = new Map<number, string>();
 
   inside(x: number, y: number): boolean {
     return x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT;
@@ -377,7 +358,14 @@ class Land {
     return (this.inside(x, y) ? this.cells[y * WIDTH + x] : undefined) ?? 'tree';
   }
   set(x: number, y: number, tile: Tile): void {
-    if (this.inside(x, y)) this.cells[y * WIDTH + x] = tile;
+    if (!this.inside(x, y)) return;
+    this.cells[y * WIDTH + x] = tile;
+    this.looks.delete(y * WIDTH + x);
+  }
+  /** Sets a cell, and the tile of the village tileset that shows it. */
+  build(x: number, y: number, tile: Tile, look: number): void {
+    this.set(x, y, tile);
+    if (this.inside(x, y)) this.looks.set(y * WIDTH + x, `village/${look}`);
   }
   rect(x: number, y: number, w: number, h: number, tile: Tile): void {
     for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.set(i, j, tile);
@@ -485,23 +473,33 @@ function drawRoad(land: Land): void {
   for (const [x, y] of Object.values(BRIDGES)) land.rect(x, y - 1, BRIDGE_LENGTH, 3, 'bridge');
 }
 
-/** A post office, 7 by 5, with its door towards the road. */
+/** A post office, 7 by 5, with its door towards the road. The front, with the letter slot, is on the door's side. */
 function drawOffice(land: Land, village: keyof typeof VILLAGES): void {
   const { side } = VILLAGES[village];
   const { door, counter } = office(village);
   const [x, y] = door;
-  const back = y + side * 4;
-  land.rect(x - 3, Math.min(y, back), 7, 5, 'wall');
-  land.rect(x - 2, Math.min(y + side, back - side), 5, 3, 'floor');
-  land.rect(counter[0] - 1, counter[1], 3, 1, 'counter');
-  land.set(x, y, 'door');
+  const front = [V.officeWest, V.officeFront, V.officeSlot, side < 0 ? V.officeDoorSouth : V.officeDoorNorth, V.officeSign, V.officeFront, V.officeEast];
+  for (let depth = 0; depth < 5; depth++)
+    for (let i = 0; i < 7; i++) {
+      const at = [x - 3 + i, y + side * depth] as const;
+      if (depth === 0) land.build(...at, i === 3 ? 'door' : 'wall', front[i] as number);
+      else if (i === 0 || i === 6) land.build(...at, 'wall', V.wallTopSouth);
+      else if (depth === 4) land.build(...at, 'wall', side < 0 ? V.stoneFace : V.wallTopEast);
+      else land.build(...at, 'floor', V.floor);
+    }
+  V.counter.forEach((look, i) => land.build(counter[0] - 1 + i, counter[1], 'counter', look));
 }
 
 /** A cottage, 5 by 4, that nobody goes into. Its two windows are lit: the tile itself gives the light. */
 function drawCottage(land: Land, x: number, y: number): void {
-  land.rect(x, y, 5, 3, 'roof');
-  land.rect(x, y + 3, 5, 1, 'wall');
-  for (const dx of [1, 3]) land.set(x + dx, y + 3, 'window');
+  const thatched = noise(x, y, 3) < 0.5;
+  const roof = thatched ? V.thatchRoof : V.slateRoof;
+  for (let row = 0; row < 3; row++)
+    for (let i = 0; i < 5; i++) land.build(x + i, y + row, 'roof', roof[row * 3 + (i === 0 ? 0 : i === 4 ? 2 : 1)] as number);
+  land.build(x + 3, y, 'roof', thatched ? V.thatchChimney : V.slateChimney);
+  const door = V.cottageDoor[noise(x, y, 4) < 0.5 ? 0 : 1];
+  const front = [V.cottageWest, V.cottageWindow, door, V.cottageWindow, V.cottageEast];
+  front.forEach((look, i) => land.build(x + i, y + 3, look === V.cottageWindow ? 'window' : 'wall', look));
 }
 
 function drawVillages(land: Land): void {
@@ -567,6 +565,7 @@ function drawQuay(land: Land): void {
   const [x, y] = roadTile(PATH.length - 1);
   for (let j = y - 7; j <= y + 7; j++)
     for (let i = x - 5; i <= x + 3; i++) if (land.get(i, j) !== 'road') land.set(i, j, 'street');
+  for (let j = y - 7; j <= y + 7; j++) land.build(x + 3, j, 'street', V.quay[(j - y) % 3 === 0 && j !== y ? 1 : 0]);
   land.rect(x + 4, y - 24, WIDTH, 49, 'water');
 }
 
@@ -575,12 +574,14 @@ function drawLodge(land: Land, bar: keyof typeof TOLL_BARS): void {
   const { window, keeper, bell } = tollBar(bar);
   const [x, y] = window;
   land.rect(x, y - 2, 4, 5, 'grass');
-  land.rect(x, y - 1, 3, 1, 'roof');
-  land.rect(x, y, 3, 2, 'wall');
-  land.set(...window, 'counter');
-  land.set(...keeper, 'floor');
-  land.set(...bell, 'bell');
-  land.set(x + 2, y, 'door');
+  for (const i of [0, 1, 2]) {
+    land.build(x + i, y - 1, 'roof', i === 1 ? V.slateChimney : (V.slateRoof[i] as number));
+    land.build(x + i, y + 1, 'wall', V.lodgeWall);
+  }
+  land.build(...window, 'counter', V.lodgeWindow);
+  land.build(...keeper, 'floor', V.floor);
+  land.build(...bell, 'bell', V.lodgeBell);
+  land.build(x + 2, y, 'door', V.lodgeDoor);
 }
 
 /** Corners of field shut in by hedges and water become woodland. */
@@ -593,8 +594,82 @@ function closePockets(land: Land): void {
     return true;
   });
   land.cells.forEach((tile, cell) => {
-    if (!BLOCKING.has(tile) && !reached.has(cell)) land.cells[cell] = 'tree';
+    if (!BLOCKING.has(tile) && !reached.has(cell)) land.set(cell % WIDTH, Math.floor(cell / WIDTH), 'tree');
   });
+}
+
+/** Grounds that a path or the water's bank ends against. */
+const SOFT: ReadonlySet<Tile> = new Set(['grass', 'plough', 'tree', 'hedge', 'marsh']);
+const without = (...tiles: Tile[]) => (tile: Tile): boolean => !tiles.includes(tile);
+/** Where each edged ground ends: at a neighbour of these kinds. */
+const ENDS_AT = {
+  verge: (tile) => SOFT.has(tile),
+  lane: (tile) => SOFT.has(tile),
+  street: (tile) => SOFT.has(tile),
+  road: (tile) => SOFT.has(tile) || tile === 'verge',
+  water: (tile) => SOFT.has(tile) || tile === 'verge' || tile === 'road',
+  ford: (tile) => SOFT.has(tile) || tile === 'verge' || tile === 'road',
+  plough: without('plough'),
+  marsh: without('marsh', 'water', 'planks'),
+  tree: without('tree'),
+} as const satisfies Partial<Record<Tile, (neighbour: Tile) => boolean>>;
+
+/** The tile that shows a cell. */
+function tileAt(land: Land, x: number, y: number): string {
+  const look = land.looks.get(y * WIDTH + x);
+  if (look !== undefined) return look;
+  const C = COUNTRYSIDE;
+  const tile = land.get(x, y);
+  // Past the edge of the map everything goes on as it is.
+  const neighbour = (dx: number, dy: number): Tile => (land.inside(x + dx, y + dy) ? land.get(x + dx, y + dy) : tile);
+  const edged = (tiles: readonly number[], ground: keyof typeof ENDS_AT): number =>
+    edgeTile(tiles, (dx, dy) => ENDS_AT[ground](neighbour(dx, dy)));
+  const chance = noise(x, y, 5);
+  switch (tile) {
+    case 'grass':
+      return `countryside/${C.grass[chance < 0.62 ? 0 : chance < 0.78 ? 1 : chance < 0.95 ? 2 : 3]}`;
+    case 'tree': {
+      const wood = edged(C.wood, 'tree');
+      return `countryside/${wood === C.wood[15] ? C.tree[Math.floor(chance * 3)] : wood}`;
+    }
+    case 'water': {
+      const water = edged(C.water, 'water');
+      return `countryside/${water === C.water[0] && chance < 0.4 ? C.waterOpen : water}`;
+    }
+    case 'hedge': {
+      // A hedge that steps from one corner to the next has no gap to run through, so it is drawn with none.
+      const hedge = (dx: number, dy: number): boolean => neighbour(dx, dy) === 'hedge';
+      const goesOn = (dx: number, dy: number): boolean =>
+        hedge(dx, dy) || (dx === 0 ? hedge(-1, dy) || hedge(1, dy) : dy === 0 && (hedge(dx, -1) || hedge(dx, 1)));
+      return `countryside/${edgeTile(C.hedge, (dx, dy) => (dx === 0 || dy === 0) && !goesOn(dx, dy))}`;
+    }
+    case 'verge':
+    case 'lane':
+    case 'road':
+    case 'ford':
+    case 'plough':
+    case 'marsh':
+      return `countryside/${edged(C[tile], tile)}`;
+    case 'street':
+      return `village/${edged(V.street, 'street')}`;
+    case 'bridge':
+      return `countryside/${neighbour(0, -1) !== 'bridge' ? C.bridgeNorth : neighbour(0, 1) !== 'bridge' ? C.bridgeSouth : C.bridge}`;
+    case 'planks':
+      return `countryside/${neighbour(-1, 0) !== 'planks' ? C.planksWest : neighbour(1, 0) !== 'planks' ? C.planksEast : C.planks}`;
+    default:
+      throw new Error(`Nothing drew the ${tile} at ${x}, ${y}.`);
+  }
+}
+
+/** The ruts down the middle of the road, wherever it runs straight. */
+function wearRuts(land: Land): void {
+  for (const { path } of ROADS)
+    path.forEach(([x, y], i) => {
+      const [before, after] = [path[i - 1], path[i + 1]];
+      if (before === undefined || after === undefined || land.get(x, y) !== 'road') return;
+      if (before[1] === after[1]) land.looks.set(y * WIDTH + x, `countryside/${COUNTRYSIDE.roadEast}`);
+      else if (before[0] === after[0]) land.looks.set(y * WIDTH + x, `countryside/${COUNTRYSIDE.roadSouth}`);
+    });
 }
 
 export function buildPostRoad(b: MapBuilder): string {
@@ -609,20 +684,26 @@ export function buildPostRoad(b: MapBuilder): string {
   const bars = Object.keys(TOLL_BARS) as (keyof typeof TOLL_BARS)[];
   for (const bar of bars) drawLodge(land, bar);
   closePockets(land);
+  wearRuts(land);
 
   const map = b.newMap('post_road', {
     width: WIDTH,
     height: HEIGHT,
-    tilesets: ['night-mail:placeholder', 'night-mail:countryside'],
+    tilesets: ['night-mail:countryside', 'night-mail:village', 'night-mail:road_features'],
     layers: [
       { id: 'ground', pass: 'ground' },
       { id: 'objects', pass: 'sorted' },
     ],
   });
-  for (const tile of Object.keys(T) as Tile[]) {
-    const cells = land.cells.flatMap((t, cell) => (t === tile ? [{ x: cell % WIDTH, y: Math.floor(cell / WIDTH) }] : []));
-    map.cells(cells, T[tile]);
-  }
+  const cells = new Map<string, { x: number; y: number }[]>();
+  land.cells.forEach((_, cell) => {
+    const at = { x: cell % WIDTH, y: Math.floor(cell / WIDTH) };
+    const tile = tileAt(land, at.x, at.y);
+    const same = cells.get(tile);
+    if (same === undefined) cells.set(tile, [at]);
+    else same.push(at);
+  });
+  for (const [tile, at] of cells) map.cells(at, tile);
   map.props({
     instancePolicy: 'perParty',
     properties: {

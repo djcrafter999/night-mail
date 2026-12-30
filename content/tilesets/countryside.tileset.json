@@ -1,62 +1,599 @@
 {
   "image": "countryside.png",
-  "columns": 4,
-  "count": 17,
+  "columns": 16,
+  "count": 199,
   "tiles": {
-    "0": {
+    "24": {
       "moveCost": 0.75,
-      "tags": ["road"]
+      "tags": [
+        "road"
+      ]
     },
-    "1": {
-      "tags": ["verge"]
+    "25": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
     },
-    "2": {
+    "26": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "27": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "28": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "29": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "30": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "31": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "32": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "33": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "34": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "35": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "36": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "37": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "38": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "39": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "40": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "41": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "42": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "43": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "44": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "45": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "66": {
       "moveCost": 1.5
     },
-    "3": {
+    "67": {
+      "moveCost": 1.5
+    },
+    "68": {
+      "moveCost": 1.5
+    },
+    "69": {
+      "moveCost": 1.5
+    },
+    "70": {
+      "moveCost": 1.5
+    },
+    "71": {
+      "moveCost": 1.5
+    },
+    "72": {
+      "moveCost": 1.5
+    },
+    "73": {
+      "moveCost": 1.5
+    },
+    "74": {
+      "moveCost": 1.5
+    },
+    "75": {
+      "moveCost": 1.5
+    },
+    "76": {
+      "moveCost": 1.5
+    },
+    "77": {
+      "moveCost": 1.5
+    },
+    "78": {
+      "moveCost": 1.5
+    },
+    "79": {
+      "moveCost": 1.5
+    },
+    "80": {
+      "moveCost": 1.5
+    },
+    "81": {
+      "moveCost": 1.5
+    },
+    "82": {
+      "moveCost": 1.5
+    },
+    "83": {
+      "moveCost": 1.5
+    },
+    "84": {
+      "moveCost": 1.5
+    },
+    "85": {
+      "moveCost": 1.5
+    },
+    "86": {
+      "moveCost": 1.5
+    },
+    "87": {
+      "moveCost": 1.5
+    },
+    "88": {
+      "moveCost": 1.5
+    },
+    "89": {
+      "moveCost": 1.5
+    },
+    "90": {
+      "moveCost": 1.5
+    },
+    "91": {
+      "moveCost": 1.5
+    },
+    "92": {
+      "moveCost": 1.5
+    },
+    "93": {
+      "moveCost": 1.5
+    },
+    "94": {
+      "moveCost": 1.5
+    },
+    "95": {
+      "moveCost": 1.5
+    },
+    "96": {
+      "moveCost": 1.5
+    },
+    "97": {
+      "moveCost": 1.5
+    },
+    "98": {
+      "moveCost": 1.5
+    },
+    "99": {
+      "moveCost": 1.5
+    },
+    "100": {
+      "moveCost": 1.5
+    },
+    "101": {
+      "moveCost": 1.5
+    },
+    "102": {
+      "moveCost": 1.5
+    },
+    "103": {
+      "moveCost": 1.5
+    },
+    "104": {
+      "moveCost": 1.5
+    },
+    "105": {
+      "moveCost": 1.5
+    },
+    "106": {
+      "blocksMove": true
+    },
+    "107": {
+      "blocksMove": true
+    },
+    "108": {
+      "blocksMove": true
+    },
+    "109": {
+      "blocksMove": true
+    },
+    "110": {
+      "blocksMove": true
+    },
+    "111": {
+      "blocksMove": true
+    },
+    "112": {
+      "blocksMove": true
+    },
+    "113": {
+      "blocksMove": true
+    },
+    "114": {
+      "blocksMove": true
+    },
+    "115": {
+      "blocksMove": true
+    },
+    "116": {
+      "blocksMove": true
+    },
+    "117": {
+      "blocksMove": true
+    },
+    "118": {
+      "blocksMove": true
+    },
+    "119": {
+      "blocksMove": true
+    },
+    "120": {
+      "blocksMove": true
+    },
+    "121": {
+      "blocksMove": true
+    },
+    "122": {
+      "blocksMove": true
+    },
+    "123": {
+      "blocksMove": true
+    },
+    "124": {
+      "blocksMove": true
+    },
+    "125": {
+      "blocksMove": true
+    },
+    "126": {
+      "blocksMove": true,
+      "animation": [
+        {
+          "tile": 126,
+          "ms": 600
+        },
+        {
+          "tile": 127,
+          "ms": 600
+        },
+        {
+          "tile": 128,
+          "ms": 600
+        },
+        {
+          "tile": 129,
+          "ms": 600
+        }
+      ]
+    },
+    "127": {
+      "blocksMove": true
+    },
+    "128": {
+      "blocksMove": true
+    },
+    "129": {
+      "blocksMove": true
+    },
+    "130": {
       "moveCost": 2
     },
-    "4": {
+    "131": {
+      "moveCost": 2
+    },
+    "132": {
+      "moveCost": 2
+    },
+    "133": {
+      "moveCost": 2
+    },
+    "134": {
+      "moveCost": 2
+    },
+    "135": {
+      "moveCost": 2
+    },
+    "136": {
+      "moveCost": 2
+    },
+    "137": {
+      "moveCost": 2
+    },
+    "138": {
+      "moveCost": 2
+    },
+    "139": {
+      "moveCost": 2
+    },
+    "140": {
+      "moveCost": 2
+    },
+    "141": {
+      "moveCost": 2
+    },
+    "142": {
+      "moveCost": 2
+    },
+    "143": {
+      "moveCost": 2
+    },
+    "144": {
+      "moveCost": 2
+    },
+    "145": {
+      "moveCost": 2
+    },
+    "146": {
+      "moveCost": 2
+    },
+    "147": {
+      "moveCost": 2
+    },
+    "148": {
+      "moveCost": 2
+    },
+    "149": {
+      "moveCost": 2
+    },
+    "150": {
       "blocksMove": true,
       "blocksSight": true
     },
-    "5": {
-      "moveCost": 0.75,
-      "tags": ["road"]
-    },
-    "6": {
-      "blocksMove": true
-    },
-    "7": {
-      "blocksMove": true
-    },
-    "8": {
-      "blocksMove": true
-    },
-    "9": {
-      "blocksMove": true
-    },
-    "10": {
-      "moveCost": 1.5
-    },
-    "12": {
+    "151": {
       "blocksMove": true,
-      "blocksSight": true,
-      "properties": {
-        "light": { "radius": 2, "color": "#ff9d45", "intensity": 0.9 }
-      }
+      "blocksSight": true
     },
-    "13": {
-      "blocksMove": true
+    "152": {
+      "blocksMove": true,
+      "blocksSight": true
     },
-    "14": {
-      "blocksMove": true
+    "153": {
+      "blocksMove": true,
+      "blocksSight": true
     },
-    "15": {
-      "blocksMove": true
+    "154": {
+      "blocksMove": true,
+      "blocksSight": true
     },
-    "16": {
-      "blocksMove": true
+    "155": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "156": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "157": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "158": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "159": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "160": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "161": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "162": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "163": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "164": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "165": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "166": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "167": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "168": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "169": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "170": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "171": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "172": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "173": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "174": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "175": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "176": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "177": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "178": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "179": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "180": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "181": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "182": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "183": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "184": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "185": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "186": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "187": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "188": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "189": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "190": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "191": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "192": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "193": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "194": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "195": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
     }
   }
 }

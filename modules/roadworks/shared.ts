@@ -19,12 +19,12 @@ const TileRef = z.string().regex(/^[a-z0-9_-]+:[a-z0-9_-]+\/\d+$/);
 
 /** The module's config, given next to it in flagstone.config.ts: [roadworks, { ... }]. */
 export const RoadworksConfigSchema = z.strictObject({
-  blockTile: TileRef.default('night-mail:placeholder/4').describe(
+  blockTile: TileRef.default('night-mail:road_features/6').describe(
     'The tile that blocks a road tile, as <tileset ID>/<index>. The map must use the tileset.',
   ),
   layer: z.string().default('ground').describe('The map layer it is set on, in place of the tile there.'),
-  gateTile: TileRef.default('night-mail:countryside/7').describe('The tile of a closed toll gate; it must block.'),
-  branchTile: TileRef.default('night-mail:countryside/9').describe('The tile of a fallen branch; it must block.'),
+  gateTile: TileRef.default('night-mail:road_features/0').describe('The tile of a closed toll gate; it must block.'),
+  branchTile: TileRef.default('night-mail:road_features/1').describe('The tile of a fallen branch; it must block.'),
   branchHoldMs: z.int().positive().default(4000).describe('Time one player holds the action key to drag a branch clear, unless `setBranchHold` gave the copy another.'),
   branchTogetherMs: z
     .int()
@@ -33,10 +33,10 @@ export const RoadworksConfigSchema = z.strictObject({
     .describe('Time two or more players holding it together take to drag a branch clear.'),
   barTiles: z
     .tuple([TileRef, TileRef])
-    .default(['night-mail:countryside/13', 'night-mail:countryside/14'])
+    .default(['night-mail:road_features/2', 'night-mail:road_features/3'])
     .describe('The tiles of a swing bar lying west to east, and north to south; they must block.'),
-  barPostTile: TileRef.default('night-mail:countryside/15').describe('The tile of the post a swing bar hangs on; it must block.'),
-  washoutTile: TileRef.default('night-mail:countryside/16').describe('The tile of a washed-out road; it must block.'),
+  barPostTile: TileRef.default('night-mail:road_features/4').describe('The tile of the post a swing bar hangs on; it must block.'),
+  washoutTile: TileRef.default('night-mail:road_features/5').describe('The tile of a washed-out road; it must block.'),
   barHoldMs: z.int().positive().default(3000).describe('Time one player holds the action key to swing a bar.'),
   barTogetherMs: z.int().positive().default(1000).describe('Time two or more players holding it together take to swing a bar.'),
   lampHoldMs: z.int().positive().default(2000).describe('Time one player holds the action key to light a bridge lamp.'),

@@ -1,5 +1,8 @@
 import type { MapBuilder } from '@flagstone-engine/schema';
+import { edgeTile, noise } from './edges.ts';
 import { ARRIVAL, type Point } from './post_road.ts';
+import { COUNTRYSIDE } from './tiles/countryside.ts';
+import { VILLAGE } from './tiles/village.ts';
 
 /**
  * Builds the yard of The Stopped Clock at Hartle Cross, `night-mail:yard`,
@@ -51,78 +54,89 @@ export const YARD_PEOPLE = {
   picket: [[15, 22], [18, 18], [21, 20], [20, 24]],
 } as const satisfies Record<string, readonly Point[]>;
 
-const T = {
-  grass: 'placeholder/0',
-  tree: 'placeholder/6',
-  road: 'countryside/0',
-  verge: 'countryside/1',
-  cobbles: 'yard/0',
-  front: 'yard/1',
-  window: 'yard/2',
-  door: 'yard/3',
-  clock: 'yard/4',
-  roof: 'yard/5',
-  stone: 'yard/6',
-  archLeft: 'yard/7',
-  archInside: 'yard/8',
-  archRight: 'yard/9',
-  brazier: 'yard/10',
-  nightBoardLeft: 'yard/11',
-  nightBoardRight: 'yard/12',
-  crewsBoardLeft: 'yard/13',
-  crewsBoardRight: 'yard/14',
-  notices: 'yard/15',
-  gatePost: 'yard/16',
-  barrel: 'yard/17',
-  hay: 'yard/18',
-  trough: 'yard/19',
-} as const;
+const country = (index: number): string => `countryside/${index}`;
+const village = (index: number): string => `village/${index}`;
 
 export function buildYard(b: MapBuilder): string {
   const map = b.newMap('yard', {
     width: WIDTH,
     height: HEIGHT,
-    tilesets: ['night-mail:placeholder', 'night-mail:countryside', 'night-mail:yard'],
+    tilesets: ['night-mail:countryside', 'night-mail:village'],
     layers: [{ id: 'ground', pass: 'ground' }],
   });
   const { left, top, right, bottom } = YARD;
 
-  // Woodland all round, then the yard and its wall.
-  map.fill(T.tree);
-  map.rect(left - 1, top - 1, right - left + 3, bottom - top + 3, T.stone);
-  map.rect(left, top, right - left + 1, bottom - top + 1, T.cobbles);
+  const { innDoor, nightBoard, crewsBoard, noticeWall, brazier } = YARD_PLACES;
+  const V = VILLAGE;
+  const C = COUNTRYSIDE;
+
+  // Woodland all round, cut through by the road out of the gate.
+  const cleared = (x: number, y: number): boolean => x > right && Math.abs(y - GATE_ROW) <= 2;
+  for (let y = 0; y < HEIGHT; y++)
+    for (let x = 0; x < WIDTH; x++) map.set(x, y, country(edgeTile(C.wood, (dx, dy) => cleared(x + dx, y + dy))));
+
+  // The yard, and the top of its wall.
+  for (let y = top; y <= bottom; y++) {
+    map.set(left - 1, y, village(V.wallTopSouth)).set(right + 1, y, village(V.wallTopSouth));
+    for (let x = left; x <= right; x++) map.set(x, y, village(V.cobbles[noise(x, y, 6) < 0.6 ? 0 : noise(x, y, 7) < 0.85 ? 1 : 2]));
+  }
+  for (const y of [top - 1, bottom + 1]) {
+    map.rect(left, y, right - left + 1, 1, village(V.wallTopEast));
+    map.set(left - 1, y, village(V.wallTop)).set(right + 1, y, village(V.wallTop));
+  }
+  map.rect(left, top, right - left + 1, 1, village(V.cobblesShade));
+
+  /** A slate roof over these columns and rows, with chimneys on its ridge. */
+  const roof = (from: number, to: number, ridge: number, eaves: number, chimneys: readonly number[]): void => {
+    for (let y = ridge; y <= eaves; y++)
+      for (let x = from; x <= to; x++) {
+        const row = y === ridge ? 0 : y === eaves ? 2 : 1;
+        map.set(x, y, village(V.slateRoof[row * 3 + (x === from ? 0 : x === to ? 2 : 1)] as number));
+      }
+    for (const x of chimneys) map.set(x, ridge, village(V.slateChimney));
+  };
 
   // The inn: a slate roof, a row of bedroom windows, and the ground floor.
-  const innWidth = INN.right - INN.left + 1;
-  map.rect(INN.left, 3, innWidth, FRONT - 5, T.roof);
-  map.rect(INN.left, FRONT - 2, innWidth, 3, T.front);
-  for (const x of [8, 12, 16, 24, 28, 31]) map.set(x, FRONT - 2, T.window);
-  for (const x of [8, 10, 18, 22, 31]) map.set(x, FRONT, T.window);
-  const { innDoor, nightBoard, crewsBoard, noticeWall, brazier } = YARD_PLACES;
-  map.set(innDoor[0], FRONT - 2, T.clock);
-  map.set(innDoor[0], innDoor[1], T.door);
-  map.set(nightBoard[0], nightBoard[1], T.nightBoardLeft).set(nightBoard[0] + 1, nightBoard[1], T.nightBoardRight);
-  map.set(crewsBoard[0], crewsBoard[1], T.crewsBoardLeft).set(crewsBoard[0] + 1, crewsBoard[1], T.crewsBoardRight);
-  map.rect(noticeWall[0], noticeWall[1], 3, 1, T.notices);
+  roof(INN.left, INN.right, 3, FRONT - 3, [9, 19, 30]);
+  for (let x = INN.left; x <= INN.right; x++) {
+    const post = (x - INN.left) % 4;
+    map.set(x, FRONT - 2, village(post === 1 ? V.inn[1] : post === 3 ? V.inn[2] : V.inn[0]));
+    map.set(x, FRONT - 1, village(post === 0 ? V.inn[3] : V.inn[0]));
+    map.set(x, FRONT, village(V.innGround));
+  }
+  for (const x of [8, 12, 16, 24, 28, 31]) map.set(x, FRONT - 2, village(V.innWindow));
+  for (const x of [8, 10, 18, 22, 31]) map.set(x, FRONT, village(V.innGroundWindow));
+  map.set(innDoor[0], FRONT - 2, village(V.innClock));
+  map.set(innDoor[0], innDoor[1], village(V.innDoor));
+  for (const [[x, y], looks] of [[nightBoard, V.nightBoard], [crewsBoard, V.crewsBoard], [noticeWall, V.notices]] as const)
+    looks.forEach((look, i) => map.set(x + i, y, village(look)));
 
   // The stable, with the arch the coach comes out of.
   const stableLeft = INN.right + 1;
-  map.rect(stableLeft, 5, right + 2 - stableLeft, FRONT - 6, T.roof);
-  map.rect(stableLeft, FRONT - 1, right + 2 - stableLeft, 2, T.stone);
-  map.set(STABLE_ARCH - 1, FRONT, T.archLeft).set(STABLE_ARCH, FRONT, T.archInside).set(STABLE_ARCH + 1, FRONT, T.archRight);
+  roof(stableLeft, right + 1, 5, FRONT - 2, [40]);
+  map.rect(stableLeft, FRONT - 1, right + 2 - stableLeft, 2, village(V.lodgeWall));
+  V.arch.forEach((look, i) => map.set(STABLE_ARCH - 1 + i, FRONT, village(look)));
 
   // The coach's way: from the arch, round to the gate, and out of sight along the road.
-  map.rect(STABLE_ARCH - 1, top, 3, GATE_ROW + 2 - top, T.road);
-  map.rect(STABLE_ARCH - 1, GATE_ROW - 1, WIDTH - STABLE_ARCH + 1, 3, T.road);
-  for (const y of [GATE_ROW - 2, GATE_ROW + 2]) {
-    map.rect(right + 2, y, WIDTH - right - 2, 1, T.verge);
-    map.set(right + 1, y, T.gatePost);
+  const isRoad = (x: number, y: number): boolean =>
+    (Math.abs(x - STABLE_ARCH) <= 1 && y < GATE_ROW + 2) || (x >= STABLE_ARCH - 1 && Math.abs(y - GATE_ROW) <= 1);
+  for (let y = top; y <= GATE_ROW + 1; y++)
+    for (let x = STABLE_ARCH - 1; x < WIDTH; x++) {
+      if (!isRoad(x, y)) continue;
+      // The road's soft edge is grass, so on the cobbles it has none.
+      const onVerge = x > right + 1;
+      const straight = y === GATE_ROW && x > STABLE_ARCH + 1 ? C.roadEast : x === STABLE_ARCH && y < GATE_ROW - 1 ? C.roadSouth : undefined;
+      map.set(x, y, country(straight ?? (onVerge ? edgeTile(C.road, (dx, dy) => !isRoad(x + dx, y + dy)) : C.road[0])));
+    }
+  for (const [y, side] of [[GATE_ROW - 2, 1], [GATE_ROW + 2, 4]] as const) {
+    map.rect(right + 2, y, WIDTH - right - 2, 1, country(C.verge[side]));
+    map.set(right + 1, y, village(V.gatePost));
   }
 
-  map.set(brazier[0], brazier[1], T.brazier);
-  map.rect(32, 13, 2, 1, T.trough);
-  for (const [x, y] of [[7, 12], [8, 12], [7, 13], [34, 30], [40, 24]] as const) map.set(x, y, T.barrel);
-  for (const [x, y] of [[40, 11], [41, 11], [41, 12], [8, 30], [9, 30], [8, 31], [24, 31]] as const) map.set(x, y, T.hay);
+  map.set(brazier[0], brazier[1], village(V.brazier));
+  V.trough.forEach((look, i) => map.set(32 + i, 13, village(look)));
+  for (const [x, y] of [[7, 12], [8, 12], [7, 13], [34, 30], [40, 24]] as const) map.set(x, y, village(V.barrel));
+  for (const [x, y] of [[40, 11], [41, 11], [41, 12], [8, 30], [9, 30], [8, 31], [24, 31]] as const) map.set(x, y, village(V.hay));
 
   map.props({ properties: { lighting: { ambient: DUSK } } });
   map.place({ id: 'start', type: 'spawn_point', x: YARD_START[0], y: YARD_START[1] });

@@ -109,14 +109,14 @@ night call for it (R21), and `kennel_dunmere` on a night with `crumb`.
 
 | Field | Default | Meaning |
 |-------|---------|---------|
-| `blockTile` | `night-mail:placeholder/4` (a wall) | The tile that blocks, as `<tileset ID>/<index>` |
+| `blockTile` | `night-mail:road_features/6` (a stone block) | The tile that blocks, as `<tileset ID>/<index>` |
 | `layer` | `ground` | The map layer it is set on, in place of the tile there |
-| `gateTile` | `night-mail:countryside/7` | The tile of a closed toll gate |
-| `branchTile` | `night-mail:countryside/9` | The tile of a fallen branch |
+| `gateTile` | `night-mail:road_features/0` | The tile of a closed toll gate |
+| `branchTile` | `night-mail:road_features/1` | The tile of a fallen branch |
 | `branchHoldMs` | 4000 | How long one player holds E to clear a branch, unless `setBranchHold` gave the copy another time |
 | `branchTogetherMs` | 1500 | How long two or more take together |
-| `barTiles` | `night-mail:countryside/13`, `/14` | A swing bar lying west to east, and north to south |
-| `barPostTile`, `washoutTile` | `night-mail:countryside/15`, `/16` | The bar's post, and a washed-out road |
+| `barTiles` | `night-mail:road_features/2`, `/3` | A swing bar lying west to east, and north to south |
+| `barPostTile`, `washoutTile` | `night-mail:road_features/4`, `/5` | The bar's post, and a washed-out road |
 | `barHoldMs`, `barTogetherMs` | 3000, 1000 | How long one player holds E to swing a bar, and two or more together |
 | `lampHoldMs` | 2000 | How long one player holds E to light a bridge lamp |
 | `lampGutterMs` | 10000 | How long before it goes out a lamp gutters |

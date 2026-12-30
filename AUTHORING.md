@@ -112,14 +112,34 @@ north animations (`walk_south`, `idle_north`, ...), and one row becomes
 `idle` (frame 0) and `walk` (the row). A character sprite needs `idle` and
 `walk`. Items share a sheet and pick a frame with `"animation"`.
 
-The template's placeholder art is in `content/tilesets/placeholder-tileset.png`
-(12 tiles: grass, dirt, sand, floor, wall, water, tree, door, stairs up,
-stairs down, portal, roof) and `content/sprites/placeholder-*.png`.
+#### Our tiles
+
+Three scripts draw our tilesets and write them straight into
+`content/tilesets/`, with each tile's rules (what blocks, what is slow, what
+is lit), so `flagstone art tileset` isn't used for them:
+
+| Script in `art-scripts/` | Tileset | What is in it |
+|---|---|---|
+| `countryside.mjs` | `countryside` | road, verge, fields, water, hedges, woods, bridges |
+| `village.mjs` | `village` | cottages, offices, lodges, the quay, the inn and its yard |
+| `road_features.mjs` | `road_features` | what `roadworks` puts on the road during a run |
+
+Each also writes `map-scripts/tiles/<tileset>.ts`, which gives the map
+scripts the tiles by name. After changing a script, run it, delete
+`content/maps/` and rebuild the maps (below): maps store tile numbers, and a
+new tile moves the ones after it. If only colours changed, the maps can stay.
+`modules/roadworks/shared.ts` names the `road_features` tiles by number, so
+add new ones there at the end.
+
+A ground made with `edged` has 20 tiles, one for each way it can meet
+another ground. `edgeTile` in `map-scripts/edges.ts` picks the right one.
+
+The template's placeholder characters and items are `content/sprites/placeholder-*.png`.
 
 ### Maps
 
 A map's cells hold tiles. Name a tile as `<tileset>/<index>` (e.g.
-`placeholder/4`, the index from the `art inspect` contact sheet) in map
+`countryside/0`, the index from the `art inspect` contact sheet) in map
 scripts and map commands. Underneath, a map stores global IDs: 0 is
 empty, the first tileset in the map's `tilesets` list has IDs `1` to
 `count`, the next starts after it (`map info <map>` lists each tileset's
@@ -140,8 +160,8 @@ first ID). Two ways to make a map:
 - **Map commands** (best for small edits):
 
 ```
-npx flagstone map new cave --size 30x20 --tilesets night-mail:placeholder --fill 4
-npx flagstone map rect cave 0 0 30 20 5 --outline
+npx flagstone map new cave --size 30x20 --tilesets night-mail:countryside --fill countryside/0
+npx flagstone map rect cave 0 0 30 20 countryside/150 --outline
 npx flagstone map place cave portal 1 10 --id to_test --props '{"to":{"map":"night-mail:test","x":3,"y":5}}'
 npx flagstone map check            # unreachable areas, blocked entities, bad portal targets
 ```
@@ -149,8 +169,7 @@ npx flagstone map check            # unreachable areas, blocked entities, bad po
 The maps (`yard`, `post_road`, `test`, and `test_private`, the test field with a
 copy for each party) come from `map-scripts/world.ts`: running it again
 rebuilds them and drops anything placed with map commands. Either keep
-changing the script (its tile constants are the placeholder tileset's
-global IDs), or stop running it once you edit with commands.
+changing the script, or stop running it once you edit with commands.
 
 Placed entity types (`npx flagstone docs entities`): `spawn_point`,
 `portal` (`to: {map, x, y}`), `stairs`, `trigger` (`onEnter`: a script

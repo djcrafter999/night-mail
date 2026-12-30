@@ -3,12 +3,15 @@ import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { type MapInstance, Position } from '@flagstone-engine/sim';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
+import { COUNTRYSIDE } from '../../map-scripts/tiles/countryside.ts';
+import { ROAD_FEATURES } from '../../map-scripts/tiles/road_features.ts';
 import type {} from './shared.ts';
 
 const game = fileURLToPath(new URL('../..', import.meta.url));
 const PRIVATE = 'night-mail:test_private';
-const DIRT = 2;
-const WALL = 5;
+/** Tile IDs on the test maps: those of the countryside tileset from 1, then those of the road features. */
+const LANE = 1 + COUNTRYSIDE.lane[0];
+const BLOCK = 1 + COUNTRYSIDE.planksEast + 1 + ROAD_FEATURES.block;
 type Bot = Awaited<ReturnType<TestWorld['bot']>>;
 
 /** A tile on the road, with free grass beside it. */
@@ -66,7 +69,7 @@ scenario('roadworks: a tile blocked for one party is open for another, and for e
   roadworks.block(copyA, [GATE]);
   await world.advance({ ticks: 1 });
   // Seen by that crew on the next tick, and by nobody else.
-  expect([ann, abe, bea, ben].map((b) => b.mirror.tileAt(12, 5))).toEqual([WALL, WALL, DIRT, DIRT]);
+  expect([ann, abe, bea, ben].map((b) => b.mirror.tileAt(12, 5))).toEqual([BLOCK, BLOCK, LANE, LANE]);
   expect(await ann.step('east')).toEqual({ ok: false, code: 'blocked' });
   expect(await bea.step('east')).toEqual({ ok: true });
   expect(world.server.world.instance(PRIVATE as MapId)?.grid.blocksMove(12, 5)).toBe(false);
@@ -74,7 +77,7 @@ scenario('roadworks: a tile blocked for one party is open for another, and for e
   // Cleared: ann walks through, and someone who joins the copy later sees the road as it is.
   roadworks.clear(copyA, [GATE]);
   await world.advance({ ticks: 1 });
-  expect(ann.mirror.tileAt(12, 5)).toBe(DIRT);
+  expect(ann.mirror.tileAt(12, 5)).toBe(LANE);
   expect(await ann.step('east')).toEqual({ ok: true });
 });
 
@@ -85,7 +88,7 @@ scenario('roadworks: someone who enters the copy later finds the tile blocked', 
   world.server.modules.use('roadworks').block(copy, [GATE]);
   await world.advance({ ticks: 5 });
   expect(await enter(world, abe, 11, 6)).toBe(copy);
-  expect(abe.mirror.tileAt(12, 5)).toBe(WALL);
+  expect(abe.mirror.tileAt(12, 5)).toBe(BLOCK);
   expect(await abe.step('east')).toEqual({ ok: true });
   expect(await abe.step('north')).toEqual({ ok: false, code: 'blocked' });
 });
@@ -142,5 +145,5 @@ scenario('roadworks: a new copy of the map starts with nothing blocked', async (
   await world.advance({ seconds: 63 });
   const again = await enter(world, ann, 11, 5);
   expect(again).not.toBe(copy);
-  expect(ann.mirror.tileAt(12, 5)).toBe(DIRT);
+  expect(ann.mirror.tileAt(12, 5)).toBe(LANE);
 });

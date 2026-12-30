@@ -1,0 +1,28 @@
+{
+  "image": "road_features.png",
+  "columns": 16,
+  "count": 7,
+  "tiles": {
+    "0": {
+      "blocksMove": true
+    },
+    "1": {
+      "blocksMove": true
+    },
+    "2": {
+      "blocksMove": true
+    },
+    "3": {
+      "blocksMove": true
+    },
+    "4": {
+      "blocksMove": true
+    },
+    "5": {
+      "blocksMove": true
+    },
+    "6": {
+      "blocksMove": true
+    }
+  }
+}

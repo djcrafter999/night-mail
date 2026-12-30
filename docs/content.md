@@ -276,7 +276,7 @@ The files are `content/calls/`.
 | `night-mail:light_brazier` | the pickets' brazier in the yard | 5, red-orange, strong flicker | M2 |
 
 Where each is set: windows and the brazier are the `light` property of their
-tiles (`countryside/12`, `yard/2` and `yard/10`), so a window painted anywhere is lit. The
+tiles (`cottageWindow`, `innWindow`, `innGroundWindow` and `brazier` of `art-scripts/village.mjs`), so a window painted anywhere is lit. The
 offices and the quay are placed `light` entities, from `OFFICE_LIGHT` and
 `QUAY_LIGHT` in `map-scripts/post_road.ts`. The quay's hangs over the water
 where the packet boat will lie. `COACH_LAMP`, `LANTERN`, `POST_LANTERN`, `LODGE_LIGHT` and `BRIDGE_LAMP` are in

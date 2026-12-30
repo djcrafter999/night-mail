@@ -124,7 +124,7 @@ export function buildYard(b: MapBuilder): string {
   for (const [x, y] of [[7, 12], [8, 12], [7, 13], [34, 30], [40, 24]] as const) map.set(x, y, T.barrel);
   for (const [x, y] of [[40, 11], [41, 11], [41, 12], [8, 30], [9, 30], [8, 31], [24, 31]] as const) map.set(x, y, T.hay);
 
-  map.props({ properties: { lighting: { ambient: DUSK } } });
+  map.props({ properties: { lighting: { ambient: DUSK }, music: 'night-mail:yard_music' } });
   map.place({ id: 'start', type: 'spawn_point', x: YARD_START[0], y: YARD_START[1] });
   YARD_GATE.forEach(([x, y], i) =>
     map.place({

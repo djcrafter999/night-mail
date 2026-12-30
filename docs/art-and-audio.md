@@ -109,5 +109,9 @@ whole crew beside them, would hear 8. The test fails above 12.
 | `night-mail:coach_stopped` | hooves halting, then one slow clock tick | a stopped run | M2, M5 |
 | `night-mail:yard_music` | fiddle and squeezebox loop | `night-mail:yard` | M5 |
 
+The shout, the bleat and the bark have two or three recordings each, picked
+from at random, so that a crew does not shout with one voice. The yard's tune
+is a jig of three parts written for this game, 83 seconds round.
+
 There is no music on the road. The horn, the hooves and the quiet between
 them are the score.

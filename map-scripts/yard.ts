@@ -12,7 +12,7 @@ import { VILLAGE } from './tiles/village.ts';
  */
 
 /** Dusk: far lighter than the road's night, so that faces and boards read. */
-export const DUSK = '#a79cbc';
+export const DUSK = '#bfb4d0';
 
 const WIDTH = 48;
 const HEIGHT = 40;

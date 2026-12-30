@@ -44,7 +44,8 @@ export function listenerOf(world: TestWorld, bot: Bot): { heard: Heard[]; catchU
       const file = fileOf(url);
       const from = now();
       const to = from + oggSeconds(file) / rate;
-      heard.push({ sound: file.replace('.ogg', ''), from, to, gain });
+      // A sound with several recordings is one sound: call_shout_2.ogg is a call_shout.
+      heard.push({ sound: file.replace(/(_\d)?\.ogg$/, ''), from, to, gain });
       return {
         setGain() {},
         stop() {},
@@ -84,8 +85,9 @@ export function soundsOf(world: TestWorld, bot: Bot): { sent: Sent[]; catchUp():
         if (message.t !== 'event') continue;
         for (const { sound, def } of defs) {
           const at = def.on.filter((cue) => cue.event === message.name).map((cue) => cueTarget(cue, message.data) as FloorPoint)[0];
-          if (at === undefined || def.file === undefined) continue;
-          const to = from + oggSeconds(fileOf(def.file)) / (1 - def.pitchSpread);
+          if (at === undefined) continue;
+          const files = def.files ?? (def.file === undefined ? [] : [def.file]);
+          const to = from + Math.max(...files.map((file) => oggSeconds(fileOf(file)))) / (1 - def.pitchSpread);
           sent.push({ sound, from, to, range: def.range, ...(def.positional && { at }) });
         }
       }

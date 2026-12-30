@@ -1,14 +1,49 @@
 /**
- * The placeholder sounds: the lodge bell, the toll gate, a bridge lamp, a
- * branch dragged clear, a mailbag landing, the coach's hooves, a player knocked
- * down, a dog, the start and the two ends of a run, and a crew member's shout.
- * Issue 59 makes the final ones. The horn is in horn.mjs.
+ * The road's sounds: the lodge bell, the toll gate, the swing bar, a bridge
+ * lamp, a branch dragged clear, a mailbag landing, sheep, the coach's hooves, a
+ * player knocked down, a dog, the start and the two ends of a run, and a crew
+ * member's shout. The horn is in horn.mjs and the yard's tune in music.mjs.
  *
  *   sh sound-scripts/build.sh    renders them and encodes content/sounds/*.ogg
  */
 import { BELL, RATE, buffer, bandpass, highpass, hz, lowpass, mix, noise, normalize, partials, reverb, rng, seamless, shape, voice, wav } from './lib/synth.mjs';
 
 const out = (id, buf, peak) => wav(`data/audio-out/${id}.wav`, normalize(buf, peak));
+
+/**
+ * Something stiff turning on something dry: it sticks and slips, a click each
+ * time, and the wood or iron it is fixed to rings with every click. `rate(s)` is
+ * the slips a second, `rings` the [hz, q, loudness] of what rings.
+ */
+function creak(b, t, length, rate, rings, gain, seed) {
+  const clicks = buffer(length + 0.1);
+  const slip = rng(seed);
+  for (let s = 0; s < length; s += (1 + slip() * 0.18) / rate(s / length))
+    clicks[Math.round(s * RATE)] += Math.sin((Math.PI * s) / length) ** 0.6 * (0.8 + slip() * 0.2);
+  for (const [f, q, loud] of rings) mix(b, bandpass(Float32Array.from(clicks), f, q), t, gain * loud);
+}
+const mid = (from, over, to) => (u) => (u < 0.5 ? from + (over - from) * u * 2 : over + (to - over) * (u - 0.5) * 2);
+
+/** A voice from a throat: a buzz at `pitch(u)` hertz shaped by `formants(u)`, a list of [hz, width, loudness]. `u` goes from 0 to 1. */
+function throat(length, pitch, formants, { rough = 0, seed = 1, tilt = 0.4 } = {}) {
+  const b = buffer(length);
+  const r = rng(seed);
+  let phase = 0;
+  let shake = 0;
+  for (let i = 0; i < b.length; i++) {
+    const u = i / b.length;
+    shake += (r() - shake) * 0.02;
+    const f0 = pitch(u) * (1 + shake * rough);
+    phase += (2 * Math.PI * f0) / RATE;
+    const shapes = formants(u);
+    for (let h = 1; h * f0 < 5000; h++) {
+      let loud = 0;
+      for (const [centre, width, a] of shapes) loud += a / (1 + ((h * f0 - centre) / width) ** 2);
+      b[i] += (Math.sin(h * phase) * loud) / h ** tilt;
+    }
+  }
+  return normalize(b, 0.8);
+}
 
 { // gate_bell: a small hand bell rung twice
   const b = buffer(3.4);
@@ -19,24 +54,25 @@ const out = (id, buf, peak) => wav(`data/audio-out/${id}.wav`, normalize(buf, pe
   }
   out('gate_bell', reverb(b, { wet: 0.15 }), 0.8);
 }
-{ // gate_creak: a dry hinge, then the bar knocking home
+{ // gate_creak: two dry hinges, one after the other, then the bar knocking home
   const b = buffer(1.6);
-  for (const [t, length, freq] of [[0, 0.45, 196], [0.5, 0.4, 233]])
-    mix(b, shape(bandpass(noise(length, Math.round(freq)), freq * 4, 6), (s) => Math.sin((Math.PI * s) / length) * (0.5 + 0.5 * Math.sin(2 * Math.PI * (24 + 20 * s) * s)) ** 3), t, 2.2);
-  mix(b, shape(lowpass(noise(0.4, 61), 320), (s) => Math.exp(-s * 28)), 1.0, 2.2);
+  creak(b, 0, 0.5, mid(38, 120, 70), [[620, 9, 1], [1240, 12, 0.7], [2300, 10, 0.35]], 26, 601);
+  creak(b, 0.46, 0.48, mid(60, 165, 90), [[740, 9, 1], [1510, 12, 0.7], [2700, 10, 0.3]], 20, 602);
+  for (const [t, gain] of [[1.0, 1], [1.13, 0.3]]) {
+    mix(b, shape(lowpass(noise(0.4, 61 + Math.round(t * 10)), 420), (s) => Math.exp(-s * 28)), t, 2 * gain);
+    partials(b, t, 165, [[1, 0.4, 0.05], [2.7, 0.25, 0.03]], { gain, attack: 0.002 });
+  }
   out('gate_creak', b, 0.65);
 }
 { // swing_bar: a heavy pole on a dry iron pin, a long groan as it comes round, then it drops into its cradle
   const b = buffer(1.7);
-  const swing = 1.05;
-  const turning = (s) => Math.sin((Math.PI * Math.min(s, swing)) / swing) ** 0.8;
-  mix(b, shape(bandpass(noise(swing, 291), 310, 7), (s) => turning(s) * (0.4 + 0.6 * Math.abs(Math.sin(2 * Math.PI * (9 + 5 * s) * s)))), 0, 3);
-  mix(b, shape(bandpass(noise(swing, 292), 760, 9), (s) => turning(s) * Math.abs(Math.sin(2 * Math.PI * (9 + 5 * s) * s)) ** 4), 0, 1.4);
+  creak(b, 0, 1.08, mid(16, 48, 22), [[240, 6, 0.4], [560, 8, 1], [1180, 10, 0.9], [2100, 10, 0.4]], 26, 291);
+  mix(b, shape(lowpass(noise(1.05, 292, 'brown'), 300), (s) => Math.sin((Math.PI * s) / 1.05)), 0, 0.2);
   for (const [t, gain] of [[1.05, 1], [1.2, 0.35]]) {
-    mix(b, shape(lowpass(noise(0.4, 293), 260), (s) => Math.exp(-s * 24)), t, 2.4 * gain);
-    partials(b, t, 98, [[1, 0.6, 0.09], [2.7, 0.25, 0.05]], { gain, attack: 0.002 });
+    mix(b, shape(lowpass(noise(0.4, 293), 420), (s) => Math.exp(-s * 24)), t, 2.4 * gain);
+    partials(b, t, 112, [[1, 0.6, 0.09], [2.7, 0.35, 0.06], [5.2, 0.12, 0.03]], { gain, attack: 0.002 });
   }
-  out('swing_bar', b, 0.7);
+  out('swing_bar', b, 0.75);
 }
 { // lamp_lit: a flint struck twice, then the wick catches with a soft puff and settles to a hiss
   const b = buffer(1.1);
@@ -74,19 +110,34 @@ const out = (id, buf, peak) => wav(`data/audio-out/${id}.wav`, normalize(buf, pe
 { // bag_thump: a heavy canvas bag landing
   const b = buffer(0.6);
   mix(b, shape(lowpass(noise(0.5, 71), 240), (s) => Math.exp(-s * 26)), 0, 1.6);
-  mix(b, shape(bandpass(noise(0.25, 72), 900, 0.8), (s) => Math.exp(-s * 45)), 0.01, 0.25);
-  partials(b, 0, 72, [[1, 0.5, 0.07]]);
+  // The slap of the canvas, so that it carries on small speakers too, and the buckle after it.
+  mix(b, shape(bandpass(noise(0.25, 72), 900, 0.8), (s) => Math.exp(-s * 38)), 0.004, 0.7);
+  partials(b, 0, 72, [[1, 0.5, 0.07], [2.3, 0.35, 0.05]]);
+  for (const [t, f] of [[0.09, 2350], [0.13, 2900]]) partials(b, t, f, [[1, 0.05, 0.03], [1.52, 0.03, 0.02]], { attack: 0.001 });
   out('bag_thump', b, 0.7);
 }
-{ // sheep_bleat: one put-out "meh", a rough voice with a quick wobble
-  const b = buffer(0.95);
-  const wobble = (s) => 0.55 + 0.45 * Math.sin(2 * Math.PI * 8.5 * s);
-  const throat = buffer(0.75);
-  voice(throat, 0, 0.7, 330, { harmonics: [[1, 0.5], [2, 0.8], [3, 1], [4, 0.7], [5, 0.5], [6, 0.35], [7, 0.2], [8, 0.12]], gain: 0.3, attack: 0.05, release: 0.2 });
-  mix(throat, bandpass(noise(0.7, 75), 1300, 2), 0, 0.25);
-  mix(b, shape(throat, (s) => wobble(s) * Math.min(1, s / 0.04)), 0.02, 1);
-  out('sheep_bleat', lowpass(b, 3200), 0.7);
-}
+// sheep_bleat: one put-out "meh". Three sheep: a ewe, a lamb and an old one.
+[
+  ['sheep_bleat', 0.72, 300, 8.5, 1, 751],
+  ['sheep_bleat_2', 0.55, 430, 10, 1.22, 752],
+  ['sheep_bleat_3', 0.85, 215, 7, 0.9, 753],
+].forEach(([id, length, pitch, wobble, size, seed]) => {
+  const b = buffer(1);
+  // The lips open from "m" to "eh", and the whole voice shakes.
+  const voiced = throat(
+    length,
+    (u) => pitch * (0.92 + 0.16 * Math.sin(Math.PI * Math.min(1, u * 1.4))) * (1 + 0.035 * Math.sin(2 * Math.PI * wobble * u * length)),
+    (u) => {
+      const open = Math.min(1, u / 0.14);
+      return [[(330 + 330 * open) * size, 130, 1], [1750 * size, 220, 0.8 * open], [2600 * size, 300, 0.35 * open]];
+    },
+    { rough: 0.5, seed },
+  );
+  mix(voiced, bandpass(noise(length, seed + 10), 1600 * size, 1.2), 0, 0.22);
+  shape(voiced, (s) => (0.62 + 0.38 * Math.sin(2 * Math.PI * wobble * s)) * Math.min(1, s / 0.05) * Math.min(1, (length - s) / 0.18));
+  mix(b, voiced, 0.02);
+  out(id, b, 0.7);
+});
 
 /** One hoof on a chalk road: a dull knock with a click on top. No two are quite alike. */
 const hoof = (b, t, gain, seed) => {
@@ -108,6 +159,9 @@ const wheels = (seconds, seed) => mix(lowpass(noise(seconds, seed, 'brown'), 260
   const b = seamless(wheels(3, 81), 1);
   shape(b, () => 0.3);
   trot(b, 0.02, 8, 0.25, 0.8, 90);
+  // The harness, shaken a little at each stride, and never quite the same.
+  const shake = rng(85);
+  for (let i = 0; i < 8; i++) partials(b, 0.05 + i * 0.25 + (shake() + 1) * 0.02, 3100 + shake() * 500, [[1, 0.05, 0.04], [1.47, 0.04, 0.03], [2.1, 0.02, 0.02]], { gain: 0.7 + shake() * 0.3, attack: 0.001 });
   out('hooves', b, 0.7);
 }
 { // run_start: the yard clock strikes four, a second apart; the guard's first call comes on the fifth second
@@ -165,41 +219,38 @@ const wheels = (seconds, seed) => mix(lowpass(noise(seconds, seed, 'brown'), 260
   mix(b, bandpass(yelp, 1000, 0.8), 0.09, 0.4);
   out('bowled', b, 0.7);
 }
-{ // dog_bark: two gruff barks from a dog who is pleased to see a bag
+// dog_bark: two gruff barks from a dog who is pleased to see a bag, two ways
+[
+  ['dog_bark', [[0, 1, 1], [0.3, 0.85, 1.08]], 520],
+  ['dog_bark_2', [[0, 0.8, 1.12], [0.22, 1, 0.96]], 540],
+].forEach(([id, barks, seed]) => {
   const b = buffer(0.8);
-  for (const [t, gain, pitch] of [[0, 1, 1], [0.3, 0.85, 1.08]]) {
-    const bark = buffer(0.2);
-    let phase = 0;
-    for (let i = 0; i < bark.length; i++) {
-      const s = i / RATE;
-      phase += (2 * Math.PI * pitch * (s < 0.04 ? 260 + s * 5000 : 460 - (s - 0.04) * 1500)) / RATE;
-      for (let n = 1; n <= 7; n++) bark[i] += Math.sin(phase * n) / n;
-    }
-    mix(bark, bandpass(noise(0.2, 520 + Math.round(t * 10)), 1100, 0.9), 0, 0.9);
-    shape(bark, (s) => Math.min(1, s / 0.01) * Math.exp(-s * 18));
-    mix(b, bandpass(bark, 800, 0.7), t, gain);
-  }
-  out('dog_bark', b, 0.7);
-}
-{ // call_shout: a short "hoy". A buzzing voice whose two formants move from "o" to "ee", with a breath in front
-  const b = buffer(0.6);
-  const length = 0.42;
-  const peakAt = (f, centre, width) => 1 / (1 + ((f - centre) / width) ** 2);
-  let phase = 0;
-  for (let i = 0; i < length * RATE; i++) {
-    const s = i / (length * RATE);
-    const pitch = 185 + 55 * Math.sin(Math.PI * Math.min(1, s * 1.2));
-    phase += (2 * Math.PI * pitch) / RATE;
-    const turn = Math.min(1, Math.max(0, (s - 0.4) / 0.35));
-    let sum = 0;
-    for (let h = 1; h * pitch < 4000; h++) {
-      const f = h * pitch;
-      const formants = peakAt(f, 500 - 150 * turn, 90) + 0.7 * peakAt(f, 850 + 1250 * turn, 130) + 0.2 * peakAt(f, 2700, 250);
-      sum += (Math.sin(h * phase) * formants) / h ** 0.4;
-    }
-    b[Math.round(0.06 * RATE) + i] = sum * Math.min(1, s * 12) * (1 - s) ** 0.7;
-  }
-  normalize(b, 0.8);
-  mix(b, shape(bandpass(noise(0.1, 210), 1100, 1), (s) => Math.sin((Math.PI * s) / 0.1)), 0, 0.2);
-  out('call_shout', reverb(b, { wet: 0.12 }), 0.75);
-}
+  barks.forEach(([t, gain, pitch], i) => {
+    // "Wuff": the pitch and the jaw jump open together and fall shut.
+    const jaw = (u) => Math.sin(Math.PI * Math.min(1, u * 1.15) ** 0.55);
+    const bark = throat(0.2, (u) => pitch * (190 + 190 * jaw(u)), (u) => [[420 + 480 * jaw(u), 170, 1], [1150 + 650 * jaw(u), 260, 0.8], [2700, 400, 0.3]], { rough: 1.2, seed: seed + i, tilt: 0.25 });
+    mix(bark, bandpass(noise(0.2, seed + 5 + i), 1300, 0.8), 0, 0.5);
+    shape(bark, (s) => Math.min(1, s / 0.008) * Math.exp(-s * 13) * Math.min(1, (0.2 - s) / 0.03));
+    mix(b, bark, t, gain);
+  });
+  out(id, b, 0.7);
+});
+// call_shout: a short "hoy". A buzzing voice that moves from "o" to "ee", with a breath in front. Three people.
+[
+  ['call_shout', 0.42, 185, 1, 210],
+  ['call_shout_2', 0.36, 265, 1.16, 220],
+  ['call_shout_3', 0.46, 135, 0.92, 230],
+].forEach(([id, length, pitch, size, seed]) => {
+  const b = buffer(0.7);
+  const turn = (u) => Math.min(1, Math.max(0, (u - 0.4) / 0.35));
+  const voiced = throat(
+    length,
+    (u) => pitch * (1 + 0.3 * Math.sin(Math.PI * Math.min(1, u * 1.2))),
+    (u) => [[(500 - 150 * turn(u)) * size, 90, 1], [(850 + 1250 * turn(u)) * size, 130, 0.7], [2700 * size, 250, 0.25]],
+    { rough: 0.35, seed },
+  );
+  shape(voiced, (s) => Math.min(1, s / 0.035) * Math.max(0, 1 - s / length) ** 0.7);
+  mix(b, voiced, 0.06);
+  mix(b, shape(bandpass(noise(0.1, seed + 1), 1100, 1), (s) => Math.sin((Math.PI * s) / 0.1)), 0, 0.2);
+  out(id, reverb(b, { wet: 0.1 }), 0.75);
+});

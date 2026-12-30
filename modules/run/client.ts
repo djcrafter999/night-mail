@@ -2,6 +2,7 @@ import { defineClient } from '@flagstone-engine/client';
 import { Bag, DropIntent } from '@flagstone-engine/inventory/shared';
 import { floatOverhead } from '../shared/overhead.ts';
 import { crewsBoardPanel } from './crews_board_panel.ts';
+import { noticeWallPanel } from './notice_wall_panel.ts';
 import { startAndResult } from './result_panel.ts';
 import {
   BagAboard,
@@ -21,6 +22,7 @@ export const run = defineClient(runModule, (ctx) => {
   startAndResult(ctx);
   yardPanels(ctx);
   crewsBoardPanel(ctx);
+  noticeWallPanel(ctx);
 
   for (const refusal of [SecondBagRefused, ThrowRefused])
     ctx.on(refusal, (e) => floatOverhead(ctx, ctx.self(), e.text, '#ffd9a0', 2000));

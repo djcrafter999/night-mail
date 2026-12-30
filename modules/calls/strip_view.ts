@@ -1,4 +1,6 @@
 import type { z } from '@flagstone-engine/schema';
+import { MARK } from '../shared/marks.ts';
+import { besidePicture, pictureOf } from './barks.ts';
 import type { StripCrew, StripRoad } from './shared.ts';
 
 type Road = z.output<typeof StripRoad.schema>;
@@ -9,6 +11,8 @@ export interface StripCall {
   /** The caller. */
   readonly entity: number;
   readonly text: string;
+  /** The call's ID. */
+  readonly call: string;
   readonly roadTile: number;
   readonly otherWay: boolean;
   /** Whether it is wherever the caller is. */
@@ -29,7 +33,7 @@ export const SEAT_COLORS = ['#1f5fbf', '#b3361f', '#1d7a4a', '#7a3a9c', '#8a5a00
 const DOT = 17;
 const WIDE_DOT = 25;
 /** How far a bag reaches out from the right of its dot. */
-const BAG_REACH = 12;
+const BAG_REACH = 13;
 const widthOf = ({ label }: { readonly label: string }): number => (label.length > 1 ? WIDE_DOT : DOT);
 
 const INK = '#1c1a16';
@@ -114,52 +118,49 @@ function piece(css: string, text = ''): HTMLElement {
 const label = (x: number, top: number, text: string, size: number, css = ''): HTMLElement =>
   piece(`left:${x}px;top:${top}px;transform:translateX(-50%);white-space:nowrap;font-size:${size}px;line-height:12px;font-weight:600;${css}`, text);
 
-/** The marks that lie still: the line, villages, forks, bridges, washouts and toll bars. `x` turns a road tile into pixels. */
-function drawRoad({ length, bars, villages, forks, bridges, washouts }: Road, x: (roadTile: number) => number, nameSize: number): HTMLElement[] {
+/** Makes a picture for the strip. */
+type Draw = (name: string) => HTMLElement;
+
+/** A picture with its middle at `x` and `y`. */
+function put(picture: HTMLElement, x: number, y: number): HTMLElement {
+  picture.style.position = 'absolute';
+  picture.style.left = `${x - MARK / 2}px`;
+  picture.style.top = `${y - MARK / 2}px`;
+  return picture;
+}
+
+/** The marks that lie still: the line, villages, forks, bridges, washouts and toll bars. `x` turns a road tile into pixels, and `mark` gives the picture of a thing by the thing's own name and the picture's. */
+function drawRoad({ length, bars, villages, forks, bridges, washouts }: Road, x: (roadTile: number) => number, nameSize: number, mark: (of: string, name: string) => HTMLElement): HTMLElement[] {
   const line = `background:${INK};height:3px`;
   return [
     piece(`left:${x(0)}px;width:${x(length) - x(0)}px;top:${LINE_Y - 1}px;${line}`),
-    ...forks.map(({ name, from, to }) => {
+    ...forks.flatMap(({ name, from, to }) => {
       const loop = piece(
         `left:${x(from)}px;width:${x(to) - x(from)}px;top:${LINE_Y}px;height:${OTHER_WAY_Y - LINE_Y}px;box-sizing:border-box;` +
           `border:solid ${INK};border-width:0 2px 2px;border-radius:0 0 6px 6px`,
       );
       loop.dataset['fork'] = name;
-      return loop;
+      return [loop, put(mark(name, 'fork'), x(from), LINE_Y)];
     }),
     ...bridges.map(({ name, roadTile, otherWay }) => {
-      // The river under it, with a rail each side of the road.
-      const y = otherWay ? OTHER_WAY_Y - 1 : LINE_Y;
-      const bridge = piece(
-        `left:${x(roadTile) - 4}px;width:9px;top:${y - 4}px;height:9px;box-sizing:border-box;border:solid #2c6fa8;border-width:2px 0;` +
-          `background:linear-gradient(#9cc7e6,#9cc7e6) center/5px 100% no-repeat`,
-      );
-      bridge.append(piece(`left:0;right:0;top:${otherWay ? 2 : 1}px;height:${otherWay ? 2 : 3}px;background:${INK}`));
+      const bridge = put(mark(name, 'bridge'), x(roadTile), otherWay ? OTHER_WAY_Y : LINE_Y);
       bridge.dataset['bridge'] = name;
       return bridge;
     }),
     ...washouts.map(({ name, roadTile, otherWay }) => {
-      // The line is broken, with a red cross in the gap.
-      const washout = piece(
-        `left:${x(roadTile) - 7}px;width:15px;top:${(otherWay ? OTHER_WAY_Y - 1 : LINE_Y) - 7}px;height:15px;background:` +
-          `linear-gradient(45deg,transparent 43%,${CLOSED} 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,${CLOSED} 43% 57%,transparent 57%),` +
-          `linear-gradient(${PAPER},${PAPER}) center/100% 5px no-repeat`,
-      );
+      const washout = put(mark(name, 'washout'), x(roadTile), otherWay ? OTHER_WAY_Y : LINE_Y);
       washout.dataset['washout'] = name;
       return washout;
     }),
     ...villages.flatMap(({ name, near, far }) => {
       const limits = piece(`left:${x(near)}px;width:${Math.max(4, x(far) - x(near))}px;top:${LINE_Y - 4}px;height:9px;background:${INK};border-radius:2px`);
       limits.dataset['village'] = name;
-      return [limits, label((x(near) + x(far)) / 2, 3, name, nameSize)];
+      const middle = (x(near) + x(far)) / 2;
+      return [limits, put(mark(name, 'village'), Math.round(middle), LINE_Y), label(middle, 3, name, nameSize)];
     }),
     ...bars.flatMap(({ name, roadTile, state }) => {
-      // A closed bar lies right across the line. An open one leaves its two posts.
       const color = state === 'open' ? OPEN : state === 'waking' ? WAKING : CLOSED;
-      const bar = piece(`left:${x(roadTile) - 2}px;width:5px;top:${LINE_Y - 9}px;height:19px`);
-      if (state === 'open') {
-        bar.style.background = `linear-gradient(${color} 0 5px,transparent 5px 14px,${color} 14px)`;
-      } else bar.style.background = state === 'waking' ? `repeating-linear-gradient(${color} 0 3px,${PAPER} 3px 5px)` : color;
+      const bar = put(mark(name, `bar_${state}`), x(roadTile), LINE_Y);
       bar.dataset['bar'] = name;
       bar.dataset['state'] = state;
       return [bar, label(x(roadTile), 37, name, nameSize, `color:${color}`)];
@@ -167,25 +168,22 @@ function drawRoad({ length, bars, villages, forks, bridges, washouts }: Road, x:
   ];
 }
 
-/** The coach's lamp, where it was at the last horn call. */
-function drawCoach(at: number, otherWay: boolean, x: (roadTile: number) => number): HTMLElement {
-  const lamp = piece(
-    `left:${x(at) - 8}px;top:${(otherWay ? OTHER_WAY_Y : LINE_Y) - 8}px;width:17px;height:17px;box-sizing:border-box;border-radius:50%;border:3px solid ${INK};` +
-      'background:radial-gradient(#fffbe0 20%,#ffc21a 75%);box-shadow:0 0 7px 4px rgba(255,176,0,.75)',
+/** The coach's lamp, where it was at the last horn call, with its glow. */
+function drawCoach(at: number, otherWay: boolean, x: (roadTile: number) => number, lamp: HTMLElement): HTMLElement {
+  const glow = piece(
+    `left:${x(at) - 6}px;top:${(otherWay ? OTHER_WAY_Y : LINE_Y) - 6}px;width:12px;height:12px;border-radius:50%;box-shadow:0 0 7px 6px rgba(255,176,0,.75)`,
   );
-  lamp.dataset['coach'] = `${at}`;
-  if (otherWay) lamp.dataset['otherWay'] = 'true';
-  return lamp;
+  glow.append(put(lamp, 6, 6));
+  glow.dataset['coach'] = `${at}`;
+  if (otherWay) glow.dataset['otherWay'] = 'true';
+  return glow;
 }
 
-/** A little sack on the shoulder of a dot: with the initial of its village, or the red seal of an up bag. */
-function drawBag(bag: string): HTMLElement {
-  const sack = piece(
-    `right:${-1 - BAG_REACH}px;top:5px;width:15px;height:15px;box-sizing:border-box;border-radius:3px 3px 5px 5px;background:#e6c98f;` +
-      `border:1px solid ${INK};color:${INK};text-align:center;font-size:12px;line-height:13px;font-weight:800`,
-    bag === 'up' ? '' : (bag[0]?.toUpperCase() ?? '?'),
-  );
-  if (bag === 'up') sack.append(piece('left:4px;top:4px;width:5px;height:5px;border-radius:50%;background:#c8322b'));
+/** The bag on the shoulder of a dot. */
+function hangBag(sack: HTMLElement, bag: string): HTMLElement {
+  sack.style.position = 'absolute';
+  sack.style.right = `${-1 - BAG_REACH}px`;
+  sack.style.top = '3px';
   sack.dataset['bag'] = bag;
   return sack;
 }
@@ -209,9 +207,16 @@ export class StripPanel {
   private readonly dots = new Map<number, HTMLElement>();
   private readonly bags = new Map<number, { readonly bag: string; readonly sack: HTMLElement }>();
   private readonly calls = piece('inset:0');
+  /** The pictures drawn so far. A new one is blank until its sheet has loaded, so each is kept for the next time. */
+  private readonly pictures = new Map<string, HTMLElement>();
+  private readonly mark: Draw;
+  private readonly bag: Draw;
   private drawn = '';
 
-  constructor() {
+  /** `mark` makes a picture of `night-mail:marks`, and `bag` one of a bag. */
+  constructor(mark: Draw, bag: Draw) {
+    this.mark = mark;
+    this.bag = bag;
     this.element.className = 'night-mail-strip';
     this.element.hidden = true;
     this.element.style.cssText =
@@ -226,6 +231,14 @@ export class StripPanel {
     this.element.append(style, this.still, this.calls);
   }
 
+  /** The one picture of this name that belongs to a place on the road or to a caller. */
+  private picture(of: string, name: string): HTMLElement {
+    const key = `${of}/${name}`;
+    const picture = this.pictures.get(key) ?? this.mark(name);
+    this.pictures.set(key, picture);
+    return picture;
+  }
+
   /** Shows a strip, or hides it without one. */
   show(strip: RouteStrip | undefined): void {
     this.element.hidden = strip === undefined;
@@ -236,7 +249,10 @@ export class StripPanel {
     const key = JSON.stringify([width, strip]);
     if (key === this.drawn) return;
     this.drawn = key;
-    this.still.replaceChildren(...drawRoad(road, x, width < WIDE ? 10 : 12), ...(road.coach === null ? [] : [drawCoach(road.coach, road.coachOtherWay, x)]));
+    this.still.replaceChildren(
+      ...drawRoad(road, x, width < WIDE ? 10 : 12, (of, name) => this.picture(of, name)),
+      ...(road.coach === null ? [] : [drawCoach(road.coach, road.coachOtherWay, x, this.picture('coach', 'coach'))]),
+    );
 
     for (const [entity, dot] of this.dots)
       if (!crew.some((c) => c.entity === entity)) {
@@ -263,7 +279,7 @@ export class StripPanel {
         carried?.sack.remove();
         this.bags.delete(member.entity);
         if (member.bag !== null) {
-          const sack = drawBag(member.bag);
+          const sack = hangBag(this.bag(member.bag), member.bag);
           dot.append(sack);
           this.bags.set(member.entity, { bag: member.bag, sack });
         }
@@ -279,13 +295,13 @@ export class StripPanel {
   /** Each call in its caller's colour, on a stem from its place on the line. */
   private drawCalls(calls: RouteStrip['calls'], crew: RouteStrip['crew'], x: (roadTile: number) => number, width: number): void {
     this.calls.replaceChildren();
-    const labels = calls.map(({ entity, text }) => {
+    const labels = calls.map(({ entity, text, call }) => {
       const seat = crew.find((c) => c.entity === entity)?.seat ?? 0;
       const el = piece(
-        `background:${SEAT_COLORS[seat % SEAT_COLORS.length]};color:#fff;font-size:12px;line-height:16px;font-weight:700;padding:0 7px;border-radius:3px;` +
-          `white-space:nowrap;box-shadow:0 0 0 1px ${PAPER}`,
-        text,
+        `background:${SEAT_COLORS[seat % SEAT_COLORS.length]};color:#fff;font-size:12px;line-height:16px;font-weight:700;padding:0 7px 0 4px;border-radius:3px;` +
+          `display:flex;gap:4px;white-space:nowrap;box-shadow:0 0 0 1px ${PAPER}`,
       );
+      el.append(this.picture(`${entity}`, pictureOf(call)), besidePicture(text));
       el.dataset['call'] = text;
       this.calls.append(el);
       return el;

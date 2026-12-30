@@ -1,7 +1,7 @@
 import type {} from '@flagstone-engine/npc/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
-import { defineSystem, type Direction, type FloorPoint, type MapInstance, Movement, Position } from '@flagstone-engine/sim';
+import { defineSystem, type Direction, type FloorPoint, type MapInstance, Movement, Position, Sprite } from '@flagstone-engine/sim';
 import { roadOf } from '../coach/path.ts';
 import { putOn } from '../shared/moves.ts';
 import type { RoadFeature, roadworksModule } from './shared.ts';
@@ -13,6 +13,8 @@ const BOLT_DEPTH = 5;
 const BOLT_ASIDE = 3;
 /** How long players see it run. The way is free at once. */
 const BOLT_MS = 400;
+/** What it is drawn as while it runs. */
+const BOLTING = 'night-mail:sheep_bolt';
 /** A sheep does not step onto the coach's path with the lead horses this near, so that none blocks it too late to be shooed. */
 const WARY_TILES = 6;
 /** No sheep comes onto the road further than this many road tiles from its crossing. */
@@ -112,11 +114,27 @@ export function sheepAt(
             if (bolt === undefined) return 'no_room';
             instance.entities.set(entity, Position, { ...pos, facing: bolt.facing });
             putOn(instance, entity, bolt.to, BOLT_MS);
+            instance.entities.set(entity, Sprite, { spriteId: BOLTING, animation: 'idle' });
             instance.events.emit(SheepShooed, { sheep: entity, at });
             return undefined;
           },
         },
       ];
+    }),
+  );
+
+  // One that has done running looks like a sheep again.
+  ctx.system(
+    defineSystem({
+      id: 'roadworks:boltedSheep',
+      after: ['core:movement'],
+      run: (instance) => {
+        for (const { entity } of api.sheep(instance)) {
+          if (instance.entities.get(entity, Sprite)?.spriteId !== BOLTING || instance.entities.get(entity, Movement)?.step) continue;
+          const spriteId = npc.npc(SHEEP)?.sprite;
+          if (spriteId !== undefined) instance.entities.set(entity, Sprite, { spriteId, animation: 'idle' });
+        }
+      },
     }),
   );
 

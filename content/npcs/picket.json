@@ -1,6 +1,6 @@
 {
   "name": "Picket",
-  "sprite": "night-mail:character",
+  "sprite": "night-mail:picket",
   "faction": "pickets",
   "attackable": false,
   "speedMs": 600,

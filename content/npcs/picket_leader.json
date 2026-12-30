@@ -1,6 +1,6 @@
 {
   "name": "Ned Farthing",
-  "sprite": "night-mail:character",
+  "sprite": "night-mail:picket_leader",
   "faction": "pickets",
   "attackable": false,
   "behaviour": {

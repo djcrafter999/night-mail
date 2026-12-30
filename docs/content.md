@@ -129,7 +129,7 @@ for every row. All are marked not attackable.
 | `night-mail:postmaster_crowle` | Mr Wren | mail | Stands | none | none | Crowle office | M2 |
 | `night-mail:postmaster_thrush_hill` | Dot and Dash Pargeter | mail | Stands (two figures in one sprite) | none | none | Thrush Hill office | M2 |
 | `night-mail:postmaster_dunmere` | Captain Loveday | mail | Stands | none | none | Dunmere office | M2 |
-| `night-mail:villager` | Villager | villagers | Wanders 3 tiles from home, 600 ms a tile; their homes are 4 tiles or more from the nearest road tile, so they come to the verge and never onto the road | none | none | 2 to 4 in each village | M2 |
+| `night-mail:villager` | Villager | villagers | Two looks, every other one. Wanders 3 tiles from home, 600 ms a tile; their homes are 4 tiles or more from the nearest road tile, so they come to the verge and never onto the road | none | none | 2 to 4 in each village | M2 |
 | `night-mail:sheep` | Sheep | livestock | Wanders 6 tiles from a home 4 tiles off the road, 500 ms a tile, so it strays onto the road | none | none | The three crossings, 2 to 5 each by crew size | M3 |
 | `night-mail:landlady` | Mrs Stott | mail | Stands at the inn door | none | none | Yard | M2 |
 | `night-mail:picket_leader` | Ned Farthing | pickets | Stands by the brazier | none | none | Yard | M2 |

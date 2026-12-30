@@ -50,8 +50,12 @@ placeholder art out.
 | Bags | icon | 7: the up bag (red seal) and six down bags, each with its village's initial stencilled large. On the ground a bag is half size, low and to the right on its tile (`bag_lying`), so that it and a player there both show | the seven bag items | M5 | M5 |
 | HUD marks | icon | hold ring, bag-over-head, dizzy stars, five call icons, tin, brass and gold lamps, silver horn, strip markers for bar, village, fork, bridge | `calls`, `roadworks`, `run` | M5 | M5 |
 
-No per-entity tint exists (open issue 15), so the two pairs of horses are a
-sheet each, and the two villager looks are separate rows on their sheet.
+No per-entity tint exists (open issue 15), so the two pairs of horses
+and the two villager looks are drawn apart. The engine draws whatever moves with
+its sprite's `walk` animation, so a pose that shows on the move is a sprite of its
+own: the player with a bag and knocked down (`character_carrying`,
+`character_fallen`), and a bolting sheep (`sheep_bolt`). The player's sprite keeps
+the id `character`, because it is saved with every character.
 
 The coach and horses are drawn in frames of two tiles by two, around the tile
 they stand on, so that each piece reaches over the next. The pole hangs behind a

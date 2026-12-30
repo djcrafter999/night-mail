@@ -1,0 +1,47 @@
+{
+  "image": "sheep_bolt.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "animations": {
+    "idle": {
+      "frames": [0],
+      "ms": 1000
+    },
+    "walk": {
+      "frames": [0],
+      "ms": 1000
+    },
+    "idle_south": {
+      "frames": [0],
+      "ms": 1000
+    },
+    "walk_south": {
+      "frames": [0],
+      "ms": 1000
+    },
+    "idle_west": {
+      "frames": [1],
+      "ms": 1000
+    },
+    "walk_west": {
+      "frames": [1],
+      "ms": 1000
+    },
+    "idle_east": {
+      "frames": [2],
+      "ms": 1000
+    },
+    "walk_east": {
+      "frames": [2],
+      "ms": 1000
+    },
+    "idle_north": {
+      "frames": [3],
+      "ms": 1000
+    },
+    "walk_north": {
+      "frames": [3],
+      "ms": 1000
+    }
+  }
+}

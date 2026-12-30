@@ -30,8 +30,8 @@ module, which gates watch, `lighting`, and `npc` for the sheep.
 - **Sheep (R15).** `sheep.ts` and `sheep_shared.ts`. They are NPCs
   (`content/npcs/sheep.json`), and the `npc` module makes them wander, up to 6
   tiles from homes 4 tiles off the road. E beside one shoos it: it is at once on a free
-  tile at least 4 tiles from the road on its home side, and players see it run there. It
-  then wanders as before. A sheep on the coach's path stops the coach at "a sheep".
+  tile at least 4 tiles from the road on its home side, and players see it run there,
+  drawn as `night-mail:sheep_bolt`. It then wanders as before. A sheep on the coach's path stops the coach at "a sheep".
   While the lead horses are within 6 tiles, a sheep one step from the path stands still,
   so none blocks it too late to be shooed.
 - **The lodge's light.** `LODGE_LIGHT` in `shared.ts` comes on at the bell, where

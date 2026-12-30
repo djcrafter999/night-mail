@@ -1,9 +1,11 @@
 import type { EntityId } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
-import { defineSystem, type FloorPoint, type MapInstance, Position } from '@flagstone-engine/sim';
+import { defineSystem, type FloorPoint, type MapInstance, Position, Sprite } from '@flagstone-engine/sim';
 import type { Bark, callsModule } from './shared.ts';
 
 const VILLAGER = 'night-mail:villager';
+/** What every second villager is drawn as, so that a village has both looks. The others have their type's sprite. */
+const OTHER_LOOK = 'night-mail:villager_bonnet';
 /** A villager cheers when the leaders are this near. */
 const CHEER_TILES = 10;
 /** A player on the coach's path is warned with the leaders this many road tiles away: 2.4 seconds at 300 ms a tile. */
@@ -20,6 +22,17 @@ export function villagers(ctx: ServerContext<typeof callsModule>, bark: (instanc
   const npc = ctx.use('npc');
   /** Who has had their say about the coach on each copy of the road. `coach` is its leaders. */
   const spoken = new WeakMap<MapInstance, { readonly coach: EntityId; readonly who: Set<EntityId> }>();
+
+  // Every other one as they were placed, which goes village by village. The npc module has put them there by now.
+  const dress = (instance: MapInstance): void =>
+    npc
+      .list(instance)
+      .filter((id) => npc.npcOf(id) === VILLAGER)
+      .forEach((id, i) => {
+        if (i % 2 === 1) instance.entities.set(id, Sprite, { spriteId: OTHER_LOOK, animation: 'idle' });
+      });
+  for (const instance of world.instances.list()) dress(instance);
+  ctx.onInstanceCreated(dress);
 
   ctx.system(
     defineSystem({

@@ -230,21 +230,53 @@ on a moving entity needs a larger view radius too.
 
 - **Players:** 100 on a server, in up to 20 crews of 5, or more, smaller
   crews.
-- **Per copy of the road:** 3 chain entities, up to 2 dogs, up to 15
-  sheep, about 20 villagers, 5 keepers, 6 postmasters: about 50 moving or
-  standing things. Twenty copies is about 1,000, at the edge of what the
-  engine's performance page measured: 1,000 NPCs with 100 players on one
-  map kept the 99th-percentile tick at 26 to 44 ms of 50, on 2 cores and
-  1.1.0. Twenty private copies are **unconfirmed**; M6's load test
-  measures them. Villagers are the first thing to cut.
-- **Map memory:** unconfirmed; nobody has measured it. Each copy is 640 by 192 tiles, about
-  123,000. A hundred solo practice copies would be far more map than the
-  engine has been tested with. M6's load test sets the real limit on
-  copies, and rule R30's number follows it.
+- **Per copy of the road:** about 70 things on practice and 100 with a crew
+  on Election Night, counting every gate, bag and light. Twenty copies hold
+  about 2,200, a hundred practice copies about 7,200. They fit: see "What the
+  server holds".
+- **Map memory:** 3 to 7 MB for each copy that is open, with all in it. The
+  higher figure has garbage in it that Node had no need to clear yet.
 - **Network:** players receive entities within 30 tiles (16 until issue
-  93); M6's load test measures what that costs. The horn is a
-  sound event, not an entity, so it costs one small message per call per
-  crew member.
+  93): 1.5 kB a second for each on the road, and 14 in a yard with 100 people.
+  The horn is a sound event, not an entity, so it costs one small message
+  per call per crew member.
+
+### What the server holds
+
+Measured on 2026-12-31 (issue 66) with `tests/load/run.ts`: the server as
+`flagstone start` runs it, and bots on real WebSockets that play whole runs.
+Engine 1.4.0, Node 26.14.0, a view radius of 30 tiles, and a cloud machine with
+4 cores at 2.1 GHz, which the bots shared. A tick may take 50 ms. "Slowest
+1 percent" is the 99th percentile over all the time that every coach was out.
+
+| Run | Coaches at the quay | Middle tick | Slowest 1 percent | Ticks over 50 ms | Most memory |
+|-----|---------------------|-------------|-------------------|------------------|-------------|
+| 100 players in 20 crews, Election Night, before issue 66 | 20 of 20 | 14.4 ms | 43.4 ms | 39 of 11,520 | 329 MB |
+| **100 players in 20 crews, Election Night** | 20 of 20 | 9.2 ms | **31.4 ms** | 10 of 11,520 | 299 MB |
+| 40 players alone, practice | 40 of 40 | 6.4 ms | 14.1 ms | 50 of 17,280 | 461 MB |
+| 100 players alone, practice | 100 of 100 | 16.9 ms | 40.4 ms | 105 of 17,280 | 906 MB |
+| The same, setting out over two minutes; 3.5 minutes with all out | not run to the end | 19.0 ms | 33.3 ms | 1 of 4,204 | 454 MB |
+
+- **R30 stays at 100 copies.** A hundred is also all the players there may be, so
+  the road is full only when each of them is alone. Give the server 2 GB of memory.
+- **The view radius stays at 30, and no villager was cut.** Neither the ticks nor
+  the traffic asked for it, so no smaller radius was tried.
+- **The test is harder than an evening.** All set out on one tick, and the bots of a
+  plan ring the same bell on the same tick to the end. That makes most of the
+  ticks over 50 ms: the last run, where they set out one after another, had one.
+- **Opening a road takes about 40 ms.** One crew at the gate is not felt. Twenty on one
+  tick stopped the server for 0.8 seconds, and a hundred for 3.9. A hundred over two
+  minutes made 84 ticks late, by 47 ms at most.
+- **What made it slow:** `world.instanceOf(entity)` sorts and searches every open
+  copy on v1.4.0. The route strip called it for every player, on every copy and
+  every tick, which was a third of the work. **In something that runs for each copy,
+  ask the copy** (`instance.entities.exists(entity)`), not the world. The dots of all
+  crews also moved on the same tick, and now each copy has its own.
+- **What is left:** every tenth tick still takes about twice as long, because the `parties`
+  module compares every party's window then, with the same slow search. The engine's
+  changelog for v1.5.0 has a faster search, so measure again after that upgrade.
+- **Not measured:** a slower or busier host, real network delay, and logins, because the
+  bots' accounts are made without passwords.
 
 ## What M1 must prove
 

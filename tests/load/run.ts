@@ -8,9 +8,10 @@ import type { CrewResult, FromBots, FromServer, ServerReport, TickSummary, ToBot
 /**
  * The load test (issue 66). Starts the game's server on this machine, and fills it with bots on real connections:
  *
- *   node tests/load/run.ts                        100 players: 20 crews of 5 on Election Night
- *   node tests/load/run.ts --solo 40              40 players alone, on 40 copies of the road
- *   node tests/load/run.ts --crews 10 --radius 20 fewer crews, or another view radius
+ *   node tests/load/run.ts                         100 players: 20 crews of 5 on Election Night
+ *   node tests/load/run.ts --solo 40               40 players alone, on 40 copies of the road
+ *   node tests/load/run.ts --solo 100 --spread 120 the same for 100, who set out over two minutes
+ *   node tests/load/run.ts --crews 10 --radius 20  fewer crews, or another view radius
  *
  * It only ever talks to the server it starts. A run takes the 10 to 15 minutes the coach takes. The numbers go to
  * `data/load/<name>.json`, and what they mean is in `docs/engine-notes.md`, "What the server holds".
@@ -22,6 +23,11 @@ const { values } = parseArgs({
     radius: { type: 'string' },
     /** Seconds everybody walks about the yard first. */
     yard: { type: 'string', default: '60' },
+    /**
+     * Seconds over which the crews set out, one after another. With 0 all go on one tick and then do everything together
+     * to the end, bell for bell, which is harder on the server than any real evening.
+     */
+    spread: { type: 'string', default: '0' },
     /** Stops this many seconds after everybody sets out, to compare two versions quickly. No coach gets far. */
     for: { type: 'string' },
     bots: { type: 'string', default: '3' },
@@ -104,7 +110,12 @@ toBots({ t: 'wander', on: true });
 await sleep(Number(values.yard));
 toBots({ t: 'wander', on: false });
 toServer({ t: 'phase', phase: 'road' });
-toServer({ t: 'setOut' });
+if (Number(values.spread) === 0) toServer({ t: 'setOut', names: crews.flat() });
+else
+  for (const names of crews) {
+    toServer({ t: 'setOut', names });
+    await sleep(Number(values.spread) / count);
+  }
 if (values.for !== undefined) await sleep(Number(values.for));
 else {
   await until(() => results.length === count);

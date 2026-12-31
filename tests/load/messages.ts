@@ -24,7 +24,7 @@ export type Phase = 'login' | 'yard' | 'road' | 'home';
 export type ToServer =
   | { readonly t: 'phase'; readonly phase: Phase }
   | { readonly t: 'parties'; readonly crews: readonly (readonly string[])[] }
-  | { readonly t: 'setOut' }
+  | { readonly t: 'setOut'; readonly names: readonly string[] }
   | { readonly t: 'report' };
 
 export type FromServer =

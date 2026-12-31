@@ -149,9 +149,9 @@ process.on('message', (message: ToServer) => {
         if (!parties.invite(a, b).ok || !parties.answer(b, a, true).ok) throw new Error(`${other} could not join ${leader}.`);
       }
   }
-  // All of them on one tick, as if every crew stepped through the yard gate together: a harder start than any real one.
+  // Where the yard gate leads. The walk to it is left out, because a crowd of bots would block it.
   if (message.t === 'setOut')
-    for (const name of crews.flat()) {
+    for (const name of message.names) {
       const entity = entityOf(name);
       server.world.instanceOf(entity)?.requestTransfer(entity, { map: ROAD as never, x: ARRIVAL[0], y: ARRIVAL[1], floor: 0 });
     }

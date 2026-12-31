@@ -454,7 +454,7 @@ export interface RunApi {
   /** The numbers of the nights on the board that a character may run (R20). A night the game has no card for is not among them. */
   nightsOpen(player: EntityId): readonly number[];
   /** The item ID of the mailbag a character carries, if any. */
-  carriedBag(entity: EntityId): string | undefined;
+  carriedBag(entity: EntityId, on?: MapInstance): string | undefined;
   /** A character steps on a village's doorstep (R12): `deliver`, unless the office is shut and its mail post serves instead (R21). */
   stepOnDoorstep(entity: EntityId, village: string): Delivery | 'shut';
   /**

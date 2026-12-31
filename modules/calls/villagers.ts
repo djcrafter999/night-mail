@@ -53,7 +53,7 @@ export function villagers(ctx: ServerContext<typeof callsModule>, bark: (instanc
         if (said?.coach !== leaders) spoken.set(instance, (said = { coach: leaders, who: new Set() }));
 
         for (const { entity: player } of ctx.players()) {
-          const at = world.instanceOf(player) === instance ? instance.entities.get(player, Position) : undefined;
+          const at = instance.entities.get(player, Position);
           if (at === undefined || !ahead.some((tile) => between(tile, at) === 0 && tile.floor === at.floor)) continue;
           const [nearest] = people.filter((p) => between(p.at, at) <= WARN_REACH).sort((a, b) => between(a.at, at) - between(b.at, at));
           if (nearest === undefined) continue;

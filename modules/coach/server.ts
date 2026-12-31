@@ -262,7 +262,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
     instance.events.emit(HornBlown, { call, ...(place !== undefined && { place }) });
     const { at } = bodyOf(chain);
     for (const { entity, online } of ctx.players()) {
-      const ear = online && world.instanceOf(entity) === instance ? instance.entities.get(entity, Position) : undefined;
+      const ear = online ? instance.entities.get(entity, Position) : undefined;
       const point = ear && hornPoint(ear, at, config.hornRange);
       if (point !== undefined) audio.play(`night-mail:horn_${call}`, { ...point, map: instance.mapId }, [entity]);
     }

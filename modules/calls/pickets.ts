@@ -66,7 +66,7 @@ export function pickets(
         for (const { entity: player } of ctx.players()) {
           const listener = listeners.get(player);
           const at = instance.entities.get(player, Position);
-          if (listener === undefined || at === undefined || world.instanceOf(player) !== instance || instance.tick < listener.next) continue;
+          if (listener === undefined || at === undefined || instance.tick < listener.next) continue;
           if (Math.abs(at.x - his.x) > HEARD.across || Math.abs(at.y - his.y) > HEARD.down) continue;
           const tip = tipsFor(occasions(), run.nightsOpen(player)).find((occasion) => !listener.told.has(occasion));
           if (tip === undefined) continue;

@@ -1,6 +1,6 @@
 # calls
 
-What people on the road and in the yard say, and what a crew sees of itself: the
+What people on the road and in the yard say, what a new player is told to do next, and what a crew sees of itself: the
 barks, short lines over a character's head (`docs/story.md`, "Dialogue beats"),
 the route strip and the five calls.
 
@@ -104,6 +104,26 @@ In the browser, `ctx.use('calls').strip()` is what the strip shows now, `carrier
 a bag over their head, and `said()` the lines over people's heads.
 `browserOf` in `modules/shared/test_client.ts` runs the game's browser code for a bot,
 so that a test can read it.
+
+## What to do next
+
+One line at the top left for a new player, with an arrow (`calls:guide`): in the yard until the
+character has finished a night, and on a practice run (a card without a `night`, R29) from the start to
+the quay. `guide_steps.ts` has the rules and the words, `guide.ts` gathers what they go by twice a second, and
+`guide_panel.ts` draws the line. It hides while "How the mail runs" is open.
+
+- In the yard: out by the gate for practice, or P to make a crew. After a practice run: how to make a crew. In a
+  crew: the board, then the gate. That a character has practised is forgotten when the server restarts.
+- On the road, the first of these that holds: a shut gate with the coach within 45 road tiles; the down bag in
+  hand to its office or post; a flung bag within 40 tiles; the next gate or village along the road. At a village:
+  its up bag, then the wait for the coach. A gate within 100 road tiles after a village (Half-Way Bar, Quay Bar) comes
+  before that wait, because afterwards there is no time.
+- A bell is to be rung once the coach was heard within 150 road tiles (`RING_FROM`): sooner, and the gate shuts again too
+  early. The line goes by the last horn call and never gives away where the coach is (R24).
+- The arrow points along the road to a place more than 25 road tiles off, and else straight at it.
+- `tests/newcomer.ts` is a player who does only what the line says. `tests/guide.test.ts` has a bot do that for a whole
+  practice run, for all 170 points, and `tests/captures/first-login.ts` a real browser from the login page. A change of
+  the words must keep both able to follow them.
 
 ## The five calls (R25)
 

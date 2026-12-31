@@ -97,9 +97,10 @@ Checked and right: a sound played at a point without listeners reaches every
 copy of the map; the party window prints refusals only through chat; a map
 may be 640 by 192; the six modules need none of the others.
 
-One target conflicts with the design, not the engine: M6 asks for a capture
+One target conflicted with the design, not the engine: M6 asked for a capture
 from first login to the end of a practice run in under 10 minutes, but
-practice takes 2,400 tiles at 360 ms, which is 14 minutes 24 seconds.
+practice takes 2,400 tiles at 360 ms, which is 14 minutes 24 seconds. It is now
+10 minutes from the login page to the coach setting off (issue 69).
 
 ## Modules
 

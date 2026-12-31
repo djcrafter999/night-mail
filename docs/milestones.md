@@ -193,7 +193,7 @@ new-player check. Deploy files and a launch checklist. A last review of
 
 - [ ] Bot crews of each size, playing with a set error rate, finish each
   night within the target number of tries.
-- [ ] A load run with 100 bot players in 20 crews keeps the slowest 1
+- [x] A load run with 100 bot players in 20 crews keeps the slowest 1
   percent of ticks under 50 ms for a full run.
 - [ ] A restart mid-run returns every player to the yard with unlocks and
   best nights intact.

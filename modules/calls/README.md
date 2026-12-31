@@ -97,6 +97,8 @@ as a line, road tile 0 at the left.
   dots). `strip_view.ts` draws them. The forks and bridges come from the map's
   properties `forks` and `bridges`, which `map-scripts/post_road.ts` writes;
   the gates and villages from `roadworks` and `run`.
+  The dots move twice a second, and each copy of the road has a tick of its own for it: on one tick for
+  all, 20 crews' dots made every tenth tick the slowest.
 
 In the browser, `ctx.use('calls').strip()` is what the strip shows now, `carriers()` who has
 a bag over their head, and `said()` the lines over people's heads.

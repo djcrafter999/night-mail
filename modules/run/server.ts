@@ -76,10 +76,9 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   /** The villages that have had their down bag, on each copy of the map. */
   const delivered = new WeakMap<MapInstance, string[]>();
 
-  const carriedBag: RunApi['carriedBag'] = (entity) =>
-    world
-      .instanceOf(entity)
-      ?.entities.get(entity, Bag)
+  const carriedBag: RunApi['carriedBag'] = (entity, on = world.instanceOf(entity)) =>
+    on?.entities
+      .get(entity, Bag)
       ?.slots.find((s) => s !== null && inventory.item(s.item)?.tags.includes(MAILBAG_TAG))?.item;
 
   const refuseSecondBag = (entity: EntityId): void =>

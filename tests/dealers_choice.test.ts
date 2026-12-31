@@ -4,7 +4,8 @@ import { expect, test } from 'vitest';
 import { resultLines } from '../modules/run/result_panel.ts';
 import { copyOf } from '../modules/shared/test_road.ts';
 import { eventsOf } from './bot_runner.ts';
-import { CREW, crewFinishes, DEALERS_CHOICE, dealtOn } from './late_nights_crew.ts';
+import { dealtOn } from './dealt.ts';
+import { CREW, crewFinishes, DEALERS_CHOICE } from './late_nights_crew.ts';
 import { setOutOn } from './play_night.ts';
 
 const game = fileURLToPath(new URL('..', import.meta.url));

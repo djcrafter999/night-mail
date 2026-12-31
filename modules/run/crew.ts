@@ -88,7 +88,7 @@ export function crews(ctx: ServerContext<typeof runModule>, run: Pick<RunApi, 'c
   ctx.onPlayerEnter((instance, entity) => {
     const away = dropped.get(instance);
     if (away?.has(characterOf(instance, entity)) !== true) return;
-    const mates = ctx.players().map((player) => player.entity).filter((id) => id !== entity && world.instanceOf(id) === instance);
+    const mates = ctx.players().map((player) => player.entity).filter((id) => id !== entity && instance.entities.exists(id));
     // The party that goes on, or else a mate left without one when it ended.
     const leader =
       mates.map((id) => parties.leader(id)).find((id) => id !== undefined && mates.includes(id)) ??

@@ -55,7 +55,7 @@ export function nightProgress(ctx: ServerContext<typeof runModule>): NightProgre
     finish: (instance, { id, night }, result) => {
       // A stopped run opens and earns nothing, and a card that is not on the board (practice) saves nothing.
       if (!result.atQuay || night === undefined) return;
-      const here = ctx.players().flatMap(({ entity }) => (world.instanceOf(entity) === instance ? [entity] : []));
+      const here = ctx.players().flatMap(({ entity }) => (instance.entities.exists(entity) ? [entity] : []));
       const onBoard = [...cards.values()].map((card) => card.night);
       for (const player of here) {
         const before = of(player);

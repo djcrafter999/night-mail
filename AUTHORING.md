@@ -56,6 +56,7 @@ map-scripts/*.ts         scripts that build maps (run with `map script`)
 art-scripts/*.mjs        scripts that draw original art (each says how to run it)
 sound-scripts/           scripts that synthesize the sounds; `sh sound-scripts/build.sh` makes every .ogg
 tests/*.test.ts          scenario tests
+tests/load/              the load test (see "Scenario tests")
 tests/captures/*.ts      capture scripts (`npx flagstone capture <script>`)
 modules/<id>/            game-local modules (`module new`), each with a README and a test
 modules/shared/          functions that several modules use (moving a player; a test bot on the test map)
@@ -296,6 +297,11 @@ scenario('a player can walk across the yard', async (t) => {
   test of what is on the road, where one copy for everybody is simpler. Two
   players in a capture form a party with `tests/captures/party.ts`, and play
   a plan from `tests/crew_plan.ts` with `tests/captures/runners.ts`.
+- **Load**: `node tests/load/run.ts` fills a server it starts itself with 100 bots
+  on real connections, and takes as long as a real run; its head says what else it
+  can do. It is no part of `npx flagstone test`. Run it after a change that every
+  copy of the road pays for on every tick (`--for 60 --yard 5` compares two versions
+  in about a minute), and keep `docs/engine-notes.md`, "What the server holds", true.
 - **Editor**: `world.editor('ann')` joins like the live editor:
   `edit(ops)` (the same operations as `map` commands), `undo()`,
   `others()`, `query('players')`. Use it to test that a change made while

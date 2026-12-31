@@ -64,6 +64,8 @@ interface Chain {
   readonly held: Map<HornCall, string | undefined>;
   /** The road tile up to which the guard has blown for landmarks. */
   passed: number;
+  /** Whether an admin has moved it. */
+  readonly moved: boolean;
 }
 
 function facing(from: FloorPoint, to: FloorPoint): Direction {
@@ -103,6 +105,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
         ({ fork: { roadTile, path }, otherWay }) => otherWay && tile > roadTile && tile < roadTile + path.length - 1,
       ),
       ...(chain.stoppedAt !== undefined && { stoppedAt: chain.stoppedAt }),
+      ...(chain.moved && { moved: true as const }),
     };
   };
   /** The body and the tile it is on, for events: the guard rides there. */
@@ -171,6 +174,12 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
     }
   };
 
+  const stop = (instance: MapInstance, chain: Chain, place: string): void => {
+    chain.state = 'stopped';
+    chain.stoppedAt = place;
+    instance.events.emit(CoachStopped, { ...bodyOf(chain), tile: leadTile(chain) - chain.behind, place });
+  };
+
   ctx.system(
     defineSystem({
       id: 'coach:drive',
@@ -191,11 +200,7 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
         }
         if (!isBlock(instance, chain, next)) sweep(instance, chain, next);
         if (balksAt(instance, next) || !instance.isFree(next.x, next.y, next.floor)) {
-          const tile = lead - chain.behind;
-          const place = nameOf(instance, tile + 1);
-          chain.state = 'stopped';
-          chain.stoppedAt = place;
-          instance.events.emit(CoachStopped, { ...bodyOf(chain), tile, place });
+          stop(instance, chain, nameOf(instance, lead - chain.behind + 1));
           return;
         }
         const ticks = due(chain, chain.steps + 1) - due(chain, chain.steps);
@@ -359,8 +364,46 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
       hooves: undefined,
       held: new Map(),
       passed: -1,
+      moved: false,
     };
     chains.set(instance, chain);
+    return statusOf(chain);
+  };
+
+  const moveTo: CoachApi['moveTo'] = (instance, roadTile) => {
+    const old = chains.get(instance);
+    if (old?.state !== 'moving') throw new Error('No coach is on the move there.');
+    const [first, last] = [CHAIN_LENGTH - 1 - old.behind, old.path.length - 1 - old.behind];
+    if (!Number.isInteger(roadTile) || roadTile < first || roadTile > last)
+      throw new Error(`Name a road tile from ${first} to ${last}.`);
+    const steps = roadTile - first;
+    const chain: Chain = {
+      ...old,
+      forks: old.forks.map((at) => ({ ...at, settled: at.settled && at.fork.roadTile <= roadTile })),
+      // As if it had driven there from the start without a pause.
+      departed: instance.tick - due(old, steps),
+      steps,
+      alarmed: undefined,
+      blown: undefined,
+      hooves: undefined,
+      held: new Map(),
+      // What it was moved past gets no call.
+      passed: roadTile,
+      moved: true,
+    };
+    readForks(instance, chain);
+    const lead = leadTile(chain);
+    const standing = chain.path.slice(lead - (CHAIN_LENGTH - 1), lead + 1).reverse();
+    const blocked = standing.findIndex((tile) => isBlock(instance, chain, tile));
+    if (blocked >= 0) throw new Error(`Something blocks the coach there: ${nameOf(instance, roadTile - blocked)}.`);
+    chains.set(instance, chain);
+    for (const tile of standing) sweep(instance, chain, tile);
+    chain.entities.forEach((id, i) => {
+      const tile = standing[i] as FloorPoint;
+      const [from, to] = i === 0 ? [standing[1] as FloorPoint, tile] : [tile, standing[i - 1] as FloorPoint];
+      instance.entities.set(id, Position, { ...tile, facing: facing(from, to) });
+      instance.entities.set(id, Movement, { speedMs: chain.paceMs, path: [], step: null });
+    });
     return statusOf(chain);
   };
 
@@ -386,6 +429,13 @@ export const coach = defineServer(coachModule, (ctx): CoachApi => {
     way: (instance, from, to) => {
       const chain = chains.get(instance);
       return chain === undefined ? [] : chain.path.slice(chain.behind + Math.max(0, from), chain.behind + Math.max(0, to));
+    },
+    moveTo,
+    halt: (instance, place) => {
+      const chain = chains.get(instance);
+      if (chain?.state !== 'moving') return false;
+      stop(instance, chain, place);
+      return true;
     },
     start: (instance, options) => setOff(instance, options, []),
     startOnRoad: (instance, paceMs) => {

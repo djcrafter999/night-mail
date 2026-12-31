@@ -65,7 +65,8 @@ finishing night 5 opens it.
 opens with a crew of two's load. When its first coach leaves and the crew is known,
 what a bigger crew has over that is added: up bags, branches, sheep and Biscuit. The
 time one player takes to drag a branch is set then too, and the villages that use
-their roadside mail post: a smaller crew has more of those, so none is in use before. The load then stays as it is,
+their roadside mail post: a smaller crew has more of those, so none is in use before.
+`latePostsAt` is the same from night 5 on, where a crew of two has two more. The load then stays as it is,
 whoever leaves. A problem the card does not have stays out for every size.
 
 Biscuit is out by the card's `night` and the crew's size: from night 3 for a crew
@@ -225,7 +226,8 @@ character has earned, the unread ones marked, each opened by a button.
   still in someone's hands or on the ground at the end costs nothing.
 - The best score is that of a run with every up bag aboard, every down bag
   delivered, a clean swap in every village and the quay. It counts the bags the
-  crew's size put on the road (R21): 170 for 12 bags, 190 for 14, 230 for 18.
+  crew's size put on the road (R21): 170 for 12 bags, 200 for 15, 210 for 16,
+  and 230 for the 18 of night 5.
 - Each party has its own copy of the road, and a player without a party has one
   alone (`instancePolicy` in the map, the engine's `instances` module). A copy
   starts one run by itself. `coach:road <player>` starts another without putting
@@ -283,8 +285,8 @@ A doorstep is an engine `trigger` named `doorstep_<village>` that runs
 ## Placed entity `mail_post`
 
 `{ "village": "nettlecombe" }`: the post at a village's roadside, one for each
-village (R21). It stands bare until the coach leaves. Where `postsAt` in
-`crew_size.ts` names the village, the office is then shut for the run and the bags
+village (R21). It stands bare until the coach leaves. Where `postsAt` or
+`latePostsAt` in `crew_size.ts` names the village, the office is then shut for the run and the bags
 it has left move to the post, which gets a lantern (`POST_LANTERN`). The light
 within 2 tiles of the counter goes out. `offices.ts` has both.
 

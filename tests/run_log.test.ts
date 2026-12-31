@@ -101,7 +101,7 @@ scenario('after ten bot runs run:log prints a table by night and crew size, with
 
   // Runs, at the quay, stopped, bags, aboard, delivered. What the guard flung may be lost by the end or not yet.
   expect(rowOf(text, 'A Fine Night', 2)?.slice(0, 6)).toEqual([5, 2, 3, 60, 6, 0]);
-  expect(rowOf(text, 'A Fine Night', 5)?.slice(0, 6)).toEqual([2, 2, 0, 36, 5, 0]);
+  expect(rowOf(text, 'A Fine Night', 5)?.slice(0, 6)).toEqual([2, 2, 0, 32, 5, 0]);
   expect(rowOf(text, 'Lambing Night', 2)?.slice(0, 6)).toEqual([2, 1, 1, 24, 6, 0]);
   expect(rowOf(text, 'Practice Run', 1)?.slice(0, 6)).toEqual([1, 1, 0, 12, 2, 0]);
   for (const [night, crew] of [['A Fine Night', 2], ['A Fine Night', 5], ['Lambing Night', 2], ['Practice Run', 1]] as const) {

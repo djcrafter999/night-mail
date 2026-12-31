@@ -331,10 +331,10 @@ player it is about to bowl over.
 
 | Crew | Up bags per office | Offices that leave their bag at the roadside mail post | Branches a night | Sheep per crossing | Biscuit from night | One player drags a branch in |
 |------|--------------------|--------------------------------------------------------|------------------|--------------------|--------------------|------------------------------|
-| 2 | 1 | 3 (Nettlecombe, Crowle, Dunmere) | 2 | 2 | 3 | 3 s |
+| 2 | 1 | 3 (Nettlecombe, Crowle, Dunmere); from night 5 also Mossford and Hobb's End | 2 | 2 | 3 | 3 s |
 | 3 | 1 | 1 (Dunmere) | 3 | 3 | 2 | 4 s |
-| 4 | 2 at Mossford and Thrush Hill, 1 elsewhere | 0 | 4 | 4 | 2 | 4 s |
-| 5 | 2 at every office | 0 | 5 | 5 | 1 | 4 s |
+| 4 | 2 at Mossford, Crowle and Thrush Hill, 1 elsewhere | 0 | 4 | 4 | 2 | 4 s |
+| 5 | 2 at Mossford, Nettlecombe, Crowle and Thrush Hill, 1 elsewhere | 0 | 5 | 5 | 1 | 4 s |
 
 At a roadside mail post the up bag waits on a post at the road's edge and
 the down bag is delivered by hanging it on the same post, so no one leaves
@@ -343,7 +343,10 @@ lane to its office. A post in use has a pale blue lantern and the bag on its hoo
 its office is shut for the run, with the light over the door out, a card on the
 counter and a doorstep that takes nothing. A crew of two therefore plays a relay along the
 road, with three real detours a night, and each player must cover gates
-and swaps alone. A crew of five has every office to visit twice over, the
+and swaps alone. From night 5, Dealer's Choice included, only Thrush Hill's
+office is left to them: at 240 ms and with two bags to fetch, two runners
+have no time for the other lanes, and could not earn a gold lamp
+(`balance.md`). A crew of five has four offices to visit twice over, the
 dog from the first night and more on the road than three runners can
 clear, so two players work the villages while three leapfrog ahead. On
 night 5, the "two up bags at every office" rule applies to every crew
@@ -364,8 +367,9 @@ which notices it has read.
   try. Each later night takes three to six tries. All five nights open in
   about four hours of play. A gold lamp on night 5 is the hard goal.
 - **Bags a night.** With one up bag per office: 6 up and 6 down, 12 bags,
-  best score 170. A crew of four has two more: 14 bags, best score 190. With
-  two per office: 18 bags, best score 230.
+  best score 170. A crew of four has three more: 15 bags, best score 200. A crew
+  of five has four more: 16 bags, best score 210. On night 5, with two per
+  office for every crew: 18 bags, best score 230.
 
 ## Multiplayer
 

@@ -125,6 +125,37 @@ It is saved in the module's store, at the end of each run:
 - To change the shape, raise `version` and read the old one too; it waits for
   the owner. The server does not start on a shape it cannot read, so that nothing is written over it.
 
+## The log of runs
+
+`run_log.ts` counts how runs end, for tuning the nights. The admin command
+`run:log` prints the totals by night and crew size:
+
+- runs, how many reached the quay and how many were stopped;
+- the bags on the road and what became of them: aboard, delivered, lost (as the score
+  counts it), and left, which is all the rest; and the clean swaps;
+- what stopped the coach, and on which road tile;
+- for each toll gate, the least time it had stood open when the horses came to it.
+  A gate that stopped the coach is under what stopped it, and not here.
+
+It counts every run that reached the quay or was stopped on a crew's own road,
+practice too, with whatever an admin did to it. An abandoned run is not counted, nor is a coach
+on the map's shared copy. The crew size is the crew list's (R3).
+
+It is saved in the module's store, at the end of each run, under
+`log:<crew size>:<card ID>`:
+
+```json
+{
+  "version": 1, "runs": 5, "atQuay": 2,
+  "bags": 60, "aboard": 6, "delivered": 0, "lost": 12, "cleanSwaps": 0,
+  "stops": { "Quay Bar, road tile 2320": 3 },
+  "gates": { "Hartle Bar": { "roadTile": 150, "tightestMs": 4050 } }
+}
+```
+
+It holds sums only, and never a character, a name or a single run. To change the shape, raise
+`version` and read the old one too: the server does not start on totals it cannot read.
+
 ## Saved progress
 
 The component `run:progress` on the character, version 1, in `shared.ts`:

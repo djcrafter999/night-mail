@@ -292,7 +292,9 @@ Holds the night cards and the crew-size table (R21), starts the run when
 the crew arrives (R3), counts the score (R19), shows the result, saves
 unlocks and best nights on the character (R20), keeps the board in its
 own store (R26), and sends the crew home and closes the copy (R23). It
-also handles practice (R29), leavers (R22) and the full road (R30).
+also handles practice (R29), leavers (R22) and the full road (R30). For
+tuning, it counts how runs end by night and crew size, without saying who
+ran, and an admin command prints the totals.
 
 ### Calls and the route strip (`calls`, game-local)
 

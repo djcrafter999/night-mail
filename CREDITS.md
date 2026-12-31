@@ -5,7 +5,6 @@ its license. Add a line whenever you import something.
 
 | What | Files in `content/` | Source | License |
 |------|---------------------|--------|---------|
-| Placeholder sprites | `sprites/placeholder-*.png` | Flagstone template | MIT |
 | Countryside tiles | `tilesets/countryside.png` | Original, drawn by `art-scripts/countryside.mjs` in this repository | Same as this repository |
 | Village, office, lodge, quay and inn yard tiles | `tilesets/village.png` | Original, drawn by `art-scripts/village.mjs` in this repository | Same as this repository |
 | Road feature tiles: gate, branch, swing bar, washout | `tilesets/road_features.png` | Original, drawn by `art-scripts/road_features.mjs` in this repository | Same as this repository |

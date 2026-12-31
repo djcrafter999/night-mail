@@ -162,13 +162,13 @@ panel theme, `CREDITS.md`.
 
 **Done when.**
 
-- [ ] `npx flagstone validate` reports no missing sprite or sound file
+- [x] `npx flagstone validate` reports no missing sprite or sound file
   and no placeholder asset is still named in content.
 - [x] A test counts the most sounds that can play in one second on the
   busiest stretch and finds 12 or fewer, under the limit of 16.
-- [ ] Captures of each village, each toll bar and the quay are in the
+- [x] Captures of each village, each toll bar and the quay are in the
   visual report, with the coach passing through one of them as a GIF.
-- [ ] `CREDITS.md` lists the source and license of every asset.
+- [x] `CREDITS.md` lists the source and license of every asset.
 
 **Playtest.** One player closes their eyes at Mossford and calls out when
 they think the coach is 20 tiles away. Within 5 tiles is a pass.

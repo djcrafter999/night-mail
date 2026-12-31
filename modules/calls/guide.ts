@@ -71,15 +71,22 @@ export function guide(ctx: ServerContext<typeof callsModule>): void {
       : { text: 'Go out by the yard gate, on the pale road, for a practice run on your own. Friends here? Press P first.', toward };
   };
 
+  /** Where each village begins and ends never changes, and is slow to look up. */
+  const limits = new WeakMap<MapInstance, ReturnType<typeof run.villages>>();
+  const limitsOn = (instance: MapInstance) => {
+    const known = limits.get(instance) ?? run.villages(instance);
+    limits.set(instance, known);
+    return known;
+  };
   const villagesOn = (instance: MapInstance): GuideVillage[] => {
     const waiting = run.coachBags(instance)?.waiting;
     const posts = instance.entities.with(MailPost, Position).map((id) => ({ ...instance.entities.get(id, MailPost), at: instance.entities.get(id, Position) }));
     const counters = instance.entities.with(OfficeCounter, Position).map((id) => ({ ...instance.entities.get(id, OfficeCounter), at: instance.entities.get(id, Position) }));
-    return run.villages(instance).flatMap(({ village, ...limits }) => {
+    return limitsOn(instance).flatMap(({ village, ...ends }) => {
       const post = posts.find((p) => p.village === village && p.inUse);
       const from = post ?? counters.find((c) => c.village === village);
       if (from?.at === undefined) return [];
-      return [{ village, ...limits, waiting: waiting?.includes(village) ?? true, bags: from.bags ?? 0, atPost: post !== undefined, at: from.at }];
+      return [{ village, ...ends, waiting: waiting?.includes(village) ?? true, bags: from.bags ?? 0, atPost: post !== undefined, at: from.at }];
     });
   };
 
@@ -93,7 +100,7 @@ export function guide(ctx: ServerContext<typeof callsModule>): void {
     const practice: Practice = {
       me,
       roadTile: nearestOnRoad(road, [], me).roadTile,
-      bag: run.carriedBag(player)?.slice(BAG_ID.length),
+      bag: run.carriedBag(player, instance)?.slice(BAG_ID.length),
       heard: status && heard.get(instance),
       coach: status?.tile,
       gates: roadworks.gates(instance).flatMap(({ entity, name, roadTile, state }) => {
@@ -111,12 +118,18 @@ export function guide(ctx: ServerContext<typeof callsModule>): void {
     return { text: step.text, toward: towards(road, practice, step) ?? null };
   };
 
+  /** The tick of every half second each copy has its turn on. Each has another, or 100 practice runs would all fall on one tick. */
+  const turns = new WeakMap<MapInstance, number>();
+  const everyTicks = world.ticksFor(EVERY_MS);
+  let copies = 0;
   ctx.system(
     defineSystem({
       id: 'calls:guide',
       after: ['roadworks:gates', 'coach:horn'],
-      every: world.ticksFor(EVERY_MS),
       run: (instance) => {
+        let turn = turns.get(instance);
+        if (turn === undefined) turns.set(instance, (turn = copies++ % everyTicks));
+        if (instance.tick % everyTicks !== turn) return;
         for (const player of instance.entities.with(PlayerControlled, Position)) {
           const line = inYard(instance, player) ?? onRoad(instance, player) ?? NOTHING;
           const now = instance.entities.get(player, Guide) ?? NOTHING;

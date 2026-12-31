@@ -7,6 +7,7 @@ import { CHAIN_LENGTH, CoachAlarm, HornBlown } from '../coach/shared.ts';
 import { BellRung, BISCUITS_KENNEL, GateMoved, RungAgain } from '../roadworks/shared.ts';
 import { BagAboard, BagDelivered, BagFlung, BagTaken, type Lamp, NightOpened, NoBagsLeft, RunEnded, WrongBag } from '../run/shared.ts';
 import { crewCalls } from './crew_calls.ts';
+import { guide } from './guide.ts';
 import { pickets } from './pickets.ts';
 import { type Bark, Barked, type CallsApi, callsModule } from './shared.ts';
 import { routeStrip } from './strip_server.ts';
@@ -180,6 +181,7 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
   villagers(ctx, bark);
   routeStrip(ctx);
   crewCalls(ctx);
+  guide(ctx);
 
   return { config, bark };
 });

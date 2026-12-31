@@ -6,6 +6,7 @@ import { IN_TEXT, MARK, mark } from '../shared/marks.ts';
 import { Barks, pictureOf, type Said, stripText } from './barks.ts';
 import { BAG_ICON, type Carrier, CarrierIcons } from './carrier_icons.ts';
 import { crewLabels } from './crew_labels.ts';
+import { guidePanel } from './guide_panel.ts';
 import { Barked, Called, CallIntent, callsModule, StripCrew, StripRoad } from './shared.ts';
 import { type RouteStrip, STRIP_BOTTOM, type StripCall, StripPanel } from './strip_view.ts';
 
@@ -46,7 +47,13 @@ interface Box {
   readonly bottom: number;
 }
 
-/** The windows that are open, in the pixels of the layer the barks are in. */
+/**
+ * The windows that are open, in the pixels of the layer the barks are in.
+ *
+ * ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/182. The engine does not say where its windows are, and
+ * has no panel over the whole view. So this finds them by the engine's own class name, and the barks' layer is put
+ * beside the docks. Remove when a module can ask for both.
+ */
 function openWindows(layer: HTMLElement): Box[] {
   const from = layer.getBoundingClientRect();
   return [...(layer.parentElement?.querySelectorAll<HTMLElement>('.tw-window:not([hidden])') ?? [])].map((window) => {
@@ -237,6 +244,8 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
       return () => panel.element.remove();
     },
   });
+
+  guidePanel(ctx);
 
   return { strip, carriers, said: () => barks.showing(ctx.clock()) };
 });

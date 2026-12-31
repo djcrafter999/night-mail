@@ -39,6 +39,12 @@ import {
   type Landmark,
 } from './shared.ts';
 
+/**
+ * The coach: the leaders, the wheelers and the body, on tiles in a row.
+ *
+ * ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/181. An entity stands on one tile, so three are
+ * stepped as one. Remove when an entity can take up a row of tiles.
+ */
 interface Chain {
   readonly entities: readonly EntityId[];
   /** The tiles behind the start, if any, and then the path, by the ways at the forks as they stand. */

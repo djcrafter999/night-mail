@@ -197,8 +197,10 @@ new-player check. Deploy files and a launch checklist. A last review of
   percent of ticks under 50 ms for a full run.
 - [x] A restart mid-run returns every player to the yard with unlocks and
   best nights intact.
-- [ ] A capture follows a brand-new character from the yard to the end of
-  a practice run in under 10 minutes.
+- [ ] A capture follows a brand-new character from the login page to the end
+  of a practice run, and the coach sets off within 10 minutes of the login
+  page. (The target was the whole run in under 10 minutes, but practice
+  alone takes 14 minutes 24 seconds.)
 - [ ] The launch checklist is in `docs/` and a decision card asks for
   the owner's yes to deploy.
 

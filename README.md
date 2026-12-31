@@ -9,13 +9,14 @@ A co-op game for crews of two to five, in the browser, made with
 12 minutes of small plans made at a sprint. Nobody fights and nothing
 levels: the only thing that gets better is the crew.
 
-So far the repository holds the plan, the inn yard, the whole road, the
-coach that runs it, and a small test map.
+All five nights and Dealer's Choice can be played, with practice for a player alone. It is not
+online yet: the [launch checklist](docs/launch.md) says what is left.
 
 - [Design](docs/design.md): what the game is, with its numbered rules
 - [Story](docs/story.md) and [content](docs/content.md)
 - [Milestones](docs/milestones.md); the backlog is this repository's issues
 - [Balance](docs/balance.md): how many tries a night takes, measured with bots
+- [Launch checklist](docs/launch.md): putting it online, backups, updates
 - [Art and audio](docs/art-and-audio.md) and [credits](CREDITS.md)
 - [Engine notes](docs/engine-notes.md): how the game sits on the engine
 - [The packet it started from](docs/packet/README.md)

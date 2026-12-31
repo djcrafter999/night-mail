@@ -408,8 +408,8 @@ delay has not been tried yet: the load test of issue 66 had none either.
 ## Where the engine stands on these
 
 Reviewed on 2026-12-31 for v1.4.0, which the game runs, and v1.5.0, the newest
-release. Every number here is an issue of this repository. "Asked" means the engine
-project has the request; "to send" means its text is ready and has not gone yet.
+release. Every number here is an issue of this repository. "Asked" means the request
+has been made; "to send" means its text is ready and has not gone yet.
 Where an entry further down gives an older answer, these tables are newer.
 
 ### Stand-ins in the code

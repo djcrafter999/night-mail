@@ -477,6 +477,7 @@ All of them are still needed on v1.5.0.
 | 151 | A phone shows the page shrunk | fixed in v1.5.0 |
 | 152 | Small names and floating lines | reported to the engine; still missing in v1.5.0 |
 | 188 | The game is lost when only Caddy restarts | to send; the deploy files of 1.6.0 are the same |
+| 190 | A held key walks slower far from the server | to send; the same in the source of 1.6.0 |
 
 "Fixed in v1.5.0" was tried with this game on 2026-12-30, all but issue 91 in a real browser and that
 one read in the source. The game still runs v1.4.0, so it has every one
@@ -804,6 +805,10 @@ its issue here (label `engine`).
   is left in the old network: every page answers 502, while Docker shows both as up and the game as healthy.
   Restarting both brings it back. The files are the same in 1.6.0. No workaround in
   `deploy/compose.yaml`; `docs/launch.md` says what to do. Issue 188.
+- **A held key walks slower far from the server** (v1.4.0, found 2026-12-31). The browser
+  sends the next step only once the server has answered the last. On the road, where a tile takes 150 ms, a round
+  trip of 100 ms is not felt, 150 makes it 200 ms a tile, and 200 makes it 251, slower than the coach on
+  Election Night. A click walks at full speed. No workaround: `docs/launch.md` asks for a server near the players. Issue 190.
 
 v1.4.0 fixes none of the first four (checked 2026-12-27), and v1.5.0 fixes all four (tried 2026-12-30). The limits the plan must work round are under
 "Engine changes since the packet" and "Engine gaps".

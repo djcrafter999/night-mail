@@ -26,7 +26,7 @@ game's name. The systemd files there are a second way, not rehearsed here.
 **Only the owner can do these**
 
 - [ ] **Rent a server:** Linux (Ubuntu 24.04 or Debian 13), 2 processor cores, 2 GB of memory or more,
-  25 GB of disk, near the players. 100 players at once took up to 906 MB; building an update needs
+  25 GB of disk, **near the players**: a round trip under 100 ms (issue 190). 100 players at once took up to 906 MB; building an update needs
   about 500 MB more. 4 GB leaves room.
 - [ ] **Choose the address,** such as `play.example.com`, and point its `A` record at
   the server (and `AAAA`, if the server has IPv6). Do it a day early.
@@ -181,6 +181,7 @@ Then log in with an account that is older than the backup.
 | "The road is full" | 100 roads are open (R30). It passes as runs end |
 | Players cannot make an account | More than 10 in an hour from one connection. Wait, or use another |
 | Somebody cannot log in with the right password | Five wrong tries lock an account for up to 5 minutes |
+| One player is slower than their crew | They are far from the server: from a round trip of 150 ms, holding a key walks slower (issue 190). Clicking a tile further on walks at full speed |
 | Players stand still or jump for everybody | `docker stats`: more than one core busy all the time means too small a server |
 | The game crashed | It starts again by itself. Up to 10 seconds are lost, and the runs on the road |
 
@@ -206,7 +207,8 @@ address, so with Caddy's own certificate and not a public one.
 | Docker stopped and started, as when the machine restarts | Both back by themselves |
 | Caddy killed alone | **The game cannot be reached until both are restarted** (issue 188) |
 | 20 players in four crews play Election Night, each message 50 ms late each way | All four coaches at the quay |
-| The same, 100 ms late each way, as from another continent | All four coaches stopped at Gallows Corner. Not yet known whether the bots' timing or the game is to blame |
+| The same, 100 ms late each way, as from another continent | All four coaches stopped at Gallows Corner. The bots are partly to blame: each waits for an answer after every tile, and stops for good at its first missed job. What people would manage is not known |
+| A real browser on the road, with a round trip of 0 to 200 ms | Holding a key: full speed up to 100 ms, 200 ms a tile at 150 and 251 at 200, where it should be 150. Clicking: full speed always |
 
 **Not rehearsed:** a public address and certificate, the cron lines at their hour, real people on real networks,
 and going back over an engine upgrade.

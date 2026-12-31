@@ -426,10 +426,10 @@ All of them are still needed on v1.5.0.
 | 98 | A two-second hooves sound, replayed | `modules/coach/shared.ts` | A sound loop that follows an entity | asked |
 | 122 | A very low speed for a player who is down | `modules/coach/knock_down.ts` | A way to hold a player in place | asked |
 | 124 | The route strip put beside the docks | `modules/calls/strip_view.ts` | A panel along an edge | asked |
-| 158 | A member who logs back in is invited again | `modules/run/crew.ts` | A party that keeps a member's place | to send |
+| 158 | A member who logs back in is invited again | `modules/run/crew.ts` | A party that keeps a member's place | asked |
 | 171 | A style sheet on the engine's class names | `modules/run/theme.ts` | A theme for the windows | to send |
-| 181 | Three entities stepped as one coach | `modules/coach/server.ts` | An entity longer than one tile | to send |
-| 182 | Barks in a layer of their own, clear of windows | `modules/calls/client.ts` | A panel over the view, and where the windows are | to send |
+| 181 | Three entities stepped as one coach | `modules/coach/server.ts` | An entity longer than one tile | asked |
+| 182 | Barks in a layer of their own, clear of windows | `modules/calls/client.ts` | A panel over the view, and where the windows are | asked |
 
 ### Problems and gaps without a stand-in
 
@@ -451,8 +451,8 @@ of these problems today, and the issues stay open until it is upgraded.
 
 These entries below ask the engine for something, but nothing in the game waits to be removed:
 the `run` module, the route strip, the shooed sheep that jump, and
-playtests with a delay in a real browser. They are how the game works. Only the requests
-for a match module, an overview of the map and a delay for bots are to send.
+playtests with a delay in a real browser. They are how the game works. The requests
+for a match module, an overview of the map and a delay for bots were made on 2026-12-31.
 
 ## Engine gaps
 
@@ -470,7 +470,7 @@ comment on its repository. All of these are still missing on v1.4.0, except the 
   the `coach` module (`modules/coach/server.ts`, marked `ENGINE-GAP`; issue 181).
   This is a stand-in for a missing feature, not a workaround for a bug. It works
   well, so there is no hurry.
-- **Engine's answer:** to send. Missing on v1.4.0 and v1.5.0, read in the source.
+- **Engine's answer:** asked on 2026-12-31. Missing on v1.4.0 and v1.5.0, read in the source.
 - **Message draft:** "core: an entity that occupies more than one
   tile". A game wants a coach, cart or boat that is two or three tiles
   long, blocks all of them and moves as one. Today a module chains
@@ -508,7 +508,7 @@ comment on its repository. All of these are still missing on v1.4.0, except the 
   survives a logout, a result, a best-scores board, M2.
 - **In the game:** the game-local `run` module. It is the game's own and stays,
   though a shared module could take over parts of it.
-- **Engine's answer:** to send. No such module on v1.4.0 or v1.5.0.
+- **Engine's answer:** asked on 2026-12-31. No such module on v1.4.0 or v1.5.0.
 - **Message draft:** "A match module: a run for a party or a set of
   players, with a start, a clock, a result and a saved best-scores
   list". Several Flagstone games (races, heats, co-op runs) each write
@@ -527,7 +527,7 @@ comment on its repository. All of these are still missing on v1.4.0, except the 
   (`onPlayerEnter`), the browser is not on the map yet and opens no
   window for the invitation. Done as they arrive, it would show one for a
   minute whose buttons do nothing. The party has whoever led it meanwhile as its leader.
-- **Engine's answer:** to send. On v1.4.0 and v1.5.0 the module removes a member
+- **Engine's answer:** asked on 2026-12-31. On v1.4.0 and v1.5.0 the module removes a member
   as they log out, and none of its settings changes that.
 - **Message draft:** "parties: keep a member's place for a short
   time after a disconnect". A setting for how long a logged-out member
@@ -539,7 +539,7 @@ comment on its repository. All of these are still missing on v1.4.0, except the 
 - **Needed for:** seeing 2,400 tiles of road and where the crew is, M3.
 - **In the game:** the route strip drawn by `calls` (`modules/calls/README.md`, "The route strip").
   It is the game's own and stays: a map drawn small would not show 2,400 tiles as well.
-- **Engine's answer:** to send. Missing on v1.4.0 and v1.5.0.
+- **Engine's answer:** asked on 2026-12-31. Missing on v1.4.0 and v1.5.0.
 - **Message draft:** "client: a minimap or overview widget a module
   can feed". A HUD widget that draws a map's tiles small, with markers a
   module supplies, would serve any game with a long route.
@@ -657,7 +657,7 @@ comment on its repository. All of these are still missing on v1.4.0, except the 
   both (issue 182).
 - **What it costs:** no document promises those names. A release that renames
   them would leave barks lying over open windows, or cut off in a corner.
-- **Engine's answer:** to send. On v1.4.0 and v1.5.0 a module knows only whether its
+- **Engine's answer:** asked on 2026-12-31. On v1.4.0 and v1.5.0 a module knows only whether its
   own panel is open, and a panel is docked in a corner or in the middle.
 - **Message draft:** "client: a HUD layer over the whole view, and the boxes of
   the open windows". Speech, damage numbers and markers over entities all need
@@ -698,7 +698,7 @@ comment on its repository. All of these are still missing on v1.4.0, except the 
   server that adds the delay. There are two ways (module guide, v1.4.0; the
   time is the whole round trip): `npx flagstone dev --lag-ms 200` for everyone, and
   `?lag=200` in the page's address for one browser, at most 2,000.
-- **Engine's answer:** to send. Nothing for the bots of a scenario test on v1.4.0 or v1.5.0.
+- **Engine's answer:** asked on 2026-12-31. Nothing for the bots of a scenario test on v1.4.0 or v1.5.0.
 - **Message draft:** "test: simulated latency for scenario bots". An
   option that delays each bot's intents and updates by a set time would
   let timing rules be tested without a browser.

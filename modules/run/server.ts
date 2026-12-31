@@ -5,6 +5,7 @@ import { defineServer } from '@flagstone-engine/server';
 import { type MapInstance, Position } from '@flagstone-engine/sim';
 import { roadOf } from '../coach/path.ts';
 import { BISCUITS_KENNEL, CRUMBS_KENNEL } from '../roadworks/shared.ts';
+import { adminCommands } from './admin_commands.ts';
 import { coachBags } from './coach_bags.ts';
 import { crews } from './crew.ts';
 import { nightLoad, SMALLEST_CREW } from './crew_size.ts';
@@ -42,6 +43,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const cards = ctx.content('night_cards');
   const progress = nightProgress(ctx);
   const chosenFor = nightBoard(ctx, progress);
+  const { nightFor, addRunCommands } = adminCommands(ctx, progress);
   const bestCrews = crewsBoard(ctx, progress);
   const log = runLog(ctx);
   noticeWall(ctx, progress);
@@ -62,7 +64,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   const deal = (instance: MapInstance): { readonly id: string; readonly card: DealtCard } => {
     const known = dealt.get(instance);
     if (known !== undefined) return known;
-    const id = chosenFor(instance) ?? config.card;
+    const id = nightFor(instance) ?? chosenFor(instance) ?? config.card;
     const found = cards.get(id);
     if (found === undefined) throw new Error(`There is no night card ${id}.`);
     const villages = villagesOn(instance).map(({ village }) => village);
@@ -174,6 +176,7 @@ export const run = defineServer(runModule, (ctx): RunApi => {
   };
 
   const { crew, ...wayHome } = crews(ctx, { carriedBag });
+  addRunCommands(wayHome);
   const kept: Omit<RunApi, 'score'> = {
     ...coachBags(ctx, inventory, { card, carriedBag }, refuseSecondBag),
     card,
@@ -210,6 +213,8 @@ export const run = defineServer(runModule, (ctx): RunApi => {
       sizeToCrew(instance, crew(instance).length);
     },
     (instance, result) => {
+      // An admin has moved the coach: the run is shown, and counts for nothing.
+      if (coach.status(instance)?.moved) return;
       const { id, card } = deal(instance);
       const night = { id, night: card.night };
       progress.finish(instance, night, result);

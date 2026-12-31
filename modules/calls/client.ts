@@ -6,6 +6,7 @@ import { IN_TEXT, MARK, mark } from '../shared/marks.ts';
 import { Barks, pictureOf, type Said, stripText } from './barks.ts';
 import { BAG_ICON, type Carrier, CarrierIcons } from './carrier_icons.ts';
 import { crewLabels } from './crew_labels.ts';
+import { guidePanel } from './guide_panel.ts';
 import { Barked, Called, CallIntent, callsModule, StripCrew, StripRoad } from './shared.ts';
 import { type RouteStrip, STRIP_BOTTOM, type StripCall, StripPanel } from './strip_view.ts';
 
@@ -237,6 +238,8 @@ export const calls = defineClient(callsModule, (ctx): CallsClientApi => {
       return () => panel.element.remove();
     },
   });
+
+  guidePanel(ctx);
 
   return { strip, carriers, said: () => barks.showing(ctx.clock()) };
 });

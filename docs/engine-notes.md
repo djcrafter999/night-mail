@@ -476,8 +476,8 @@ All of them are still needed on v1.5.0.
 | 118 | The party window keeps the keys | fixed in v1.5.0 |
 | 151 | A phone shows the page shrunk | fixed in v1.5.0 |
 | 152 | Small names and floating lines | reported to the engine; still missing in v1.5.0 |
-| 188 | The game is lost when only Caddy restarts | to send; the deploy files of 1.6.0 are the same |
-| 190 | A held key walks slower far from the server | to send; the same in the source of 1.6.0 |
+| 188 | The game is lost when only Caddy restarts | reported to the engine; the deploy files of 1.6.0 are the same |
+| 190 | A held key walks slower far from the server | reported to the engine; the same in the source of 1.6.0 |
 
 "Fixed in v1.5.0" was tried with this game on 2026-12-30, all but issue 91 in a real browser and that
 one read in the source. The game still runs v1.4.0, so it has every one

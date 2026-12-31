@@ -6,6 +6,7 @@ import { HELP, HELP_INTRO } from './help_text.ts';
 import type { NightCard } from './night_card.ts';
 import { button, element, PAPER } from './paper.ts';
 import { ChooseNightIntent, CrewNotice, HelpShown, isBeside, type Lamp, NIGHT_BOARD_TILES, NightBoardOpened, NightBoardView, type runModule } from './shared.ts';
+import { handbill } from './theme.ts';
 
 /** Why a night could not be picked. */
 const REFUSED: Readonly<Record<string, string>> = {
@@ -101,7 +102,7 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
       const picture = lamp && mark(ctx, `lamp_${lamp}`, IN_TEXT);
       el.append(element('div', `margin-top:2px;font-weight:600;${lamp ? '' : 'color:#6b6555'}`, ...(picture ? [picture] : []), lampText));
     }
-    return el;
+    return handbill(el);
   };
 
   const board: PanelHandle = ctx.panel({

@@ -19,6 +19,10 @@ export default defineGame({
   startPosition: { x: 28, y: 16 },
   // Far enough that a light of radius 6 comes in from the edge of the screen: docs/engine-notes.md, "View radius".
   viewRadius: 30,
+  // A dropped connection keeps its place on the road. The browser tries again 0.5, 1.5, 3.5, 7.5, 15.5 and 23.5 seconds after
+  // it lost it, so with the engine's 10 seconds a player who was away for 8 was put out: docs/engine-notes.md, "Restarts
+  // and dropped players". Less than the 30 seconds before the coach leaves, or it would leave for a crew that has gone (R3).
+  server: { lingerMs: 25_000 },
   player: { sprite: 'night-mail:character', speedMs: 200 },
   // The reasons for each setting are in docs/engine-notes.md, "Modules".
   modules: [

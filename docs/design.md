@@ -380,6 +380,9 @@ which notices it has read.
 - **Logging out mid-run.** See R22. Because a party is lost on logout,
   the run keeps its own crew list from the start, and puts a member who
   logs back in during the run into the party again.
+- **Dropped connection.** A player who loses their connection stands where
+  they were for 25 seconds, with their bag and their place in the crew, and
+  goes on from there when it is back. After that they have logged out.
 - **Server restart mid-run.** Party copies are not saved, so the run is
   lost and the crew starts again from the yard. Unlocks and best scores
   are on the character and survive.

@@ -278,6 +278,38 @@ Engine 1.4.0, Node 26.14.0, a view radius of 30 tiles, and a cloud machine with
 - **Not measured:** a slower or busier host, real network delay, and logins, because the
   bots' accounts are made without passwords.
 
+### Restarts and dropped players
+
+Checked on 2026-12-31 (issue 67) with `tests/restart/run.ts`: `flagstone start` in
+a process of its own, 100 players in 20 crews on the road with their coaches out,
+98 of them bots on real WebSockets and two in real browsers. Everybody had nights,
+lamps and scores saved, and the best-crews board was full. Engine 1.4.0.
+
+| What happened mid-run | Players | Saved nights, lamps and board | Until the last bot was back |
+|-----------------------|---------|-------------------------------|-----------------------------|
+| A planned stop (SIGTERM) and a start | all 100 in the yard | the same | 6.9 s |
+| A crash (SIGKILL) and a start | all 100 in the yard | the same | 8.0 s |
+| One browser's connection refused for 10 s | on the road, same tile, bag and party | | 15.6 s, by itself |
+| One browser's connection silent for 10 s | on the road, same tile and party | | 10.2 s, by itself |
+
+- **The server is away for about 1 second.** The rest is the wait between a client's
+  tries and the roads below. Runs are lost, as `design.md` says, and so are their
+  mailbags. Everybody reads "That run is over."
+- **A browser needs a hand after a restart, on v1.4.0.** See "Known engine
+  problems", issue 185.
+- **A dropped connection keeps its place for 25 seconds** (`server.lingerMs` in
+  `flagstone.config.ts`; the engine's default is 10). A browser tries again 0.5, 1.5, 3.5, 7.5,
+  15.5 and 23.5 seconds after it lost the connection. With 10 seconds, a player away
+  for 10 had left the road and the party by the try that worked, and had to press Play on the character
+  page while the coach drove on. It must stay under the 30 seconds before the
+  coach leaves, or a coach would leave for a crew that has gone. The price: who closes the
+  page stands about for 25 seconds, not 10.
+- **Coming back opens the old roads for a moment.** Whoever was on a road when the
+  server stopped is put on a new copy of it, and `modules/run/crew.ts` sends them to the
+  yard. A hundred at once made ticks of up to 0.5 seconds, once per restart.
+- **Not measured:** a restart that also brings a new version of the game, and
+  logins with a password. A browser keeps its login, so nobody types one after a restart.
+
 ## What M1 must prove
 
 The brief lists three things this game leans on as public but
@@ -706,6 +738,11 @@ its issue here (label `engine`).
 - **The crew list shows "Lv 1" and an empty health bar** (v1.3.0, found
   2026-12-25). The `parties` module draws both for each member even when `stats`
   is off, and none of its five settings hides them. No workaround. Issue 117.
+- **Pages do not come back by themselves after a restart** (v1.4.0, found
+  2026-12-31). After a planned stop the page says "You were disconnected: shutdown."
+  and stays there, also once the server is back; the player must load the page again and
+  press Play. After a crash it connects again, and stops at the character page. Nothing is lost. v1.5.0 fixes both: two browsers were back in the yard in about 2 seconds
+  (tried 2026-12-31 with `tests/restart/run.ts`). No workaround. Issue 185.
 
 v1.4.0 fixes none of them (checked 2026-12-27). The limits the plan must work round are under
 "Engine changes since the packet" and "Engine gaps".

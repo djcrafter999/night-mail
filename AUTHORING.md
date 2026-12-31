@@ -302,6 +302,12 @@ scenario('a player can walk across the yard', async (t) => {
   can do. It is no part of `npx flagstone test`. Run it after a change that every
   copy of the road pays for on every tick (`--for 60 --yard 5` compares two versions
   in about a minute), and keep `docs/engine-notes.md`, "What the server holds", true.
+- **Restarts**: `node tests/restart/run.ts` (after `npx flagstone build`) stops and
+  kills a server of its own with 100 players on the road, drops a real browser's
+  connection for 10 seconds, and fails if a player or a save is not where it should
+  be. It takes about 6 minutes and is no part of `npx flagstone test`. Run it after an
+  engine upgrade, or a change to what is saved or to `modules/run/crew.ts`. Results:
+  `docs/engine-notes.md`, "Restarts and dropped players".
 - **Editor**: `world.editor('ann')` joins like the live editor:
   `edit(ops)` (the same operations as `map` commands), `undo()`,
   `others()`, `query('players')`. Use it to test that a change made while

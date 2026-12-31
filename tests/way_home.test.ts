@@ -138,7 +138,11 @@ scenario('R22, R23: who comes back while the result shows goes home with the oth
   const { copies, put, stopAtHartleBar, logOut } = tools(world);
   const [alice, bob, carol] = (await crewOf(world, 'alice', 'bob', 'carol')) as [Bot, Bot, Bot];
   for (const [i, bot] of [alice, bob, carol].entries()) await put(bot, besideStart(i));
-  await stopAtHartleBar(copyOf(world, alice));
+  const stopped = stopAtHartleBar(copyOf(world, alice));
+  await world.advance({ ticks: 2 });
+  // Their characters stay for longer than the result shows, so they go as soon as they are of the crew.
+  for (const bot of [bob, carol]) bot.close();
+  await stopped;
   const ended = world.tick;
   await world.advance({ ticks: 1 });
   await logOut(bob, carol);

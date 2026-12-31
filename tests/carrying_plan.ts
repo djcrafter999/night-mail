@@ -1,5 +1,5 @@
 import { CRUMBS_KENNEL_AT, KENNEL, type Point } from '../map-scripts/post_road.ts';
-import { along, beside, cleanSwapAtPost, OFFICES, toOffice } from './crew_plan.ts';
+import { along, beside, OFFICES, toOffice } from './crew_plan.ts';
 import type { Drover } from './lambing_plan.ts';
 
 /** How one runner deals with a dog, or with two bags at an office, on the nights that have them. */
@@ -14,8 +14,6 @@ export interface Carrier extends Drover {
 
 type Village = keyof typeof OFFICES;
 const besideDog = ([x, y]: Point): Point => [x + 1, y + 1];
-/** The limits of Mossford and Hobb's End end this many road tiles past the office. A bag thrown beyond brings no down bag back. */
-const PAST_LIMITS = 33;
 
 /** From the doorstep of an office with two bags, or from its mail post: takes the other bag and runs after the coach with it. */
 export async function otherBag(r: Carrier, village: Exclude<Village, 'hobbs_end'>, path?: readonly Point[]): Promise<number> {
@@ -25,34 +23,6 @@ export async function otherBag(r: Carrier, village: Exclude<Village, 'hobbs_end'
   await r.act();
   await r.walk(back);
   return r.chaseCoach(at, side, path);
-}
-
-/** At a mail post with two bags: a clean swap, and the other bag thrown aboard further on. */
-export async function bothAtPost(r: Carrier, village: Village, from: number, path?: readonly Point[]): Promise<number> {
-  await cleanSwapAtPost(r, village, from);
-  await r.act();
-  const { at, side } = OFFICES[village];
-  await r.walk([beside(at + 2, side)]);
-  return r.chaseCoach(at + 2, side, path);
-}
-
-/** From the road at Mossford, well ahead of the coach: both up bags aboard one after the other, just past the village, and its down bag left. */
-export async function bothPastMossford(r: Carrier): Promise<number> {
-  const { at, side } = OFFICES.mossford;
-  const { there, back } = toOffice('mossford', side);
-  const stand = at + PAST_LIMITS;
-  await r.walk(there);
-  await r.act();
-  await r.walk([...back, ...along(at, stand, side)]);
-  await r.drop();
-  await r.walk([...along(at, stand, side).reverse(), beside(at, side), ...there]);
-  await r.act();
-  await r.walk([...back, ...along(at, stand, side)]);
-  await r.coachAt(stand, 'body');
-  await r.act();
-  await r.pickUp();
-  await r.act();
-  return stand;
 }
 
 /** Hobb's End for one runner with Biscuit out (R16), from the road at the office. A bag in hand never goes near him unless he has just been petted. */
@@ -76,20 +46,6 @@ export async function pastBiscuit(r: Carrier): Promise<void> {
   await r.coachAt(waitsAt, 'body');
   await r.act();
   await r.walk([beside(at, side), ...there]);
-}
-
-/** The same with less time in hand: one up bag, thrown aboard past the village. */
-export async function dashPastBiscuit(r: Carrier): Promise<number> {
-  const { at, side } = OFFICES.hobbs_end;
-  const { there, back } = toOffice('hobbs_end', side);
-  await r.walk([besideDog(KENNEL)]);
-  await r.act();
-  await r.walk([there.at(-1) as Point]);
-  await r.act();
-  await r.walk([...back, ...along(at, at + PAST_LIMITS, side)]);
-  await r.coachAt(at + PAST_LIMITS, 'body');
-  await r.act();
-  return at + PAST_LIMITS;
 }
 
 /**

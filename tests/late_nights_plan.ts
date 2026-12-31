@@ -1,7 +1,7 @@
 import { barPost, BRANCHES, PATH, type Point } from '../map-scripts/post_road.ts';
-import { bothAtPost, bothPastMossford, dashPastBiscuit, otherBag, pastBiscuit, shareDunmere } from './carrying_plan.ts';
-import { along, atBell, cleanSwap, OFFICES, pastBranch, toOffice } from './crew_plan.ts';
-import { COMMON, CROSSING_REACH, DOWN, LAMB_LANE, ring } from './lambing_plan.ts';
+import { otherBag, pastBiscuit, shareDunmere } from './carrying_plan.ts';
+import { along, atBell, cleanSwap, OFFICES, toOffice } from './crew_plan.ts';
+import { COMMON, CROSSING_REACH, DOWN, LAMB_LANE } from './lambing_plan.ts';
 import { type Lamplighter, lightLamps } from './no_moon_plan.ts';
 
 /** What a crew reads off the route strip and the road itself: what the night has put there. */
@@ -27,7 +27,7 @@ export function openPath({ hobbs, gallows }: Dealt['open']): readonly Point[] {
 }
 
 /** The tile between a fork and the post of its bar, which is clear of the bar whichever way it lies. */
-function atBar(fork: 'hobbs' | 'gallows', roadTile: number): Point {
+export function atBar(fork: 'hobbs' | 'gallows', roadTile: number): Point {
   const [[x, y], [postX, postY]] = [PATH[roadTile] as Point, barPost(fork)];
   return [(x + postX) / 2, (y + postY) / 2];
 }
@@ -125,53 +125,3 @@ export function lateNightForFive(dealt: Dealt): readonly ((r: Lamplighter) => Pr
     },
   ];
 }
-
-/** The way that is open on Election Night, once both bars are swung. */
-const ELECTION_PATH = openPath({ hobbs: 'low_road', gallows: 'new_cut' });
-
-/**
- * Election Night (night 5) for a crew of two. At 240 ms a runner gains one step on the coach in six, so whoever has
- * waited for it has no time in hand for a while: one keeps ahead of it as far as Crowle Down, the other stays with it.
- */
-export const ELECTION_FOR_TWO: readonly ((r: Lamplighter) => Promise<void>)[] = [
-  // Hartle Bar, and then with the coach: two crossings, and the bags of every village.
-  async (r) => {
-    await ring(r, 'hartle_bar', 0, 150, 0);
-    await r.walk(along(151, OFFICES.mossford.at, -1));
-    let at = await bothPastMossford(r);
-    await r.walk(along(at, COMMON.at - 5, -1));
-    await r.mindSheep(COMMON);
-    at = await bothAtPost(r, 'nettlecombe', COMMON.at + CROSSING_REACH, ELECTION_PATH);
-    await r.walk(along(at, OFFICES.hobbs_end.at, -1, ELECTION_PATH));
-    at = await dashPastBiscuit(r);
-    await r.walk(along(at, LAMB_LANE.at - 5, -1));
-    await r.mindSheep(LAMB_LANE);
-    at = await bothAtPost(r, 'crowle', LAMB_LANE.at + CROSSING_REACH);
-    await r.walk(along(at, OFFICES.thrush_hill.at, 1));
-    await cleanSwap(r, 'thrush_hill');
-    await r.walk([...toOffice('thrush_hill', 1).back, ...along(OFFICES.thrush_hill.at, 2160, -1, ELECTION_PATH)]);
-    await bothAtPost(r, 'dunmere', 2160);
-  },
-  // The bridges, the other four bars, both forks and branches, and Crowle Down.
-  async (r) => {
-    await r.walk(along(0, 558, 1));
-    await lightLamps(r, 'mossford', 145);
-    await ring(r, 'nettle_bar', 566, 650, 450);
-    await r.walk([...along(651, FORK_TILES.hobbs - 2, -1), atBar('hobbs', FORK_TILES.hobbs)]);
-    await r.swingBar();
-    await r.walk(along(FORK_TILES.hobbs + 4, 958, 1, ELECTION_PATH));
-    await lightLamps(r, 'low_road', 145);
-    await r.walk(along(966, 1045, 1, ELECTION_PATH));
-    await pastBranch(r, 1045, 1070, 1100, 1);
-    await ring(r, 'half_way_bar', 1100, 1200, 1000);
-    await pastBranch(r, 1201, 1400, 1430, 1);
-    await ring(r, 'crowle_bar', 1430, 1700, 1500);
-    await r.walk(along(1701, DOWN.at - 5, 1));
-    await r.mindSheep(DOWN);
-    await r.walk([...along(DOWN.at + CROSSING_REACH, FORK_TILES.gallows - 2, 1), atBar('gallows', FORK_TILES.gallows)]);
-    await r.swingBar();
-    await r.walk(along(FORK_TILES.gallows + 4, 2148, -1, ELECTION_PATH));
-    await lightLamps(r, 'dun', 145);
-    await ring(r, 'quay_bar', 2156, 2320, 2150);
-  },
-];

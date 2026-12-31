@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import type { EntityId } from '@flagstone-engine/schema';
 import { scenario, type TestWorld } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
+import type { DealtCard } from '../modules/run/roll.ts';
 import { Progress, UNLOCK_PERCENT } from '../modules/run/shared.ts';
 import { copyOf } from '../modules/shared/test_road.ts';
 import { botLamplighter, eventsOf } from './bot_runner.ts';
@@ -24,14 +25,14 @@ export function crewFinishes(
   { paceMs, ...night }: typeof THE_FORK,
   size: 2 | 5,
   seeds: readonly number[],
-  planFor: (dealt: Dealt) => readonly ((r: Lamplighter) => Promise<void>)[] = lateNightForFive,
+  planFor: (dealt: Dealt, card: DealtCard) => readonly ((r: Lamplighter) => Promise<void>)[] = lateNightForFive,
 ): void {
   for (const seed of seeds)
     scenario(`R1 to R21: a crew of ${size} brings ${night.name} to the quay with 60 percent of its bags, seed ${seed}`, async (t) => {
       const world = await t.startGame(game, { seed });
       let plans: ReturnType<typeof planFor> | undefined;
       const bots = await playNight(world, night, CREW.slice(0, size), (bot, i) => {
-        plans ??= planFor(dealtOn(world, bot));
+        plans ??= planFor(dealtOn(world, bot), world.server.modules.use('run').card(copyOf(world, bot)));
         return plans[i]?.(botLamplighter(world, bot, paceMs));
       });
       const [leader] = bots as [Bot];

@@ -15,7 +15,7 @@ coach that runs it, and a small test map.
 - [Design](docs/design.md): what the game is, with its numbered rules
 - [Story](docs/story.md) and [content](docs/content.md)
 - [Milestones](docs/milestones.md); the backlog is this repository's issues
-- [Balance](docs/balance.md): how many tries a night takes, measured with bots
+- [Balance](docs/balance.md): how many tries a night takes and how often each crew size earns gold, measured with bots
 - [Art and audio](docs/art-and-audio.md) and [credits](CREDITS.md)
 - [Engine notes](docs/engine-notes.md): how the game sits on the engine
 - [The packet it started from](docs/packet/README.md)

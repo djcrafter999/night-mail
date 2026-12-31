@@ -72,6 +72,9 @@ const offices = (bags: number, two: readonly string[] = [], posts: readonly stri
     ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'thrush_hill', 'dunmere'].map((v) => [v, posts.includes(v) ? 0 : two.includes(v) ? 2 : bags]),
   );
 const THREE_POSTS = ['nettlecombe', 'crowle', 'dunmere'];
+/** The offices with two bags for a crew of four, and of five. */
+const FOUR_TWICE = ['mossford', 'crowle', 'thrush_hill'];
+const FIVE_TWICE = ['mossford', 'nettlecombe', 'crowle', 'thrush_hill'];
 const flock = (n: number) => ({ 440: n, 1350: n, 1760: n });
 
 /** The table, a row for each size: bags at the offices, villages with a mail post, branches, sheep, Biscuit on night 2, one player's drag, and what the bags come to. */
@@ -80,16 +83,16 @@ const TABLE = [
   { size: 3, bags: offices(1, [], ['dunmere']), posts: ['dunmere'], branches: [620, 1070, 1900], sheep: flock(3), dogs: ['Biscuit'], dragMs: 4000, total: 12, best: 170 },
   {
     size: 4,
-    bags: offices(1, ['mossford', 'thrush_hill']),
+    bags: offices(1, FOUR_TWICE),
     posts: [],
     branches: [620, 1070, 1900, 2290],
     sheep: flock(4),
     dogs: ['Biscuit'],
     dragMs: 4000,
-    total: 14,
-    best: 190,
+    total: 15,
+    best: 200,
   },
-  { size: 5, bags: offices(2), posts: [], branches: [620, 1070, 1650, 1900, 2290], sheep: flock(5), dogs: ['Biscuit'], dragMs: 4000, total: 18, best: 230 },
+  { size: 5, bags: offices(1, FIVE_TWICE), posts: [], branches: [620, 1070, 1650, 1900, 2290], sheep: flock(5), dogs: ['Biscuit'], dragMs: 4000, total: 16, best: 210 },
 ] as const;
 
 for (const { size, bags, posts, branches, sheep, dogs, dragMs, total, best } of TABLE)
@@ -128,6 +131,21 @@ scenario('R21: Biscuit is out from night 3 for a crew of 2, night 2 for 3 or 4, 
     }
 });
 
+scenario("R21: from night 5 a crew of two uses the posts of Mossford and Hobb's End too, and a crew of three does not", async (t) => {
+  for (const [size, night, posts] of [
+    [2, 4, THREE_POSTS],
+    [2, 5, ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'dunmere']],
+    [2, 6, ['mossford', 'nettlecombe', 'hobbs_end', 'crowle', 'dunmere']],
+    [3, 5, ['dunmere']],
+  ] as const) {
+    const { world, road, coachLeaves } = await onRoad(t.startGame, { night }, size);
+    await coachLeaves();
+    const load = loadOn(world, road);
+    expect(load.shut, `${size} on night ${night}`).toEqual(posts);
+    expect(load.posts, `${size} on night ${night}`).toEqual(Object.fromEntries(posts.map((v) => [v, 1])));
+  }
+});
+
 scenario('R21: the size counts as the coach leaves, and stays when someone logs out', async (t) => {
   const { world, bots, road, coachLeaves } = await onRoad(t.startGame, NIGHT_2, 5);
   expect(loadOn(world, road)).toMatchObject({ bags: offices(1), shut: [], posts: {}, branches: [620, 1900], sheep: flock(2), dogs: [] });
@@ -140,7 +158,7 @@ scenario('R21: the size counts as the coach leaves, and stays when someone logs 
   await logOut(bots[4] as Bot);
   await coachLeaves();
   const four = loadOn(world, road);
-  expect(four).toMatchObject({ bags: offices(1, ['mossford', 'thrush_hill']), sheep: flock(4) });
+  expect(four).toMatchObject({ bags: offices(1, FOUR_TWICE), sheep: flock(4) });
   await logOut(bots[3] as Bot);
   await world.advance({ seconds: 2 });
   expect(loadOn(world, road)).toEqual(four);
@@ -154,8 +172,8 @@ scenario('R21: a bag taken before the coach leaves is not put back, and a second
   expect(await alice.intent('roadworks:action', {})).toEqual({ ok: true });
   await coachLeaves();
   const load = loadOn(world, road);
-  expect(load.bags).toEqual({ ...offices(2), mossford: 1 });
-  expect(world.server.modules.use('run').score(road)?.bags).toBe(18);
+  expect(load.bags).toEqual({ ...offices(1, FIVE_TWICE), mossford: 1 });
+  expect(world.server.modules.use('run').score(road)?.bags).toBe(16);
 
   expect(world.command('coach:road alice')).toMatchObject({ ok: true });
   await world.advance({ ticks: 2 });

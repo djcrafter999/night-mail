@@ -30,8 +30,8 @@ module, which gates watch, `lighting`, and `npc` for the sheep.
 - **Sheep (R15).** `sheep.ts` and `sheep_shared.ts`. They are NPCs
   (`content/npcs/sheep.json`), and the `npc` module makes them wander, up to 6
   tiles from homes 4 tiles off the road. E beside one shoos it: it is at once on a free
-  tile at least 4 tiles from the road on its home side, and players see it run there. It
-  then wanders as before. A sheep on the coach's path stops the coach at "a sheep".
+  tile at least 4 tiles from the road on its home side, and players see it run there,
+  drawn as `night-mail:sheep_bolt`. It then wanders as before. A sheep on the coach's path stops the coach at "a sheep".
   While the lead horses are within 6 tiles, a sheep one step from the path stands still,
   so none blocks it too late to be shooed.
 - **The lodge's light.** `LODGE_LIGHT` in `shared.ts` comes on at the bell, where
@@ -109,14 +109,14 @@ night call for it (R21), and `kennel_dunmere` on a night with `crumb`.
 
 | Field | Default | Meaning |
 |-------|---------|---------|
-| `blockTile` | `night-mail:placeholder/4` (a wall) | The tile that blocks, as `<tileset ID>/<index>` |
+| `blockTile` | a stone block | The tile that blocks, as `<tileset ID>/<index>`. This and the others below are in the `road_features` tileset |
 | `layer` | `ground` | The map layer it is set on, in place of the tile there |
-| `gateTile` | `night-mail:countryside/7` | The tile of a closed toll gate |
-| `branchTile` | `night-mail:countryside/9` | The tile of a fallen branch |
+| `gateTiles`, `gateOpenTiles` | | The three tiles across the road of a toll gate shut, which block, and open, which cost what the road does |
+| `branchTiles` | | A fallen branch lying west to east, and north to south, three tiles each |
 | `branchHoldMs` | 4000 | How long one player holds E to clear a branch, unless `setBranchHold` gave the copy another time |
 | `branchTogetherMs` | 1500 | How long two or more take together |
-| `barTiles` | `night-mail:countryside/13`, `/14` | A swing bar lying west to east, and north to south |
-| `barPostTile`, `washoutTile` | `night-mail:countryside/15`, `/16` | The bar's post, and a washed-out road |
+| `barTiles` | | A swing bar lying west to east, and north to south, three tiles each |
+| `barPostTile`, `washoutTiles` | | The bar's post, and a washed-out road, three tiles by three |
 | `barHoldMs`, `barTogetherMs` | 3000, 1000 | How long one player holds E to swing a bar, and two or more together |
 | `lampHoldMs` | 2000 | How long one player holds E to light a bridge lamp |
 | `lampGutterMs` | 10000 | How long before it goes out a lamp gutters |
@@ -129,8 +129,8 @@ night call for it (R21), and `kennel_dunmere` on a night with `crumb`.
 
 ## API (`ctx.use('roadworks')`)
 
-- `block(instance, tiles, tile?)`: blocks tiles on that copy only, with
-  `blockTile` or another tile.
+- `block(instance, tiles, look?)`: blocks tiles on that copy only, with
+  `blockTile`, another tile, or a list with one for each of `tiles`.
 - `clear(instance, tiles)`: gives them back what the map has there.
 - `gates(instance)`: the toll gates of that copy, each with its name, road
   tile, blocked tiles and state (`closed`, `waking` or `open`).

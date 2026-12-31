@@ -7,6 +7,10 @@ export const CoachConfigSchema = z.strictObject({
     .tuple([z.string(), z.string(), z.string()])
     .default(['night-mail:coach_leaders', 'night-mail:coach_wheelers', 'night-mail:coach_body'])
     .describe('Sprites of the leaders, the wheelers and the body, front to back.'),
+  playerSprites: z
+    .tuple([z.string(), z.string(), z.string()])
+    .default(['night-mail:character', 'night-mail:character_carrying', 'night-mail:character_fallen'])
+    .describe('Sprites of a player on their feet, with a bag, and knocked down. The first is the `player.sprite` of the game.'),
   alarmTiles: z.int().positive().default(12).describe('The guard sounds the alarm for a block this many tiles ahead of the leaders, or nearer.'),
   alarmEveryMs: z.int().positive().default(2000).describe('Time between two alarm calls.'),
   hornEveryMs: z.int().positive().default(8000).describe('Time between two plain horn calls, the first as the coach leaves.'),
@@ -97,7 +101,7 @@ export const coachModule = defineModule({
  * ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/86. An entity carries only one light, so this one
  * stands for both lamps. Remove when the engine can give an entity two.
  */
-export const COACH_LAMP = { radius: 6, color: '#ffc864', intensity: 1, flicker: 0.12 } as const;
+export const COACH_LAMP = { radius: 6, color: '#ffd27a', intensity: 1, flicker: 0.12 } as const;
 
 /** The guard's calls; the sound of each is `night-mail:horn_<call>`. */
 export type HornCall = 'plain' | 'gate' | 'village' | 'alarm';

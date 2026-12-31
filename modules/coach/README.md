@@ -15,6 +15,7 @@ starts it, 30 seconds after the first player arrives.
 | Field | Default | Meaning |
 |-------|---------|---------|
 | `sprites` | `night-mail:coach_leaders`, `night-mail:coach_wheelers`, `night-mail:coach_body` | Sprites of the leaders, the wheelers and the body |
+| `playerSprites` | `night-mail:character`, `night-mail:character_carrying`, `night-mail:character_fallen` | Sprites of a player on their feet, with a bag, and knocked down. `poses.ts` changes between them |
 | `alarmTiles` | 12 | How far ahead of the leaders the guard sees a block |
 | `alarmEveryMs` | 2000 | Time between two alarm calls |
 | `hornEveryMs` | 8000 | Time between two plain horn calls |

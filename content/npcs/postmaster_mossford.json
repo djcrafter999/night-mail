@@ -1,6 +1,6 @@
 {
   "name": "Miss Agnew",
-  "sprite": "night-mail:character",
+  "sprite": "night-mail:postmaster_mossford",
   "faction": "mail",
   "attackable": false,
   "behaviour": {

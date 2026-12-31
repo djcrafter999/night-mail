@@ -168,7 +168,8 @@ on a moving entity needs a larger view radius too.
   and steps itself (the chain: `modules/coach`). They are not NPCs, so
   nothing leashes them.
 - **Run-time tile changes.** Gates, branches, swing bars and washouts
-  are blocking tiles set and cleared on the crew's copy. An unlit bridge is
+  are blocking tiles set and cleared on the crew's copy, and an open gate is
+  road tiles that show its leaves folded back. An unlit bridge is
   not: runners cross it, and only the coach is refused (`coach.balks`).
   The road map does not save tiles, so every copy starts clean. See
   `modules/roadworks`.
@@ -535,6 +536,12 @@ sent; all of these are still missing on v1.4.0, except the guide in
   the coach's side is less marked when it is near: a coach 20 tiles to the
   left is panned 13 percent left, not 25. The M5 playtest should listen for
   this.
+- **Measured for M5** (issue 58): the far horn does not need the fallback of
+  three recordings. It is 12 decibels down at 120 tiles, where the four rhythms
+  still read (`tests/horn_calls.test.ts`), and changes by 3.5 between 120 tiles
+  and 100. It is the near horn that says little: 0.3 decibels between 25 tiles
+  and 20, which nobody can hear. There the hooves do the work, from 24 tiles in,
+  and at a village the village call. The blindfold playtest still needs a person.
 - **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25: `validate`
   refuses a range over 100, and there is no setting for the fading. The
   request goes to flagstone-engine through the project manager.

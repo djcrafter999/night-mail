@@ -1,6 +1,6 @@
 {
   "name": "Mr Slow",
-  "sprite": "night-mail:character",
+  "sprite": "night-mail:toll_keeper",
   "faction": "trust",
   "attackable": false
 }

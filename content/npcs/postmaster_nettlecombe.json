@@ -1,6 +1,6 @@
 {
   "name": "Old Josiah Crabb",
-  "sprite": "night-mail:character",
+  "sprite": "night-mail:postmaster_nettlecombe",
   "faction": "mail",
   "attackable": false,
   "behaviour": {

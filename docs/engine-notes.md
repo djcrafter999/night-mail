@@ -280,7 +280,8 @@ Engine 1.4.0, Node 26.14.0, a view radius of 30 tiles, and a cloud machine with
   module compares every party's window then, with the same slow search. The engine's
   changelog for v1.5.0 has a faster search, so measure again after that upgrade.
 - **Not measured:** a slower or busier host, real network delay, and logins, because the
-  bots' accounts are made without passwords.
+  bots' accounts are made without passwords. The rehearsal in `launch.md` has since tried both a network delay and
+  100 logins with passwords at one moment.
 
 ### Restarts and dropped players
 
@@ -475,6 +476,8 @@ All of them are still needed on v1.5.0.
 | 118 | The party window keeps the keys | fixed in v1.5.0 |
 | 151 | A phone shows the page shrunk | fixed in v1.5.0 |
 | 152 | Small names and floating lines | reported to the engine; still missing in v1.5.0 |
+| 188 | The game is lost when only Caddy restarts | reported to the engine; the deploy files of 1.6.0 are the same |
+| 190 | A held key walks slower far from the server | reported to the engine; the same in the source of 1.6.0 |
 
 "Fixed in v1.5.0" was tried with this game on 2026-12-30, all but issue 91 in a real browser and that
 one read in the source. The game still runs v1.4.0, so it has every one
@@ -797,6 +800,15 @@ its issue here (label `engine`).
   and stays there, also once the server is back; the player must load the page again and
   press Play. After a crash it connects again, and stops at the character page. Nothing is lost. v1.5.0 fixes both: two browsers were back in the yard in about 2 seconds
   (tried 2026-12-31 with `tests/restart/run.ts`). No workaround. Issue 185.
+- **The game cannot be reached after Caddy restarts alone** (v1.4.0, found 2026-12-31).
+  In the engine's Docker files the game shares Caddy's network. If only Caddy crashes or is restarted, the game
+  is left in the old network: every page answers 502, while Docker shows both as up and the game as healthy.
+  Restarting both brings it back. The files are the same in 1.6.0. No workaround in
+  `deploy/compose.yaml`; `docs/launch.md` says what to do. Issue 188.
+- **A held key walks slower far from the server** (v1.4.0, found 2026-12-31). The browser
+  sends the next step only once the server has answered the last. On the road, where a tile takes 150 ms, a round
+  trip of 100 ms is not felt, 150 makes it 200 ms a tile, and 200 makes it 251, slower than the coach on
+  Election Night. A click walks at full speed. No workaround: `docs/launch.md` asks for a server near the players. Issue 190.
 
-v1.4.0 fixes none of them (checked 2026-12-27), and v1.5.0 fixes all four (tried 2026-12-30). The limits the plan must work round are under
+v1.4.0 fixes none of the first four (checked 2026-12-27), and v1.5.0 fixes all four (tried 2026-12-30). The limits the plan must work round are under
 "Engine changes since the packet" and "Engine gaps".

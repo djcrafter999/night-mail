@@ -40,7 +40,7 @@ A player who goes through the gate without a party gets `practiceCard`,
 1's road without the branches and with a slower coach. A player alone has a crew
 of two's load, so one up bag at each office. A run is practice when its card has
 no `night`: that is what keeps it off the board and what saving progress must go
-by (issue 23). To try a night alone in `flagstone dev`, set `practiceCard` to it.
+by (issue 23). To try a night alone, use `run:night` (see "Commands").
 
 ### Rolled nights
 
@@ -310,6 +310,27 @@ each village, at the ends of its limits. `roadTile` counts along the map's
   `bag_thump` plays on it.
 - `run:throwRefused` `{ text }`: sent to a player who used an up bag away
   from the coach.
+
+## Commands
+
+For the admin role only: the engine refuses anybody else. Type them in the server's
+console, or run `npx flagstone admin run:night Wren 3`. A player is named by their
+character and must be playing. They are in `admin_commands.ts`.
+
+- `run:night <player> <night>` takes the player's whole party, or the player alone, from
+  the yard to the road for night 1 to 6 (6 is Dealer's Choice), open to them or not. Any
+  member's name will do. It holds for that run only: the leader's pick at the night board
+  stays as it is. The run counts like any other. Refused while one of them is on the road.
+- `run:coach <player> <roadTile>` moves the coach of that player's run, on or back, and it
+  drives on from there. Refused where a gate, a branch or another block stands. Such a run
+  ends with a result but without a lamp, saves nothing and is not on the best-crews board. The
+  guard flings the bags of every village it was moved past, and they are not aboard again
+  if it is moved back.
+- `run:end <player>` ends that player's run. The coach stops where it is, "stopped at the
+  roadside", and the result and the way home follow as after any stop. Before the coach
+  has left, the crew goes straight back to the yard without a result.
+- `run:open <player> <night>` opens that one night to the character for good, not the ones
+  before it.
 
 ## API (`ctx.use('run')`)
 

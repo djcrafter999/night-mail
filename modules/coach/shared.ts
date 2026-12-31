@@ -141,6 +141,8 @@ export interface CoachStatus {
   readonly otherWay: boolean;
   /** Once stopped: the name of the place whose block stopped it (R4). */
   readonly stoppedAt?: string;
+  /** Set once `moveTo` has moved it: its run is not a fair one. */
+  readonly moved?: true;
 }
 
 /** What other modules and scripts get from ctx.use('coach'). */
@@ -170,6 +172,14 @@ export interface CoachApi {
    * it. Asked until the leaders are on the fork's tile. Call it during setup.
    */
   forks(otherWay: (instance: MapInstance, roadTile: number) => boolean | undefined): void;
+  /**
+   * Moves a coach on the move to another road tile, for an admin: it drives on from there on the next tick, and has
+   * `moved` in its status. Whoever stands there is bowled over. Forks behind it are settled as they stand, and those
+   * ahead are open again. Throws if no coach is moving, the tile is not on its way, or something blocks it there.
+   */
+  moveTo(instance: MapInstance, roadTile: number): CoachStatus;
+  /** Stops a coach on the move where it is, for an admin, as a block at `place` would. False if none is moving. */
+  halt(instance: MapInstance, place: string): boolean;
   /** The coach on a running map, if there is one. */
   status(instance: MapInstance): CoachStatus | undefined;
   /**

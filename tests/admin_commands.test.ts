@@ -143,7 +143,7 @@ scenario('run:coach settles the forks it passes as they stand, and opens those a
   expect([...ways].sort()).toEqual([false, true]);
 });
 
-scenario('a run whose coach was moved reaches the quay with a result, but saves nothing and is not on the board', async (t) => {
+scenario('a run whose coach was moved reaches the quay with a result, but saves nothing and is not on the board or in the log', async (t) => {
   const world = await t.startGame(game);
   const { alice, bob } = await onTheRoad(world);
   expect(world.command('run:coach alice 2390').ok).toBe(true);
@@ -151,6 +151,7 @@ scenario('a run whose coach was moved reaches the quay with a result, but saves 
   expect(resultsOf(alice)[0]?.stoppedAt).toBeUndefined();
   expect(resultsOf(alice)[0]?.lamp).toBeUndefined();
   for (const bot of [alice, bob]) expect(progressOf(world, bot)?.best ?? {}).toEqual({});
+  expect(world.command('run:log').output).toBe('No run has ended yet.');
   expect(world.command('run:coach alice 100').ok).toBe(false);
   expect(world.command('run:end alice')).toMatchObject({ ok: false, output: expect.stringContaining('already over') });
   await alice.waitFor(() => alice.mapId() === YARD, { timeoutTicks: 500 });
@@ -170,6 +171,8 @@ scenario('run:end stops the coach where it is, shows the result and sends the cr
   await world.advance({ seconds: 1 });
   expect(coach.status(road)).toMatchObject({ state: 'stopped', stoppedAt: 'the roadside' });
   for (const bot of [alice, bob]) expect(resultsOf(bot)).toMatchObject([{ stoppedAt: 'the roadside' }]);
+  // The log counts it, as a run that was stopped.
+  expect(world.command('run:log').output).toContain('the roadside, road tile');
   for (const bot of [alice, bob]) await bot.waitFor(() => bot.mapId() === YARD, { timeoutTicks: 500 });
   expect(world.command('run:end bob')).toMatchObject({ ok: false, output: expect.stringContaining('not on the road') });
 });

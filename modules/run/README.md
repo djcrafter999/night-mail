@@ -138,8 +138,8 @@ It is saved in the module's store, at the end of each run:
   A gate that stopped the coach is under what stopped it, and not here.
 
 It counts every run that reached the quay or was stopped on a crew's own road,
-practice too, with whatever an admin did to it. An abandoned run is not counted, nor is a coach
-on the map's shared copy. The crew size is the crew list's (R3).
+practice too, also one an admin started or ended. An abandoned run is not counted, nor is one whose
+coach an admin moved (`run:coach`), nor a coach on the map's shared copy. The crew size is the crew list's (R3).
 
 It is saved in the module's store, at the end of each run, under
 `log:<crew size>:<card ID>`:
@@ -354,7 +354,7 @@ character and must be playing. They are in `admin_commands.ts`.
   stays as it is. The run counts like any other. Refused while one of them is on the road.
 - `run:coach <player> <roadTile>` moves the coach of that player's run, on or back, and it
   drives on from there. Refused where a gate, a branch or another block stands. Such a run
-  ends with a result but without a lamp, saves nothing and is not on the best-crews board. The
+  ends with a result but without a lamp, saves nothing and is not on the best-crews board or in the log. The
   guard flings the bags of every village it was moved past, and they are not aboard again
   if it is moved back.
 - `run:end <player>` ends that player's run. The coach stops where it is, "stopped at the

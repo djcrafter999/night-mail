@@ -166,7 +166,7 @@ panel theme, `CREDITS.md`.
   and no placeholder asset is still named in content.
 - [x] A test counts the most sounds that can play in one second on the
   busiest stretch and finds 12 or fewer, under the limit of 16.
-- [ ] Captures of each village, each toll bar and the quay are in the
+- [x] Captures of each village, each toll bar and the quay are in the
   visual report, with the coach passing through one of them as a GIF.
 - [x] `CREDITS.md` lists the source and license of every asset.
 

@@ -129,6 +129,28 @@ scenario('R22: a member who logs out mid-run stays in the crew, and is back on t
   expect(told(again)).toEqual([]);
 });
 
+scenario('R22: a member whose connection drops for 24 seconds keeps their place, their bag and their party', async (t) => {
+  const world = await t.startGame(game);
+  const { coachLeaves, clearGate } = tools(world);
+  const parties = world.server.modules.use('parties');
+  const [alice, bob] = (await crewOf(world, 'alice', 'bob')) as [Bot, Bot];
+  await throughGate(alice, bob);
+  const road = copyOf(world, alice);
+  clearGate(road);
+  await coachLeaves(road);
+  const id = bob.self().id as EntityId;
+  expect(world.server.modules.use('inventory').give(id, 'night-mail:bag_up')).toBe(0);
+  bob.close();
+  // The browser's sixth try comes 23.5 seconds after the connection went.
+  await world.advance({ seconds: 24 });
+  expect(parties.together(alice.self().id as EntityId, id)).toBe(true);
+  const again = await world.bot('bob');
+  expect(again.self().id).toBe(id);
+  expect(copyOf(world, again)).toBe(road);
+  expect(world.server.modules.use('run').carriedBag(id)).toBe('night-mail:bag_up');
+  expect(parties.together(alice.self().id as EntityId, id)).toBe(true);
+});
+
 scenario('R22: a member who logs back in mid-run is in the party again, whoever else logged out', async (t) => {
   const world = await t.startGame(game);
   const { coachLeaves, clearGate, logOut } = tools(world);

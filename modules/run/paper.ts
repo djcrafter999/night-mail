@@ -18,8 +18,8 @@ export function button(label: string, onClick: () => void): HTMLButtonElement {
   const el = element('button', BUTTON, label);
   el.type = 'button';
   el.addEventListener('click', () => {
-    // Or the next Space or Enter would press it again.
-    el.blur();
+    // Or the next Space would press it again. Whoever pressed it with the keyboard goes on from there.
+    if (!el.matches(':focus-visible')) el.blur();
     onClick();
   });
   return el;

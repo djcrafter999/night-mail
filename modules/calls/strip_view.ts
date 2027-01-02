@@ -224,10 +224,11 @@ export class StripPanel {
       `box-shadow:0 0 0 1px ${INK};pointer-events:none`;
     // ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/124. A panel can only be docked in a corner or in
     // the middle, and no wider than 45% of the view. So the strip is put beside the docks, and those at the top are
-    // moved down clear of it. Remove when a module can ask for a panel along an edge.
+    // moved down clear of it, and so are the engine's window buttons on a touch screen. By a margin, because the engine
+    // sets `top` itself. Remove when a module can ask for a panel along an edge.
     const style = document.createElement('style');
     style.textContent = `.night-mail-strip[hidden]{display:none}
-      .tw-panels:has(>.night-mail-strip:not([hidden])) :is(.tw-dock-top-left,.tw-dock-top-right){top:${HEIGHT + 14 + CALL_ROW}px}`;
+      .tw-panels:has(>.night-mail-strip:not([hidden])) :is(.tw-dock-top-left,.tw-dock-top-right,.tw-window-buttons){margin-top:${HEIGHT + 6 + CALL_ROW}px}`;
     this.element.append(style, this.still, this.calls);
   }
 

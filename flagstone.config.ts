@@ -23,6 +23,8 @@ export default defineGame({
   // it lost it, so with the engine's 10 seconds a player who was away for 8 was put out: docs/engine-notes.md, "Restarts
   // and dropped players". Less than the 30 seconds before the coach leaves, or it would leave for a crew that has gone (R3).
   server: { lingerMs: 25_000 },
+  // Names and floating lines that can be read in a hurry, and a player's own over the dark. Other names stay under it.
+  mapText: { names: 12, floating: 13, aboveDark: 'own' },
   player: { sprite: 'night-mail:character', speedMs: 200 },
   // The reasons for each setting are in docs/engine-notes.md, "Modules".
   modules: [

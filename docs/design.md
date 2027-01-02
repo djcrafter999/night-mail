@@ -40,7 +40,9 @@ one thing every player can hear coming.
   one-page "How the mail runs" panel). They read the night board, take the
   practice run alone or join a crew from the party window, and step
   through the yard gate. Thirty seconds later the horn sounds and they are
-  running for Hartle Bar with the coach behind them.
+  running for Hartle Bar with the coach behind them. A line at the top left
+  says what to do next, in the yard and all through the practice run, so
+  that nobody who is new is left without a next step.
 - **A typical session:** two to four runs of about 12 minutes each, with a
   minute in the yard between them to read the result and pick the next
   night.
@@ -292,7 +294,9 @@ Holds the night cards and the crew-size table (R21), starts the run when
 the crew arrives (R3), counts the score (R19), shows the result, saves
 unlocks and best nights on the character (R20), keeps the board in its
 own store (R26), and sends the crew home and closes the copy (R23). It
-also handles practice (R29), leavers (R22) and the full road (R30).
+also handles practice (R29), leavers (R22) and the full road (R30). For
+tuning, it counts how runs end by night and crew size, without saying who
+ran, and an admin command prints the totals.
 
 ### Calls and the route strip (`calls`, game-local)
 
@@ -378,6 +382,9 @@ which notices it has read.
 - **Logging out mid-run.** See R22. Because a party is lost on logout,
   the run keeps its own crew list from the start, and puts a member who
   logs back in during the run into the party again.
+- **Dropped connection.** A player who loses their connection stands where
+  they were for 25 seconds, with their bag and their place in the crew, and
+  goes on from there when it is back. After that they have logged out.
 - **Server restart mid-run.** Party copies are not saved, so the run is
   lost and the crew starts again from the yard. Unlocks and best scores
   are on the character and survive.
@@ -413,6 +420,11 @@ from the kit-rpg preset: it lists its six modules one by one.
   the coach. With an up bag in hand beside the coach, E throws it aboard.
 - **Calls:** keys 1 to 5.
 - **Drop the bag:** Q.
+- **What to do next:** one line at the top left, with an arrow that points
+  the way. It shows in the yard until the character has finished a night, and
+  on the practice run: which bell to ring and when, which bag to fetch, where
+  to wait for the coach. It knows the coach only from the horn, as the route
+  strip does (R24). On a night with a crew there is none.
 - **Panels:** the route strip (always on, on the road), the night board
   and best-crews board (in the yard), the result panel, the "How the mail
   runs" page, the engine's party window (P), bag window (I) and sound

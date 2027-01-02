@@ -1,1 +1,1 @@
-{ "file": "sheep_bleat.ogg", "range": 16, "on": [{ "event": "roadworks:sheepShooed", "at": "at" }] }
+{ "files": ["sheep_bleat.ogg", "sheep_bleat_2.ogg", "sheep_bleat_3.ogg"], "range": 16, "on": [{ "event": "roadworks:sheepShooed", "at": "at" }] }

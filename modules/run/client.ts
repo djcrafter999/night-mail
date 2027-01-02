@@ -16,9 +16,11 @@ import {
   ThrowRefused,
   TurnedAway,
 } from './shared.ts';
+import { dressPanels } from './theme.ts';
 import { yardPanels } from './yard_panels.ts';
 
 export const run = defineClient(runModule, (ctx) => {
+  dressPanels();
   startAndResult(ctx);
   yardPanels(ctx);
   crewsBoardPanel(ctx);

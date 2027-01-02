@@ -7,6 +7,7 @@ import { CHAIN_LENGTH, CoachAlarm, HornBlown } from '../coach/shared.ts';
 import { BellRung, BISCUITS_KENNEL, GateMoved, RungAgain } from '../roadworks/shared.ts';
 import { BagAboard, BagDelivered, BagFlung, BagTaken, type Lamp, NightOpened, NoBagsLeft, RunEnded, WrongBag } from '../run/shared.ts';
 import { crewCalls } from './crew_calls.ts';
+import { guide } from './guide.ts';
 import { pickets } from './pickets.ts';
 import { type Bark, Barked, type CallsApi, callsModule } from './shared.ts';
 import { routeStrip } from './strip_server.ts';
@@ -140,7 +141,7 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
     if (stoppedAt === undefined) guard(instance, run.card(instance).night === ELECTION_NIGHT ? 'quay_night_5' : 'quay');
     // Only a night on the board has lamps: practice has none.
     const last = lamp !== undefined && run.card(instance).night !== undefined ? (`lamp_${lamp}` as const) : stoppedAt === undefined ? 'finished' : 'stopped';
-    for (const { entity } of ctx.players()) if (world.instanceOf(entity) === instance) lastRun.set(entity, last);
+    for (const { entity } of ctx.players()) if (instance.entities.exists(entity)) lastRun.set(entity, last);
   });
   const opened = new Map<EntityId, { readonly night: number; due?: number }>();
   ctx.on(NightOpened, (_instance, { entity, night }) => void opened.set(entity as EntityId, { night }));
@@ -166,7 +167,7 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
       every: world.ticksFor(250),
       run: (instance) => {
         for (const [player, { night, due }] of opened) {
-          if (due === undefined || instance.tick < due || world.instanceOf(player) !== instance) continue;
+          if (due === undefined || instance.tick < due || !instance.entities.exists(player)) continue;
           const over = npc.list(instance).find((id) => npc.npcOf(id) === LANDLADY);
           if (over === undefined) continue;
           opened.delete(player);
@@ -180,6 +181,7 @@ export const calls = defineServer(callsModule, (ctx): CallsApi => {
   villagers(ctx, bark);
   routeStrip(ctx);
   crewCalls(ctx);
+  guide(ctx);
 
   return { config, bark };
 });

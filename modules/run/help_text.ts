@@ -23,6 +23,6 @@ export const HELP: readonly (readonly [heading: string, text: string])[] = [
   ],
   [
     'Off you go',
-    'Take the pale road east, out by the yard gate. The coach is 30 seconds behind you. Go out alone and you get a practice run: a slower coach, and nothing kept.',
+    'Take the pale road east, out by the yard gate. The coach is 30 seconds behind you. Go out alone and you get a practice run: a slower coach, nothing kept, and hints at the top left.',
   ],
 ];

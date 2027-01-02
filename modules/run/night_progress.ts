@@ -14,6 +14,8 @@ export interface NightProgress {
   hasFinished(player: EntityId): boolean;
   /** Whether the character has finished the night with this number. */
   hasFinishedNight(player: EntityId, night: number): boolean;
+  /** Opens the night with this number to a character for good, for an admin. False if it was open. */
+  open(player: EntityId, night: number): boolean;
   /** The run on a copy of the road is over: saves what it earned on every character there. */
   finish(instance: MapInstance, card: { readonly id: string; readonly night?: number | undefined }, result: RunScore): void;
 }
@@ -43,10 +45,17 @@ export function nightProgress(ctx: ServerContext<typeof runModule>): NightProgre
     lamp: (player, cardId) => of(player).best[cardId]?.lamp,
     hasFinished: (player) => Object.keys(of(player).best).length > 0,
     hasFinishedNight: (player, night) => Object.keys(of(player).best).some((id) => cards.get(id)?.night === night),
+    open: (player, night) => {
+      const before = of(player);
+      if (night === 1 || before.opened.includes(night)) return false;
+      world.instanceOf(player)?.entities.set(player, Progress, { ...before, opened: [...before.opened, night].sort((a, b) => a - b) });
+      ctx.saveNow([player]);
+      return true;
+    },
     finish: (instance, { id, night }, result) => {
       // A stopped run opens and earns nothing, and a card that is not on the board (practice) saves nothing.
       if (!result.atQuay || night === undefined) return;
-      const here = ctx.players().flatMap(({ entity }) => (world.instanceOf(entity) === instance ? [entity] : []));
+      const here = ctx.players().flatMap(({ entity }) => (instance.entities.exists(entity) ? [entity] : []));
       const onBoard = [...cards.values()].map((card) => card.night);
       for (const player of here) {
         const before = of(player);

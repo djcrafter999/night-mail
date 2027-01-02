@@ -1,6 +1,6 @@
 {
   "name": "Captain Loveday",
-  "sprite": "night-mail:character",
+  "sprite": "night-mail:postmaster_dunmere",
   "faction": "mail",
   "attackable": false,
   "behaviour": {

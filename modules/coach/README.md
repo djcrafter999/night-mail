@@ -15,6 +15,7 @@ starts it, 30 seconds after the first player arrives.
 | Field | Default | Meaning |
 |-------|---------|---------|
 | `sprites` | `night-mail:coach_leaders`, `night-mail:coach_wheelers`, `night-mail:coach_body` | Sprites of the leaders, the wheelers and the body |
+| `playerSprites` | `night-mail:character`, `night-mail:character_carrying`, `night-mail:character_fallen` | Sprites of a player on their feet, with a bag, and knocked down. `poses.ts` changes between them |
 | `alarmTiles` | 12 | How far ahead of the leaders the guard sees a block |
 | `alarmEveryMs` | 2000 | Time between two alarm calls |
 | `hornEveryMs` | 8000 | Time between two plain horn calls |
@@ -38,6 +39,9 @@ starts it, 30 seconds after the first player arrives.
   tile (on the road: the road tile), and `moving`, `stopped` or `arrived`.
   `otherWay` says that it is on the way at a fork that `road.path` does not take; road tiles count the same on both.
   Once stopped, `stoppedAt` is the name of the place.
+- `moveTo(instance, roadTile)`: moves a coach on the move to another road tile, for an admin, and
+  `status` then has `moved`. It throws if something blocks the coach there. Calls it was moved past are not blown.
+- `halt(instance, place)`: stops it where it is, as a block at `place` would.
 - `forks(otherWay)`: settles the forks (R17). The coach goes by `road.path` unless
   `otherWay(instance, roadTile)` says true for the fork at that road tile, and then by the
   path of that fork in the map's `forks` property, which is as long. It is asked on every tick until
@@ -149,6 +153,8 @@ For looking at things (admin):
 - `coach:start <map> <paceMs> <x,y> <x,y> ...` runs a coach on the
   shared copy of a map:
   `coach:start night-mail:test 280 2,5 28,5 28,18 2,18`.
+
+The `run` module's `run:coach` and `run:end` move and stop the coach of a run.
 
 ## How it keeps time
 

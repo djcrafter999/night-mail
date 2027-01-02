@@ -1,0 +1,103 @@
+{
+  "image": "road_features.png",
+  "columns": 16,
+  "count": 29,
+  "tiles": {
+    "0": {
+      "blocksMove": true
+    },
+    "1": {
+      "blocksMove": true
+    },
+    "2": {
+      "blocksMove": true
+    },
+    "3": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "4": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "5": {
+      "moveCost": 0.75,
+      "tags": [
+        "road"
+      ]
+    },
+    "6": {
+      "blocksMove": true
+    },
+    "7": {
+      "blocksMove": true
+    },
+    "8": {
+      "blocksMove": true
+    },
+    "9": {
+      "blocksMove": true
+    },
+    "10": {
+      "blocksMove": true
+    },
+    "11": {
+      "blocksMove": true
+    },
+    "12": {
+      "blocksMove": true
+    },
+    "13": {
+      "blocksMove": true
+    },
+    "14": {
+      "blocksMove": true
+    },
+    "15": {
+      "blocksMove": true
+    },
+    "16": {
+      "blocksMove": true
+    },
+    "17": {
+      "blocksMove": true
+    },
+    "18": {
+      "blocksMove": true
+    },
+    "19": {
+      "blocksMove": true
+    },
+    "20": {
+      "blocksMove": true
+    },
+    "21": {
+      "blocksMove": true
+    },
+    "22": {
+      "blocksMove": true
+    },
+    "23": {
+      "blocksMove": true
+    },
+    "24": {
+      "blocksMove": true
+    },
+    "25": {
+      "blocksMove": true
+    },
+    "26": {
+      "blocksMove": true
+    },
+    "27": {
+      "blocksMove": true
+    },
+    "28": {
+      "blocksMove": true
+    }
+  }
+}

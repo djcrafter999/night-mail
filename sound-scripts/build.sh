@@ -5,7 +5,7 @@
 #
 #   sh sound-scripts/build.sh [out-dir]    (needs node and ffmpeg with libvorbis)
 #
-# Run from the game folder. Music (ids starting music_) is encoded at
+# Run from the game folder. Music (ids starting music_ or ending _music) is encoded at
 # quality 3, everything else at 4. The bitexact flags make ffmpeg write the
 # same .ogg bytes on every run, so an unchanged sound shows no git diff.
 set -e
@@ -16,6 +16,6 @@ for script in sound-scripts/*.mjs; do
 done
 for f in data/audio-out/*.wav; do
   id=$(basename "$f" .wav)
-  case "$id" in music_*) q=3 ;; *) q=4 ;; esac
+  case "$id" in music_*|*_music) q=3 ;; *) q=4 ;; esac
   ffmpeg -hide_banner -loglevel error -y -i "$f" -c:a libvorbis -q:a $q -map_metadata -1 -fflags +bitexact -flags:a +bitexact "$out/$id.ogg"
 done

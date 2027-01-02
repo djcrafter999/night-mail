@@ -72,7 +72,7 @@ export function lateNightForFive(dealt: Dealt): readonly ((r: Lamplighter) => Pr
         from = gate + 1;
       }
     },
-    // The bridges and the forks.
+    // The bridges, the forks, and Crowle's bags between them.
     async (r) => {
       await r.walk(along(0, 558, -1));
       if (dealt.lamps) await lightLamps(r, 'mossford', LAMPS_AHEAD);
@@ -82,7 +82,10 @@ export function lateNightForFive(dealt: Dealt): readonly ((r: Lamplighter) => Pr
         await lightLamps(r, 'low_road', LAMPS_AHEAD);
         await r.walk(along(966, 1050, 1, path));
       } else await r.walk(along(FORK_TILES.hobbs + 4, 1050, 1, path));
-      await swing(r, dealt, 'gallows', 1050, 1);
+      await r.walk(along(1050, OFFICES.crowle.at, -1, path));
+      await cleanSwap(r, 'crowle');
+      await r.walk(toOffice('crowle', -1).back);
+      await swing(r, dealt, 'gallows', OFFICES.crowle.at, 1);
       if (!dealt.lamps) return;
       await r.walk(along(FORK_TILES.gallows + 4, 2148, -1, path));
       await lightLamps(r, 'dun', LAMPS_AHEAD);

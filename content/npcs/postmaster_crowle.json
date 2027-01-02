@@ -1,6 +1,6 @@
 {
   "name": "Mr Wren",
-  "sprite": "night-mail:character",
+  "sprite": "night-mail:postmaster_crowle",
   "faction": "mail",
   "attackable": false,
   "behaviour": {

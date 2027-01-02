@@ -1,10 +1,12 @@
 import type { ClientContext, PanelHandle } from '@flagstone-engine/client';
 import type { z } from '@flagstone-engine/schema';
 import type { FloorPoint } from '@flagstone-engine/sim';
+import { IN_TEXT, mark } from '../shared/marks.ts';
 import { HELP, HELP_INTRO } from './help_text.ts';
 import type { NightCard } from './night_card.ts';
 import { button, COLUMN, element, PAPER } from './paper.ts';
 import { ChooseNightIntent, CrewNotice, HelpShown, isBeside, type Lamp, NIGHT_BOARD_TILES, NightBoardOpened, NightBoardView, type runModule } from './shared.ts';
+import { handbill } from './theme.ts';
 
 /** Why a night could not be picked. */
 const REFUSED: Readonly<Record<string, string>> = {
@@ -41,8 +43,6 @@ export function boardRows(cards: ReadonlyMap<string, NightCard>, view: z.output<
     }));
 }
 
-const LAMP_COLORS: Readonly<Record<Lamp, string>> = { tin: '#7d858c', brass: '#a8741a', gold: '#d99a00' };
-
 /** The line at the top of the board: who picks, or what a player alone gets (R29). */
 export function boardIntro({ leader, alone }: Pick<z.output<typeof NightBoardView.schema>, 'leader' | 'alone'>): string {
   if (alone) return 'On your own, the yard gate takes you on a practice run. For a night on this board, press P and make a crew.';
@@ -76,7 +76,7 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
   });
 
   const row = ({ id, name, text, open, chosen, lamp }: BoardRow, leads: boolean, alone: boolean): HTMLElement => {
-    const mark = !open
+    const standing = !open
       ? element('span', 'font-weight:600', 'Locked')
       : chosen
         ? element('span', 'font-weight:700;color:#8a1f11', alone ? 'Your pick' : "Tonight's run")
@@ -92,16 +92,16 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
     const el = element(
       'div',
       `${PAPER};margin-bottom:6px;border:2px solid ${chosen ? '#8a1f11' : '#f1ead6'};${open ? '' : 'opacity:0.6;'}`,
-      element('div', 'display:flex;justify-content:space-between;gap:16px;font-size:15px', element('strong', '', name), mark),
+      element('div', 'display:flex;justify-content:space-between;gap:16px;font-size:15px', element('strong', '', name), standing),
       element('div', 'font-style:italic', text[0]),
       element('div', '', text[1]),
     );
     if (open) {
-      // The lamp's colour is on a dot beside its name: as the colour of the words it is too pale to read on paper.
-      const dot = lamp && element('span', `display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%;border:1px solid #1c1a16;background:${LAMP_COLORS[lamp]}`);
-      el.append(element('div', `margin-top:2px;font-weight:600;${lamp ? '' : 'color:#6b6555'}`, ...(dot ? [dot] : []), lampText));
+      // The lamp's colour is on a picture beside its name: as the colour of the words it is too pale to read on paper.
+      const picture = lamp && mark(ctx, `lamp_${lamp}`, IN_TEXT);
+      el.append(element('div', `margin-top:2px;font-weight:600;${lamp ? '' : 'color:#6b6555'}`, ...(picture ? [picture] : []), lampText));
     }
-    return el;
+    return handbill(el);
   };
 
   const board: PanelHandle = ctx.panel({

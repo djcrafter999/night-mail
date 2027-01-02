@@ -1,5 +1,6 @@
 import type { MapBuilder } from '@flagstone-engine/schema';
 import { buildPostRoad } from './post_road.ts';
+import { COUNTRYSIDE } from './tiles/countryside.ts';
 import { buildYard } from './yard.ts';
 
 /**
@@ -12,23 +13,22 @@ import { buildYard } from './yard.ts';
  *   flagstone map script map-scripts/world.ts
  */
 
-/** Global tile IDs of the placeholder tileset (`flagstone docs content`). */
-const GRASS = 1;
-const DIRT = 2;
-const WALL = 5;
-const WATER = 6;
-const TREE = 7;
+const GRASS = `countryside/${COUNTRYSIDE.grass[0]}`;
+const LANE = `countryside/${COUNTRYSIDE.lane[0]}`;
+const HEDGE = `countryside/${COUNTRYSIDE.hedge[0]}`;
+const WATER = `countryside/${COUNTRYSIDE.water[0]}`;
+const TREE = `countryside/${COUNTRYSIDE.tree[0]}`;
 
 function field(b: MapBuilder, name: string) {
   const test = b.newMap(name, {
     width: 32,
     height: 24,
-    tilesets: ['night-mail:placeholder'],
+    tilesets: ['night-mail:countryside', 'night-mail:road_features'],
     layers: [{ id: 'ground', pass: 'ground' }],
   });
-  test.fill(GRASS).rect(0, 0, 32, 24, WALL, { outline: true });
+  test.fill(GRASS).rect(0, 0, 32, 24, HEDGE, { outline: true });
   // The road, one tile wide: east along the top, south, then back west.
-  test.rect(2, 5, 27, 1, DIRT).rect(28, 5, 1, 14, DIRT).rect(2, 18, 27, 1, DIRT);
+  test.rect(2, 5, 27, 1, LANE).rect(28, 5, 1, 14, LANE).rect(2, 18, 27, 1, LANE);
   test.rect(12, 10, 6, 3, WATER);
   for (const [x, y] of [
     [6, 2],

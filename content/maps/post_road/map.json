@@ -2,7 +2,11 @@
   "width": 640,
   "height": 192,
   "floors": [0],
-  "tilesets": ["night-mail:placeholder", "night-mail:countryside"],
+  "tilesets": [
+    "night-mail:countryside",
+    "night-mail:village",
+    "night-mail:road_features"
+  ],
   "layers": [
     {
       "id": "ground",
@@ -16,7 +20,7 @@
   "instancePolicy": "perParty",
   "properties": {
     "lighting": {
-      "ambient": "#141c38"
+      "ambient": "#1e2a52"
     },
     "road": {
       "path": [

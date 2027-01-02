@@ -17,6 +17,8 @@ type Dots = z.output<typeof StripCrew.schema>;
 
 /** What the route strip shows on one copy of the road. */
 interface Strip {
+  /** The tick of every half second this copy's dots move on. Each copy has another, or 20 crews' dots would all fall on one tick. */
+  readonly turn: number;
   /** The leaders' road tile at the last horn call. */
   coach: number | null;
   coachOtherWay: boolean;
@@ -39,13 +41,15 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
   const roadworks = ctx.use('roadworks');
   const run = ctx.use('run');
   const strips = new WeakMap<MapInstance, Strip>();
+  const dotTicks = world.ticksFor(CREW_EVERY_MS);
+  let copies = 0;
   /** What each player was sent last. */
   const sent = new Map<EntityId, { road?: Road; crew?: Dots }>();
 
   const stripOf = (instance: MapInstance): Strip => {
     let strip = strips.get(instance);
     if (strip === undefined) {
-      strip = { coach: null, coachOtherWay: false, seats: [], carried: '', road: undefined, crew: undefined };
+      strip = { turn: copies++ % dotTicks, coach: null, coachOtherWay: false, seats: [], carried: '', road: undefined, crew: undefined };
       strips.set(instance, strip);
     }
     return strip;
@@ -74,7 +78,7 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
     return lie;
   };
 
-  const bagOf = (entity: EntityId): string | null => run.carriedBag(entity)?.slice(BAG_ID.length) ?? null;
+  const bagOf = (entity: EntityId, instance: MapInstance): string | null => run.carriedBag(entity, instance)?.slice(BAG_ID.length) ?? null;
 
   const crewNow = (
     instance: MapInstance,
@@ -88,7 +92,7 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
       const character = instance.entities.get(entity, PlayerControlled)?.characterId;
       if (at === undefined || character === undefined) return [];
       if (!seats.includes(character)) seats.push(character);
-      return [{ entity, name, seat: seats.indexOf(character), ...nearestOnRoad(road, forks, at), bag: bagOf(entity) }];
+      return [{ entity, name, seat: seats.indexOf(character), ...nearestOnRoad(road, forks, at), bag: bagOf(entity, instance) }];
     }),
   });
 
@@ -101,7 +105,8 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
         const road = roadOf(instance.map.meta.properties);
         if (road === undefined || !world.instances.hasPlayers(instance)) return;
         const strip = stripOf(instance);
-        const players = ctx.players().filter(({ entity, online }) => online && world.instanceOf(entity) === instance);
+        // Every copy does this every tick, so it asks the copy: `world.instanceOf` looks through all of them.
+        const players = ctx.players().filter(({ entity, online }) => online && instance.entities.exists(entity));
         const { ways, ...lie } = lieOf(instance, road);
         const bars = roadworks.gates(instance).map(({ entity, name, roadTile, state }) => ({ gate: entity, name, roadTile, state }));
         const washouts = roadworks.bars(instance).map(({ name, washout }) => ({ name, ...washout }));
@@ -109,9 +114,8 @@ export function routeStrip(ctx: ServerContext<typeof callsModule>): void {
         if (strip.road?.key !== key) strip.road = { key, value: { ...lie, coach: strip.coach, coachOtherWay: strip.coachOtherWay, bars, washouts } };
         const isNew = players.some(({ entity }) => sent.get(entity)?.crew === undefined);
         // A dot can wait half a second to move, but a bag shows at once.
-        const carried = JSON.stringify(players.map(({ entity }) => bagOf(entity)));
-        if (isNew || carried !== strip.carried || instance.tick % instance.ticksFor(CREW_EVERY_MS) === 0)
-          {
+        const carried = JSON.stringify(players.map(({ entity }) => bagOf(entity, instance)));
+        if (isNew || carried !== strip.carried || instance.tick % dotTicks === strip.turn) {
           strip.carried = carried;
           const value = crewNow(instance, players, strip, road, ways);
           const key = JSON.stringify(value);

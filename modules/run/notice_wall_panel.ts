@@ -3,6 +3,7 @@ import type { z } from '@flagstone-engine/schema';
 import type { FloorPoint } from '@flagstone-engine/sim';
 import { button, COLUMN, element, PAPER } from './paper.ts';
 import { isBeside, NOTICE_WALL_TILES, NoticeWallOpened, ReadNoticeIntent, type runModule } from './shared.ts';
+import { handbill } from './theme.ts';
 
 type Notice = z.output<typeof NoticeWallOpened.schema>['notices'][number];
 
@@ -12,12 +13,14 @@ function wallPage(notices: readonly Notice[], open: (notice: Notice) => void): H
     'div',
     'width:min(440px, 90vw);font-size:13px',
     ...notices.map((notice) =>
-      element(
-        'div',
-        `${PAPER};margin-bottom:6px;display:flex;align-items:center;gap:10px`,
-        element('span', `flex:1;font-size:14px;${notice.read ? '' : 'font-weight:700'}`, notice.title),
-        ...(notice.read ? [] : [element('span', 'background:#8a1f11;color:#fff;border-radius:3px;padding:1px 6px;font-weight:700', 'New')]),
-        button('Read', () => open(notice)),
+      handbill(
+        element(
+          'div',
+          `${PAPER};margin-bottom:6px;display:flex;align-items:center;gap:10px`,
+          element('span', `flex:1;font-size:14px;${notice.read ? '' : 'font-weight:700'}`, notice.title),
+          ...(notice.read ? [] : [element('span', 'background:#8a1f11;color:#fff;border-radius:3px;padding:1px 6px;font-weight:700', 'New')]),
+          button('Read', () => open(notice)),
+        ),
       ),
     ),
     ...(notices.length > 0 ? [] : [element('div', `${PAPER};font-style:italic`, 'Nothing here for you yet. Finish a night, and there will be.')]),
@@ -68,7 +71,7 @@ export function noticeWallPanel(ctx: ClientContext<typeof runModule>): void {
     let pages = notices;
     const showWall = (): void => wall.element.replaceChildren(wallPage(pages, open));
     const open = (notice: Notice): void => {
-      wall.element.replaceChildren(noticePage(notice, showWall));
+      wall.element.replaceChildren(handbill(noticePage(notice, showWall)));
       if (notice.read) return;
       pages = pages.map((page) => (page.id === notice.id ? { ...page, read: true } : page));
       void ctx.send(ReadNoticeIntent, { notice: notice.id });

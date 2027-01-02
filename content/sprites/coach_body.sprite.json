@@ -1,47 +1,51 @@
 {
   "image": "coach_body.png",
-  "frameWidth": 32,
-  "frameHeight": 32,
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "anchor": {
+    "x": 0.5,
+    "y": 0.8125
+  },
   "animations": {
     "idle": {
       "frames": [0],
       "ms": 1000
     },
     "walk": {
-      "frames": [0, 1, 2],
-      "ms": 150
+      "frames": [0, 1],
+      "ms": 100
     },
     "idle_south": {
       "frames": [0],
       "ms": 1000
     },
     "walk_south": {
-      "frames": [0, 1, 2],
-      "ms": 150
+      "frames": [0, 1],
+      "ms": 100
     },
     "idle_west": {
-      "frames": [3],
+      "frames": [2],
       "ms": 1000
     },
     "walk_west": {
-      "frames": [3, 4, 5],
-      "ms": 150
+      "frames": [2, 3],
+      "ms": 100
     },
     "idle_east": {
-      "frames": [6],
+      "frames": [4],
       "ms": 1000
     },
     "walk_east": {
-      "frames": [6, 7, 8],
-      "ms": 150
+      "frames": [4, 5],
+      "ms": 100
     },
     "idle_north": {
-      "frames": [9],
+      "frames": [6],
       "ms": 1000
     },
     "walk_north": {
-      "frames": [9, 10, 11],
-      "ms": 150
+      "frames": [6, 7],
+      "ms": 100
     }
   }
 }

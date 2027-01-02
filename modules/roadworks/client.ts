@@ -9,23 +9,14 @@ const REFUSED: Readonly<Record<string, string>> = {
   nothing_to_catch: 'No bag to swap here.',
 };
 
-/** The hold ring, in CSS pixels at zoom 1: gold for one player, blue while two or more hold together. */
-const RING = { radius: 13, width: 5, parts: 32, back: 0x1c1a16, alone: 0xffd24a, together: 0x6fd3ff };
+/** The hold ring, `night-mail:hold_ring`: frame 0 lies behind it, and frame n is n steps of it. Gold for one player, blue while two or more hold together. */
+const RING = { sprite: 'night-mail:hold_ring', steps: 24, alone: 0xffd24a, together: 0x6fd3ff } as const;
 
-/** An arc of the hold ring from the top clockwise, `share` of the way round. */
-function arc(x: number, y: number, zoom: number, share: number, width: number, color: number): EffectItem[] {
-  const point = (part: number): [number, number] => {
-    const angle = (2 * Math.PI * part) / RING.parts;
-    return [x + Math.sin(angle) * RING.radius * zoom, y - Math.cos(angle) * RING.radius * zoom];
-  };
-  const end = Math.min(1, Math.max(0, share)) * RING.parts;
-  const items: EffectItem[] = [];
-  for (let part = 0; part < end; part++) {
-    const [x1, y1] = point(part);
-    const [x2, y2] = point(Math.min(end, part + 1));
-    items.push({ kind: 'line', x1, y1, x2, y2, color, width: width * zoom });
-  }
-  return items;
+/** The hold ring about a point of the view, filled for `share` of the way round from the top clockwise. */
+function ring(x: number, y: number, share: number, tint: number): EffectItem[] {
+  const step = Math.ceil(Math.min(1, Math.max(0, share)) * RING.steps);
+  const back: EffectItem = { kind: 'sprite', sprite: RING.sprite, frame: 0, x, y };
+  return step === 0 ? [back] : [back, { ...back, frame: step, tint }];
 }
 
 export const roadworks = defineClient(roadworksModule, (ctx) => {
@@ -62,10 +53,7 @@ export const roadworks = defineClient(roadworksModule, (ctx) => {
         const done = Math.max(...holds.filter((h) => sameTile(h) || (hold.together && h.entity === hold.entity)).map(share));
         const x = ((hold.at.x + 0.5) * tileSize - originX) * zoom;
         const y = ((hold.at.y + 0.5) * tileSize - originY) * zoom;
-        return [
-          ...arc(x, y, zoom, 1, RING.width + 2, RING.back),
-          ...arc(x, y, zoom, done, RING.width, hold.together ? RING.together : RING.alone),
-        ];
+        return ring(x, y, done, hold.together ? RING.together : RING.alone);
       });
     },
   });

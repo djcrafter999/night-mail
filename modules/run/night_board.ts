@@ -89,7 +89,7 @@ export function nightBoard(ctx: ServerContext<typeof runModule>, progress: Night
       every: world.ticksFor(500),
       run: (instance) => {
         if (boardsOn(instance).length === 0) return;
-        for (const { entity } of ctx.players()) if (world.instanceOf(entity) === instance) show(instance, entity);
+        for (const { entity } of ctx.players()) if (instance.entities.exists(entity)) show(instance, entity);
       },
     }),
   );

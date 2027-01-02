@@ -1,6 +1,6 @@
 {
   "name": "Villager",
-  "sprite": "night-mail:character",
+  "sprite": "night-mail:villager",
   "faction": "villagers",
   "attackable": false,
   "speedMs": 600,

@@ -129,7 +129,7 @@ for every row. All are marked not attackable.
 | `night-mail:postmaster_crowle` | Mr Wren | mail | Stands | none | none | Crowle office | M2 |
 | `night-mail:postmaster_thrush_hill` | Dot and Dash Pargeter | mail | Stands (two figures in one sprite) | none | none | Thrush Hill office | M2 |
 | `night-mail:postmaster_dunmere` | Captain Loveday | mail | Stands | none | none | Dunmere office | M2 |
-| `night-mail:villager` | Villager | villagers | Wanders 3 tiles from home, 600 ms a tile; their homes are 4 tiles or more from the nearest road tile, so they come to the verge and never onto the road | none | none | 2 to 4 in each village | M2 |
+| `night-mail:villager` | Villager | villagers | Two looks, every other one. Wanders 3 tiles from home, 600 ms a tile; their homes are 4 tiles or more from the nearest road tile, so they come to the verge and never onto the road | none | none | 2 to 4 in each village | M2 |
 | `night-mail:sheep` | Sheep | livestock | Wanders 6 tiles from a home 4 tiles off the road, 500 ms a tile, so it strays onto the road | none | none | The three crossings, 2 to 5 each by crew size | M3 |
 | `night-mail:landlady` | Mrs Stott | mail | Stands at the inn door | none | none | Yard | M2 |
 | `night-mail:picket_leader` | Ned Farthing | pickets | Stands by the brazier | none | none | Yard | M2 |
@@ -265,22 +265,29 @@ The files are `content/calls/`.
 
 | Id | On | Radius, colour | Milestone |
 |----|----|----------------|-----------|
-| `night-mail:light_coach_lamp` | the coach body, two lamps | 6, warm yellow, slight flicker | M1 |
+| `night-mail:light_coach_lamp` | the coach body, two lamps | 6, warm yellow, slight flicker, brighter than a lantern | M1 |
 | `night-mail:light_lantern` | every player on the road | 4 (3 on late nights), pale yellow | M1 |
 | `night-mail:light_window` | lit window tiles in villages and the yard | 2, orange | M2 |
 | `night-mail:light_lodge` | each toll lodge, lit while the keeper is awake | 3, orange | M2 |
-| `night-mail:light_office` | each post office door | 4, pale blue, so offices read from a distance | M2 |
+| `night-mail:light_office` | each post office door | 4, pale blue, the only blue light, so offices read from a distance | M2 |
 | `night-mail:light_mail_post` | a roadside mail post in use; the office door's light is out then | 3, pale blue | M3 |
 | `night-mail:light_bridge_lamp` | a lit bridge lamp | 4, white, flicker rising in its last 10 seconds | M4 |
 | `night-mail:light_quay` | the packet boat | 7, green | M2 |
-| `night-mail:light_brazier` | the pickets' brazier in the yard | 5, red-orange, strong flicker | M2 |
+| `night-mail:light_brazier` | the pickets' brazier in the yard | 5, orange, strong flicker | M2 |
 
 Where each is set: windows and the brazier are the `light` property of their
-tiles (`countryside/12`, `yard/2` and `yard/10`), so a window painted anywhere is lit. The
+tiles (`cottageWindow`, `innWindow`, `innGroundWindow` and `brazier` of `art-scripts/village.mjs`), so a window painted anywhere is lit. The
 offices and the quay are placed `light` entities, from `OFFICE_LIGHT` and
 `QUAY_LIGHT` in `map-scripts/post_road.ts`. The quay's hangs over the water
 where the packet boat will lie. `COACH_LAMP`, `LANTERN`, `POST_LANTERN`, `LODGE_LIGHT` and `BRIDGE_LAMP` are in
 the `coach`, `run` and `roadworks` modules.
+
+The colour of the night is `NIGHT` in `map-scripts/post_road.ts`, and of the
+yard's dusk `DUSK` in `map-scripts/yard.ts`. Under `NIGHT` alone the road has a
+contrast of 1.17 with its verge, so it can be followed past the lantern, and
+grass is close to black. `tests/lights.test.ts` holds both, and that the coach
+outshines a lantern. `tests/captures/lighting.ts` pictures every village, toll
+bar and bridge.
 
 ### Sounds (audio module)
 

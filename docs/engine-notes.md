@@ -1,55 +1,12 @@
 # Night Mail: engine notes
 
-- **Targets:** Flagstone v1.5.0, checked on 2026-12-30 (release notes and
-  installed source). Written on v1.2.2
-- **Installed:** v1.5.0, every engine package at exactly that version
+- **Targets:** Flagstone v1.4.0, checked on 2026-12-27 (release notes,
+  source and open issues). Written on v1.2.2
+- **Installed:** v1.4.0, every engine package at exactly that version
+- **Reviewed:** 2026-12-31 (issue 70), against v1.4.0 and the published packages
+  of v1.5.0, the newest release. The game moves to a newer version only in an
+  upgrade of its own
 - **Packet made:** 2026-12-23, Game Studio round 2026-12-v1.2.2-r10
-
-## What v1.5.0 changed for this game
-
-Upgraded from v1.4.0 on 2026-12-30. The tests pass as before, and a save made
-on v1.4.0 loads with nothing lost. **The server migrates the database when it
-first starts** (character IDs are never used again), and older versions then
-refuse it: take a backup first.
-
-Fixed, and seen in a real browser on both versions:
-
-- **The tab and the login page say "Night Mail"** (issue 116).
-- **A refused invitation says why** in the party window, or over the player
-  while that is closed (issue 102). The window no longer mentions `/p`.
-- **The party window gives the keys back** after Enter and on Escape (issue 118).
-- **The crew list shows only names** (issue 117). The party window still says
-  "Loot: shared", which means nothing here; no setting hides it.
-- **A phone lays the page out at its own width** (issue 151).
-- **A sound at an entity out of view is silent**, not at full volume (issue 91,
-  read in the source). The game plays every sound at a tile, so nothing changed
-  for it. Keep it so: a sound meant to carry must be at a tile.
-
-What the game changed for it:
-
-- **The engine now ends a window inside the page and scrolls it.** The game's
-  tall windows had limits of their own, which were 30 pixels too generous for the new one:
-  the night board's button was cut off. Those limits are gone. The boards and
-  the notices use `COLUMN` in `modules/run/paper.ts`, so that only the list in
-  them scrolls and their buttons stay in view.
-- **At 390 pixels wide** the way-bill and the coach's countdown were squeezed
-  to 45% of the page. They now ask for the width they need.
-
-Good to know:
-
-- **Escape closes the newest window,** the game's own too. The game binds
-  nothing to Escape, and a board closed that way opens again with E.
-- **A character's ID is never given to a new one.** The best-crews board and
-  the silver horn are kept by it, so nobody can inherit them now.
-- **Two NPCs in each other's way trade places,** which the yard's crowd and the sheep may do.
-- **After a planned restart** the page waits and reconnects by itself.
-- **`button` in `modules/run/paper.ts` still gives up the focus after a click.**
-  The engine leaves Space to the game after a mouse click, and the game binds
-  nothing to it, so the browser would press the button again.
-
-Looked at, and of no use here: mana and health (no `stats`), the order of
-effect layers (the game's three draw over the night and look as before), chat, shops, guilds
-and `minTiles`. The game never kept a copy of the engine's old restore steps.
 
 ## What v1.4.0 changed for this game
 
@@ -65,8 +22,8 @@ What matters here:
   helps the yard's crowd, the sheep and the bots. The coach is not such a
   walker: the module writes its steps.
 - **The module guide has a chapter on changing the world from a module**
-  (tiles, transfers, moving a module's entities, queued steps). It closes
-  `flagstone-engine#17` and says what "What M1 must prove" found.
+  (tiles, transfers, moving a module's entities, queued steps). It
+  says what "What M1 must prove" found.
 - **A guard can name its intent,** and then gets the checked data. A guard that
   throws now refuses the intent and logs the error, instead of the error
   getting out.
@@ -80,10 +37,10 @@ Looked at, and of no use here yet: containers, `slots` and `replace` for bags,
 and levels for NPCs, command aliases,
 and what is new in modules the game does not have.
 
-**No gap or problem below was fixed in v1.4.0.** The browser client, the renderer and the
+**No gap or problem below is fixed.** The browser client, the renderer and the
 `parties`, `lighting` and `instances` modules have no code change since v1.3.0;
-the limits of `audio` and `inventory` were read again and stand. They were read
-once more on v1.5.0 and still stand, so "missing on v1.3.0" below holds for v1.5.0 too.
+the limits of `audio` and `inventory` were read again and stand. So "missing on
+v1.3.0" below holds for v1.4.0 too.
 
 ## What v1.3.0 changed for this game
 
@@ -92,7 +49,7 @@ v1.3.0 (released 2026-12-24): its release notes, source and open issues.
 Nothing was run.
 
 - **No engine module's code changed,** so the module facts here hold.
-  The open engine issues named below are still open.
+  The open gaps named below are still open.
 - **Saving got cheaper, which changes nothing here.** A save now writes
   only what changed. The road saves no tiles or entities; characters and
   the board's store are saved as before.
@@ -106,7 +63,7 @@ Nothing was run.
 
 ## Engine changes since the packet
 
-For v1.4.0 and v1.5.0, see above. The packet was checked against v1.3.0 and the game
+For v1.4.0, see above. The packet was checked against v1.3.0 and the game
 started on v1.3.0, the newest release on 2026-12-25. The kickoff did not check every gap below
 again, and could not read the engine's issues, so whether a gap or issue is
 still open rests on the packet's own check. The installed code does correct
@@ -140,9 +97,10 @@ Checked and right: a sound played at a point without listeners reaches every
 copy of the map; the party window prints refusals only through chat; a map
 may be 640 by 192; the six modules need none of the others.
 
-One target conflicts with the design, not the engine: M6 asks for a capture
+One target conflicted with the design, not the engine: M6 asked for a capture
 from first login to the end of a practice run in under 10 minutes, but
-practice takes 2,400 tiles at 360 ms, which is 14 minutes 24 seconds.
+practice takes 2,400 tiles at 360 ms, which is 14 minutes 24 seconds. It is now
+10 minutes from the login page to the coach setting off (issue 69).
 
 ## Modules
 
@@ -163,7 +121,7 @@ settings are in `flagstone.config.ts`.
 | flags, quests, dialogue, shops | no | | Progress is saved by the `run` module; speech is barks |
 | chat | no | | The owner decided on 2026-12-24 to leave it off at launch; see `design.md`, "Open questions" |
 | trade, guilds, pvp, building | no | | Not this game |
-| particles, weather | no | | Could add dust and rain later; not needed and particles vanish in the dark (issue 35) |
+| particles, weather | no | | Could add dust and rain later; not needed and particles vanish in the dark |
 
 Game config in words: tile size 32, a player's step 200 ms, view radius
 30 tiles (see "View radius" below), the start position in
@@ -201,7 +159,7 @@ on a moving entity needs a larger view radius too.
 |----|--------------|------------|-----------|
 | `coach` | The three-entity coach, its path and pace, look-ahead and stopping, bowling players over, the horn | inventory, audio, lighting | M1 |
 | `roadworks` | The action key and hold ring; toll gates, branches, swing bars as run-time tile changes; bridge lamps; sheep shooing; the dogs | `coach`; later npc, audio, lighting | M1 |
-| `run` | Post office counters and deliveries, the bags thrown, caught and flung at the coach, night cards, crew list and size table, start count, score, result, saves on the character, the board in the module's store, sending the crew home | parties, instances, inventory, `coach`, `roadworks` | M1 (simple), M2 |
+| `run` | Post office counters and deliveries, the bags thrown, caught and flung at the coach, night cards, crew list and size table, start count, score, result, saves on the character, the board and the log of runs in the module's store, sending the crew home | parties, instances, inventory, `coach`, `roadworks` | M1 (simple), M2 |
 | `calls` | The five calls, barks, the route strip, the bag icon over a carrier | `coach`, `roadworks`, `run`, inventory, npc; later parties | M2 (barks), M3 |
 
 ## Hooks and scripts
@@ -214,7 +172,8 @@ on a moving entity needs a larger view radius too.
   and steps itself (the chain: `modules/coach`). They are not NPCs, so
   nothing leashes them.
 - **Run-time tile changes.** Gates, branches, swing bars and washouts
-  are blocking tiles set and cleared on the crew's copy. An unlit bridge is
+  are blocking tiles set and cleared on the crew's copy, and an open gate is
+  road tiles that show its leaves folded back. An unlit bridge is
   not: runners cross it, and only the coach is refused (`coach.balks`).
   The road map does not save tiles, so every copy starts clean. See
   `modules/roadworks`.
@@ -265,31 +224,96 @@ on a moving entity needs a larger view radius too.
 - **Notices without chat.** The instances and parties modules report "no
   room" and refused invitations only through the chat module, which is
   off. The `run` module refuses the full road at the gate itself (R30)
-  and says so on screen. Since v1.5.0 the party window itself says why an
-  invitation was refused.
-- **Admin commands the game adds** (M6): start a given night for a party,
-  move the coach to a road tile, end a run. From the engine it relies on
+  and says so on screen. It says nothing of refused invitations: see
+  "Known engine problems".
+- **Admin commands the game adds** (`modules/run/README.md`): start a given night
+  for a party, move the coach to a road tile, end a run. From the engine it relies on
   the instance list and close commands.
 
 ## Performance budget
 
 - **Players:** 100 on a server, in up to 20 crews of 5, or more, smaller
   crews.
-- **Per copy of the road:** 3 chain entities, up to 2 dogs, up to 15
-  sheep, about 20 villagers, 5 keepers, 6 postmasters: about 50 moving or
-  standing things. Twenty copies is about 1,000, at the edge of what the
-  engine's performance page measured: 1,000 NPCs with 100 players on one
-  map kept the 99th-percentile tick at 26 to 44 ms of 50, on 2 cores and
-  1.1.0. Twenty private copies are **unconfirmed**; M6's load test
-  measures them. Villagers are the first thing to cut.
-- **Map memory:** unconfirmed; nobody has measured it. Each copy is 640 by 192 tiles, about
-  123,000. A hundred solo practice copies would be far more map than the
-  engine has been tested with. M6's load test sets the real limit on
-  copies, and rule R30's number follows it.
+- **Per copy of the road:** about 70 things on practice and 100 with a crew
+  on Election Night, counting every gate, bag and light. Twenty copies hold
+  about 2,200, a hundred practice copies about 7,200. They fit: see "What the
+  server holds".
+- **Map memory:** 3 to 7 MB for each copy that is open, with all in it. The
+  higher figure has garbage in it that Node had no need to clear yet.
 - **Network:** players receive entities within 30 tiles (16 until issue
-  93); M6's load test measures what that costs. The horn is a
-  sound event, not an entity, so it costs one small message per call per
-  crew member.
+  93): 1.5 kB a second for each on the road, and 14 in a yard with 100 people.
+  The horn is a sound event, not an entity, so it costs one small message
+  per call per crew member.
+
+### What the server holds
+
+Measured on 2026-12-31 (issue 66) with `tests/load/run.ts`: the server as
+`flagstone start` runs it, and bots on real WebSockets that play whole runs.
+Engine 1.4.0, Node 26.14.0, a view radius of 30 tiles, and a cloud machine with
+4 cores at 2.1 GHz, which the bots shared. A tick may take 50 ms. "Slowest
+1 percent" is the 99th percentile over all the time that every coach was out.
+
+| Run | Coaches at the quay | Middle tick | Slowest 1 percent | Ticks over 50 ms | Most memory |
+|-----|---------------------|-------------|-------------------|------------------|-------------|
+| 100 players in 20 crews, Election Night, before issue 66 | 20 of 20 | 14.4 ms | 43.4 ms | 39 of 11,520 | 329 MB |
+| **100 players in 20 crews, Election Night** | 20 of 20 | 9.2 ms | **31.4 ms** | 10 of 11,520 | 299 MB |
+| 40 players alone, practice | 40 of 40 | 6.4 ms | 14.1 ms | 50 of 17,280 | 461 MB |
+| 100 players alone, practice | 100 of 100 | 16.9 ms | 40.4 ms | 105 of 17,280 | 906 MB |
+| The same, setting out over two minutes; 3.5 minutes with all out | not run to the end | 19.0 ms | 33.3 ms | 1 of 4,204 | 454 MB |
+
+- **R30 stays at 100 copies.** A hundred is also all the players there may be, so
+  the road is full only when each of them is alone. Give the server 2 GB of memory.
+- **The view radius stays at 30, and no villager was cut.** Neither the ticks nor
+  the traffic asked for it, so no smaller radius was tried.
+- **The test is harder than an evening.** All set out on one tick, and the bots of a
+  plan ring the same bell on the same tick to the end. That makes most of the
+  ticks over 50 ms: the last run, where they set out one after another, had one.
+- **Opening a road takes about 40 ms.** One crew at the gate is not felt. Twenty on one
+  tick stopped the server for 0.8 seconds, and a hundred for 3.9. A hundred over two
+  minutes made 84 ticks late, by 47 ms at most.
+- **What made it slow:** `world.instanceOf(entity)` sorts and searches every open
+  copy on v1.4.0. The route strip called it for every player, on every copy and
+  every tick, which was a third of the work. **In something that runs for each copy,
+  ask the copy** (`instance.entities.exists(entity)`), not the world. The dots of all
+  crews also moved on the same tick, and now each copy has its own.
+- **What is left:** every tenth tick still takes about twice as long, because the `parties`
+  module compares every party's window then, with the same slow search. The engine's
+  changelog for v1.5.0 has a faster search, so measure again after that upgrade.
+- **Not measured:** a slower or busier host, real network delay, and logins, because the
+  bots' accounts are made without passwords. The rehearsal in `launch.md` has since tried both a network delay and
+  100 logins with passwords at one moment.
+
+### Restarts and dropped players
+
+Checked on 2026-12-31 (issue 67) with `tests/restart/run.ts`: `flagstone start` in
+a process of its own, 100 players in 20 crews on the road with their coaches out,
+98 of them bots on real WebSockets and two in real browsers. Everybody had nights,
+lamps and scores saved, and the best-crews board was full. Engine 1.4.0.
+
+| What happened mid-run | Players | Saved nights, lamps and board | Until the last bot was back |
+|-----------------------|---------|-------------------------------|-----------------------------|
+| A planned stop (SIGTERM) and a start | all 100 in the yard | the same | 6.9 s |
+| A crash (SIGKILL) and a start | all 100 in the yard | the same | 8.0 s |
+| One browser's connection refused for 10 s | on the road, same tile, bag and party | | 15.6 s, by itself |
+| One browser's connection silent for 10 s | on the road, same tile and party | | 10.2 s, by itself |
+
+- **The server is away for about 1 second.** The rest is the wait between a client's
+  tries and the roads below. Runs are lost, as `design.md` says, and so are their
+  mailbags. Everybody reads "That run is over."
+- **A browser needs a hand after a restart, on v1.4.0.** See "Known engine
+  problems", issue 185.
+- **A dropped connection keeps its place for 25 seconds** (`server.lingerMs` in
+  `flagstone.config.ts`; the engine's default is 10). A browser tries again 0.5, 1.5, 3.5, 7.5,
+  15.5 and 23.5 seconds after it lost the connection. With 10 seconds, a player away
+  for 10 had left the road and the party by the try that worked, and had to press Play on the character
+  page while the coach drove on. It must stay under the 30 seconds before the
+  coach leaves, or a coach would leave for a crew that has gone. The price: who closes the
+  page stands about for 25 seconds, not 10.
+- **Coming back opens the old roads for a moment.** Whoever was on a road when the
+  server stopped is put on a new copy of it, and `modules/run/crew.ts` sends them to the
+  yard. A hundred at once made ticks of up to 0.5 seconds, once per restart.
+- **Not measured:** a restart that also brings a new version of the game, and
+  logins with a password. A browser keeps its login, so nobody types one after a restart.
 
 ## What M1 must prove
 
@@ -299,8 +323,8 @@ undocumented. Each has an issue at the top of M1 and a fallback.
 | Call | Used for | If it does not work as hoped |
 |------|----------|------------------------------|
 | Spawning and stepping an entity from a module, with the engine's pathfinder | The coach chain, the dogs | One entity for the whole coach. Dogs become stationary and bark, tripping anyone who passes within 1 tile |
-| Setting and clearing tiles on a running copy (issue 17, documented in v1.4.0) | Gates, branches, bars, washouts | A placed entity that blocks, spawned and removed by the module |
-| Moving an entity to a tile from a module (issue 17, documented in v1.4.0), and queueing a step for it | Bowled-over players, shooed sheep, sending the crew home | Being bowled over only holds the player in place. Shooed sheep are removed and spawn again at home |
+| Setting and clearing tiles on a running copy (documented in v1.4.0) | Gates, branches, bars, washouts | A placed entity that blocks, spawned and removed by the module |
+| Moving an entity to a tile from a module (documented in v1.4.0), and queueing a step for it | Bowled-over players, shooed sheep, sending the crew home | Being bowled over only holds the player in place. Shooed sheep are removed and spawn again at home |
 
 ### Found: a module can walk the chain (issue 2, 2026-12-25)
 
@@ -412,49 +436,77 @@ the body as on both tiles until the step ends. A player standing still beside
 the road then has it in reach for at least 18 ticks (0.9 seconds) at 300 ms a
 tile. In the capture, in a real browser on one machine with no network
 delay, the key was pressed as the body came level, at 240 ms a tile, and
-both the throw and the clean swap worked. Real network delay is for M6.
+both the throw and the clean swap worked. Real network
+delay has not been tried yet: the load test of issue 66 had none either.
 
 ## Where the engine stands on these
 
-The gaps and problems below, by our issue, as the Flagstone Director gave
-them on 2026-12-27, brought up to date for v1.5.0. The "engine issue" numbers elsewhere in this file (13,
-16, 17, 35) are the public engine repository's.
+Reviewed on 2026-12-31 for v1.4.0, which the game runs, and v1.5.0, the newest
+release. Every number here is an issue of this repository. "Reported to the engine" means
+the request has been made; "to send" means its text is ready and has not gone yet.
+Where an entry further down gives an older answer, these tables are newer.
 
-| Ours | What | State |
-|------|------|-------|
+### Stand-ins in the code
+
+Each is marked `ENGINE-GAP` in the code, with a link to its issue.
+`tests/engine_notes.test.ts` fails when a mark has no line here, or a line no mark.
+All of them are still needed on v1.5.0.
+
+| Issue | Stand-in | Where | Goes when the engine has | State |
+|-------|----------|-------|--------------------------|-------|
+| 73 | A currency with an empty name | `flagstone.config.ts` | A way to have no currency | reported to the engine, and accepted |
+| 86 | One light for the coach's two lamps | `modules/coach/shared.ts` | Two lights on one entity | reported to the engine |
+| 90 | The horn played nearer to each listener | `modules/coach/horn.ts` | A sound that carries 160 tiles and fades evenly | reported to the engine |
+| 98 | A two-second hooves sound, replayed | `modules/coach/shared.ts` | A sound loop that follows an entity | reported to the engine |
+| 122 | A very low speed for a player who is down | `modules/coach/knock_down.ts` | A way to hold a player in place | reported to the engine |
+| 124 | The route strip put beside the docks | `modules/calls/strip_view.ts` | A panel along an edge | reported to the engine |
+| 158 | A member who logs back in is invited again | `modules/run/crew.ts` | A party that keeps a member's place | reported to the engine |
+| 171 | A style sheet on the engine's class names | `modules/run/theme.ts` | A theme for the windows | to send |
+| 181 | Three entities stepped as one coach | `modules/coach/server.ts` | An entity longer than one tile | reported to the engine |
+| 182 | Barks in a layer of their own, clear of windows | `modules/calls/client.ts` | A panel over the view, and where the windows are | reported to the engine |
+
+### Problems and gaps without a stand-in
+
+| Issue | What | State |
+|-------|------|-------|
 | 91 | A far-off sound at full volume | fixed in v1.5.0 |
-| 118 | The party window keeps the keys | fixed in v1.5.0 |
-| 90 | A sound that carries 160 tiles | asked |
-| 86 | Two lights on one entity | asked |
-| 124 | A panel along an edge | asked |
-| 98 | A sound loop that follows an entity | known before |
-| 122 | Holding a player in place | known before |
-| 152 | Small names and floating lines | known before, and asked |
 | 102 | Refused invitations without chat | fixed in v1.5.0 |
 | 116 | The login page's title | fixed in v1.5.0 |
-| 117 | Levels and health in the crew list | fixed in v1.5.0; the party window's loot line is known |
+| 117 | Levels and health in the crew list | fixed in v1.5.0, but the party window still says "Loot: shared" |
+| 118 | The party window keeps the keys | fixed in v1.5.0 |
 | 151 | A phone shows the page shrunk | fixed in v1.5.0 |
+| 152 | Small names and floating lines | reported to the engine; still missing in v1.5.0 |
+| 188 | The game is lost when only Caddy restarts | reported to the engine; the deploy files of 1.6.0 are the same |
+| 190 | A held key walks slower far from the server | reported to the engine; the same in the source of 1.6.0 |
 
-The fixed ones were checked here on 2026-12-30. The others are still missing in
-v1.5.0; their issues stay open and their stand-ins stay in place. Where an
-entry below says "not asked yet" or that a request is on its way, this table is newer.
+"Fixed in v1.5.0" was tried with this game on 2026-12-30, all but issue 91 in a real browser and that
+one read in the source. The game still runs v1.4.0, so it has every one
+of these problems today, and the issues stay open until it is upgraded.
+
+### Not stand-ins
+
+These entries below ask the engine for something, but nothing in the game waits to be removed:
+the `run` module, the route strip, the shooed sheep that jump, and
+playtests with a delay in a real browser. They are how the game works. The requests
+for a match module, an overview of the map and a delay for bots are reported to the engine.
 
 ## Engine gaps
 
-Each has a stand-in inside the game; none is a patch to the engine.
-Engine bugs and missing features go to the flagstone-engine project as a
+None is a patch to the engine. "Stand-ins in the code" above lists what is to be
+removed one day.
+Engine bugs and missing features go to the engine project as a
 message, with the plugin's engine-bug-report skill, never as an issue or
-comment on its repository. "Not asked yet" means the draft has not been
-sent; all of these are still missing on v1.5.0, except the guide in
-"Tile changes, entity moves and queued steps".
+comment on its repository. All of these are still missing on v1.4.0, except the guide in
+"Tile changes, entity moves and queued steps were undocumented".
 
 ### No vehicles or multi-tile entities
 
 - **Needed for:** the coach, M1.
 - **Stand-in in the game:** a chain of three one-tile entities moved by
-  the `coach` module. This is a stand-in for a missing feature, not a
-  workaround for a bug.
-- **Engine's answer:** unconfirmed: not asked yet.
+  the `coach` module (`modules/coach/server.ts`, marked `ENGINE-GAP`; issue 181).
+  This is a stand-in for a missing feature, not a workaround for a bug. It works
+  well, so there is no hurry.
+- **Engine's answer:** reported to the engine. Missing on v1.4.0 and v1.5.0, read in the source.
 - **Message draft:** "core: an entity that occupies more than one
   tile". A game wants a coach, cart or boat that is two or three tiles
   long, blocks all of them and moves as one. Today a module chains
@@ -469,7 +521,7 @@ sent; all of these are still missing on v1.5.0, except the guide in
 - **Tried here:** all three work (issues 3 and 4), with one limit: see
   "Holding a player in place shakes" below.
 - **Engine's answer:** documented in v1.4.0, in the module guide's chapter
-  "Changing the world from a module" (issue 17, closed 2026-12-26).
+  "Changing the world from a module".
 - **Message draft:** none for these calls; the next entry has one.
 
 ### Holding a player in place shakes
@@ -479,7 +531,7 @@ sent; all of these are still missing on v1.5.0, except the guide in
   refuses their steps, as "Found: moving a player" describes:
   `HELD_SPEED_MS` in `modules/coach/knock_down.ts`, marked `ENGINE-GAP`.
   Remove it when the engine can hold a player (issue 122).
-- **Engine's answer:** unconfirmed: not asked yet.
+- **Engine's answer:** reported to the engine, which knew of it before.
 - **Message draft:** "core: hold a player in place". A module can refuse a
   player's steps with a guard, but the browser cannot know that, so with a
   key held down it keeps predicting a step and taking it back. A flag on
@@ -490,8 +542,9 @@ sent; all of these are still missing on v1.5.0, except the guide in
 
 - **Needed for:** starting a run for a party, a clock, a crew list that
   survives a logout, a result, a best-scores board, M2.
-- **Stand-in in the game:** the game-local `run` module.
-- **Engine's answer:** unconfirmed: not asked yet.
+- **In the game:** the game-local `run` module. It is the game's own and stays,
+  though a shared module could take over parts of it.
+- **Engine's answer:** reported to the engine. No such module on v1.4.0 or v1.5.0.
 - **Message draft:** "A match module: a run for a party or a set of
   players, with a start, a clock, a result and a saved best-scores
   list". Several Flagstone games (races, heats, co-op runs) each write
@@ -510,7 +563,8 @@ sent; all of these are still missing on v1.5.0, except the guide in
   (`onPlayerEnter`), the browser is not on the map yet and opens no
   window for the invitation. Done as they arrive, it would show one for a
   minute whose buttons do nothing. The party has whoever led it meanwhile as its leader.
-- **Engine's answer:** unconfirmed: not asked yet.
+- **Engine's answer:** reported to the engine. On v1.4.0 and v1.5.0 the module removes a member
+  as they log out, and none of its settings changes that.
 - **Message draft:** "parties: keep a member's place for a short
   time after a disconnect". A setting for how long a logged-out member
   stays in the party would let co-op games survive a dropped connection
@@ -519,8 +573,9 @@ sent; all of these are still missing on v1.5.0, except the guide in
 ### No zoomed-out view or minimap
 
 - **Needed for:** seeing 2,400 tiles of road and where the crew is, M3.
-- **Stand-in in the game:** the route strip drawn by `calls` (`modules/calls/README.md`, "The route strip").
-- **Engine's answer:** unconfirmed: not asked yet.
+- **In the game:** the route strip drawn by `calls` (`modules/calls/README.md`, "The route strip").
+  It is the game's own and stays: a map drawn small would not show 2,400 tiles as well.
+- **Engine's answer:** reported to the engine. Missing on v1.4.0 and v1.5.0.
 - **Message draft:** "client: a minimap or overview widget a module
   can feed". A HUD widget that draws a map's tiles small, with markers a
   module supplies, would serve any game with a long route.
@@ -534,13 +589,11 @@ sent; all of these are still missing on v1.5.0, except the guide in
   class names (`tw-panels`, `tw-dock-top-left`). Remove it when a module can ask
   for a panel along an edge (issue 124).
 - **What it costs:** a release that renames those classes would leave the strip
-  lying over the party's names. And since v1.5.0 the engine ends a window at the
-  top as if its dock began at the edge of the page, so on a very low page one could
-  reach up to 76 pixels below where it should end.
+  lying over the party's names.
 - **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25 in the source:
   a panel's position is one of four corners or the middle, and a dock is
-  at most 45% of the view wide. The request goes to flagstone-engine through
-  the project manager.
+  at most 45% of the view wide.
+  Reported to the engine.
 - **Message draft:** "client: a HUD panel along the top or bottom edge". A
   position `top` or `bottom`, the full width of the view, that pushes the corner
   docks aside, would serve boss bars, tickers and compass strips.
@@ -560,7 +613,8 @@ sent; all of these are still missing on v1.5.0, except the guide in
   ahead while they play.
 - **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25 in the source:
   the browser's `loop(name, id)` takes no place, and the server has no loop
-  call. The request goes to flagstone-engine through the project manager.
+  call.
+  Reported to the engine.
 - **Message draft:** "audio: a positional loop attached to an
   entity". The browser API has named loops, but they are not positional
   and the server cannot start one on an entity. A loop that follows an
@@ -584,33 +638,67 @@ sent; all of these are still missing on v1.5.0, except the guide in
   the coach's side is less marked when it is near: a coach 20 tiles to the
   left is panned 13 percent left, not 25. The M5 playtest should listen for
   this.
+- **Measured for M5** (issue 58): the far horn does not need the fallback of
+  three recordings. It is 12 decibels down at 120 tiles, where the four rhythms
+  still read (`tests/horn_calls.test.ts`), and changes by 3.5 between 120 tiles
+  and 100. It is the near horn that says little: 0.3 decibels between 25 tiles
+  and 20, which nobody can hear. There the hooves do the work, from 24 tiles in,
+  and at a village the village call. The blindfold playtest still needs a person.
 - **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25: `validate`
-  refuses a range over 100, and there is no setting for the fading. The
-  request goes to flagstone-engine through the project manager.
+  refuses a range over 100, and there is no setting for the fading.
+  Reported to the engine.
 - **Message draft:** "audio: a sound that carries further than 100 tiles,
   with a choice of falloff".
 
-### No module call to walk an NPC past its leash (open issue 13)
+### No module call to walk an NPC past its leash
 
 - **Needed for:** shooed sheep running off, a keeper walking to his gate,
   M3.
-- **Stand-in in the game:** the sheep is moved to its new tile; the
-  keeper stays in his window and the gate opens after a wait.
+- **In the game:** the sheep is moved to its new tile; the
+  keeper stays in his window and the gate opens after a wait. Neither is a
+  stand-in any more, for the reason below.
 - **Engine's answer:** within its leash an NPC can be sent to a tile, with a
   queued `core:moveTo` (module guide, v1.4.0). Tried here on 2026-12-27 on
   v1.4.0: a sheep sent 5 tiles walked there, and wandered on from there after a
   few seconds; one sent 14 tiles turned back once past its leash of 10. So a large
   leash can stand in. The sheep still jump, because a shooed one must be off
-  the coach's path at once. The keeper may walk to his gate if M5 wants it.
-- **Message draft:** none new; issue 13 covers it.
+  the coach's path at once, and M5 left the keeper in his window.
+- **Message draft:** none new; the engine has the request.
 
-### Module panels are hard to theme; default panels cannot be switched off (open issue 16)
+### Module panels are hard to theme; default panels cannot be switched off
 
 - **Needed for:** the route strip and result panel matching the game's
   look; hiding the equipment window, which this game never uses, M5.
-- **Stand-in in the game:** style what can be styled; leave the rest.
-- **Engine's answer:** unconfirmed: not asked yet; the issue is open.
-- **Message draft:** none new; issue 16 covers it.
+- **Stand-in in the game:** `modules/run/theme.ts`, marked `ENGINE-GAP`,
+  dresses every window with a style sheet on the engine's own class names
+  (`tw-window`, `tw-window-title`, `tw-window-body`) and `data-panel`. Remove it
+  when a game can give its windows a theme (issue 171).
+- **What could not be themed:** the login page; what is inside the engine's own
+  windows (party, invitations, bag, equipment), which set their colours on each
+  element, so those only get a plain board round them; and the line of help
+  along the bottom of the view.
+- **What it costs:** a release that renames those classes would show our
+  windows in the engine's grey again. Nothing would stop working.
+- **Engine's answer:** the engine knows that what is inside its own windows is hard to
+  theme. The request for the frame round every window is written and is to send.
+  Missing on v1.4.0 and v1.5.0.
+
+### No panel over the view, and no word of where the windows are
+
+- **Needed for:** barks, which are drawn over their speakers anywhere in the view,
+  in front of a window but not across one that somebody is reading, M2.
+- **Stand-in in the game:** `modules/calls/client.ts`, marked `ENGINE-GAP`, hangs
+  a layer of its own in the engine's `tw-panels` element and finds the open
+  windows by the class name `tw-window`. Remove it when a module can ask for
+  both (issue 182).
+- **What it costs:** no document promises those names. A release that renames
+  them would leave barks lying over open windows, or cut off in a corner. Check
+  the stand-in at each engine update.
+- **Engine's answer:** reported to the engine. On v1.4.0 and v1.5.0 a module knows only whether its
+  own panel is open, and a panel is docked in a corner or in the middle.
+- **Message draft:** "client: a HUD layer over the whole view, and the boxes of
+  the open windows". Speech, damage numbers and markers over entities all need
+  both.
 
 ### The bag window always shows a currency
 
@@ -620,8 +708,8 @@ sent; all of these are still missing on v1.5.0, except the guide in
   `flagstone.config.ts`, so the window shows a bare "0" and not "0 gold".
   Remove it when the engine can switch the currency off (issue 73).
 - **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25: `validate`
-  refuses `currency: false`, and no other setting hides the amount. The
-  request goes to flagstone-engine through the project manager.
+  refuses `currency: false`, and no other setting hides the amount.
+  Reported to the engine, and accepted, but not in v1.5.0.
 - **Message draft:** "inventory: a way to have no currency". A setting
   such as `currency: false` that hides the counter in the bag window would
   serve any game without money.
@@ -634,7 +722,8 @@ sent; all of these are still missing on v1.5.0, except the guide in
   Remove it when the engine can give an entity two lights (issue 86).
 - **Engine's answer:** missing on v1.3.0, confirmed 2026-12-25 with a
   probe test: `setLight` refuses a list, and a second light replaces the
-  first. The request goes to flagstone-engine through the project manager.
+  first.
+  Reported to the engine.
 - **Message draft:** "lighting: let an entity carry more than one light".
   `setLight` could take a list, each light with an offset from the entity,
   for a coach with two lamps or a cart with one at each end.
@@ -642,39 +731,84 @@ sent; all of these are still missing on v1.5.0, except the guide in
 ### Scenario bots have no network delay
 
 - **Needed for:** tuning "beside the coach" and the hold times, M6.
-- **Stand-in in the game:** captures and playtests with real browsers, on a dev
+- **In the game:** captures and playtests with real browsers, on a dev
   server that adds the delay. There are two ways (module guide, v1.4.0; the
   time is the whole round trip): `npx flagstone dev --lag-ms 200` for everyone, and
   `?lag=200` in the page's address for one browser, at most 2,000.
-- **Engine's answer:** nothing for the bots of a scenario test: not asked yet.
+- **Engine's answer:** reported to the engine. Nothing for the bots of a scenario test on v1.4.0 or v1.5.0.
 - **Message draft:** "test: simulated latency for scenario bots". An
   option that delays each bot's intents and updates by a set time would
   let timing rules be tested without a browser.
+
+### The login page does not name the game
+
+- **Needed for:** a new player seeing "Night Mail" first, not "Flagstone", M6.
+- **Stand-in in the game:** none (issue 116).
+- **Engine's answer:** missing on v1.3.0, checked in the docs and the source on
+  2026-12-25: the config's `name` is called "Shown title of the game", but
+  the browser tab's title is fixed and the login page repeats it. No other
+  setting changes either.
+  Reported to the engine; fixed in v1.5.0.
+
+### A phone shows the page shrunk
+
+- **Needed for:** reading the game on a phone. The design leaves touch out, so nothing waits on it.
+- **Stand-in in the game:** none (issue 151). The panels fit a narrow window, which helps once the page is
+  laid out at the phone's own width.
+- **Engine's answer:** missing on v1.3.0, seen on 2026-12-25 in Chromium emulating a phone 390 px wide:
+  the client's page has no viewport setting, so it is laid out 980 px wide.
+  Never asked, because it was already fixed for v1.5.0.
 
 ### Names and floating lines are small, and dark at night
 
 - **Needed for:** short lines such as "You've only two arms.", on a road that is always dark.
 - **Stand-in in the game:** none (issue 152).
 - **Engine's answer:** missing on v1.3.0, read in the source on 2026-12-25: names are 10 px and
-  floating text is 11 px at every zoom, both lie under the light, and there is no setting. The request
-  goes to flagstone-engine through the project manager.
+  floating text is 11 px at every zoom, both lie under the light, and there is no setting.
+  Reported to the engine.
 
 ## Known engine problems
 
-- **Windows can cover a HUD element that has a class of its own** (v1.5.0, known
-  to the engine on 2026-12-30). When it keeps windows clear of the HUD, the engine
-  counts only elements whose class is exactly `tw-hud`. Nothing here is hit:
-  none of the game's four HUD panels (barks, route strip, start countdown, crew
-  notice) adds a class to that element. The strip is drawn outside the docks, by
-  the stand-in of issue 124. Don't add a class to a HUD panel until the fix.
+The game started on engine 1.3.0. Read this list before an engine
+upgrade, and check each entry against the new version. A bug is written
+down here and not worked around; only a missing feature gets a stand-in. An
+entry gives the problem, the stand-in and where it is in the code, when to remove it, and
+its issue here (label `engine`).
 
-The four found on v1.3.0 (issues 91, 102, 117 and 118) are fixed in v1.5.0: see
-"What v1.5.0 changed for this game".
+- **A sound at an entity the browser cannot see plays at full volume** (v1.3.0,
+  found 2026-12-25). Whatever the sound's range, a player further from the
+  entity than the view radius hears it as if it were beside them. It happens with
+  `audio.play(id, entity)` and with a sound cued with `"at": "entity"`. The
+  game has no stand-in and needs none: all its sounds play at tiles, the
+  hooves too. Keep it so until the fix. Issue 91.
+- **The party window keeps the keys after an invitation** (v1.3.0, found
+  2026-12-25). Once a name is sent with Enter, WASD types into the name box and
+  Escape does not leave it; a click on the map does. The docs name no setting
+  for it. No workaround. Issue 118.
+- **The party window does not say why an invitation was refused** (v1.3.0, found
+  2026-12-25). It prints the reason only in the chat window, so with chat off a
+  misspelt name does nothing visible. Pressing Join on an invitation that has
+  run out does nothing either, and the window still says "Chat: /p text". The
+  game showed its own notice until 2026-12-27. It hid the bug, so it is gone, and
+  "How the mail runs" says how to spell a name and who can be invited. No
+  workaround. Issue 102.
+- **The crew list shows "Lv 1" and an empty health bar** (v1.3.0, found
+  2026-12-25). The `parties` module draws both for each member even when `stats`
+  is off, and none of its five settings hides them. No workaround. Issue 117.
+- **Pages do not come back by themselves after a restart** (v1.4.0, found
+  2026-12-31). After a planned stop the page says "You were disconnected: shutdown."
+  and stays there, also once the server is back; the player must load the page again and
+  press Play. After a crash it connects again, and stops at the character page. Nothing is lost. v1.5.0 fixes both: two browsers were back in the yard in about 2 seconds
+  (tried 2026-12-31 with `tests/restart/run.ts`). No workaround. Issue 185.
+- **The game cannot be reached after Caddy restarts alone** (v1.4.0, found 2026-12-31).
+  In the engine's Docker files the game shares Caddy's network. If only Caddy crashes or is restarted, the game
+  is left in the old network: every page answers 502, while Docker shows both as up and the game as healthy.
+  Restarting both brings it back. The files are the same in 1.6.0. No workaround in
+  `deploy/compose.yaml`; `docs/launch.md` says what to do. Issue 188.
+- **A held key walks slower far from the server** (v1.4.0, found 2026-12-31). The browser
+  sends the next step only once the server has answered the last. On the road, where a tile takes 150 ms, a round
+  trip of 100 ms is not felt, 150 makes it 200 ms a tile, and 200 makes it 251, slower than the coach on
+  Election Night. A click walks at full speed. No workaround: `docs/launch.md` asks for a server near the players. Issue 190.
 
-Read this list before an engine upgrade, and check each entry against the new
-version. A bug is written down here and not worked around; only a missing feature
-gets a stand-in. An entry gives the problem, the stand-in and where it is in the
-code, when to remove it, and its issue here (label `engine`).
-
-The limits the plan must work round are under "Engine changes since the packet"
-and "Engine gaps".
+v1.4.0 fixes none of the first four (checked 2026-12-27), and v1.5.0 fixes all four (tried 2026-12-30). The limits the plan must work round are under
+"Engine changes since the packet" and "Engine gaps".

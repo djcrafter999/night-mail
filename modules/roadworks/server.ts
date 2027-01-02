@@ -5,7 +5,7 @@ import { defineSystem, type FloorPoint, type MapInstance, OK, Position, reject, 
 import { CHAIN_LENGTH } from '../coach/shared.ts';
 import { bridges } from './bridges.ts';
 import { dogs } from './dogs.ts';
-import { forks } from './forks.ts';
+import { forks, liesEast } from './forks.ts';
 import {
   ActionIntent,
   BellRung,
@@ -55,9 +55,12 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
     lists.push(list);
   };
 
-  const block: RoadworksApi['block'] = (instance, tiles, ref = config.blockTile) => {
-    const tile = tileOn(instance, ref);
-    for (const { x, y, floor } of tiles) instance.setTile(x, y, floor, config.layer, tile);
+  const block: RoadworksApi['block'] = (instance, tiles, look = config.blockTile) => {
+    tiles.forEach(({ x, y, floor }, i) => {
+      const ref = typeof look === 'string' ? look : look[i];
+      if (ref === undefined) throw new Error(`There is no tile for number ${i} of the ${tiles.length} to block.`);
+      instance.setTile(x, y, floor, config.layer, tileOn(instance, ref));
+    });
   };
   const clear: RoadworksApi['clear'] = (instance, tiles) => {
     for (const { x, y, floor } of tiles) instance.clearTile(x, y, floor, config.layer);
@@ -103,7 +106,7 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
         instance.entities.set(id, Unsaved, {});
         instance.entities.set(id, Position, { ...(tiles[1] as FloorPoint), facing: 'south' });
         instance.entities.set(id, Branch, { roadTile, tiles });
-        api.block(instance, tiles, config.branchTile);
+        api.block(instance, tiles, liesEast(tiles) ? config.branchTiles[0] : config.branchTiles[1]);
       }
     },
     setBranchHold: (instance, ms) => void branchHolds.set(instance, ms),
@@ -234,9 +237,9 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
     return leaders !== undefined && leaders >= gate.roadTile - config.gateHoldTiles && !bodyHasPassed(instance, gate);
   };
   const swing = (instance: MapInstance, id: EntityId, gate: Gate, open: boolean): void => {
-    if (open) api.clear(instance, gate.tiles);
+    if (open) api.block(instance, gate.tiles, config.gateOpenTiles);
     else {
-      api.block(instance, gate.tiles, config.gateTile);
+      api.block(instance, gate.tiles, config.gateTiles);
       lighting.setLight(id, null);
     }
     const until = open ? instance.tick + instance.ticksFor(config.gateOpenMs) : 0;
@@ -270,7 +273,7 @@ export const roadworks = defineServer(roadworksModule, (ctx): RoadworksApi => {
     instance.entities.set(id, Unsaved, {});
     instance.entities.set(id, Position, { x, y, floor, facing: 'south' });
     instance.entities.set(id, TollGate, { ...props, tiles, state: 'closed', until: 0 });
-    api.block(instance, tiles, config.gateTile);
+    api.block(instance, tiles, config.gateTiles);
     return id;
   });
 

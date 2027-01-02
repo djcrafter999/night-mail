@@ -137,6 +137,18 @@ export const StripCrew = defineComponent({
   persist: false,
 });
 
+/**
+ * What a new player is told to do next, in the yard until they have finished a night and on a practice run. Empty when
+ * there is nothing to say. `toward`: which way it is, in eighths of a turn clockwise from east.
+ */
+export const Guide = defineComponent({
+  id: 'calls:guide',
+  version: 1,
+  schema: z.strictObject({ text: z.string(), toward: z.int().min(0).max(7).nullable() }),
+  sync: 'owner',
+  persist: false,
+});
+
 export const callsModule = defineModule({
   id: 'calls',
   version: '0.1.0',
@@ -144,7 +156,7 @@ export const callsModule = defineModule({
   dependsOn: ['coach', 'inventory', 'npc', 'roadworks', 'run'],
   contentTypes: { bark_sets: BarkSetSchema, calls: CallSchema },
   intents: { CallIntent },
-  components: { StripRoad, StripCrew },
+  components: { Guide, StripRoad, StripCrew },
   events: { Barked, Called },
 });
 

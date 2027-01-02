@@ -21,6 +21,13 @@ game through M4, so no milestone before M5 waits on art.
 - **UI feel:** printed handbills and painted signboards. The route strip
   is a strip of milestone-white with black lettering. The result panel is
   a way-bill with stamps for each bag.
+  The night board and the best-crews board are painted signboards, in the
+  colours of the boards in the yard, with a handbill nailed up for each night
+  and each class of crew; the notice wall is bare planks. The page "How the
+  mail runs" and the way-bill are paper all over. On the way-bill a bag aboard
+  is a red stamp, a delivery a blue one and a lost bag a struck box. Headings
+  are in a slab from the player's own machine, and the rest in plain lettering.
+  It is all in `modules/run/theme.ts`.
 
 ## Sourcing plan
 
@@ -39,7 +46,7 @@ placeholder art out.
 | Village and yard | tileset | about 64: cottages, office fronts with a letter slot, lit and dark windows, inn front, stable arch, cobbles, signs | both maps | M5 | M5 |
 | Road features | tileset | about 32: toll gate open and shut, lodge, bell, branch (3 tiles wide), swing bar in two positions, washout, bridge lamp lit and unlit, mail post, village sign, milestone, kennel | `night-mail:post_road` | M5 | M5 |
 | Coach body | sprite | 4 directions, 2 frames of wheel turn, the guard and the coachman's back drawn on | `night-mail:coach_body` | M5 | M5 |
-| Horses (leaders, wheelers) | sprite | 4 directions, 4-frame trot; one sheet, two colours of pair | `night-mail:coach_leaders`, `night-mail:coach_wheelers` | M5 | M5 |
+| Horses (leaders, wheelers) | sprite | 4 directions, standing and a 4-frame trot; a sheet for each pair, the same drawing in two colours | `night-mail:coach_leaders`, `night-mail:coach_wheelers` | M5 | M5 |
 | Player | sprite | 4 directions, 3-frame run, a carrying pose, a fallen pose | players | M5 | M5 |
 | Postmasters | sprite | 6 single-pose sprites | the six postmaster types | M5 | M5 |
 | Toll keeper | sprite | nightcap, one pose and a yawn | `night-mail:toll_keeper` | M5 | M5 |
@@ -47,11 +54,20 @@ placeholder art out.
 | Villager | sprite | 4 directions, 3 frames, 2 looks | `night-mail:villager` | M5 | M5 |
 | Sheep | sprite | 4 directions, 2 frames, a bolt frame | `night-mail:sheep` | M5 | M5 |
 | Dogs | sprite | 4 directions, 3-frame run, a sit | `night-mail:dog`, `night-mail:dog_crumb` | M5 | M5 |
-| Bags | icon | 7: the up bag (red seal) and six down bags, each with its village's initial stencilled large. On the ground a bag is half size, low and to the right on its tile (`bag_lying`), so that it and a player there both show | the seven bag items | M5 | M5 |
+| Bags | icon | 7: the up bag (red seal) and six down bags, each with its village's initial stencilled large and a rope of its own colour. On the ground a bag is half size, low and to the right on its tile (`bag_lying`), so that it and a player there both show | the seven bag items | M5 | M5 |
 | HUD marks | icon | hold ring, bag-over-head, dizzy stars, five call icons, tin, brass and gold lamps, silver horn, strip markers for bar, village, fork, bridge | `calls`, `roadworks`, `run` | M5 | M5 |
 
-No per-entity tint exists (open issue 15), so the two pairs of horses and
-the two villager looks are separate rows on their sheets.
+No per-entity tint exists (open issue 15), so the two pairs of horses
+and the two villager looks are drawn apart. The engine draws whatever moves with
+its sprite's `walk` animation, so a pose that shows on the move is a sprite of its
+own: the player with a bag and knocked down (`character_carrying`,
+`character_fallen`), and a bolting sheep (`sheep_bolt`). The player's sprite keeps
+the id `character`, because it is saved with every character.
+
+The coach and horses are drawn in frames of two tiles by two, around the tile
+they stand on, so that each piece reaches over the next. The pole hangs behind a
+pair, never in front: behind is always the tile the next piece is coming to, so
+the coach holds together round a bend.
 
 ## Lighting, particles and weather
 
@@ -81,6 +97,11 @@ hooves, a bell, a gate, two bag thumps, a bleat, a bark, a call shout and
 a villager cheer is 10. The horn is never skipped: the `coach` module
 holds back the hooves for the length of a call.
 
+`tests/busiest_second.test.ts` measures it: a crew of five plays Election
+Night, all shouting together every 3 seconds. Nobody hears more than 7
+sounds in one second, and a player at the worst place on the road, with the
+whole crew beside them, would hear 8. The test fails above 12.
+
 | Sound / music | Use | Map or event | Milestone |
 |---------------|-----|--------------|-----------|
 | `night-mail:horn_plain` | one long note, every 8 seconds | the coach | M1 placeholder, M5 final |
@@ -103,6 +124,10 @@ holds back the hooves for the length of a call.
 | `night-mail:run_finish` | the packet's bell and a cheer | the quay | M2, M5 |
 | `night-mail:coach_stopped` | hooves halting, then one slow clock tick | a stopped run | M2, M5 |
 | `night-mail:yard_music` | fiddle and squeezebox loop | `night-mail:yard` | M5 |
+
+The shout, the bleat and the bark have two or three recordings each, picked
+from at random, so that a crew does not shout with one voice. The yard's tune
+is a jig of three parts written for this game, 83 seconds round.
 
 There is no music on the road. The horn, the hooves and the quiet between
 them are the score.

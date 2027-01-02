@@ -1,9 +1,11 @@
 import type { ClientContext, PanelHandle } from '@flagstone-engine/client';
 import type { z } from '@flagstone-engine/schema';
 import type { FloorPoint } from '@flagstone-engine/sim';
+import { mark } from '../shared/marks.ts';
 import type { NightCard } from './night_card.ts';
 import { button, COLUMN, element, PAPER } from './paper.ts';
 import { CREWS_BOARD_TILES, type CrewClass, CrewsBoardOpened, isBeside, NightBoardView, type runModule } from './shared.ts';
+import { handbill } from './theme.ts';
 
 type Nights = z.output<typeof CrewsBoardOpened.schema>['nights'];
 type Run = Nights[string][CrewClass][number];
@@ -22,45 +24,42 @@ export function boardNights(cards: ReadonlyMap<string, NightCard>, nights: Night
     .map(([id, { name }]) => [id, name] as const);
 }
 
-/** The silver horn: a straight coach horn, mouthpiece on the left. */
-function silverHorn(): SVGElement {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 26 10');
-  svg.setAttribute('width', '26');
-  svg.setAttribute('height', '10');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Silver horn');
-  svg.style.cssText = 'margin-left:6px;vertical-align:middle';
-  const title = document.createElementNS(svg.namespaceURI, 'title');
-  title.textContent = HORN_MEANS;
-  const horn = document.createElementNS(svg.namespaceURI, 'path');
-  horn.setAttribute('d', 'M1 3h2v1h13q5 0 8-3h1v8h-1q-3-3-8-3H3v1H1z');
-  horn.setAttribute('fill', '#c3cad3');
-  horn.setAttribute('stroke', '#4e565f');
-  svg.append(title, horn);
-  return svg;
+/** Makes a picture of the silver horn. */
+type DrawHorn = () => HTMLElement;
+
+function silverHorn(ctx: Pick<ClientContext<never>, 'icon'>): HTMLElement {
+  const horn = mark(ctx, 'silver_horn', 'display:inline-block;margin-left:6px;vertical-align:-3px');
+  horn.removeAttribute('aria-hidden');
+  horn.setAttribute('role', 'img');
+  horn.setAttribute('aria-label', 'Silver horn');
+  horn.title = HORN_MEANS;
+  return horn;
 }
 
-function column(heading: string, runs: readonly Run[]): HTMLElement {
-  const rows = runs.map(({ score, crew, horn }, i) =>
+function column(heading: string, runs: readonly Run[], horn: DrawHorn): HTMLElement {
+  const rows = runs.map(({ score, crew, horn: earned }, i) =>
     element(
       'div',
       'display:flex;gap:8px;padding:2px 0;border-top:1px solid #d5cbb0',
       element('span', 'width:18px;text-align:right;color:#6b6555', `${i + 1}`),
       element('strong', 'width:28px;text-align:right', `${score}`),
-      element('span', 'flex:1;min-width:0;overflow-wrap:anywhere', crew.join(', '), ...(horn ? [silverHorn()] : [])),
+      element('span', 'flex:1;min-width:0;overflow-wrap:anywhere', crew.join(', '), ...(earned ? [horn()] : [])),
     ),
   );
-  return element(
-    'div',
-    `${PAPER};flex:1;min-width:0;box-sizing:border-box`,
-    element('div', 'font-weight:700;margin-bottom:4px', heading),
-    ...(rows.length > 0 ? rows : [element('div', 'font-style:italic', 'Nobody yet.')]),
+  const title = element('div', 'font-weight:700;margin-bottom:4px', heading);
+  title.className = 'night-mail-heading';
+  return handbill(
+    element(
+      'div',
+      `${PAPER};flex:1;min-width:0;box-sizing:border-box`,
+      title,
+      ...(rows.length > 0 ? rows : [element('div', 'font-style:italic', 'Nobody yet.')]),
+    ),
   );
 }
 
 /** What the board shows for one night: a button for each night, and the best runs of both classes. */
-export function crewsBoardPage(names: ReturnType<typeof boardNights>, nights: Nights, night: string, turnTo: (night: string) => void): HTMLElement {
+export function crewsBoardPage(names: ReturnType<typeof boardNights>, nights: Nights, night: string, turnTo: (night: string) => void, horn: DrawHorn): HTMLElement {
   const tabs = names.map(([id, name]) => {
     const tab = button(name, () => turnTo(id));
     // On the window's own dark ground, not on paper.
@@ -70,14 +69,14 @@ export function crewsBoardPage(names: ReturnType<typeof boardNights>, nights: Ni
     return tab;
   });
   const board = nights[night];
-  const anyHorn = CLASSES.some(([size]) => board?.[size].some(({ horn }) => horn));
+  const anyHorn = CLASSES.some(([size]) => board?.[size].some((run) => run.horn));
   // Ten crews of five are higher than a small window, so the rows scroll below the nights.
   return element(
     'div',
     `${COLUMN};width:min(640px, 90vw);font-size:13px`,
     element('div', 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px', ...tabs),
-    element('div', 'display:flex;gap:6px;align-items:flex-start;min-height:0;overflow-y:auto', ...CLASSES.map(([size, heading]) => column(heading, board?.[size] ?? []))),
-    ...(anyHorn ? [element('div', 'margin-top:6px', silverHorn(), ` ${HORN_MEANS}`)] : []),
+    element('div', 'display:flex;gap:6px;align-items:flex-start;min-height:0;overflow-y:auto', ...CLASSES.map(([size, heading]) => column(heading, board?.[size] ?? [], horn))),
+    ...(anyHorn ? [element('div', 'margin-top:6px', horn(), ` ${HORN_MEANS}`)] : []),
   );
 }
 
@@ -107,7 +106,7 @@ export function crewsBoardPanel(ctx: ClientContext<typeof runModule>): void {
   ctx.on(CrewsBoardOpened, ({ at, nights }) => {
     boardAt = at;
     const names = boardNights(ctx.content('night_cards'), nights);
-    const turnTo = (night: string): void => board.element.replaceChildren(crewsBoardPage(names, nights, night, turnTo));
+    const turnTo = (night: string): void => board.element.replaceChildren(crewsBoardPage(names, nights, night, turnTo, () => silverHorn(ctx)));
     // The night the crew runs next is the one they care about.
     const chosen = me()?.get(NightBoardView)?.chosen;
     turnTo(names.find(([id]) => id === chosen)?.[0] ?? names[0]?.[0] ?? '');

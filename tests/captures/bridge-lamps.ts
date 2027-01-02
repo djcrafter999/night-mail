@@ -29,6 +29,9 @@ export const bridgeLampsLit = capture(async (c) => {
   await c.wait(1200);
   await c.stop('issue-44-lighting');
   await c.shot('issue-44-lit');
+  // Their own lanterns would hide the flicker.
+  await c.admin(`teleport ${c.player.name} ${near[0] - 5} ${near[1] + 1} 0 ${ROAD}`);
+  await c.admin(`teleport mate ${far[0] + 9} ${far[1] - 1} 0 ${ROAD}`);
   c.record({ fps: 8 });
   await c.wait(12_500);
   await c.stop('issue-44-gutter');

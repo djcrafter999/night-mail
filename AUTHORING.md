@@ -56,6 +56,7 @@ map-scripts/*.ts         scripts that build maps (run with `map script`)
 art-scripts/*.mjs        scripts that draw original art (each says how to run it)
 sound-scripts/           scripts that synthesize the sounds; `sh sound-scripts/build.sh` makes every .ogg
 tests/*.test.ts          scenario tests
+tests/load/              the load test (see "Scenario tests")
 tests/captures/*.ts      capture scripts (`npx flagstone capture <script>`)
 modules/<id>/            game-local modules (`module new`), each with a README and a test
 modules/shared/          functions that several modules use (moving a player; a test bot on the test map)
@@ -112,14 +113,33 @@ north animations (`walk_south`, `idle_north`, ...), and one row becomes
 `idle` (frame 0) and `walk` (the row). A character sprite needs `idle` and
 `walk`. Items share a sheet and pick a frame with `"animation"`.
 
-The template's placeholder art is in `content/tilesets/placeholder-tileset.png`
-(12 tiles: grass, dirt, sand, floor, wall, water, tree, door, stairs up,
-stairs down, portal, roof) and `content/sprites/placeholder-*.png`.
+#### Our tiles
+
+Three scripts draw our tilesets and write them straight into
+`content/tilesets/`, with each tile's rules (what blocks, what is slow, what
+is lit), so `flagstone art tileset` isn't used for them:
+
+| Script in `art-scripts/` | Tileset | What is in it |
+|---|---|---|
+| `countryside.mjs` | `countryside` | road, verge, fields, water, hedges, woods, bridges |
+| `village.mjs` | `village` | cottages, offices, lodges, the quay, the inn and its yard |
+| `road_features.mjs` | `road_features` | what `roadworks` puts on the road during a run |
+
+Each also writes `map-scripts/tiles/<tileset>.ts`, which gives the map
+scripts the tiles by name. After changing a script, run it, delete
+`content/maps/` and rebuild the maps (below): maps store tile numbers, and a
+new tile moves the ones after it. If only colours changed, the maps can stay.
+`modules/roadworks` takes the `road_features` tiles from that file too. A tile
+that lies across the road is a `drawing` of three; `lib/road.mjs` has the road
+to draw under it.
+
+A ground made with `edged` has 20 tiles, one for each way it can meet
+another ground. `edgeTile` in `map-scripts/edges.ts` picks the right one.
 
 ### Maps
 
 A map's cells hold tiles. Name a tile as `<tileset>/<index>` (e.g.
-`placeholder/4`, the index from the `art inspect` contact sheet) in map
+`countryside/0`, the index from the `art inspect` contact sheet) in map
 scripts and map commands. Underneath, a map stores global IDs: 0 is
 empty, the first tileset in the map's `tilesets` list has IDs `1` to
 `count`, the next starts after it (`map info <map>` lists each tileset's
@@ -140,8 +160,8 @@ first ID). Two ways to make a map:
 - **Map commands** (best for small edits):
 
 ```
-npx flagstone map new cave --size 30x20 --tilesets night-mail:placeholder --fill 4
-npx flagstone map rect cave 0 0 30 20 5 --outline
+npx flagstone map new cave --size 30x20 --tilesets night-mail:countryside --fill countryside/0
+npx flagstone map rect cave 0 0 30 20 countryside/150 --outline
 npx flagstone map place cave portal 1 10 --id to_test --props '{"to":{"map":"night-mail:test","x":3,"y":5}}'
 npx flagstone map check            # unreachable areas, blocked entities, bad portal targets
 ```
@@ -149,8 +169,7 @@ npx flagstone map check            # unreachable areas, blocked entities, bad po
 The maps (`yard`, `post_road`, `test`, and `test_private`, the test field with a
 copy for each party) come from `map-scripts/world.ts`: running it again
 rebuilds them and drops anything placed with map commands. Either keep
-changing the script (its tile constants are the placeholder tileset's
-global IDs), or stop running it once you edit with commands.
+changing the script, or stop running it once you edit with commands.
 
 Placed entity types (`npx flagstone docs entities`): `spawn_point`,
 `portal` (`to: {map, x, y}`), `stairs`, `trigger` (`onEnter`: a script
@@ -196,7 +215,7 @@ bright.
   map property `"music": "night-mail:theme"`. Players set volumes with `O`.
   Play a sound at a tile (`"at": "at"`), not at an entity: one that the player
   can't see is heard at full volume (issue 91). To make or change a sound, edit
-  `sound-scripts/sounds.mjs` and run `sh sound-scripts/build.sh` (needs ffmpeg).
+  `sound-scripts/sounds.mjs` (the horn: `horn.mjs`, the yard's tune: `music.mjs`) and run `sh sound-scripts/build.sh` (needs ffmpeg).
 
 Map properties go in `map.json` under `"properties"` (or the editor's map
 settings). Look at them without a browser: `npx flagstone map render
@@ -278,6 +297,17 @@ scenario('a player can walk across the yard', async (t) => {
   test of what is on the road, where one copy for everybody is simpler. Two
   players in a capture form a party with `tests/captures/party.ts`, and play
   a plan from `tests/crew_plan.ts` with `tests/captures/runners.ts`.
+- **Load**: `node tests/load/run.ts` fills a server it starts itself with 100 bots
+  on real connections, and takes as long as a real run; its head says what else it
+  can do. It is no part of `npx flagstone test`. Run it after a change that every
+  copy of the road pays for on every tick (`--for 60 --yard 5` compares two versions
+  in about a minute), and keep `docs/engine-notes.md`, "What the server holds", true.
+- **Restarts**: `node tests/restart/run.ts` (after `npx flagstone build`) stops and
+  kills a server of its own with 100 players on the road, drops a real browser's
+  connection for 10 seconds, and fails if a player or a save is not where it should
+  be. It takes about 6 minutes and is no part of `npx flagstone test`. Run it after an
+  engine upgrade, or a change to what is saved or to `modules/run/crew.ts`. Results:
+  `docs/engine-notes.md`, "Restarts and dropped players".
 - **Editor**: `world.editor('ann')` joins like the live editor:
   `edit(ops)` (the same operations as `map` commands), `undo()`,
   `others()`, `query('players')`. Use it to test that a change made while

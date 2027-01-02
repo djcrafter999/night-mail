@@ -7,41 +7,45 @@
       "frames": [0],
       "ms": 1000
     },
+    "walk": {
+      "frames": [1, 2, 3],
+      "ms": 60
+    },
     "sit": {
-      "frames": [12],
-      "ms": 1000
+      "frames": [16, 17],
+      "ms": 250
     },
     "idle_south": {
       "frames": [0],
       "ms": 1000
     },
     "walk_south": {
-      "frames": [1, 2],
-      "ms": 90
+      "frames": [1, 2, 3],
+      "ms": 60
     },
     "idle_west": {
-      "frames": [3],
+      "frames": [4],
       "ms": 1000
     },
     "walk_west": {
-      "frames": [4, 5],
-      "ms": 90
+      "frames": [5, 6, 7],
+      "ms": 60
     },
     "idle_east": {
-      "frames": [6],
+      "frames": [8],
       "ms": 1000
     },
     "walk_east": {
-      "frames": [7, 8],
-      "ms": 90
+      "frames": [9, 10, 11],
+      "ms": 60
     },
     "idle_north": {
-      "frames": [9],
+      "frames": [12],
       "ms": 1000
     },
     "walk_north": {
-      "frames": [10, 11],
-      "ms": 90
+      "frames": [13, 14, 15],
+      "ms": 60
     }
   }
 }

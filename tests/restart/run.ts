@@ -201,7 +201,7 @@ async function restarts(): Promise<void> {
     await until('all of them in the yard', async () => ((await players()).filter((p) => p.instance.startsWith(YARD)).length >= botNames.length ? true : undefined));
     note(`${name}: ticks since, ms`, await server.inspect<Record<string, number>>('ticks'));
     await sleep(3000);
-    const pages: Record<string, unknown> = {};
+    const pages: Record<string, { readonly saw: unknown; readonly 'came back by itself': boolean }> = {};
     for (const [i, { name: player, page }] of windows.entries()) {
       await shot(page, `${name.replace(' ', '-')}-2-${player}`);
       const now = await reads(page);
@@ -213,6 +213,8 @@ async function restarts(): Promise<void> {
       }
     }
     note(`${name}: the browsers`, pages);
+    const stuck = Object.entries(pages).flatMap(([player, page]) => (page['came back by itself'] ? [] : [player]));
+    if (stuck.length > 0) throw new Error(`${stuck.join(' and ')} did not come back into the game without a hand.`);
     await sleep(2000);
     const now = await players();
     if (now.length !== everyone.length) throw new Error(`${now.length} of ${everyone.length} players came back.`);

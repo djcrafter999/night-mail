@@ -13,20 +13,20 @@
     "node": ">=24.11.0"
   },
   "dependencies": {
-    "@flagstone-engine/audio": "1.4.0",
-    "@flagstone-engine/cli": "1.4.0",
-    "@flagstone-engine/client": "1.4.0",
-    "@flagstone-engine/instances": "1.4.0",
-    "@flagstone-engine/inventory": "1.4.0",
-    "@flagstone-engine/lighting": "1.4.0",
-    "@flagstone-engine/npc": "1.4.0",
-    "@flagstone-engine/parties": "1.4.0",
-    "@flagstone-engine/schema": "1.4.0",
-    "@flagstone-engine/server": "1.4.0",
-    "@flagstone-engine/sim": "1.4.0"
+    "@flagstone-engine/audio": "1.6.0",
+    "@flagstone-engine/cli": "1.6.0",
+    "@flagstone-engine/client": "1.6.0",
+    "@flagstone-engine/instances": "1.6.0",
+    "@flagstone-engine/inventory": "1.6.0",
+    "@flagstone-engine/lighting": "1.6.0",
+    "@flagstone-engine/npc": "1.6.0",
+    "@flagstone-engine/parties": "1.6.0",
+    "@flagstone-engine/schema": "1.6.0",
+    "@flagstone-engine/server": "1.6.0",
+    "@flagstone-engine/sim": "1.6.0"
   },
   "devDependencies": {
-    "@flagstone-engine/testkit": "1.4.0",
+    "@flagstone-engine/testkit": "1.6.0",
     "@types/node": "^26.6.11",
     "typescript": "7.0.2",
     "vitest": "5.1.2"

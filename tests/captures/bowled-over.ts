@@ -32,10 +32,14 @@ export const bowledOver = capture(async (c) => {
   await c.waitFor(async () => (await c.player.attribute('self')) !== `${x},${y}`, { message: 'the player was not bowled over' });
   const verge = await c.player.attribute('self');
   const walking = c.player.hold('KeyD', 2900);
-  await c.wait(700);
-  await c.shot('bowled-over');
-  await c.wait(800);
+  // Once the slide is over they are held still on the screen too: a step that the server refuses must not be drawn.
+  await c.wait(400);
+  const drawn = new Set<string | null>();
+  const until = Date.now() + 700;
+  while (Date.now() < until) drawn.add(await c.player.attribute('self-drawn'));
   c.expect((await c.player.attribute('self')) === verge, 'the player cannot walk yet');
+  c.expect(drawn.size === 1, `who is down shakes: drawn at ${[...drawn].join(' ')}`);
+  await c.shot('bowled-over');
   await walking;
   c.expect((await c.player.attribute('self')) !== verge, 'the player walks again');
   await c.stop('bowled-over');

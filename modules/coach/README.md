@@ -103,9 +103,8 @@ module counts it as lost. If something else on the tile stops the coach, nothing
 on it is touched. The coach loses no time.
 
 While someone is down, a guard refuses `core:step` and `core:moveTo` with
-`knocked_down`, and their speed is slowed to a crawl to keep the browser from
-shaking them, a stand-in until the engine can hold a player (issue 122). They
-can still use the action key and pick up a bag. `client.ts` draws stars over
+`knocked_down`. Their own browser asks for no step meanwhile (`ctx.canStep` in
+`client.ts`), or it would draw each one and take it back. They can still use the action key and pick up a bag. `client.ts` draws stars over
 them, from the `coach:dizzy` component.
 
 ## The hooves

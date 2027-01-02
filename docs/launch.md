@@ -12,11 +12,10 @@ game's name. The systemd files there are a second way, not rehearsed here.
 
 **In this repository**
 
-- [ ] The engine upgrade is on `main`. On 1.4.0 the login page says "Flagstone"
-  and not "Night Mail" (issue 116), a phone shows the page shrunk (151), and players
-  must press Play again after every restart (185).
+- [ ] The game on `main` runs engine 1.6.0 or newer. An older engine refuses a database that 1.5.0 or newer has
+  opened, so going back needs the backup made before.
 - [ ] The crew-size table is settled (issue 65).
-- [ ] After the upgrade: `node tests/load/run.ts` and `node tests/restart/run.ts`
+- [ ] On that engine: `node tests/load/run.ts` and `node tests/restart/run.ts`
   pass, and the rehearsal below is done once more.
 - [ ] CI is green on `main`.
 - [ ] Better before than after, but not needed: a crew of people who have never
@@ -202,7 +201,7 @@ address, so with Caddy's own certificate and not a public one.
 | The game is killed | Back by itself, with every account |
 | Restore right after a kill | The backup's accounts, without the later one; login works |
 | Restore with a mistyped name | Nothing deleted |
-| Update with a player inside | Away for 1.5 s; same place after loading the page and pressing Play |
+| Update with a player inside | Away for 1.5 s; same place after loading the page and pressing Play. Since engine 1.5.0 the page comes back by itself |
 | An update that does not build | The old game stays up |
 | Docker stopped and started, as when the machine restarts | Both back by themselves |
 | Caddy killed alone | **The game cannot be reached until both are restarted** (issue 188) |

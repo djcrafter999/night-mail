@@ -4,7 +4,7 @@ import type { FloorPoint } from '@flagstone-engine/sim';
 import { IN_TEXT, mark } from '../shared/marks.ts';
 import { HELP, HELP_INTRO } from './help_text.ts';
 import type { NightCard } from './night_card.ts';
-import { button, element, PAPER } from './paper.ts';
+import { button, COLUMN, element, PAPER } from './paper.ts';
 import { ChooseNightIntent, CrewNotice, HelpShown, isBeside, type Lamp, NIGHT_BOARD_TILES, NightBoardOpened, NightBoardView, type runModule } from './shared.ts';
 import { handbill } from './theme.ts';
 
@@ -65,8 +65,7 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
       el.append(
         element(
           'div',
-          // On a small window the page scrolls, so that its title and its button stay in reach.
-          `${PAPER};width:min(640px, 90vw);max-height:calc(100vh - 60px);overflow-y:auto;box-sizing:border-box;font-size:13px;line-height:1.35`,
+          `${PAPER};width:min(640px, 90vw);box-sizing:border-box;font-size:13px;line-height:1.35`,
           element('p', 'margin:0 0 6px', HELP_INTRO),
           ...HELP.map(([heading, text]) => element('p', 'margin:0 0 6px', element('strong', '', `${heading}. `), text)),
           button('Right you are', () => help.close()),
@@ -110,9 +109,10 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
     title: 'The night board',
     position: 'center',
     mount(el) {
-      const list = element('div', 'width:min(400px, 90vw);font-size:13px');
       // Six nights are higher than a small window, so the cards scroll between the line above them and the button below.
-      const cards = element('div', 'max-height:calc(100vh - 150px);overflow-y:auto;margin-bottom:6px');
+      el.style.cssText = COLUMN;
+      const list = element('div', `${COLUMN};width:min(400px, 90vw);font-size:13px`);
+      const cards = element('div', 'min-height:0;overflow-y:auto;margin-bottom:6px');
       el.append(list);
       const helpButton = button('How the mail runs', () => {
         board.close();
@@ -121,6 +121,7 @@ export function yardPanels(ctx: ClientContext<typeof runModule>): void {
       // On the window's own dark ground, not on paper.
       helpButton.style.background = '#f1ead6';
       helpButton.style.color = '#1c1a16';
+      helpButton.style.alignSelf = 'flex-start';
       let drawn = '';
       ctx.onFrame(() => {
         if (boardAt === undefined) return;

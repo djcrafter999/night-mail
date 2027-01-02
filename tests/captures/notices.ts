@@ -31,8 +31,7 @@ export const notices = capture(async (c) => {
   await c.waitFor(async () => (await wall()).includes('New'), { message: 'no unread notice showed' });
   await c.wait(400);
   await c.shot('wall', { clip: 'page' });
-  // Past the panel's close button, to Read.
-  for (const key of ['Tab', 'Tab', 'Enter']) await c.player.press(key);
+  await c.player.button('run:noticeWall', 'Read');
   await c.waitFor(async () => (await wall()).includes('never once required assistance'), { message: 'the notice did not open' });
   await c.wait(400);
   await c.shot('notice', { clip: 'page' });

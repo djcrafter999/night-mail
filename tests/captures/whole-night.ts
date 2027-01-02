@@ -25,8 +25,7 @@ export const wholeNight = capture(async (c) => {
   const bob = await c.bot('bob');
   await joinParty(c, bob);
   // The page for new characters is read and closed.
-  await c.player.press('Tab');
-  await c.player.press('Enter');
+  await c.player.button('run:help', 'Right you are');
   await c.waitFor(async () => (await c.player.panel('run:help')) === null, { message: 'the page stayed open' });
   // Out of the next one's way.
   await bob.moveTo(38, 18);

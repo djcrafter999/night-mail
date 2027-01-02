@@ -24,10 +24,10 @@ export const nightBoard = capture(async (c) => {
   await c.player.hold('KeyS', 700);
   await c.waitFor(async () => (await c.player.panel('run:nightBoard')) === null, { message: 'the board stayed open' });
   await c.player.press('KeyP');
-  // Into wren's crew: past the party window's close button, name field and Invite, and the invitations' close button, to Join.
+  // Into wren's crew.
   await mate.intent('parties:invite', { name: c.player.name });
   await c.waitFor(async () => (await c.player.panel('parties:invites')) !== null, { message: 'no invitation showed' });
-  for (const key of ['Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter']) await c.player.press(key);
+  await c.player.button('parties:invites', 'Join');
   await c.waitFor(async () => ((await c.player.panel('parties:window')) ?? '').includes('★ wren'), { message: 'not in the crew' });
   await c.admin(`teleport ${c.player.name} 25 11 0 night-mail:yard`);
   await c.waitFor(async () => (await c.player.attribute('self')) === '25,11');

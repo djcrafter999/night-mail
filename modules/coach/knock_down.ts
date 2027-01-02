@@ -9,20 +9,14 @@ import { type CoachApi, type coachModule, Dizzy, KnockedDown } from './shared.ts
 const SLIDE_MS = 200;
 
 /**
- * The speed of a player who is held in place.
- *
- * ENGINE-GAP: https://github.com/djcrafter999/night-mail/issues/122. The engine cannot hold a player: the browser does
- * not know that a guard refuses their steps, so it draws the start of each one and takes it back. At this speed that
- * start is too short to see. Remove when the engine can hold a player in place.
+ * Knocks players down (R6, R16): they drop what they carry and cannot move for a while. The guard here is the rule; the
+ * module's browser part asks for no step meanwhile, so that none is drawn and taken back.
  */
-const HELD_SPEED_MS = 10_000;
-
-/** Knocks players down (R6, R16): they drop what they carry and cannot move for a while. */
 export function knockDowns(ctx: ServerContext<typeof coachModule>): CoachApi['knockDown'] {
   const { world } = ctx;
   const inventory = ctx.use('inventory');
-  /** Who cannot move, until which tick, and the speed they get back then. */
-  const down = new Map<EntityId, { readonly until: number; readonly speedMs: number }>();
+  /** Who cannot move, and until which tick. */
+  const down = new Map<EntityId, number>();
 
   ctx.guard((_instance, entity, intent) =>
     down.has(entity) && (intent === StepIntent.name || intent === MoveToIntent.name) ? 'knocked_down' : undefined,
@@ -34,13 +28,7 @@ export function knockDowns(ctx: ServerContext<typeof coachModule>): CoachApi['kn
       id: 'coach:getUp',
       before: ['coach:drive'],
       run: (instance) => {
-        for (const [entity, { until, speedMs }] of down) {
-          const movement = instance.entities.get(entity, Movement);
-          if (movement === undefined || instance.tick < until) continue;
-          // The speed and the guard go together: a step at the slow speed would take 10 seconds.
-          instance.entities.set(entity, Movement, { ...movement, speedMs });
-          down.delete(entity);
-        }
+        for (const [entity, until] of down) if (instance.entities.exists(entity) && instance.tick >= until) down.delete(entity);
       },
     }),
   );
@@ -58,8 +46,8 @@ export function knockDowns(ctx: ServerContext<typeof coachModule>): CoachApi['kn
     const { x, y } = to ?? movement.step?.to ?? before;
     const at = { x, y, floor: before.floor };
     const until = instance.tick + instance.ticksFor(ms);
-    down.set(entity, { until, speedMs: down.get(entity)?.speedMs ?? movement.speedMs });
-    instance.entities.set(entity, Movement, { ...movement, path: [], speedMs: HELD_SPEED_MS });
+    down.set(entity, until);
+    instance.entities.set(entity, Movement, { ...movement, path: [] });
     if (to !== undefined) putOn(instance, entity, at, SLIDE_MS);
     dropAll(instance, entity, at);
     instance.entities.set(entity, Dizzy, { untilMs: (until * 1000) / world.tickRate });

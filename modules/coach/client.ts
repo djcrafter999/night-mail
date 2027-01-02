@@ -11,6 +11,12 @@ const STARS = { count: 3, turnMs: 900, wide: 15, high: 5, above: 26, frames: [0,
 export const coach = defineClient(coachModule, (ctx) => {
   ctx.on(BagTrampled, ({ at }) => ctx.floatText(at, 'Trampled!', '#ff9a7a', 2000));
 
+  // R6, R16: who is down asks for no step, or each one would be drawn and then taken back when the server refuses it.
+  ctx.canStep(() => {
+    const self = ctx.self();
+    return self === null || ctx.clock() >= (ctx.entity(self)?.get(Dizzy)?.untilMs ?? 0);
+  });
+
   // In the screen slot, so that the night does not darken them.
   ctx.effect({
     id: 'coach:dizzy',
